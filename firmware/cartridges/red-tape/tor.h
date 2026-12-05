@@ -108,8 +108,8 @@ typedef struct {
     tor_story_t story;
     struct { int hitsLanded, hitsTaken, penalties; } snap;
     tor_season_t season;
-    tor_paper_t papers[MAX_PAPERS]; int paperN;
-    tor_fleck_t flecks[MAX_FLECKS]; int fleckN;
+    tor_paper_t *papers; int paperN;    /* MAX_PAPERS of them from con_alloc_big */
+    tor_fleck_t *flecks; int fleckN;    /* MAX_FLECKS, the same: internal RAM is short on the board */
     int signOut, signT; double panFrom;
 } tor_state_t;
 

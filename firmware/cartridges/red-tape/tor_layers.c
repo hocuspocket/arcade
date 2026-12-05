@@ -24,6 +24,12 @@ static void layersAlloc(void)
     static tor_enemy_t *agents;
     if (!agents) agents = con_alloc_big(sizeof(tor_enemy_t) * MAX_ENEMIES);
     S.enemies = agents;
+    static tor_paper_t *papers;
+    static tor_fleck_t *flecks;
+    if (!papers) papers = con_alloc_big(sizeof(tor_paper_t) * MAX_PAPERS);
+    if (!flecks) flecks = con_alloc_big(sizeof(tor_fleck_t) * MAX_FLECKS);
+    S.papers = papers;
+    S.flecks = flecks;
     if (!far) far = con_alloc_big((size_t)FAR_W * FLOOR_TOP);
     if (!mid) mid = con_alloc_big((size_t)MID_W * FLOOR_TOP);
     if (!front) front = con_alloc_big((size_t)WORLD_W * FLOOR_TOP);

@@ -397,7 +397,8 @@ static void drawPapers(void)
 static double fixed2(double a) { return floor(a * 100 + 0.5) / 100; }
 static void drawCelebrate(void)
 {
-    static tor_stamp_t stamp;
+    static tor_stamp_t *stamp;          /* in big memory: 9.6 KB is too much for internal RAM */
+    if (!stamp) stamp = con_alloc_big(sizeof *stamp);
     char buf[64];
     const int t = S.t, fin = S.mode == MODE_FINAL, won = S.mode == MODE_WON;
     if (fin) {
@@ -411,8 +412,8 @@ static void drawCelebrate(void)
     drawPapers();
     /* the stamp, and the season it filed */
     if (t >= T_STAMP) {
-        if (won) stampCanvas(&stamp, "ALL RETURNS FILED", 2); else stampCanvas(&stamp, "FILED", 3);
-        drawStamp(&stamp, C_RED, W / 2.0, 40, T_STAMP);
+        if (won) stampCanvas(stamp, "ALL RETURNS FILED", 2); else stampCanvas(stamp, "FILED", 3);
+        drawStamp(stamp, C_RED, W / 2.0, 40, T_STAMP);
         if (t >= T_LAND) drawTextC(won ? "HMRC: NO FURTHER ACTION" : LV()->season, W / 2.0, 64, C_WHITE, 1);
     }
     if (t < T_PANEL) return;
@@ -443,7 +444,7 @@ static void drawCelebrate(void)
         drawText(r->label, px + 8, y, C_DIM, 1);
         drawTextR(buf, px + 176, y, !strcmp(r->label, "PENALTIES") && (won ? S.penalties : S.season.pens) > 0 ? C_RED : C_WHITE, 1);
     }
-    if (t >= T_GRADE) { stampCanvas(&stamp, gradeNow(), 1); drawStamp(&stamp, C_GREEN, px + 92, 206, T_GRADE); }
+    if (t >= T_GRADE) { stampCanvas(stamp, gradeNow(), 1); drawStamp(stamp, C_GREEN, px + 92, 206, T_GRADE); }
     if (t >= T_DONE) {
         const int on = (S.tick / 24) % 2 == 0;
         if (on || !won) {
