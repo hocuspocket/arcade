@@ -138,8 +138,9 @@ time. What -O2 cannot help is the push. On the rooftop the snow changes all
 at 16 bits over SPI at 40 MHz takes 31 ms, so those frames run at 26 to 32
 while the ticks hold at 60. With the push moved to core 0 the same night (see
 the firmware README), those frames are no longer the draw plus the push but
-the longer of the two, which should put them at the push's own 32 frames a
-second (timed in Tax Patrol and Ledger-on-Sea, not yet in Red Tape's play).
+the longer of the two. On the same four seasons, the celebrations went from
+22 to 25 frames a second to 29 to 33, the rooftop from 26 to 28 to 29 to 30,
+and the seconds at 58 or more from 23 of 61 to 29 of 62.
 
 In slot 01 and running on the board, with the title, the key art, the High
 Street's three layers, the calendar and the agents. Like Shoebox it has no
