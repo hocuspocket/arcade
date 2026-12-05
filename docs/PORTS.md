@@ -81,6 +81,21 @@ rectangle wholly off the left edge filled the whole screen, because a
 negative end reached a typed array's fill; the paper storm, bursting from
 Tally while the camera is at the sign, drew one.
 
+On the ES3N28P the same day. The first flash never drew a frame and said
+nothing on the serial port: the paper storm, the ink flecks and the stamp's
+canvas had put 23.6 KB more into internal RAM, where the board had 25 KB
+free. They come from `con_alloc_big` now, as the enemies do, and
+`npm run firmware` refuses a build whose static internal RAM passes 228 KB.
+Then, on a test build with the D button filing the season (a temporary line,
+not in the tree), it played four seasons through: each story screen, the
+three celebrations with the storm, the stamp and the tally (18/18, 24/24,
+30/30), the sign-out ending in NO FURTHER ACTION and the ALL RETURNS FILED
+stamp. Play and the celebrations hold 60 ticks a second, 50 to 60 frames.
+A few frames take about 135 ms to draw: at the launch, and as a run or a
+level starts, when the level's layers are built. The pad on this board reads seven buttons
+held through its expander (`held 3f8` in the board's log), so the test
+builds left the expander out and the serial pad drove them.
+
 In slot 01 and running on the board, with the title, the key art, the High
 Street's three layers, the calendar and the agents. Like Shoebox it has no
 golden, so `tools/host-replay-red-tape.js` runs `games/red-tape/game.js`

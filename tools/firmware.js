@@ -95,6 +95,18 @@ const size = /hocus_console\.bin binary size (0x[0-9a-f]+) bytes\. Smallest app 
 const bin = path.join(FW, "build-" + board, "hocus_console.bin");
 done(t0, "built " + path.relative(ROOT, bin) + (size ? ", " + (parseInt(size[1], 16) / 1048576).toFixed(2) + " MB of " + (parseInt(size[2], 16) / 1048576).toFixed(0) + " MB" : ""));
 
+/* Internal RAM is the tight budget, not flash. At 223,973 bytes of static DIRAM
+   the ES3N28P runs with 25 KB free; at 247,397 (Red Tape's story state, 5 Dec
+   2026) the loop never drew a frame, with no error on the serial port. Big
+   tables and buffers go through con_alloc_big, into PSRAM. */
+const DIRAM_MAX = 228 * 1024;
+const map = path.join(FW, "build-" + board, "hocus_console.map");
+r = run("bash", ["-c", "source '" + path.join(idf, "export.sh") + "' >/dev/null 2>&1 && python -m esp_idf_size '" + map + "'"], { cwd: FW });
+const diram = /DIRAM\s*\S\s*(\d+)/.exec(r.out);
+if (!diram) stop("could not read the internal RAM use from " + path.relative(ROOT, map));
+if (+diram[1] > DIRAM_MAX) stop("static internal RAM is " + diram[1] + " bytes, over " + DIRAM_MAX + ": the board would run short. Move big state to con_alloc_big.");
+console.log("   static internal RAM " + diram[1] + " bytes of the " + DIRAM_MAX + " allowed");
+
 /* 5. flash, if asked */
 if (port) {
   if (port === true) stop("--flash needs the port, such as /dev/cu.usbmodem1101 (ls /dev/cu.usbmodem*)");
