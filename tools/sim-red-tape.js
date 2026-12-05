@@ -389,6 +389,24 @@ function run(inst, ticks, tape, opts) {
   return used;
 }
 
+/* The seed a tape names in its query (seed=N), as the portal's player reads it; 0, the console
+   default, when it names none. */
+function seedOf(query) {
+  const m = /(?:^|&)seed=(\d{1,10})(?:&|$)/.exec(query || "");
+  return m ? Number(m[1]) >>> 0 : 0;
+}
+
+/* The game as a player sees it, for tools/clip.js: tape is a tape.json. step(v) plays one tick as
+   run() does, from the attract screen; rgb() is the screen, three bytes a pixel. */
+function player(tape) {
+  const inst = boot({ level: 0, seed: seedOf(tape.query) });
+  let t = 0;
+  return {
+    step: function (v) { tick(inst, v >>> 0, t++); },
+    rgb: function () { return screenRGB(inst.screen); }
+  };
+}
+
 /* a frame as PNG (RGB), for eyeballing */
 function encodePNG(w, h, rgb) {
   const zlib = require("zlib");
@@ -428,7 +446,7 @@ function main() {
     "; fractional rects " + inst.screen.stats.fractional);
 }
 
-module.exports = { boot: boot, run: run, tick: tick, feed: feed, makeBot: makeBot, readTape: readTape, digestWide: digestWide, digestCompact: digestCompact,
+module.exports = { boot: boot, player: player, seedOf: seedOf, run: run, tick: tick, feed: feed, makeBot: makeBot, readTape: readTape, digestWide: digestWide, digestCompact: digestCompact,
   fnv: fnv, textHash: textHash, hashFrame: hashFrame, encodePNG: encodePNG, screenRGB: screenRGB, makeRng: makeRng,
   MODES: MODES, PSTATES: PSTATES, ESTATES: ESTATES, KINDS: KINDS, PKINDS: PKINDS, popupColours: popupColours, W: W, H: H, ROOT: ROOT };
 if (require.main === module) main();

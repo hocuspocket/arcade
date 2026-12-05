@@ -24,7 +24,8 @@ License 2.0, in LICENSES/Apache-2.0.txt:
 tools/clip.js here is changed from the starter's: it breaks long titles after
 their hyphens, and on a card too small for a game's full credit it names only
 the tools. A clip with more colours than a GIF holds is made as video and
-pictures without the GIF.
+pictures without the GIF. A game that draws to the canvas itself (Red Tape,
+Shoebox) is played in its sim, tools/sim-<id>.js, seeded as its tape says.
 
 The console engine in firmware/console, firmware/main and tools/jsc is the
 same engine the starter publishes under the Apache License 2.0; the copy here

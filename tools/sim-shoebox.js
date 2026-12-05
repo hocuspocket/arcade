@@ -511,6 +511,34 @@ function run(inst, ticks, tape, opts) {
   return { pix: pix, state: state, pixRoll: pr >>> 0, stateRoll: sr >>> 0, lines: lines, effects: effects };
 }
 
+/* The seed a tape names in its query (seed=N), as the portal's player reads it; 0, the console
+   default, when it names none. */
+function seedOf(query) {
+  const m = /(?:^|&)seed=(\d{1,10})(?:&|$)/.exec(query || "");
+  return m ? Number(m[1]) >>> 0 : 0;
+}
+
+/* The game as a player sees it, for tools/clip.js: tape is a tape.json. step(v) plays one tick as
+   run() does; rgb() is the screen, three bytes a pixel. */
+function player(tape) {
+  const inst = boot({ seed: seedOf(tape.query) });
+  let i = 0;
+  return {
+    step: function (v) {
+      inst.clock.tick = i++;
+      inst.runTimers();
+      feed(inst.input, v | 0);
+      inst.game.update();
+      inst.game.draw();
+    },
+    rgb: function () {
+      const d = inst.screen.data, out = new Uint8Array(d.length / 4 * 3);
+      for (let p = 0, q = 0; p < d.length; p += 4, q += 3) { out[q] = d[p]; out[q + 1] = d[p + 1]; out[q + 2] = d[p + 2]; }
+      return out;
+    }
+  };
+}
+
 function writePPM(file, cv) {
   const W = cv.width, H = cv.height, out = Buffer.alloc(W * H * 3), d = cv.data;
   for (let i = 0, j = 0; i < d.length; i += 4, j += 3) { out[j] = d[i]; out[j + 1] = d[i + 1]; out[j + 2] = d[i + 2]; }
@@ -640,7 +668,7 @@ function makeTape(spec, seed, ticks, level) {
 }
 
 module.exports = { KEYS: KEYS, KEY: KEY, Canvas: Canvas, parseColour: parseColour, blend: blend, hex: hex, boot: boot, run: run,
-  feed: feed, makeTape: makeTape, digest: digest, slotName: slotName, fnvStep: fnvStep, writePPM: writePPM, makeRng: makeRng, MODES: MODES };
+  feed: feed, makeTape: makeTape, player: player, seedOf: seedOf, digest: digest, slotName: slotName, fnvStep: fnvStep, writePPM: writePPM, makeRng: makeRng, MODES: MODES };
 
 if (require.main === module) {
   const cfg = {};

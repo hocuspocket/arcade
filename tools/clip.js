@@ -128,13 +128,26 @@ function titleCard(L, cart) {
   return c;
 }
 
-/* A frame of play: the game, its pixels scaled by whole numbers, on the layout. */
+/* A frame of play: the game, its pixels scaled by whole numbers, on the layout. A console game's
+ * frame is indexed (fb and pal); a game that draws to the canvas itself gives rgb, three bytes a pixel. */
 function playFrame(L, cart, frame, pal) {
-  const c = canvas(L.w, L.h), s = L.scale, map = new Uint16Array(256);
-  for (let v = 0; v < 256; v++) map[v] = pal.of(frame.pal[v * 3], frame.pal[v * 3 + 1], frame.pal[v * 3 + 2]);
+  const c = canvas(L.w, L.h), s = L.scale, px = new Uint16Array(W * H);
+  if (frame.rgb) {
+    const rgb = frame.rgb, seen = new Map();
+    for (let i = 0; i < W * H; i++) {
+      const key = (rgb[i * 3] << 16) | (rgb[i * 3 + 1] << 8) | rgb[i * 3 + 2];
+      let v = seen.get(key);
+      if (v === undefined) { v = pal.of(rgb[i * 3], rgb[i * 3 + 1], rgb[i * 3 + 2]); seen.set(key, v); }
+      px[i] = v;
+    }
+  } else {
+    const map = new Uint16Array(256);
+    for (let v = 0; v < 256; v++) map[v] = pal.of(frame.pal[v * 3], frame.pal[v * 3 + 1], frame.pal[v * 3 + 2]);
+    for (let i = 0; i < W * H; i++) px[i] = map[frame.fb[i]];
+  }
   for (let y = 0; y < H * s; y++) {
     const row = (L.gy + y) * L.w + L.gx, src = ((y / s) | 0) * W;
-    for (let x = 0; x < W * s; x++) c.px[row + x] = map[frame.fb[src + ((x / s) | 0)]];
+    for (let x = 0; x < W * s; x++) c.px[row + x] = px[src + ((x / s) | 0)];
   }
   if (L.captions) {
     for (const [i, l] of wrap(textOf(cart.title), Math.floor(L.w * 0.85 / (6 * L.text))).entries()) centred(c, l, L.gy - L.text * 30 + i * L.text * 10, L.text, 1);
@@ -218,8 +231,18 @@ function play(id, from, ticks) {
   const T = JSON.parse(fs.readFileSync(path.join(SG.ROOT, cfg.tape), "utf8"));
   const last = Math.min(from + ticks, T.ticks);
   if (from >= last) throw new Error(id + ": the tape is " + T.ticks + " ticks long, so nothing is left after tick " + from);
+  const frames = new Map();
+  // A game that draws to the canvas itself runs in its sim (tools/sim-<id>.js), seeded as the tape says.
+  if (carts.canvas().includes(id)) {
+    const p = require(path.join(SG.ROOT, "tools", "sim-" + id + ".js")).player(T);
+    for (let t = 0; t < last; t++) {
+      p.step(t < T.tape.length ? T.tape[t] : 0);
+      if (t >= from && ((t - from) % 2 === 0 || (t - from) % 3 === 0)) frames.set(t, { rgb: p.rgb() });
+    }
+    return { cart: cart, frames: frames, from: from, last: last };
+  }
   const inst = SG.boot({ scripts: cfg.scripts(), base: path.dirname(cfg.source) + "/", name: id }, {}, { text: true });
-  const every = T.drawEvery || 1, frames = new Map();
+  const every = T.drawEvery || 1;
   for (let t = 0; t < last; t++) {
     SG.feed(inst.input, t < T.tape.length ? T.tape[t] | 0 : 0);
     inst.game.update();
