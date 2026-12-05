@@ -56,9 +56,19 @@ static void tint_map(int x, int y, int w, int h, const uint8_t *map)
     if (y0 < c->cy0) y0 = c->cy0;
     if (x1 > c->cx1) x1 = c->cx1;
     if (y1 > c->cy1) y1 = c->cy1;
+    /* a word at a time where the row allows: the HUD band, the floor's light pools and the
+       basement's dark pass a whole screen of these some frames, and the console does a 32-bit
+       load and store in the time of a byte */
     for (int yy = y0; yy < y1; yy++) {
-        uint8_t *row = c->fb + yy * CON_W;
-        for (int xx = x0; xx < x1; xx++) row[xx] = map[row[xx]];
+        uint8_t *p = c->fb + yy * CON_W + x0, *const end = c->fb + yy * CON_W + x1;
+        while (p < end && ((uintptr_t)p & 3)) { *p = map[*p]; p++; }
+        for (; p + 4 <= end; p += 4) {
+            uint32_t v;
+            memcpy(&v, p, 4);
+            v = (uint32_t)map[v & 255] | (uint32_t)map[(v >> 8) & 255] << 8 | (uint32_t)map[(v >> 16) & 255] << 16 | (uint32_t)map[v >> 24] << 24;
+            memcpy(p, &v, 4);
+        }
+        while (p < end) { *p = map[*p]; p++; }
     }
 }
 static void tint(int x, int y, int w, int h, int tn) { if (tn >= 0) tint_map(x, y, w, h, tor_ps->tint[tn]); }
