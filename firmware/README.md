@@ -14,11 +14,11 @@ runs. It boots, prints a banner over the USB serial console, blinks the
 board's LED, drives the display through the console API, keeps a save blob
 per cartridge in flash, and runs the shell (boot screen, the cartridge menu,
 HOW TO PLAY, launch, home) on a 60 Hz tick, printing its numbers once a
-second. All seven slots hold their cartridges, in C: 01 Red Tape, 02 Tax
-Evaders, 03 Mileage Allowance, 04 Tax Patrol, 05 Ledger-on-Sea (the web's 07; its 05 is
-Final Demand, not ported yet), 06 Shoebox and 07 Goal Seek (the web's 08; archived from 2026-11-29 to 2026-12-03), each held tick by tick to the
-emulator (to its goldens, or for the two that predate the shim
-to its JavaScript run headless). The console test is no longer in the menu:
+second. All eight slots hold their cartridges, in C, in the web's order
+(`SLOTS[]` in `main/main.c`): 01 Red Tape, 02 Paper Storm, 03 Mileage
+Allowance, 04 Tax Patrol, 05 Final Demand, 06 Shoebox, 07 Ledger-on-Sea and
+08 Goal Seek, each held tick by tick to the emulator (to its goldens, or for
+the two that predate the shim to its JavaScript run headless). The console test is no longer in the menu:
 a build with `HOCUS_TEST_CART` set puts it in slot 01 in place of Red Tape.
 On either board the pad can be a Bluetooth LE keyboard, or the computer's
 keyboard over the USB cable, and on the ES3N28P the chip synth plays through
