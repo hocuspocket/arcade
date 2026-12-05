@@ -70,8 +70,7 @@ change of mode; the shake and the popups die away outside play). It lives in
 is everything else in `assets.h` and `assets.c`. The panels are the level's
 own backdrop with its people at 2x and the victory pose is the cheer sprite
 at 3x: that is what the JavaScript draws until its paintings load, and what
-it draws headless, so the paintings on the console are a later step (an SD
-card bank, as Final Demand's are). The filed jingle is the chip fanfare the
+it draws headless. The paintings came the same evening, on the SD card (below). The filed jingle is the chip fanfare the
 JavaScript falls back to. Two palette families were added for the
 celebration's dimming and its white flash, and the story's colours are in
 every level's palette. The battery's bot reads the story (A at ticks 40 and
@@ -90,11 +89,28 @@ Then, on a test build with the D button filing the season (a temporary line,
 not in the tree), it played four seasons through: each story screen, the
 three celebrations with the storm, the stamp and the tally (18/18, 24/24,
 30/30), the sign-out ending in NO FURTHER ACTION and the ALL RETURNS FILED
-stamp. Play and the celebrations hold 60 ticks a second, 50 to 60 frames.
+stamp. It holds 60 ticks a second throughout. Play draws 50 to 60 frames; the
+celebrations drop to about 20 while the paper storm is up, because the whole
+screen changes every frame and a full push to the LCD takes 31 ms.
 A few frames take about 135 ms to draw: at the launch, and as a run or a
 level starts, when the level's layers are built. The pad on this board reads seven buttons
 held through its expander (`held 3f8` in the board's log), so the test
 builds left the expander out and the serial pad drove them.
+
+The paintings, on the SD card. `tools/red-tape-card.js` (run by
+`npm run firmware`) writes every panel `games/red-tape/story.js` lists, and
+the victory pose, to `firmware/sdcard/hocus/red-tape/story/` as `<key>.tp`:
+a ten-byte header, the colours, one byte a pixel; 628 KB for the eleven,
+which `python3 tools/sd-sync.py` puts on the card. A panel is read into big
+memory the first time it shows (21 ms, once) and pans as the JavaScript's
+does. Its 40 colours borrow the top entries of the level's palette that the
+story screen's own six colours do not use, for that screen only; the pose
+over the celebration takes the level's nearest colours, since the play
+scene is still behind it. A card without the files draws the stand-ins, and
+so does the host build, which has no card: the replay holds the stand-ins on
+every tick as before. On the board both panels of the first season and the
+pose were checked by eye from the frame dumps, at 60 frames a second on the
+story screen.
 
 In slot 01 and running on the board, with the title, the key art, the High
 Street's three layers, the calendar and the agents. Like Shoebox it has no

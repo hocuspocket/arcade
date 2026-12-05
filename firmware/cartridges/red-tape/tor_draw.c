@@ -579,7 +579,7 @@ static void draw(void)
     /* the level's palette and sprite colours; the title is the first level's street */
     if (tor_ps != &TOR_PALSET[S.level]) tor_palset(S.level);
     tor_ox = tor_oy = 0;
-    if (S.mode == MODE_STORY || S.mode == MODE_CARD || S.mode == MODE_THEEND) { drawStoryScreen(); tor_show_palette(S.level, 0); return; }
+    if (S.mode == MODE_STORY || S.mode == MODE_CARD || S.mode == MODE_THEEND) { drawStoryScreen(); showStoryPalette(); return; }
     if (S.shake > 0.3) {
         const double ax = rnd(-S.shake, S.shake);
         const double ay = rnd(-S.shake, S.shake);

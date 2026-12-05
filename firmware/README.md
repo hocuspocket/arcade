@@ -792,6 +792,11 @@ made from what is. Eight tracks, 11.8 MB:
 Mileage Allowance plays its chip loop and Goal Seek has no track, so
 neither has a file.
 
+Red Tape's story paintings and its victory pose go to the card too, in
+`firmware/sdcard/hocus/red-tape/story/` (628 KB, `node tools/red-tape-card.js`,
+which `npm run firmware` runs; `docs/PORTS.md`, 01). Without them the
+cartridge draws its stand-ins.
+
 To put it on the card, `python3 tools/sd-sync.py`. The card stays in the
 console: the tool sends each file down the USB cable in 4096 byte pieces,
 the firmware answers each piece and gives a CRC-32 at the end, and a file

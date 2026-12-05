@@ -262,6 +262,8 @@ static void updateCelebrate(void);
 static void updateFinal(void);
 static void updatePapers(void);
 static void drawStoryScreen(void);
+static void showStoryPalette(void);   /* a story frame's palette, a painting's band in it (tor_story.c) */
+
 static void drawCelebrate(void);
 #define SIGN_OUT_AT 170
 #define SIGN_OUT_GAP 50

@@ -80,6 +80,12 @@ if (music) {
   done(t0, "music in firmware/sdcard (put it on the card with npm run sd-sync)");
 }
 
+/* Red Tape's story paintings and victory pose, a second's work, so every time */
+t0 = step("writing Red Tape's paintings for the SD card");
+r = run("node", ["tools/red-tape-card.js"]);
+if (!r.ok) { console.error(r.out); stop("the paintings were not written; see above"); }
+done(t0, r.out.trim().split("\n").pop().trim());
+
 /* 4. the firmware */
 t0 = step("building the firmware for " + board + " with ESP-IDF");
 const log = path.join(os.tmpdir(), "hocus-firmware-" + board + ".log");

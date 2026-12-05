@@ -9,10 +9,12 @@
 
    A panel in the JS is a painting in img/story/<key>.png when one exists, and
    the level's own backdrop with its people at 2x until then. The console
-   draws the second: the paintings are not on the device yet, and the JS run
-   headless (tools/sim-red-tape.js) draws the same. The victory pose is the
-   cheer sprite at 3x for the same reason, and the filed jingle is the chip
-   fanfare the JS plays when audio/filed.mp3 is missing. */
+   does the same with the paintings on its SD card (THE PAINTINGS, below);
+   the host build has no card, so it draws the stand-ins, as the JS run
+   headless (tools/sim-red-tape.js) does, and the replay holds the two
+   together. The victory pose is likewise hero-win from the card or the cheer
+   sprite at 3x. The filed jingle is the chip fanfare the JS plays when
+   audio/filed.mp3 is missing. */
 
 #define ART_H 176                    /* the painting's band; the captions sit below it */
 #define CARD_T 150
@@ -274,10 +276,138 @@ static int poseAx(int pose, int pal, int face)
     return face < 0 ? s->w - 1 - s->ax : s->ax;
 }
 
+/* =====================================================================
+   THE PAINTINGS, from the SD card (tools/red-tape-card.js writes them,
+   tools/sd-sync.py puts them there). The JavaScript draws the backdrop
+   stand-in until a painting has loaded, and so does this when the card
+   lacks one; the host build has no card, so the replay holds the stand-ins.
+   A panel lends its colours a band of the level's palette: the entries the
+   story screen's own colours do not use, from the top down. The victory
+   pose takes the nearest of the level's colours instead, since the play
+   scene is still behind it.
+   ===================================================================== */
+#define ART_DIR "/sd/hocus/red-tape/story"
+#define ART_MAX 64
+typedef struct {
+    char key[12];
+    int w, h, n, keyed, ok;
+    uint8_t rgb[ART_MAX][3];
+    uint8_t *px;
+    size_t cap;
+} tor_art_t;
+static tor_art_t artPanel, artPose;
+static int artShown;                 /* this frame drew a painting: show its palette */
+static int artPoseLevel = -1;
+static uint8_t artPoseMap[ART_MAX];
+
+/* key's file into a, once: 1 if it is there and whole */
+static int artLoad(tor_art_t *a, const char *key)
+{
+    if (strcmp(a->key, key) == 0) return a->ok;
+    snprintf(a->key, sizeof a->key, "%s", key);
+    a->ok = 0;
+    char path[64];
+    snprintf(path, sizeof path, ART_DIR "/%s.tp", key);
+    FILE *f = fopen(path, "rb");
+    if (!f) return 0;
+    uint8_t head[10];
+    if (fread(head, 1, 10, f) == 10 && memcmp(head, "TORP", 4) == 0 && head[8] <= ART_MAX) {
+        const int w = head[4] | head[5] << 8, h = head[6] | head[7] << 8;
+        const size_t need = (size_t)w * h;
+        if (need > a->cap) { a->px = con_alloc_big(need); a->cap = a->px ? need : 0; }
+        a->w = w; a->h = h; a->n = head[8]; a->keyed = head[9];
+        if (a->px && fread(a->rgb, 3, (size_t)a->n, f) == (size_t)a->n && fread(a->px, 1, need, f) == need) a->ok = 1;
+    }
+    fclose(f);
+    return a->ok;
+}
+/* the entries a panel may take in set: the top ones the story screen's colours do not use */
+static int artBand(int set, uint8_t *band)
+{
+    static const int UI[] = { K_05080F, C_AMBER, C_WHITE, C_DIM, C_RED, K_3A4050 };
+    const tor_palset_t *ps = &TOR_PALSET[set];
+    int n = 0;
+    for (int i = 239; i > 0 && n < ART_MAX; i--) {
+        int ui = 0;
+        for (int u = 0; u < (int)(sizeof UI / sizeof UI[0]); u++) if (ps->k[UI[u]] == i) ui = 1;
+        if (!ui) band[n++] = (uint8_t)i;
+    }
+    return n;
+}
+/* the panel, from (sx, sy) in the painting, over the band at the top of the screen */
+static void artBlitPanel(int sx, int sy)
+{
+    uint8_t band[ART_MAX];
+    artBand(S.level, band);
+    con_t *c = tor_con;
+    for (int y = 0; y < ART_H; y++) {
+        const uint8_t *src = artPanel.px + (size_t)(sy + y) * artPanel.w + sx;
+        uint8_t *dst = c->fb + y * CON_W;
+        for (int x = 0; x < W; x++) dst[x] = band[src[x]];
+    }
+    artShown = 1;
+}
+/* the victory pose at (x, y), its colours the level's nearest; clipped to the screen */
+static void artBlitPose(int x, int y)
+{
+    if (artPoseLevel != S.level) {
+        const tor_palset_t *ps = &TOR_PALSET[S.level];
+        for (int j = artPose.keyed; j < artPose.n; j++) {
+            int best = 1, bd = 1 << 30;
+            for (int i = 1; i < 240; i++) {
+                const int dr = ps->rgb[i][0] - artPose.rgb[j][0], dg = ps->rgb[i][1] - artPose.rgb[j][1], db = ps->rgb[i][2] - artPose.rgb[j][2];
+                const int d = dr * dr * 3 + dg * dg * 4 + db * db * 2;
+                if (d < bd) { bd = d; best = i; }
+            }
+            artPoseMap[j] = (uint8_t)best;
+        }
+        artPoseLevel = S.level;
+    }
+    con_t *c = tor_con;
+    x += tor_ox; y += tor_oy;
+    for (int yy = 0; yy < artPose.h; yy++) {
+        const int sy = y + yy;
+        if (sy < c->cy0 || sy >= c->cy1) continue;
+        const uint8_t *src = artPose.px + (size_t)yy * artPose.w;
+        uint8_t *dst = c->fb + sy * CON_W;
+        for (int xx = 0; xx < artPose.w; xx++) {
+            const int sx = x + xx, v = src[xx];
+            if (sx < c->cx0 || sx >= c->cx1 || (artPose.keyed && v == 0)) continue;
+            dst[sx] = artPoseMap[v];
+        }
+    }
+}
+/* the screen's palette for a story frame: the level's, with a drawn panel's colours in its band */
+static void showStoryPalette(void)
+{
+    if (!artShown) { tor_show_palette(S.level, 0); return; }
+    artShown = 0;
+    /* -2 in shownSet: this panel's palette is up, and tor_show_palette has not replaced it */
+    static int lvl = -1;
+    static char key[sizeof artPanel.key];
+    if (shownSet == -2 && lvl == S.level && strcmp(key, artPanel.key) == 0) return;
+    lvl = S.level;
+    memcpy(key, artPanel.key, sizeof key);
+    static uint8_t rgb[768];
+    uint8_t band[ART_MAX];
+    artBand(S.level, band);
+    memcpy(rgb, &TOR_PALSET[S.level].rgb[0][0], 240 * 3);
+    for (int j = 0; j < artPanel.n; j++) memcpy(rgb + band[j] * 3, artPanel.rgb[j], 3);
+    memcpy(rgb + 720, tor_con->base + 720, 48);
+    con_pal_load(tor_con, rgb);
+    shownSet = -2;                   /* no set's number: the next tor_show_palette loads its set again */
+}
+
 static void drawPanelArt(const tor_scene_t *sc, int t)
 {
-    /* no paintings on the console yet: the level's own backdrop, panning, with its people at 2x */
     const double k = js_min(1, t / (double)PANEL_T);
+    if (artLoad(&artPanel, sc->key)) {
+        /* a slow pan across the painting, which is a little bigger than its band */
+        const int px = (int)tor_round(k * (artPanel.w - W)), py = (int)tor_round(k * (artPanel.h - ART_H) * 0.5);
+        artBlitPanel(px, py);
+        return;
+    }
+    /* until the painting exists: the level's own backdrop, panning, with its people at 2x */
     const double cam = S.camX;
     S.camX = sc->cam + tor_round(k * 24);
     clip_outer(0, 0, W, ART_H);
@@ -423,7 +553,8 @@ static void drawCelebrate(void)
     fill(px, 78, 184, 150, K_0B0F1E);
     fill(px, 78, 184, 1, C_GREEN); fill(px, 227, 184, 1, C_GREEN);
     tint(hx - 6, 104, 118, 124, TN_2BF0A0_007);
-    {
+    if (artLoad(&artPose, "hero-win")) artBlitPose(hx + (int)tor_round((106 - artPose.w) / 2.0), 226 - artPose.h);
+    else {
         const int pose = (t / 18) % 2 ? POSE_CHEER2 : POSE_CHEER;
         const con_sprite_t *s = &TOR_POSE[pose][TOR_PAL_HAS_R[PAL_PLAYER]];
         blitPoseScaled(pose, PAL_PLAYER, 1, hx + 53 - poseAx(pose, PAL_PLAYER, 1) * 3, 226 - s->h * 3, 3);
