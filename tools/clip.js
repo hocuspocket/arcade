@@ -47,16 +47,31 @@ let FONT = null;
 function font() { return FONT || (FONT = Object.assign({}, SG.glyphs(), EXTRA)); }
 const textOf = (value) => (Array.isArray(value) ? value.join(", ") : String(value || "")).toUpperCase();
 
-/* Lines of text no wider than `cols` letters, broken at spaces. */
+/* Lines of text no wider than `cols` letters, broken at spaces, and after the
+ * hyphens of a word too long for a line (LEDGER- / ON-SEA). */
 function wrap(text, cols) {
   const lines = [];
   let line = "";
   for (const word of text.split(" ")) {
-    if (line && (line + " " + word).length > cols) { lines.push(line); line = word; }
-    else line = line ? line + " " + word : word;
+    const parts = word.length > cols ? word.match(/[^-]+-?|-/g) : [word];
+    parts.forEach((part, i) => {
+      const gap = i === 0 ? " " : "";
+      if (line && (line + gap + part).length > cols) { lines.push(line); line = part; }
+      else line = line ? line + gap + part : part;
+    });
   }
   if (line) lines.push(line);
   return lines;
+}
+
+/* "MADE WITH" and the tools, in at most `rows` lines of `cols` letters: each tool
+ * as cart.json words it if that fits, else only its name, the words before the
+ * first bracket or comma ("Claude (Anthropic), in Claude Code" is CLAUDE). */
+function madeWith(made, cols, rows) {
+  const full = wrap("MADE WITH " + textOf(made), cols);
+  if (full.length <= rows || !Array.isArray(made)) return full;
+  const names = [...new Set(made.map((m) => String(m).split(/ \(|,/)[0].trim()))];
+  return wrap("MADE WITH " + textOf(names), cols);
 }
 
 /* A picture as one colour per pixel, each colour an index into `colours`. */
@@ -95,10 +110,16 @@ function palette() {
 function titleCard(L, cart) {
   const c = canvas(L.w, L.h), s = L.text, cols = Math.floor((L.w * 0.85) / (6 * s));
   const lines = [[textOf(cart.title), s * 2, 1]];
-  if (cart.made_with && cart.made_with.length) lines.push(["MADE WITH " + textOf(cart.made_with), s, 2]);
   if (cart.by && cart.by.length) lines.push(["BY " + textOf(cart.by), s, 2]);
   const rows = [];
   for (const [t, scale, colour] of lines) for (const l of wrap(t, Math.floor(cols * s / scale))) rows.push([l, scale, colour]);
+  // The credit goes between the title and the makers. The lines are centred, so the credit
+  // gets the lines that keep the block clear of the site's name at the foot and as far from the top.
+  if (cart.made_with && cart.made_with.length) {
+    const room = Math.floor((L.h - 2 * (s * 15 + s * 6) - rows.reduce((n, r) => n + r[1] * 12, 0)) / (s * 12));
+    const title = rows.findIndex((r) => r[1] !== s * 2);
+    rows.splice(title < 0 ? rows.length : title, 0, ...madeWith(cart.made_with, cols, room).map((l) => [l, s, 2]));
+  }
   const height = rows.reduce((n, r) => n + r[1] * 12, 0);
   let y = ((L.h - height) / 2) | 0;
   for (const [l, scale, colour] of rows) { centred(c, l, y, scale, colour); y += scale * 12; }
@@ -123,8 +144,9 @@ function playFrame(L, cart, frame, pal) {
     let y = L.gy;
     for (const l of wrap(textOf(cart.title), Math.floor(cols / 2))) { text(c, l, x, y, L.text * 2, 1); y += L.text * 2 * 10; }
     y += L.text * 6;
-    for (const l of wrap("MADE WITH " + textOf(cart.made_with), cols)) { text(c, l, x, y, L.text, 2); y += L.text * 10; }
-    text(c, "HOCUSPOCKET.COM", x, L.gy + H * s - L.text * 7, L.text, 2);
+    const foot = L.gy + H * s - L.text * 7;
+    for (const l of madeWith(cart.made_with, cols, Math.floor((foot - L.text * 6 - y) / (L.text * 10)))) { text(c, l, x, y, L.text, 2); y += L.text * 10; }
+    text(c, "HOCUSPOCKET.COM", x, foot, L.text, 2);
   }
   return c;
 }
