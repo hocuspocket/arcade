@@ -75,7 +75,7 @@ function madeWith(made, cols, rows) {
 }
 
 /* A picture as one colour per pixel, each colour an index into `colours`. */
-function canvas(w, h) { return { w: w, h: h, px: new Uint8Array(w * h) }; }
+function canvas(w, h) { return { w: w, h: h, px: new Uint16Array(w * h) }; }
 function fill(c, x, y, w, h, colour) {
   for (let j = Math.max(0, y); j < Math.min(c.h, y + h); j++) c.px.fill(colour, j * c.w + Math.max(0, x), j * c.w + Math.min(c.w, x + w));
 }
@@ -89,8 +89,9 @@ function text(c, s, x, y, scale, colour) {
 }
 function centred(c, s, y, scale, colour) { text(c, s, ((c.w - (s.length * 6 - 1) * scale) / 2) | 0, y, scale, colour); }
 
-/* The colours of a clip: the three of the frame, then every colour the game shows. */
-function palette() {
+/* The colours of a clip: the three of the frame, then every colour the game shows. A GIF
+ * holds at most 256; a picture or a video made through toRGB has no such limit. */
+function palette(limit = 256) {
   const list = [BG, INK, DIM], index = new Map(list.map((rgb, i) => [rgb.join(","), i]));
   return {
     list: list,
@@ -98,7 +99,7 @@ function palette() {
       const key = r + "," + g + "," + b;
       let i = index.get(key);
       if (i === undefined) {
-        if (list.length === 256) throw new Error("the clip has more than 256 colours");
+        if (list.length === limit) throw new Error("the clip has more than " + limit + " colours");
         i = list.length; list.push([r, g, b]); index.set(key, i);
       }
       return i;
@@ -129,7 +130,7 @@ function titleCard(L, cart) {
 
 /* A frame of play: the game, its pixels scaled by whole numbers, on the layout. */
 function playFrame(L, cart, frame, pal) {
-  const c = canvas(L.w, L.h), s = L.scale, map = new Uint8Array(256);
+  const c = canvas(L.w, L.h), s = L.scale, map = new Uint16Array(256);
   for (let v = 0; v < 256; v++) map[v] = pal.of(frame.pal[v * 3], frame.pal[v * 3 + 1], frame.pal[v * 3 + 2]);
   for (let y = 0; y < H * s; y++) {
     const row = (L.gy + y) * L.w + L.gx, src = ((y / s) | 0) * W;
@@ -235,7 +236,7 @@ function gifOf(L, run) {
 }
 
 function poster(L, run, tick, file) {
-  const pal = palette(), c = playFrame(L, run.cart, run.frames.get(tick), pal);
+  const pal = palette(Infinity), c = playFrame(L, run.cart, run.frames.get(tick), pal);
   SG.writePNG(file, c.w, c.h, toRGB(c, pal.list));
 }
 
@@ -249,7 +250,7 @@ function video(L, run, file) {
     ff.on("error", reject);
     ff.on("close", (code) => code === 0 ? resolve() : reject(new Error("ffmpeg stopped with code " + code)));
     (async () => {
-      const pal = palette(), card = toRGB(titleCard(L, run.cart), pal.list);
+      const pal = palette(Infinity), card = toRGB(titleCard(L, run.cart), pal.list);
       const write = (buf) => ff.stdin.write(buf) ? null : new Promise((r) => ff.stdin.once("drain", r));
       for (let i = 0; i < TITLE_SECONDS * 30; i++) await write(card);
       for (let t = run.from; t < run.last; t += 2) { const c = playFrame(L, run.cart, run.frames.get(t), pal); await write(toRGB(c, pal.list)); }
@@ -273,7 +274,13 @@ async function main(argv) {
   const dir = path.join(SG.ROOT, "clips");
   fs.mkdirSync(dir, { recursive: true });
   const made = [];
-  for (const name of ["16x9", "9x16"]) { fs.writeFileSync(path.join(dir, id + "-" + name + ".gif"), gifOf(LAYOUTS[name + "-gif"], run)); made.push(id + "-" + name + ".gif"); }
+  // A painted game can show more colours in a clip than a GIF holds: then there is no GIF, and the rest is made.
+  try {
+    for (const name of ["16x9", "9x16"]) { fs.writeFileSync(path.join(dir, id + "-" + name + ".gif"), gifOf(LAYOUTS[name + "-gif"], run)); made.push(id + "-" + name + ".gif"); }
+  } catch (e) {
+    if (!/more than 256 colours/.test(e.message)) throw e;
+    console.log("clip: no GIF for " + id + ": " + e.message);
+  }
   for (const name of ["16x9", "9x16", "card"]) { poster(LAYOUTS[name], run, at, path.join(dir, id + "-" + name + ".png")); made.push(id + "-" + name + ".png"); }
   if (!argv.includes("--no-video")) {
     for (const name of ["16x9", "9x16"]) { await video(LAYOUTS[name], run, path.join(dir, id + "-" + name + ".mp4")); made.push(id + "-" + name + ".mp4"); }
