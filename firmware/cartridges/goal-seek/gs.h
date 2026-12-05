@@ -302,7 +302,7 @@ static void plot(gs_goal_s *g, int32_t x, int32_t y, int32_t z, int c);
 static void paintGoal(int gi);
 static int ring(int32_t dx, int32_t dy, int32_t r);
 static int isLine(int32_t x, int32_t y);
-static int groundPixel(int32_t stripes, int kind, int32_t x, int32_t y, int32_t salt);
+static int groundPixel(int odd, uint32_t lo, int kind, int32_t x, int32_t y, uint32_t h);
 static int puddleAt(int32_t x, int32_t y, uint32_t rows);
 static uint32_t puddleRows(int32_t y);
 static int backPixel(int kind, int32_t u, int32_t v, int32_t salt);

@@ -749,9 +749,17 @@ Advice, so the JavaScript stays the source and the C is never edited. Measured t
   once, before the painter was made to try only the puddles that reach a
   row. The port report now gives 3.5 to 5 ms on the laptop on any ground
   (wet grounds took 12 to 16 ms before), and an estimate of very roughly 100
-  to 200 ms on the S3, not yet measured there: a one-frame hitch at kickoff
-  and on entering the title. Spreading the paint over several ticks would
-  change the frames and the goldens, so it is one pass for now.
+  to 200 ms on the S3. Measured there on 5 December 2026, at -O2: 196 ms
+  at a kickoff in the car park, 108 of it the line test, a chain of
+  geometry a pixel. The markings are the same at every venue, so they are
+  now worked out once into a bit a pixel (33 KB, `buildLineMask`), with a
+  cheap reject that skips the open grass when the mask is made: 148 ms a
+  kickoff now, 19 of it the 64 rows behind the touchline and 130 the ground,
+  about 90 cycles a pixel for its hash and its colour. All 270 paints of
+  every venue, weather and five seeds hash the same as before, and the
+  goldens hold. Spreading the paint over several ticks would change the
+  frames and the goldens, so it is one pass; using the second core for half
+  of it is what is left.
 - **Music: done.** D3 was resolved on 2026-10-02 and the stream channel
   plays each cartridge's tracks from the SD card, full length, as IMA ADPCM
   WAV (`firmware/README.md`, The music). On the board the menu plays its

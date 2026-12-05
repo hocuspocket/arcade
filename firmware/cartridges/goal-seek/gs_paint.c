@@ -64,6 +64,9 @@ static int isLine(int32_t x, int32_t y)
     if (y <= TOP_Y + 1 || y >= BOT_Y - 1) return 1;
     if (x <= LEFT_X || x >= RIGHT_X) return 1;
     if (x == MID_X || x == MID_X - 1) return 1;
+    /* between the two arcs and outside the centre circle's square nothing below can be a line:
+       the sides need ix <= BOX_D + ARC_R and the circle |dx| <= CIRCLE_R + 1 */
+    if (x > LEFT_X + BOX_D + ARC_R && x < RIGHT_X - BOX_D - ARC_R && (x - MID_X > CIRCLE_R + 1 || x - MID_X < -(CIRCLE_R + 1))) return 0;
     for (int side = 0; side < 2; side++) {
         const int32_t ix = side ? RIGHT_X - x : x - LEFT_X;
         if (ix < 0 || ix > BOX_D + ARC_R) continue;
@@ -81,15 +84,32 @@ static int isLine(int32_t x, int32_t y)
     if (ring(dx, dy, CIRCLE_R)) return 1;
     return dx >= -1 && dx <= 1 && dy >= -1 && dy <= 1;
 }
-static int groundPixel(int32_t stripes, int kind, int32_t x, int32_t y, int32_t salt)
+/* The pitch's markings are the same at every venue, so which pixels are lines is worked out
+   once, into a bit a pixel over the lines' box, and a paint tests a bit. isLine a pixel took
+   108 of the 196 ms a paint took on the ES3N28P. */
+enum { LM_X0 = LEFT_X - 1, LM_X1 = RIGHT_X + 1, LM_STRIDE = (LM_X1 - LM_X0 + 8) / 8 };
+static uint8_t *lineMask;
+static void buildLineMask(void)
 {
-    const uint32_t h = hash2(x, y, salt);
-    const int onPitch = x >= LEFT_X - 6 && x <= RIGHT_X + 6 && y >= TOP_Y - 4 && y <= BOT_Y + 4;
-    if (!onPitch) return (h & 7) == 0 ? SC.apronD : SC.apron;
-    if (isLine(x, y)) return (h & 15) == 0 ? SC.lineD : SC.line;
+    lineMask = (uint8_t *)con_alloc_big((size_t)LM_STRIDE * (BOT_Y - TOP_Y + 1));
+    memset(lineMask, 0, (size_t)LM_STRIDE * (BOT_Y - TOP_Y + 1));
+    for (int32_t y = TOP_Y; y <= BOT_Y; y++)
+        for (int32_t x = LM_X0; x <= LM_X1; x++)
+            if (isLine(x, y)) lineMask[(y - TOP_Y) * LM_STRIDE + ((x - LM_X0) >> 3)] |= (uint8_t)(1u << ((x - LM_X0) & 7));
+}
+static int lineAt(int32_t x, int32_t y)
+{
+    if (x < LM_X0 || x > LM_X1 || y < TOP_Y || y > BOT_Y) return 0;
+    return (lineMask[(y - TOP_Y) * LM_STRIDE + ((x - LM_X0) >> 3)] >> ((x - LM_X0) & 7)) & 1;
+}
+/* odd is the mown stripe's parity at x and lo the coarse hash at (x >> 2, y >> 1): paintPitch
+   works both out once a column and once every four, not once a pixel */
+static int groundPixel(int odd, uint32_t lo, int kind, int32_t x, int32_t y, uint32_t h)
+{
+    if (lineAt(x, y)) return (h & 15) == 0 ? SC.lineD : SC.line;
     int c = SC.ground0;
-    if (stripes && ((((x - LEFT_X) * 256 / stripes) >> 8) & 1)) c = SC.ground1;
-    const uint32_t n = h & 63, lo = hash2(x >> 2, y >> 1, salt ^ 0x5A5A) & 15;
+    if (odd) c = SC.ground1;
+    const uint32_t n = h & 63;
     if (kind == SURF_GRASS) { if (n == 0) c = SC.ground2; else if (n == 1) c = SC.ground3; }
     else if (kind == SURF_TARMAC) {
         if (n < 3) c = SC.tex1; else if (n == 3) c = SC.ground2;
@@ -247,14 +267,28 @@ static void paintPitch(int vi, int wi, uint32_t seed)
     uint8_t *d = pitchData;
     const int32_t salt = (int32_t)((seed & 0xFFFFu) ^ ((uint32_t)vi << 16));
     makePuddles(WE->puddles, seed);
+    if (!lineMask) buildLineMask();
+    /* the stripe parity of every column on the pitch, (x - LEFT_X) * 256 / stripes as the
+       JavaScript divides, once a paint */
+    enum { PX0 = LEFT_X - 6, PX1 = RIGHT_X + 6 };
+    static uint8_t odd[PX1 - PX0 + 1];
+    for (int32_t x = PX0; x <= PX1; x++) odd[x - PX0] = V0->stripes && ((((x - LEFT_X) * 256 / V0->stripes) >> 8) & 1);
     for (int v = 0; v < SURF_H; v++) {
         const int row = v * SURF_W;
         if (v < BACK_H) { for (int u = 0; u < SURF_W; u++) d[row + u] = (uint8_t)backPixel(V0->backdrop, u, v, salt); continue; }
         const int sh = v >> 2;
         const uint32_t rows = puddleRows(v);
+        const int rowOnPitch = v >= TOP_Y - 4 && v <= BOT_Y + 4;
+        int32_t loAt = INT32_MIN; uint32_t lo = 0;
         for (int u = 0; u < SURF_W; u++) {
             const int32_t x = u - sh;
-            int c = groundPixel(V0->stripes, kind, x, v, salt);
+            const uint32_t h = hash2(x, v, salt);
+            int c;
+            if (!rowOnPitch || x < PX0 || x > PX1) c = (h & 7) == 0 ? SC.apronD : SC.apron;
+            else {
+                if (kind != SURF_GRASS && (x >> 2) != loAt) { loAt = x >> 2; lo = hash2(loAt, v >> 1, salt ^ 0x5A5A) & 15; }
+                c = groundPixel(odd[x - PX0], lo, kind, x, v, h);
+            }
             if (rows && c != SC.line && c != SC.lineD) { const int pk = puddleAt(x, v, rows); if (pk) c = pk == 2 ? SC.puddleHi : SC.puddle; }
             d[row + u] = (uint8_t)c;
         }

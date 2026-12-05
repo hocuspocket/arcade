@@ -1085,7 +1085,8 @@ In play every cartridge but Red Tape is inside the 4 ms `update` and
 at a stage's start paints several background bands and takes 12 to 14 ms
 once; the loop catches the ticks up, so it costs a frame and not a tick.
 Goal Seek's first draw of a match paints the whole pitch and took 380 ms
-once, a one-frame hitch at kickoff that is worth fixing later. Red
+once, a one-frame hitch at kickoff (148 ms at -O2 with the line mask, 5
+December 2026; `docs/PORTS.md`, Goal Seek's kickoff). Red
 Tape's draw is over its budget every frame: its mid and front layers are
 blitted as sprites from PSRAM with a transparency test on every pixel, and
 that is the thing to make cheaper (`docs/PORTS.md`, Open items).
