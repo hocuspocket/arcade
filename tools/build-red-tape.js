@@ -178,9 +178,10 @@ function addTint(r, g, b, alphaText) {
 (SRC.match(/rgba\(\d+,\d+,\d+,[0-9.]+\)/g) || []).sort().forEach(function (s) { const m = /rgba\((\d+),(\d+),(\d+),([0-9.]+)\)/.exec(s); addTint(+m[1], +m[2], +m[3], m[4]); });
 function tname(c) { const m = /rgba\((\d+),(\d+),(\d+),([0-9.]+)\)/.exec(c); if (!m) throw new Error("tint " + c); return addTint(+m[1], +m[2], +m[3], m[4]); }
 /* the fills whose alpha moves: the neon's halo and spill (43,240,160), its tube glow drawn
-   under globalAlpha (#19C97F) and its tube (#8CFFD1), the HMRC letters' rim. The C picks
-   the level nearest the alpha the JS computes. */
-const FAMS = [[43, 240, 160], [25, 201, 127], [140, 255, 209]];
+   under globalAlpha (#19C97F) and its tube (#8CFFD1), the HMRC letters' rim; the
+   celebration's dimming (5,8,15) and its white flash. The C picks the level nearest the
+   alpha the JS computes. */
+const FAMS = [[43, 240, 160], [25, 201, 127], [140, 255, 209], [5, 8, 15], [255, 255, 255]];
 const LEVEL_A8 = [4, 8, 12, 16, 20, 24, 32, 40, 48, 64, 80, 96, 112, 128, 160, 192, 224, 255];
 const STATIC_TINTS = TINTS.length;
 FAMS.forEach(function (rgb) { LEVEL_A8.forEach(function (a8, k) { TINTS.push({ name: "TF_" + rgb.map(function (v) { return (256 + v).toString(16).slice(1).toUpperCase(); }).join("") + "_" + k, rgb: rgb, a8: a8 }); }); });
@@ -346,7 +347,8 @@ function coloursIn(text) {
 }
 const bg = fnBody("drawBackground"), fcLine = /const FC = \[[^\]]*\]/.exec(bg)[0];
 const RUNTIME = {
-  any: ["shadow", "drawBin", "drawPickup", "drawProjectile", "drawFigure", "drawHUD", "banner", "drawEnd"].map(fnBody).concat([bg.replace(fcLine, ""), "C.green C.red C.amber C.dim C.cyan C.white"]).join("\n"),
+  any: ["shadow", "drawBin", "drawPickup", "drawProjectile", "drawFigure", "drawHUD", "banner", "drawEnd",
+    "drawStoryScreen", "drawSeasonCard", "drawPapers", "drawCelebrate", "drawTheEnd"].map(fnBody).concat([bg.replace(fcLine, ""), "C.green C.red C.amber C.dim C.cyan C.white"]).join("\n"),
   street: [fnBody("drawStreetFloor"), fnBody("drawNeon")].join("\n"),
   office: [fnBody("drawOfficeFloor"), fcLine].join("\n"),
   basement: [fnBody("drawBasementFloor"), fnBody("drawDark")].join("\n"),
@@ -559,11 +561,42 @@ function manualOut(def) {
   return out.length;
 }
 
+/* the story: before every season two captioned panels, after the last two more (game.js,
+   STORY AND CELEBRATION). Each scene's figures are a pose, a palette, the feet's x and y at
+   2x, and a facing. The captions must match the JS byte for byte: the typewriter counts them. */
+function storyTables() {
+  const scenes = P.STORY.map(function (st) { return st.scenes; }).concat([P.ENDING]);
+  let lines = 0, figs = 0;
+  scenes.forEach(function (list) { list.forEach(function (sc) { lines = Math.max(lines, sc.lines.length); figs = Math.max(figs, (sc.figs || []).length); }); });
+  H.push("/* ===== the story: STORY's scenes per level and ENDING's ===== */",
+    "typedef struct { int pose, pal, x, y, face; } tor_fig_t;",
+    "typedef struct { const char *key, *head; int cam, lineN; const char *lines[" + lines + "]; int figN; tor_fig_t figs[" + figs + "]; } tor_scene_t;",
+    "typedef struct { const char *place; int sceneN; tor_scene_t scenes[2]; } tor_story_lv_t;",
+    "extern const tor_story_lv_t TOR_STORY[" + P.STORY.length + "];",
+    "#define TOR_ENDING_N " + P.ENDING.length,
+    "extern const tor_scene_t TOR_ENDING[TOR_ENDING_N];", "");
+  function scene(sc) {
+    sc.lines.forEach(function (l) { if (!/^[ -~]*$/.test(l)) throw new Error("story line outside ASCII: " + l); });
+    const f = (sc.figs || []).map(function (g) {
+      if (!P.POSES[g[0]] || !P.PALS[g[1]]) throw new Error("story figure " + g.join(","));
+      return "{ POSE_" + snake(g[0]) + ", PAL_" + snake(g[1]) + ", " + [g[2], g[3], g[4]].map(cint).join(", ") + " }";
+    });
+    while (f.length < figs) f.push("{ 0, 0, 0, 0, 0 }");
+    const ls = sc.lines.map(cstr); while (ls.length < lines) ls.push("0");
+    return "{ " + [cstr(sc.key), cstr(sc.head), cint(sc.cam), sc.lines.length, "{ " + ls.join(", ") + " }", (sc.figs || []).length, "{ " + f.join(", ") + " }"].join(", ") + " }";
+  }
+  P.STORY.forEach(function (st) { if (st.scenes.length !== 2) throw new Error("a season's story has two scenes"); });
+  Cc.push("const tor_story_lv_t TOR_STORY[" + P.STORY.length + "] = {");
+  P.STORY.forEach(function (st) { Cc.push("    { " + cstr(st.place) + ", " + st.scenes.length + ", {", "        " + st.scenes.map(scene).join(",\n        "), "    } },"); });
+  Cc.push("};", "const tor_scene_t TOR_ENDING[TOR_ENDING_N] = {", "    " + P.ENDING.map(scene).join(",\n    "), "};", "");
+}
+
 function main() {
   tuneDefines();
   typesAndLevels();
   colourIds();
   const spr = sprites();
+  storyTables();
   tracks();
   font();
   grabTitle();

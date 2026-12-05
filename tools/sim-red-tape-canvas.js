@@ -118,6 +118,9 @@ class Context {
     if (x1 > cx1) x1 = cx1; if (y1 > cy1) y1 = cy1;
     if (x0 < 0) x0 = 0; if (y0 < 0) y0 = 0;
     if (x1 > this.canvas.width) x1 = this.canvas.width; if (y1 > this.canvas.height) y1 = this.canvas.height;
+    /* a rectangle wholly off one edge covers nothing (an empty span, never a negative end that a
+       typed array's fill would count from the far end of the screen) */
+    if (x1 < x0) x1 = x0; if (y1 < y0) y1 = y0;
     return [x0, y0, x1, y1];
   }
   _span(y, x0, x1, col, a8) {

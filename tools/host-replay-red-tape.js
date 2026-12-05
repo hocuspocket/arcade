@@ -44,7 +44,7 @@ const TAPES = [
   ["gameover", 1, 9000, "idle:5,appeals:1", ""],
   ["mash", 2, 6000, "mash:9", ""],
   ["cards", 3, 4000, "bot:16", "e@900,n@1700,p@2100,p@2160,e@2600"],
-  ["won", 4, 2400, "bot:17", "1@30,e@200"]
+  ["won", 4, 2400, "bot:17", "1@400,e@600"]
 ];
 
 function run(cmd, args, opts) {

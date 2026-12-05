@@ -1,7 +1,7 @@
 # The cartridges in C
 
-Seven cartridges are in C under `firmware/cartridges/`, one per slot: Tax of
-Rage, Paper Storm, Mileage Allowance, Tax Patrol, Ledger-on-Sea, Shoebox and
+Seven cartridges are in C under `firmware/cartridges/`, one per slot: Red
+Tape, Paper Storm, Mileage Allowance, Tax Patrol, Ledger-on-Sea, Shoebox and
 Goal Seek (slot 05 until 2026-11-29, archived, and back as slot 07 on
 2026-12-03, when the menu's limit of six went). The
 five before Tax Patrol run on the ES3N28P; Tax Patrol (2026-11-27) builds for
@@ -56,18 +56,30 @@ Rules every port follows, so they are not repeated below:
 
 ## 01 Red Tape
 
-**Behind the JavaScript since 2026-10-02.** The C is a translation of
-`games/red-tape/game.js` as it stood at commit `35d420e`. The same day
-the JavaScript gained story panels before every season, new season cards,
-a celebration in place of the stats overlay, the ending with the HMRC
-letters going dark, and two rule changes (the input buffers are cleared on
-every change of mode; the shake and the popups die away outside play). None
-of that is in the C, so the console plays the game as it was. Until the C
-catches up, `tools/host-replay-red-tape.js` stops on its first tape
-("digest: mode is story"), and `tools/build-red-tape.js` must not be
-rerun: it takes its tables from the running `game.js`, and would rewrite
-`assets.h` and `assets.c` under C that was written for the old ones. What
-follows describes the port as it was checked against `35d420e`.
+**Caught up on 2026-12-05.** The C was a translation of
+`games/red-tape/game.js` as it stood on 2026-10-02, before the story. It now
+has what the JavaScript gained since: two captioned panels before every
+season and a season card, the celebration in place of the stats overlay (the
+paper storm with its own generator, the FILED stamp with its seeded gaps,
+the tally counting up, the grade), the last season's sign-out with the HMRC
+letters going dark, the ending's two panels and THE END, the new title
+card, and the two rule changes (the input buffers are cleared on every
+change of mode; the shake and the popups die away outside play). It lives in
+`tor_story.c`; the captions and their figures are `TOR_STORY` and
+`TOR_ENDING`, written by `tools/build-red-tape.js` from the running game, as
+is everything else in `assets.h` and `assets.c`. The panels are the level's
+own backdrop with its people at 2x and the victory pose is the cheer sprite
+at 3x: that is what the JavaScript draws until its paintings load, and what
+it draws headless, so the paintings on the console are a later step (an SD
+card bank, as Final Demand's are). The filed jingle is the chip fanfare the
+JavaScript falls back to. Two palette families were added for the
+celebration's dimming and its white flash, and the story's colours are in
+every level's palette. The battery's bot reads the story (A at ticks 40 and
+80 of a panel; the idle bot lets every panel run out) and the celebration
+(Start at 240 and 330). Found on the way, in the headless canvas: a
+rectangle wholly off the left edge filled the whole screen, because a
+negative end reached a typed array's fill; the paper storm, bursting from
+Tally while the camera is at the sign, drew one.
 
 In slot 01 and running on the board, with the title, the key art, the High
 Street's three layers, the calendar and the agents. Like Shoebox it has no
@@ -691,8 +703,8 @@ Advice, so the JavaScript stays the source and the C is never edited. Measured t
 - **Doubles in Shoebox and Red Tape** until Phase 1 moves both sides to
   24.8 fixed point. The table in `docs/ROADMAP.md` section 2 stands.
 - **Menu blurbs longer than four lines are cut.** The menu wraps a blurb to
-  48 columns and shows four lines. Paper Storm' wraps to five and Tax of
-  Rage's to seven; Mileage Allowance, Shoebox and Goal Seek fit; Tax Patrol's wraps to five.
+  48 columns and shows four lines. Paper Storm' wraps to five and Red
+  Tape's to seven; Mileage Allowance, Shoebox and Goal Seek fit; Tax Patrol's wraps to five.
 - **Paper Storm' roof** never draws its sign, vents, mast or edges (02,
   above), in the emulator or on the console.
 - **Shoebox's circling eyes** (06, above).

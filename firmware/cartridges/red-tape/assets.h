@@ -406,11 +406,47 @@ enum {
     TF_8CFFD1_15,   /* a8 192 */
     TF_8CFFD1_16,   /* a8 224 */
     TF_8CFFD1_17,   /* a8 255 */
+    TF_05080F_0,   /* a8 4 */
+    TF_05080F_1,   /* a8 8 */
+    TF_05080F_2,   /* a8 12 */
+    TF_05080F_3,   /* a8 16 */
+    TF_05080F_4,   /* a8 20 */
+    TF_05080F_5,   /* a8 24 */
+    TF_05080F_6,   /* a8 32 */
+    TF_05080F_7,   /* a8 40 */
+    TF_05080F_8,   /* a8 48 */
+    TF_05080F_9,   /* a8 64 */
+    TF_05080F_10,   /* a8 80 */
+    TF_05080F_11,   /* a8 96 */
+    TF_05080F_12,   /* a8 112 */
+    TF_05080F_13,   /* a8 128 */
+    TF_05080F_14,   /* a8 160 */
+    TF_05080F_15,   /* a8 192 */
+    TF_05080F_16,   /* a8 224 */
+    TF_05080F_17,   /* a8 255 */
+    TF_FFFFFF_0,   /* a8 4 */
+    TF_FFFFFF_1,   /* a8 8 */
+    TF_FFFFFF_2,   /* a8 12 */
+    TF_FFFFFF_3,   /* a8 16 */
+    TF_FFFFFF_4,   /* a8 20 */
+    TF_FFFFFF_5,   /* a8 24 */
+    TF_FFFFFF_6,   /* a8 32 */
+    TF_FFFFFF_7,   /* a8 40 */
+    TF_FFFFFF_8,   /* a8 48 */
+    TF_FFFFFF_9,   /* a8 64 */
+    TF_FFFFFF_10,   /* a8 80 */
+    TF_FFFFFF_11,   /* a8 96 */
+    TF_FFFFFF_12,   /* a8 112 */
+    TF_FFFFFF_13,   /* a8 128 */
+    TF_FFFFFF_14,   /* a8 160 */
+    TF_FFFFFF_15,   /* a8 192 */
+    TF_FFFFFF_16,   /* a8 224 */
+    TF_FFFFFF_17,   /* a8 255 */
     TN_COUNT
 };
 #define TINT_LEVELS 18
 #define TN_FAM_FIRST 49
-enum { FAM_2BF0A0, FAM_19C97F, FAM_8CFFD1, FAM_COUNT };
+enum { FAM_2BF0A0, FAM_19C97F, FAM_8CFFD1, FAM_05080F, FAM_FFFFFF, FAM_COUNT };
 extern const uint8_t TOR_TINT_A8[TN_COUNT];   /* every tint's alpha, the families' levels included */
 
 typedef struct { const char *sign; uint16_t colour, tag; int lit, awning; } tor_shop_t;   /* tag K_NONE where the JS has none */
@@ -428,6 +464,14 @@ extern const uint16_t TOR_PAL_KEYS[PAL_COUNT][16];   /* key -> colour id, K_NONE
 extern const uint8_t TOR_PAL_HAS_R[PAL_COUNT];
 
 extern const uint8_t TOR_KIND_PAL[KIND_COUNT];   /* drawFigure's palName = e.kind */
+
+/* ===== the story: STORY's scenes per level and ENDING's ===== */
+typedef struct { int pose, pal, x, y, face; } tor_fig_t;
+typedef struct { const char *key, *head; int cam, lineN; const char *lines[4]; int figN; tor_fig_t figs[4]; } tor_scene_t;
+typedef struct { const char *place; int sceneN; tor_scene_t scenes[2]; } tor_story_lv_t;
+extern const tor_story_lv_t TOR_STORY[4];
+#define TOR_ENDING_N 2
+extern const tor_scene_t TOR_ENDING[TOR_ENDING_N];
 
 /* ===== MUSIC: the JS's track keys, and whether games/red-tape/audio has the file ===== */
 enum { TRACK_ATTRACT, TRACK_STAGE1, TRACK_STAGE2, TRACK_STAGE3, TRACK_STAGE4, TRACK_BOSS, TRACK_FILED, TRACK_COUNT };

@@ -47,8 +47,10 @@
 #define MAX_QUEUE 16
 #define SNOW_N 70
 #define POPUP_TEXT 40
+#define MAX_PAPERS 256               /* a burst is 60, the drip stops at 110: 170 at most */
+#define MAX_FLECKS 64                /* 16 an ink stamp, two stamps a celebration */
 
-enum { MODE_ATTRACT, MODE_PLAY, MODE_CLEARED, MODE_WON, MODE_LOST };
+enum { MODE_ATTRACT, MODE_PLAY, MODE_CLEARED, MODE_WON, MODE_LOST, MODE_STORY, MODE_CARD, MODE_FINAL, MODE_THEEND };
 enum { PS_IDLE, PS_WALK, PS_ATTACK, PS_JUMP, PS_SERVE, PS_HITSTUN, PS_KNOCKDOWN, PS_LIE, PS_GETUP, PS_GRAB };
 enum { ES_APPROACH, ES_IDLE, ES_WINDUP, ES_STRIKE, ES_RECOVER, ES_HITSTUN, ES_KNOCKDOWN, ES_THROWN, ES_LIE,
        ES_GETUP, ES_STAGGER, ES_GRABBED, ES_SERVED, ES_ARRIVE, ES_SCAN, ES_VENT, ES_REBOOT };
@@ -79,6 +81,13 @@ typedef struct { double x, y; char text[POPUP_TEXT]; int col, t; double vy; } to
 typedef struct { int x, y, alive, wob; } tor_bin_t;
 typedef struct { double x, y, v, w; } tor_flake_t;
 typedef struct { int type, side, t; } tor_queued_t;
+typedef struct { double x, y, vx, vy, ph; int mark; } tor_paper_t;
+typedef struct { double x, y; int t; } tor_fleck_t;
+/* S.story: scenes is STORY[S.level].scenes, or ENDING when then is STORY_THEEND */
+enum { STORY_CARD, STORY_THEEND };
+typedef struct { int on, i, chars, t, wipe, then; } tor_story_t;
+/* S.season, the tally of the season just filed */
+typedef struct { int on, returns, quota; double spare, frac; int landed, taken, pens; char date[24]; const char *unit; } tor_season_t;
 
 typedef struct {
     int mode, t, tick, level;
@@ -95,6 +104,13 @@ typedef struct {
     tor_bin_t bins[ZONES]; int binN;
     int freeze; double shake; int combo, comboT, paused, showBoxes;
     int hitsLanded, hitsTaken, god;
+    /* story, season card, celebration and the final sign-out (tor_story.c) */
+    tor_story_t story;
+    struct { int hitsLanded, hitsTaken, penalties; } snap;
+    tor_season_t season;
+    tor_paper_t papers[MAX_PAPERS]; int paperN;
+    tor_fleck_t flecks[MAX_FLECKS]; int fleckN;
+    int signOut, signT; double panFrom;
 } tor_state_t;
 
 /* ===== shared state ===== */
@@ -106,6 +122,7 @@ static tor_flake_t SNOW[SNOW_N];
 static int snowN;
 extern int tor_overflow;             /* how often a fixed array was full where the JS's grew (red_tape.h) */
 static int START_LEVEL;
+static int32_t pseed;                /* the paper storm's generator, game.js's pseed */
 
 /* ===== tor_math.c: the JS's Math where C's differs ===== */
 static double tor_round(double x);
@@ -135,7 +152,7 @@ static void resetLevel(void);
 static void resetRun(void);
 static void queueWave(int i);
 static void newGame(void);
-static void nextLevel(void);
+static void nextLevel(int straight);
 static void popup(double x, double y, const char *text, int col, int life);
 static void hitstop(int n);
 static void shake(double n);
@@ -168,7 +185,9 @@ static int attackLimit(void);
 /* ===== tor_sound.c: AUDIO and MUSIC ===== */
 static void Snd_hit(void); static void Snd_heavy(void); static void Snd_whiff(void); static void Snd_hurt(void); static void Snd_paper(void);
 static void Snd_bin(void); static void Snd_serve(void); static void Snd_pickup(void); static void Snd_grab(void); static void Snd_go(void);
-static void Snd_down(void); static void Snd_win(void); static void Snd_lose(void);
+static void Snd_down(void); static void Snd_lose(void);
+static void Snd_note(int ch, double f, double dur, double vol); static void Snd_type(void); static void Snd_blip(int k);
+static void Snd_stamp(void); static void Snd_whoosh(void);
 static int track_of(const char *key);       /* -1 for NULL or unknown */
 static void Bgm_play(int k);
 static void Bgm_stop(int fade_ticks);
@@ -227,6 +246,25 @@ static void buildLayers(void);              /* seed = 20260131 + level * 7919; b
 /* ===== tor_draw.c: DRAW ===== */
 static void draw(void);
 static int themeAt(double worldX);
+
+/* ===== tor_story.c: STORY AND CELEBRATION ===== */
+static void enterPlay(void);
+static void startStory(void);
+static void toTitle(void);
+static void storyAdvance(void);
+static void storySkip(void);
+static void finishSeason(void);
+static void celebrateAdvance(int start);
+static void finalSkip(void);
+static void updateStory(void);
+static void updateCard(void);
+static void updateCelebrate(void);
+static void updateFinal(void);
+static void updatePapers(void);
+static void drawStoryScreen(void);
+static void drawCelebrate(void);
+#define SIGN_OUT_AT 170
+#define SIGN_OUT_GAP 50
 
 /* ===== red_tape.c ===== */
 static void syncPanel(void);

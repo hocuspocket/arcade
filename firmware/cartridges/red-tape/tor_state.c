@@ -129,6 +129,7 @@ static void resetLevel(void)
     S.freeze = 0; S.shake = 0; S.combo = 0; S.comboT = 0;
     S.lightT = LV()->dark ? 420 : 0; S.lightOff = 0;
     S.windT = LV()->wind ? 360 : 0; S.gust = 0; S.edgeT = 0; snowN = 0;
+    S.paperN = 0; S.fleckN = 0; S.signOut = 0; S.signT = 0; S.season.on = 0;
     S.player = mkPlayer();
     S.binN = 0;
     for (int i = 0; i < ZONES; i++) { tor_bin_t b = { i * ZONE_W + 300, 168, 1, 0 }; S.bins[S.binN++] = b; }
@@ -155,13 +156,20 @@ static void newGame(void)
 {
     resetRun();
     if (START_LEVEL > 0) { S.level = START_LEVEL; resetLevel(); }   /* ?dev&level=N starts a run there */
-    S.mode = MODE_PLAY; S.t = 0; S.paused = 0; Bgm_play(trackForLevel()); Snd_go();
+    startStory();
 }
-static void nextLevel(void)
+/* straight is the dev N key: no story, no card */
+static void nextLevel(int straight)
 {
     if (S.level >= TOR_LEVELS - 1) return;
     S.level++; resetLevel();
+    if (straight) { enterPlay(); return; }
+    startStory();
+}
+static void enterPlay(void)
+{
     S.mode = MODE_PLAY; S.t = 0; S.paused = 0;
+    S.snap.hitsLanded = S.hitsLanded; S.snap.hitsTaken = S.hitsTaken; S.snap.penalties = S.penalties;
     Bgm_play(trackForLevel()); Snd_go(); syncPanel();
 }
 

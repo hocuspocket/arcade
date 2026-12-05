@@ -74,8 +74,25 @@ static int tint_fam(int fam, double alpha)
     }
     return TN_FAM_FIRST + fam * TINT_LEVELS + best;
 }
-static void clip_rect(int x, int y, int w, int h) { con_clip(tor_con, x + tor_ox, y + tor_oy, w, h); }
-static void clip_off(void) { con_clip_off(tor_con); }
+/* ctx.save(); ctx.clip() round a drawing that clips again inside: the outer rectangle (a story
+   panel's band) stays in force, and an inner clip is the intersection of the two */
+static int ocOn, ocX0, ocY0, ocX1, ocY1;
+static void clip_rect(int x, int y, int w, int h)
+{
+    int x0 = x + tor_ox, y0 = y + tor_oy, x1 = x0 + w, y1 = y0 + h;
+    if (ocOn) {
+        if (x0 < ocX0) x0 = ocX0;
+        if (y0 < ocY0) y0 = ocY0;
+        if (x1 > ocX1) x1 = ocX1;
+        if (y1 > ocY1) y1 = ocY1;
+        if (x1 < x0) x1 = x0;
+        if (y1 < y0) y1 = y0;
+    }
+    con_clip(tor_con, x0, y0, x1 - x0, y1 - y0);
+}
+static void clip_off(void) { if (ocOn) con_clip(tor_con, ocX0, ocY0, ocX1 - ocX0, ocY1 - ocY0); else con_clip_off(tor_con); }
+static void clip_outer(int x, int y, int w, int h) { ocOn = 1; ocX0 = x; ocY0 = y; ocX1 = x + w; ocY1 = y + h; clip_off(); }
+static void clip_outer_off(void) { ocOn = 0; con_clip_off(tor_con); }
 
 /* =====================================================================
    5x7 FONT: the cartridge's own glyphs and drawText's runs. A run is one

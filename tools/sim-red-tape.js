@@ -43,7 +43,7 @@ const PRIV = " window.TOR_PRIV = function () { return { SNOW: SNOW, bufHit: bufH
   " TUNE: TUNE, ATK: ATK, JUMPKICK: JUMPKICK, KNEE: KNEE, THROW: THROW, TYPES: TYPES, LEVELS: LEVELS, PENALTIES: PENALTIES, EXCUSES: EXCUSES," +
   " C: C, POSES: POSES, OUTLINE: OUTLINE, PALS: PALS, G: G, MONTHS: MONTHS, MLEN: MLEN, SKY: SKY, B: B, OF: OF, BS: BS, RF: RF, SHOPS: SHOPS," +
   " STENCILS: STENCILS, LOGO_FONT: LOGO_FONT, FIRE: FIRE, NEON: NEON, BLINK_FAR: BLINK_FAR, BLINK_NEAR: BLINK_NEAR, LAMPS: LAMPS, FAIRY: FAIRY," +
-  " STRIPS: STRIPS, BACKSIGN: BACKSIGN, HELI: HELI, layers: function () { return [farLayer, midLayer, frontLayer]; }, logo: function () { return [logoCache, logoPixels]; }," +
+  " STRIPS: STRIPS, BACKSIGN: BACKSIGN, HELI: HELI, STORY: STORY, ENDING: ENDING, pseed: function () { return pseed; }, layers: function () { return [farLayer, midLayer, frontLayer]; }, logo: function () { return [logoCache, logoPixels]; }," +
   " getSprite: getSprite, compilePose: compilePose, quota: quota, hero: hero, Bgm: Bgm, MISSING: MISSING, TRACKS: TRACKS, seed: function () { return seed; } }; };";
 
 /* xorshift32, console.c's con_seed and con_next */
@@ -178,7 +178,7 @@ function boot(cfg, opts) {
    strings as their index in a fixed list or an FNV-1a of their UTF-8 bytes. The compact
    digest, the cartridge's digest() in C, keeps the globals and the player and folds each
    list (agents, projectiles, pickups, popups, bins, snow) into a count and one hash. */
-const MODES = ["attract", "play", "cleared", "won", "lost"];
+const MODES = ["attract", "play", "cleared", "won", "lost", "story", "card", "final", "theend"];
 const PSTATES = ["idle", "walk", "attack", "jump", "serve", "hitstun", "knockdown", "lie", "getup", "grab"];
 const ESTATES = ["approach", "idle", "windup", "strike", "recover", "hitstun", "knockdown", "thrown", "lie", "getup", "stagger", "grabbed", "served", "arrive", "scan", "vent", "reboot"];
 const KINDS = ["clerk", "officer", "notice", "compliance", "archivist", "bailiff", "investigator", "algorithm"];
@@ -241,6 +241,18 @@ function digestWide(inst) {
   dg.i("jumpAtk", p.jumpAtk); dg.i("jumpHit", p.jumpHit); dg.i("invuln", p.invuln); dg.i("flash", p.flash);
   dg.i("held", p.held ? S.enemies.indexOf(p.held) : -1); dg.i("grabHits", p.grabHits); dg.i("anim", p.anim); dg.i("serveDone", p.serveDone);
   dg.prefix = "";
+  /* the story, the season card, the celebration and the sign-out (game.js, STORY AND CELEBRATION) */
+  dg.i("signOut", S.signOut); dg.i("signT", S.signT); dg.d("panFrom", S.panFrom); dg.i("pseed", P.pseed());
+  dg.i("snap.hitsLanded", S.snap.hitsLanded); dg.i("snap.hitsTaken", S.snap.hitsTaken); dg.i("snap.penalties", S.snap.penalties);
+  const st = S.story;
+  dg.i("story", !!st);
+  dg.i("story.i", st ? st.i : 0); dg.i("story.chars", st ? st.chars : 0); dg.i("story.t", st ? st.t : 0); dg.i("story.wipe", st ? st.wipe : 0);
+  dg.i("story.then", st ? ["card", "theend"].indexOf(st.then) : 0);
+  const se = S.season;
+  dg.i("season", !!se);
+  dg.i("season.returns", se ? se.returns : 0); dg.i("season.quota", se ? se.quota : 0); dg.d("season.spare", se ? se.spare : 0); dg.d("season.frac", se ? se.frac : 0);
+  dg.i("season.landed", se ? se.landed : 0); dg.i("season.taken", se ? se.taken : 0); dg.i("season.pens", se ? se.pens : 0);
+  dg.h("season.date", se ? se.date : ""); dg.h("season.unit", se ? se.unit : "");
   const head = dg.v.length;
   function block(name, list, fn) {
     const from = dg.v.length;
@@ -267,6 +279,8 @@ function digestWide(inst) {
   block("pop", S.popups, function (q) { dg.d("x", q.x); dg.d("y", q.y); dg.h("text", q.text); dg.e("col", PC, q.col); dg.i("t", q.t); dg.d("vy", q.vy); });
   block("bin", S.bins, function (b) { dg.i("x", b.x); dg.i("y", b.y); dg.i("alive", b.alive); dg.i("wob", b.wob); });
   block("snow", P.SNOW, function (f) { dg.d("x", f.x); dg.d("y", f.y); dg.d("v", f.v); dg.d("w", f.w); });
+  block("paper", S.papers, function (q) { dg.d("x", q.x); dg.d("y", q.y); dg.d("vx", q.vx); dg.d("vy", q.vy); dg.d("ph", q.ph); dg.i("mark", q.mark); });
+  block("fleck", S.flecks, function (f) { dg.d("x", f.x); dg.d("y", f.y); dg.i("t", f.t); });
   return { v: dg.v, n: dg.n, head: head, blocks: blocks };
 }
 /* the compact digest: the head verbatim, then each block as its count and its FNV-1a */
@@ -296,7 +310,12 @@ function makeBot(spec) {
   return function (S, t) {
     let held = 0, take = 0;
     if (S.mode === "attract") { if (t === first) take |= bit("start"); return held | (take << 16); }
-    if (S.mode === "cleared") { if (S.t === 240) take |= bit("start"); return held | (take << 16); }
+    /* the story: A finishes a caption at tick 40 and turns the page at 80 (the idle bot lets every
+       caption type out and every panel run its 15 seconds); the card runs out by itself.
+       The celebration: Start at 240 shows the whole tally, again at 330 moves on; the sign-out runs out */
+    if (S.mode === "story") { if (style !== "idle" && (S.story.t === 40 || S.story.t === 80)) take |= bit("a"); return held | (take << 16); }
+    if (S.mode === "cleared" || S.mode === "won") { if (S.t === 240 || S.t === 330) take |= bit("start"); return held | (take << 16); }
+    if (S.mode === "theend") { if (S.t === 120) take |= bit("start"); return held | (take << 16); }
     if (S.mode === "lost") { if (S.t === 150 && appeals < maxAppeals) { appeals++; take |= bit("start"); } return held | (take << 16); }
     if (S.mode !== "play") return 0;
     if (style === "idle") return 0;

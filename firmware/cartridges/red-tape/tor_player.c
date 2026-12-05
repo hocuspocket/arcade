@@ -218,7 +218,7 @@ static void serve(int ei)
     e->state = ES_SERVED; e->st = 0; e->face = S.player.face * -1;
     popup(e->x, e->y - e->h - 8, T->boss ? "NO FURTHER ACTION" : "FILED", C_GREEN, 55);
     if (T->boss) S.returns = S.returns > quota(S.level) ? S.returns : quota(S.level);   /* the boss is the finish line, whatever was skipped on the way */
-    if (S.returns >= quota(S.level)) { S.mode = S.level < TOR_LEVELS - 1 ? MODE_CLEARED : MODE_WON; S.t = 0; Bgm_stop(24); Snd_win(); }
+    if (S.returns >= quota(S.level)) finishSeason();
 }
 
 /* the JS passes a kind ("light" or "heavy") that hurtEnemy never reads; it is left out */

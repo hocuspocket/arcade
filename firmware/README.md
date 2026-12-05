@@ -927,8 +927,8 @@ pixel hash (the framebuffer) with the emulator's goldens:
 All of them skip with a note on a machine with no C compiler. Paper Storm',
 Mileage Allowance's and Tax Patrol's golden take seconds and are part of
 `npm test` (Goal Seek's left with its JavaScript); Shoebox's battery takes two to three
-minutes and is its own script, `npm run host-replay-shoebox`, and Tax of
-Rage's, about fifteen minutes, is `npm run host-replay-red-tape`. Three
+minutes and is its own script, `npm run host-replay-shoebox`, and Red
+Tape's, about fifteen minutes, is `npm run host-replay-red-tape`. Three
 things the translation had to respect, each found as a divergence:
 
 - A JS product that passes 2^53 before `| 0` is a double and is rounded to
@@ -1075,8 +1075,8 @@ In play every cartridge but Red Tape is inside the 4 ms `update` and
 at a stage's start paints several background bands and takes 12 to 14 ms
 once; the loop catches the ticks up, so it costs a frame and not a tick.
 Goal Seek's first draw of a match paints the whole pitch and took 380 ms
-once, a one-frame hitch at kickoff that is worth fixing later. Tax of
-Rage's draw is over its budget every frame: its mid and front layers are
+once, a one-frame hitch at kickoff that is worth fixing later. Red
+Tape's draw is over its budget every frame: its mid and front layers are
 blitted as sprites from PSRAM with a transparency test on every pixel, and
 that is the thing to make cheaper (`docs/PORTS.md`, Open items).
 

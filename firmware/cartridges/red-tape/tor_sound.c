@@ -121,19 +121,38 @@ static void Snd_down(void)
     snd_seq(r, n);
     noiseNow(250, 6, 150);
 }
-static void Snd_win(void)
-{
-    /* six square notes 110 ms apart */
-    static const snd_row_t r[] = { { 0, 0, 523, 8, 120, 1 }, { 7, 0, 659, 8, 120, 1 }, { 6, 0, 784, 8, 120, 1 },
-                                   { 7, 0, 1046, 8, 120, 1 }, { 6, 0, 784, 8, 120, 1 }, { 7, 0, 1046, 8, 120, 1 } };
-    snd_seq(r, 6);
-}
 static void Snd_lose(void)
 {
     /* five falling saw notes 180 ms apart, on a pulse */
     static const snd_row_t r[] = { { 0, 1, 440, 13, 120, 0 }, { 11, 1, 415, 13, 120, 0 }, { 11, 1, 392, 13, 120, 0 },
                                    { 11, 1, 370, 13, 120, 0 }, { 11, 1, 349, 13, 120, 1 } };
     snd_seq(r, 5);
+}
+/* the story and the celebration time these from their own tick clocks, as the JS does. A tone
+   of d seconds is round(d * 60) ticks, at least one; its volume is the JS's gain times 300,
+   the scale the fanfares above use (0.4 is 120). The channel is the caller's, so a chord's
+   three notes sound together: square on the pulses 0 and 1, triangle on 2. */
+static void Snd_note(int ch, double f, double dur, double vol)
+{
+    const int len = (int)tor_round(dur * 60);
+    snd_note(ch, hz(f), len > 0 ? len : 1, (int)tor_round(vol * 300), 1);
+}
+static void Snd_type(void) { snd_note(1, 1900, 1, 21, 1); }                       /* a typewriter tick */
+static void Snd_blip(int k) { snd_note(0, 660 + k * 60, 3, 66, 1); }             /* a tally line counting up */
+static void Snd_stamp(void)
+{
+    /* thud: thump 90 Hz to 40 over 200 ms, and a low noise */
+    snd_row_t r[4];
+    const int n = thumpRows(r, 90, 40, 4, 220);
+    r[n - 1].len = 8;
+    snd_seq(r, n);
+    noiseNow(300, 11, 150);
+}
+static void Snd_whoosh(void)
+{
+    /* a band of noise swelling and dying over 120 ms */
+    static const snd_row_t r[2] = { { 0, 3, 1000, 3, 50, 0 }, { 3, 3, 1300, 4, 70, 1 } };
+    snd_seq(r, 2);
 }
 
 /* =====================================================================

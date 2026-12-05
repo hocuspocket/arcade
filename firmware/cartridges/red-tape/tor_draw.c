@@ -71,7 +71,12 @@ static void drawBackground(void)
         const int px = b->x - midX;
         if (px < -80 || px > W + 80) continue;
         double a = 0.8 + 0.2 * tor_sin(S.tick * 0.05 + i);
-        if (S.mode == MODE_WON) a = S.t > 70 * (backsignN - i) ? 0 : a * ((S.tick / 3) % 2 ? 0.5 : 1);
+        if (S.signOut) {
+            /* the last letter goes first; each one flickers for half a second before it dies */
+            const int at = SIGN_OUT_AT + SIGN_OUT_GAP * (backsignN - 1 - i);
+            if (S.signT > at) a = 0;
+            else if (S.signT > at - 30) a = a * ((S.tick / 3) % 2 ? 0.25 : 1);
+        }
         if (a <= 0) continue;
         tint(px - 10, b->y - 10, b->w + 20, b->h + 20, tint_fam(FAM_2BF0A0, 0.05 * a));
         const int leak = tint_fam(FAM_2BF0A0, 0.14 * a);   /* light leaking round the frame, not through it */
@@ -292,6 +297,7 @@ static int walkBob(int anim) { return (anim / 6) % 2 == 1 ? 1 : 0; }
 
 static int posePlayer(const tor_player_t *e)
 {
+    if (S.mode == MODE_CLEARED || S.mode == MODE_WON) return (S.t / 18) % 2 ? POSE_CHEER2 : POSE_CHEER;
     switch (e->state) {
     case PS_WALK: return walkPose(e->anim);
     case PS_ATTACK: { const tor_atk_t *a = &TOR_ATK[e->atk]; if (e->st <= a->startup) return e->atk == 2 ? POSE_WINDUP : POSE_GRAB; return e->atk == 0 ? POSE_PUNCH1 : e->atk == 1 ? POSE_PUNCH2 : POSE_HEAVY; }
@@ -520,62 +526,38 @@ static void drawAttract(void)
 }
 static void drawInfoCard(void)
 {
-    /* a neon wash behind the title, in the sign's colour */
-    tint(0, 26, W, 96, TN_2BF0A0_005);
     drawLogo(30, 30);
-    /* Tally Marsh from the key art, with a soft neon rim behind him */
+    /* Tally Marsh from the key art. His neon rim is painted into the sprite; a lit panel behind him read as a box */
     const int hx = 230, hy = 128 - TOR_HERO.h;
-    tint(hx - 10, hy - 6, TOR_HERO.w + 20, TOR_HERO.h + 12, TN_2BF0A0_007);
     tint(hx + 10, 126, TOR_HERO.w - 20, 4, TN_000000_04);
     con_blit(tor_con, &TOR_HERO, hx + tor_ox, hy + tor_oy, 0, NULL);
 
     fill(30, 108, 150, 1, C_RED);
     drawText("TALLY MARSH VS HMRC", 30, 114, C_DIM, 1);
-    drawTextC("KNOCK THEM DOWN  THEN SERVE THE RETURN", W / 2.0, 134, C_WHITE, 1);
-    drawTextC("18 RETURNS BY 31 JAN, THEN THREE MORE SEASONS", W / 2.0, 146, C_AMBER, 1);
-    drawTextC("HIT  JUMP  SERVE    WALK INTO THEM TO GRAB", W / 2.0, 162, C_DIM, 1);
-    /* 14 px tall, centred in the band between the controls line (ends y=169) and the screen edge */
+    /* the three lines sit midway between his feet (y=130 with the shadow) and PRESS START: 16 px above, 17 below */
+    drawTextC("KNOCK THEM DOWN  THEN SERVE THE RETURN", W / 2.0, 146, C_WHITE, 1);
+    drawTextC("18 RETURNS BY 31 JAN, THEN THREE MORE SEASONS", W / 2.0, 158, C_AMBER, 1);
+    drawTextC("HIT  JUMP  SERVE    WALK INTO THEM TO GRAB", W / 2.0, 174, C_DIM, 1);
+    /* 14 px tall, with the music hint 10 px under it and that 11 px off the screen edge */
     if ((S.tick / 24) % 2 == 0) drawTextC("PRESS START", W / 2.0, 198, C_WHITE, 2);
     /* "TAP OR PRESS A KEY FOR MUSIC" is the browser's autoplay rule; the console plays at once */
 }
 
+/* the penalty card; a filed season and a won run have their celebration (tor_story.c) */
 static void drawEnd(void)
 {
     char buf[80], a[24], m[32];
     tint(0, 34, W, H - 34, TN_050810_082);
-    const int idx = clampi((int)floor(LV()->days - S.days), 0, LV()->days);
-    if (S.mode == MODE_CLEARED) {
-        const tor_level_t *nxt = &TOR_LEVEL[S.level + 1];
-        snprintf(buf, sizeof buf, "%s FILED", LV()->season); drawTextC(buf, W / 2.0, 60, C_GREEN, 2);
-        dateStr(a, sizeof a, idx); snprintf(buf, sizeof buf, "%d RETURNS BY %s", quota(S.level), a); drawTextC(buf, W / 2.0, 88, C_AMBER, 1);
-        snprintf(buf, sizeof buf, "%s TO SPARE  %.0f", unitName(), floor(S.days)); drawTextC(buf, W / 2.0, 100, C_WHITE, 1);
-        money(m, sizeof m, S.penalties); snprintf(buf, sizeof buf, "PENALTIES  %s", m); drawTextC(buf, W / 2.0, 112, S.penalties ? C_RED : C_WHITE, 1);
-        snprintf(buf, sizeof buf, "NEXT  %s", nxt->season); drawTextC(buf, W / 2.0, 136, C_CYAN, 1);
-        snprintf(buf, sizeof buf, "THE %s  %d RETURNS BY %s", nxt->name, quota(S.level + 1), nxt->deadline); drawTextC(buf, W / 2.0, 148, C_DIM, 1);
-        if ((S.tick / 24) % 2 == 0) drawTextC("PRESS START", W / 2.0, 180, C_WHITE, 1);
-    } else if (S.mode == MODE_WON) {
-        drawTextC("ALL RETURNS FILED", W / 2.0, 60, C_GREEN, 2);
-        if (LV()->hours) drawTextC("HMRC  NO FURTHER ACTION", W / 2.0, 78, C_GREEN, 1);
-        dateStr(a, sizeof a, idx); snprintf(buf, sizeof buf, "FILED %s", a); drawTextC(buf, W / 2.0, 88, C_AMBER, 1);
-        snprintf(buf, sizeof buf, "%s TO SPARE  %.0f", unitName(), floor(S.days)); drawTextC(buf, W / 2.0, 100, C_WHITE, 1);
-        money(m, sizeof m, S.penalties); snprintf(buf, sizeof buf, "PENALTIES  %s", m); drawTextC(buf, W / 2.0, 112, S.penalties ? C_RED : C_WHITE, 1);
-        snprintf(buf, sizeof buf, "HITS TAKEN  %d", S.hitsTaken); drawTextC(buf, W / 2.0, 124, C_DIM, 1);
-        const double spare = S.days / LV()->days;   /* 30 and 12 of 78 on the High Street, kept as fractions so every season ranks the same way */
-        const char *rank = S.penalties > 0 ? "SCRAPED IT" : spare > 0.38 ? "PARTNER MATERIAL" : spare > 0.15 ? "SOLID YEAR" : "CUT IT FINE";
-        drawTextC(rank, W / 2.0, 146, C_CYAN, 1);
-        if ((S.tick / 24) % 2 == 0) drawTextC("PRESS START TO PLAY AGAIN", W / 2.0, 180, C_WHITE, 1);
-    } else {
-        if (LV()->hours) snprintf(buf, sizeof buf, "23:59  31 JAN"); else snprintf(buf, sizeof buf, "%s  23:59", LV()->deadline);
-        drawTextC(buf, W / 2.0, 60, C_RED, 2);
-        drawTextC("LATE FILING PENALTY", W / 2.0, 88, C_WHITE, 1);
-        const int fine = TOR_PENALTIES[S.continues < TOR_PENALTY_N - 1 ? S.continues : TOR_PENALTY_N - 1];
-        money(m, sizeof m, fine); drawTextC(m, W / 2.0, 100, C_RED, 2);
-        snprintf(buf, sizeof buf, "%d OF %d RETURNS FILED", S.returns, quota(S.level)); drawTextC(buf, W / 2.0, 124, C_DIM, 1);
-        money(m, sizeof m, S.penalties + fine); snprintf(buf, sizeof buf, "TOTAL PENALTIES  %s", m); drawTextC(buf, W / 2.0, 136, C_DIM, 1);
-        if ((S.tick / 24) % 2 == 0) drawTextC("PRESS START TO APPEAL", W / 2.0, 168, C_WHITE, 1);
-        js_num(a, sizeof a, js_min(LV()->days / 2.0, TUNE_CONTINUE_DAYS * unitScale()));
-        snprintf(buf, sizeof buf, "+%s %s  KEEP YOUR RETURNS", a, unitName()); drawTextC(buf, W / 2.0, 180, C_DIM, 1);
-    }
+    if (LV()->hours) snprintf(buf, sizeof buf, "23:59  31 JAN"); else snprintf(buf, sizeof buf, "%s  23:59", LV()->deadline);
+    drawTextC(buf, W / 2.0, 60, C_RED, 2);
+    drawTextC("LATE FILING PENALTY", W / 2.0, 88, C_WHITE, 1);
+    const int fine = TOR_PENALTIES[S.continues < TOR_PENALTY_N - 1 ? S.continues : TOR_PENALTY_N - 1];
+    money(m, sizeof m, fine); drawTextC(m, W / 2.0, 100, C_RED, 2);
+    snprintf(buf, sizeof buf, "%d OF %d RETURNS FILED", S.returns, quota(S.level)); drawTextC(buf, W / 2.0, 124, C_DIM, 1);
+    money(m, sizeof m, S.penalties + fine); snprintf(buf, sizeof buf, "TOTAL PENALTIES  %s", m); drawTextC(buf, W / 2.0, 136, C_DIM, 1);
+    if ((S.tick / 24) % 2 == 0) drawTextC("PRESS START TO APPEAL", W / 2.0, 168, C_WHITE, 1);
+    js_num(a, sizeof a, js_min(LV()->days / 2.0, TUNE_CONTINUE_DAYS * unitScale()));
+    snprintf(buf, sizeof buf, "+%s %s  KEEP YOUR RETURNS", a, unitName()); drawTextC(buf, W / 2.0, 180, C_DIM, 1);
 }
 
 static void drawSnow(void)
@@ -597,6 +579,7 @@ static void draw(void)
     /* the level's palette and sprite colours; the title is the first level's street */
     if (tor_ps != &TOR_PALSET[S.level]) tor_palset(S.level);
     tor_ox = tor_oy = 0;
+    if (S.mode == MODE_STORY || S.mode == MODE_CARD || S.mode == MODE_THEEND) { drawStoryScreen(); tor_show_palette(S.level, 0); return; }
     if (S.shake > 0.3) {
         const double ax = rnd(-S.shake, S.shake);
         const double ay = rnd(-S.shake, S.shake);
@@ -645,7 +628,8 @@ static void draw(void)
         return;
     }
     tor_show_palette(S.level, 0);
+    if (S.mode == MODE_CLEARED || S.mode == MODE_WON || S.mode == MODE_FINAL) { drawCelebrate(); return; }
     drawHUD();
     if (S.paused && S.mode == MODE_PLAY) banner("PAUSED", C_WHITE, 116, 1);
-    if (S.mode == MODE_WON || S.mode == MODE_LOST || S.mode == MODE_CLEARED) drawEnd();
+    if (S.mode == MODE_LOST) drawEnd();
 }

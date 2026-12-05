@@ -26,6 +26,7 @@ int tor_overflow;
 #include "tor_gfx.c"      /* the canvas calls on the indexed screen and on the layer surfaces */
 #include "tor_layers.c"   /* the three prerendered layers */
 #include "tor_draw.c"     /* DRAW */
+#include "tor_story.c"    /* STORY AND CELEBRATION */
 
 /* =====================================================================
    STEP (called by the runtime at 60 Hz)
@@ -43,7 +44,10 @@ static void step(void)
 {
     readInput();
     if (!S.paused || S.mode != MODE_PLAY) update(); else S.tick++;
-    if (S.mode != lastMode) { lastMode = S.mode; syncPanel(); }
+    if (S.mode != lastMode) {
+        lastMode = S.mode; syncPanel();
+        bufHit = 0; bufJump = 0; bufServe = 0;   /* a press on a card never becomes a punch in the level */
+    }
 }
 
 /* =====================================================================
@@ -53,6 +57,11 @@ static void press(int k)
 {
     /* Snd.unlock() is the browser's audio gesture; the console needs none */
     if (S.mode == MODE_ATTRACT) { newGame(); return; }
+    if (S.mode == MODE_STORY) { storyAdvance(); return; }
+    if (S.mode == MODE_CARD) { if (S.t > 20) enterPlay(); return; }
+    if (S.mode == MODE_CLEARED || S.mode == MODE_WON) { celebrateAdvance(0); return; }
+    if (S.mode == MODE_FINAL) { finalSkip(); return; }
+    if (S.mode == MODE_THEEND) return;
     if (k == 0) bufHit = 8;
     if (k == 1) bufJump = 8;
     if (k == 2) bufServe = 8;
@@ -64,8 +73,12 @@ static void setPaused(int v)
 }
 static void pressStart(void)
 {
-    if (S.mode == MODE_ATTRACT || S.mode == MODE_WON) { newGame(); return; }
-    if (S.mode == MODE_CLEARED) { nextLevel(); return; }
+    if (S.mode == MODE_ATTRACT) { newGame(); return; }
+    if (S.mode == MODE_STORY) { storySkip(); return; }
+    if (S.mode == MODE_CARD) { enterPlay(); return; }
+    if (S.mode == MODE_CLEARED || S.mode == MODE_WON) { celebrateAdvance(1); return; }
+    if (S.mode == MODE_FINAL) { finalSkip(); return; }
+    if (S.mode == MODE_THEEND) { toTitle(); return; }
     if (S.mode == MODE_LOST) {
         /* appeal: take the fine, get some days back, keep progress */
         const int fine = TOR_PENALTIES[S.continues < TOR_PENALTY_N - 1 ? S.continues : TOR_PENALTY_N - 1];
@@ -106,10 +119,10 @@ void tor_dev_key(con_t *c, int key)
     if (key == 'h' || key == 'H') S.showBoxes = !S.showBoxes;
     if (key == 'p' || key == 'P') { if (S.mode == MODE_PLAY) setPaused(!S.paused); }
     if (dev && key >= '1' && key <= '4') warpTo(key - '1');
-    if (dev && (key == 'n' || key == 'N') && S.mode == MODE_PLAY) nextLevel();
+    if (dev && (key == 'n' || key == 'N') && S.mode == MODE_PLAY) nextLevel(1);
     if (dev && (key == 'o' || key == 'O') && S.mode == MODE_PLAY && LV()->dark) S.lightT = 30;   /* bring the outage forward */
     if (dev && (key == 'g' || key == 'G')) { S.god = !S.god; popup(S.player.x, S.player.y - S.player.h - 6, S.god ? "GOD ON" : "GOD OFF", C_CYAN, 40); }   /* no time loss, for watching a fight */
-    if (dev && (key == 'e' || key == 'E') && S.mode == MODE_PLAY) { S.mode = S.level < TOR_LEVELS - 1 ? MODE_CLEARED : MODE_WON; S.t = 0; Bgm_stop(24); }   /* fake a filed season */
+    if (dev && (key == 'e' || key == 'E') && S.mode == MODE_PLAY) { S.returns = quota(S.level); finishSeason(); }   /* fake a filed season, celebration and all (E, since V is the D button) */
 }
 
 /* =====================================================================
@@ -128,7 +141,7 @@ static void tor_init(con_t *c)
 {
     tor_con = c;
     memset(&S, 0, sizeof S);
-    bufHit = bufJump = bufServe = 0; lastMode = -1; snowN = 0;
+    bufHit = bufJump = bufServe = 0; lastMode = -1; snowN = 0; pseed = 20260131;
     tor_ps = NULL; shownSet = shownWash = -1;
     /* ?dev&level=N starts runs there (the JS reads one digit) and seed=N fixes the
        generator. Outside dev the generator is left as the shell hands it over: the
@@ -220,6 +233,17 @@ static void digestInto(sink_t *s)
     put(s, p->state); put(s, p->st); put(s, p->atk); put(s, p->atkHit); put(s, p->chain);
     put(s, p->jumpAtk); put(s, p->jumpHit); put(s, p->invuln); put(s, p->flash);
     put(s, p->held); put(s, p->grabHits); put(s, p->anim); put(s, p->serveDone);
+    /* the story, the season card, the celebration and the sign-out */
+    put(s, S.signOut); put(s, S.signT); putd(s, S.panFrom); put(s, pseed);
+    put(s, S.snap.hitsLanded); put(s, S.snap.hitsTaken); put(s, S.snap.penalties);
+    const tor_story_t *st = &S.story;
+    put(s, st->on); put(s, st->i); put(s, st->chars); put(s, st->t); put(s, st->wipe); put(s, st->then);
+    /* S.season is null in the JS between seasons: every field reads as 0 */
+    static const tor_season_t none;
+    const tor_season_t *se = S.season.on ? &S.season : &none;
+    put(s, se->on); put(s, se->returns); put(s, se->quota); putd(s, se->spare); putd(s, se->frac);
+    put(s, se->landed); put(s, se->taken); put(s, se->pens);
+    put(s, textHash(se->on ? se->date : "")); put(s, textHash(se->on && se->unit ? se->unit : ""));
     blockBegin(s, S.waveN);
     for (int i = 0; i < S.waveN; i++) { put(s, S.waveQueue[i].type); put(s, S.waveQueue[i].side); put(s, S.waveQueue[i].t); }
     blockEnd(s);
@@ -250,6 +274,12 @@ static void digestInto(sink_t *s)
     blockEnd(s);
     blockBegin(s, snowN);
     for (int i = 0; i < snowN; i++) { putd(s, SNOW[i].x); putd(s, SNOW[i].y); putd(s, SNOW[i].v); putd(s, SNOW[i].w); }
+    blockEnd(s);
+    blockBegin(s, S.paperN);
+    for (int i = 0; i < S.paperN; i++) { const tor_paper_t *q = &S.papers[i]; putd(s, q->x); putd(s, q->y); putd(s, q->vx); putd(s, q->vy); putd(s, q->ph); put(s, q->mark); }
+    blockEnd(s);
+    blockBegin(s, S.fleckN);
+    for (int i = 0; i < S.fleckN; i++) { putd(s, S.flecks[i].x); putd(s, S.flecks[i].y); put(s, S.flecks[i].t); }
     blockEnd(s);
 }
 int tor_digest_wide(con_t *c, int32_t *out, int max)

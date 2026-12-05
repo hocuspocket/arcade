@@ -399,8 +399,24 @@ static int attackLimit(void) { return LV()->maxAttackers ? LV()->maxAttackers : 
 static void update(void)
 {
     S.tick++; S.t++;
-    if (S.mode == MODE_CLEARED && S.t > 600) { nextLevel(); return; }   /* the level card moves on by itself after ten seconds */
-    if (S.mode != MODE_PLAY) return;
+    if (S.signOut) S.signT++;
+    if (S.mode != MODE_PLAY) {
+        /* nothing in the world moves off the pitch, but a shake and the popups still die away */
+        if (S.shake > 0) S.shake = js_max(0, S.shake - 0.25);
+        int w = 0;
+        for (int i = 0; i < S.popupN; i++) {
+            tor_popup_t *q = &S.popups[i];
+            q->t--; q->y += q->vy;
+            if (q->t > 0) { if (w != i) S.popups[w] = *q; w++; }
+        }
+        S.popupN = w;
+        if (S.mode == MODE_STORY) updateStory();
+        else if (S.mode == MODE_CARD) updateCard();
+        else if (S.mode == MODE_CLEARED || S.mode == MODE_WON) updateCelebrate();
+        else if (S.mode == MODE_FINAL) updateFinal();
+        updatePapers();
+        return;
+    }
 
     int w = 0;
     for (int i = 0; i < S.popupN; i++) {
