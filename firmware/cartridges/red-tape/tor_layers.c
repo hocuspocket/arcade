@@ -730,6 +730,36 @@ static void buildFront(void)
 
 /* drawBackground's `if (!midLayer) { seed = ...; buildFar(); buildMid(); buildFront(); }`, then
    the front layer's semi-transparent pixels gathered into glow spans and cleared */
+/* The mid and front layers are mostly see-through: each row's opaque runs, found once per
+   build, let drawLayer copy those runs and never read the transparent bytes from PSRAM.
+   Nothing writes to a layer after buildLayers, so the runs stay true until the next build. */
+typedef struct { uint32_t *rowAt; uint16_t *run; uint32_t cap; int h; } tor_spans_t;
+static tor_spans_t midSpans, frontSpans;
+static void spansBuild(tor_spans_t *sp, const tor_surf_t *g)
+{
+    uint32_t n = 0;
+    for (int y = 0; y < g->h; y++) {
+        const uint8_t *row = g->px + y * g->w;
+        for (int x = 0; x < g->w; x++) if (row[x] && (x == 0 || !row[x - 1])) n++;
+    }
+    if (!sp->rowAt) sp->rowAt = con_alloc_big(sizeof(uint32_t) * (size_t)(g->h + 1));
+    if (n > sp->cap) { sp->cap = n + n / 2; sp->run = con_alloc_big(sizeof(uint16_t) * 2 * (size_t)sp->cap); }   /* grow only: big memory is not given back */
+    sp->h = g->h;
+    n = 0;
+    for (int y = 0; y < g->h; y++) {
+        const uint8_t *row = g->px + y * g->w;
+        sp->rowAt[y] = n;
+        for (int x = 0; x < g->w;) {
+            if (!row[x]) { x++; continue; }
+            int e = x;
+            while (e < g->w && row[e]) e++;
+            sp->run[2 * n] = (uint16_t)x; sp->run[2 * n + 1] = (uint16_t)e; n++;
+            x = e;
+        }
+    }
+    sp->rowAt[g->h] = n;
+}
+
 static void buildLayers(void)
 {
     tor_surf_t *all[3] = { &farLayer, &midLayer, &frontLayer };
@@ -753,5 +783,7 @@ static void buildLayers(void)
             x = e;
         }
     }
+    spansBuild(&midSpans, &midLayer);
+    spansBuild(&frontSpans, &frontLayer);
     layersBuilt = 1;
 }

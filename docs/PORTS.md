@@ -112,6 +112,19 @@ every tick as before. On the board both panels of the first season and the
 pose were checked by eye from the frame dumps, at 60 frames a second on the
 story screen.
 
+The draw budget, the same night. Timed on the board, section by section, a
+play frame's background was most of its draw: the far layer 1.9 ms, the mid
+layer 3.2, the front layer 3.1, the glows up to 1.8 and the floor up to 2.0.
+The mid and front layers are mostly see-through, and `con_blit` read every
+byte of them from PSRAM to find that out. `buildLayers` now lists each row's
+opaque runs once (`spansBuild`, nothing writes a layer after it), and
+`drawLayer` copies only those: the mid layer takes 1.0 to 1.9 ms and the
+front 0.6 to 1.9. Over the same four seasons played through, the median of
+each second's worst draw went from 11.7 ms to 7.4, and the seconds at 58
+frames or more from 44 of 105 to 74 of 104. The output is the same, pixel
+for pixel: the ten tapes hold on every tick. The far layer (opaque, a PSRAM
+copy), the glows and the floor are what is left.
+
 In slot 01 and running on the board, with the title, the key art, the High
 Street's three layers, the calendar and the agents. Like Shoebox it has no
 golden, so `tools/host-replay-red-tape.js` runs `games/red-tape/game.js`

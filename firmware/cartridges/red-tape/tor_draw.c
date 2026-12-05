@@ -30,11 +30,33 @@ static void drawNeon(const tor_neon_t *s)
 /* drawImage(layer, srcX, 0, W, FLOOR_TOP, 0, 0, W, FLOOR_TOP): the far layer is opaque and goes
    through con_layer, the others have clear pixels and go through con_blit as one wide sprite;
    either way only the destination rectangle is touched */
-static void drawLayer(const tor_surf_t *g, int srcX, int opaque)
+/* a see-through layer by its opaque runs (tor_layers.c): con_blit's result, without reading
+   the transparent bytes */
+static void drawSpans(const tor_surf_t *g, const tor_spans_t *sp, int dx, int dy)
+{
+    con_t *c = tor_con;
+    int j0 = c->cy0 - dy, j1 = c->cy1 - dy;
+    if (j0 < 0) j0 = 0;
+    if (j1 > g->h) j1 = g->h;
+    const int lo = c->cx0 - dx, hi = c->cx1 - dx;   /* the visible columns, in the layer */
+    for (int j = j0; j < j1; j++) {
+        const uint8_t *src = g->px + j * g->w;
+        uint8_t *dst = c->fb + (dy + j) * CON_W + dx;
+        for (uint32_t r = sp->rowAt[j]; r < sp->rowAt[j + 1]; r++) {
+            int a = sp->run[2 * r], b = sp->run[2 * r + 1];
+            if (b <= lo) continue;
+            if (a >= hi) break;
+            if (a < lo) a = lo;
+            if (b > hi) b = hi;
+            memcpy(dst + a, src + a, (size_t)(b - a));
+        }
+    }
+}
+static void drawLayer(const tor_surf_t *g, const tor_spans_t *sp, int srcX, int opaque)
 {
     clip_rect(0, 0, W, FLOOR_TOP);
     if (opaque) { const con_surface_t s = { (int16_t)g->w, (int16_t)g->h, g->px }; con_layer(tor_con, &s, srcX, 0, tor_ox, tor_oy, W, FLOOR_TOP); }
-    else { const con_sprite_t s = { (int16_t)g->w, (int16_t)g->h, 0, 0, g->px }; con_blit(tor_con, &s, tor_ox - srcX, tor_oy, 0, NULL); }
+    else drawSpans(g, sp, tor_ox - srcX, tor_oy);
     clip_off();
 }
 
@@ -47,11 +69,11 @@ static void drawBackground(void)
 {
     if (!layersBuilt) buildLayers();
     const int farX = (int)tor_round(S.camX * 0.45);
-    drawLayer(&farLayer, farX, 1);
+    drawLayer(&farLayer, NULL, farX, 1);
     if ((S.tick / 32) % 2 == 0)
         for (int i = 0; i < blinkFarN; i++) { const int px = BLINK_FAR[i].x - farX; if (px >= 0 && px < W) fill(px, BLINK_FAR[i].y, 1, 1, K_FF3B3B); }
     const int midX = (int)tor_round(S.camX * MID_F), nx = (int)tor_round(S.camX);
-    drawLayer(&midLayer, midX, 0);
+    drawLayer(&midLayer, &midSpans, midX, 0);
     if (((S.tick + 16) / 28) % 2 == 0)
         for (int i = 0; i < blinkNearN; i++) { const int px = BLINK_NEAR[i].x - midX; if (px >= 0 && px < W) fill(px, BLINK_NEAR[i].y, 1, 1, K_FF3B3B); }
     for (int i = 0; i < neonN; i++) drawNeon(&NEON[i]);
@@ -64,7 +86,7 @@ static void drawBackground(void)
         tint(g->x0 - nx, g->y, g->x1 - g->x0, 1, g->tn);
     }
     clip_off();
-    drawLayer(&frontLayer, nx, 0);
+    drawLayer(&frontLayer, &frontSpans, nx, 0);
     /* the backs of the HMRC letters: a green halo that breathes, and goes out letter by letter once the run is won */
     for (int i = 0; i < backsignN; i++) {
         const tor_rect_t *b = &BACKSIGN[i];
