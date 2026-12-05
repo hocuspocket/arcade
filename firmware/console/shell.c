@@ -19,6 +19,7 @@ static const uint8_t SHELL_PAL[16][3] = {
 #define FADE_TICKS 18
 #define BLURB_COLS 48
 #define MANUAL_ROWS 20
+#define INFO_LINES 15           /* the description, opened: 64 + 15 * 9 rows stays above the panel's edge */
 
 static const cart_t *SLOT[SHELL_SLOTS];
 static int NSLOT;
@@ -33,6 +34,7 @@ static struct {
     const cart_t *running;
     const char *save_id;      /* whose blob is in c->save; outlives the run so a late write lands */
     int first;                /* the slot in the row's first place */
+    int info;                 /* Up opened the whole description over the row; Down closes it */
 } S;
 
 /* The menu's palette below the shell's own sixteen: a band per card, see COVERS. */
@@ -239,6 +241,13 @@ static int wrap_lines(const char *s, int cols, char out[][BLURB_COLS + 1], int m
     return n;
 }
 
+/* more description than the closed panel's four lines */
+static int long_blurb(const cart_t *g)
+{
+    char lines[5][BLURB_COLS + 1];
+    return g && g->blurb && wrap_lines(g->blurb, BLURB_COLS, lines, 5) > 4;
+}
+
 static void draw_menu(con_t *c)
 {
     con_clear(c, S_BG);
@@ -263,9 +272,9 @@ static void draw_menu(con_t *c)
         int i = first + k;
         draw_card(c, i, k, x0 + k * (cw + gap), i == S.sel ? 34 : 40, cw, ch, i == S.sel);
     }
-    if (first > 0)
+    if (first > 0 && !S.info)
         for (int k = 0; k <= 4; k++) con_vline(c, 8 - k, 72 + k, 9 - 2 * k, S_DIM);
-    if (first + shown < nslots())
+    if (first + shown < nslots() && !S.info)
         for (int k = 0; k <= 4; k++) con_vline(c, CON_W - 8 + k, 72 + k, 9 - 2 * k, S_DIM);
     if (((c->tick / 20) & 1) == 0) {
         int cx = x0 + (S.sel - first) * (cw + gap) + (cw >> 1);
@@ -279,9 +288,21 @@ static void draw_menu(con_t *c)
     if (g) {
         con_text(c, g->title, 16, 136, S_WHITE, 2);
         con_text(c, g->tagline ? g->tagline : "", 16, 154, S_AMBER, 1);
-        char lines[4][BLURB_COLS + 1];
-        int n = wrap_lines(g->blurb ? g->blurb : "", BLURB_COLS, lines, 4);
-        for (int i = 0; i < n; i++) con_text(c, lines[i], 16, 166 + i * 9, S_DIM, 1);
+        char lines[INFO_LINES][BLURB_COLS + 1];
+        int n = wrap_lines(g->blurb ? g->blurb : "", BLURB_COLS, lines, INFO_LINES);
+        for (int i = 0; i < n && i < 4; i++) con_text(c, lines[i], 16, 166 + i * 9, S_DIM, 1);
+        /* a description longer than the panel's four lines: Up shows all of it over the row of
+           cards, as the emulator's panel slides up to, and Down puts the row back */
+        if (n > 4) {
+            con_text_r(c, S.info ? "DOWN: LESS" : "UP: MORE", CON_W - 8, 207, S_DIM, 1);
+            if (S.info) {
+                con_rect(c, 8, 24, CON_W - 16, 181, S_PANEL);
+                con_hline(c, 8, 24, CON_W - 16, S_EDGE);
+                con_text(c, g->title, 16, 32, S_WHITE, 2);
+                con_text(c, g->tagline ? g->tagline : "", 16, 50, S_AMBER, 1);
+                for (int i = 0; i < n; i++) con_text(c, lines[i], 16, 64 + i * 9, S_DIM, 1);
+            }
+        }
         if (((c->tick / 24) & 1) == 0) con_text_c(c, "PRESS START", CON_W >> 1, 216, S_WHITE, 2);
         con_text_r(c, "B: HOW TO PLAY", CON_W - 8, 228, S_DIM, 1);
         if (S.auto_slot && S.auto_after) {
@@ -413,12 +434,14 @@ void shell_update(con_t *c)
             launch(c, S.sel);
             break;
         }
-        if (con_take(c, BTN_LEFT)) S.sel = (S.sel + nslots() - 1) % nslots();
-        if (con_take(c, BTN_RIGHT)) S.sel = (S.sel + 1) % nslots();
-        if (con_take(c, BTN_B) && SLOT[S.sel]) { S.mode = SHELL_MANUAL; S.page = 0; }
-        if (con_take(c, BTN_START) || con_take(c, BTN_A)) launch(c, S.sel);
+        if (con_take(c, BTN_LEFT)) { S.sel = (S.sel + nslots() - 1) % nslots(); S.info = 0; }
+        if (con_take(c, BTN_RIGHT)) { S.sel = (S.sel + 1) % nslots(); S.info = 0; }
+        if (con_take(c, BTN_UP) && long_blurb(SLOT[S.sel])) S.info = 1;
+        if (con_take(c, BTN_DOWN)) S.info = 0;
+        if (con_take(c, BTN_B) && SLOT[S.sel]) { S.mode = SHELL_MANUAL; S.page = 0; S.info = 0; }
+        if (con_take(c, BTN_START) || con_take(c, BTN_A)) { S.info = 0; launch(c, S.sel); }
         if (con_take(c, BTN_SELECT) && S.sleep_ok) S.sleep_req = 1;
-        con_take(c, BTN_C); con_take(c, BTN_D); con_take(c, BTN_UP); con_take(c, BTN_DOWN);
+        con_take(c, BTN_C); con_take(c, BTN_D);
         break;
     case SHELL_MANUAL: {
         const cart_t *g = SLOT[S.sel];

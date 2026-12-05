@@ -766,7 +766,10 @@ Advice, so the JavaScript stays the source and the C is never edited. Measured t
   Evaders' boss track, have no file yet.
 - **Doubles in Shoebox and Red Tape** until Phase 1 moves both sides to
   24.8 fixed point. The table in `docs/ROADMAP.md` section 2 stands.
-- **Menu blurbs longer than four lines are cut.** The menu wraps a blurb to
-  48 columns and shows four lines. Paper Storm' wraps to five and Red
-  Tape's to seven; Mileage Allowance, Shoebox and Goal Seek fit; Tax Patrol's wraps to five.
+- **Menu blurbs longer than four lines: done**, 5 December 2026. The
+  closed panel still shows four lines (the host-check menu hash holds);
+  where there is more, "UP: MORE" says so and Up shows the whole
+  description over the row of cards, as the emulator's panel slides up to,
+  and Down, a new selection, B or Start puts the row back. Checked on the
+  board with Red Tape (seven lines) and Paper Storm (five).
 - **Shoebox's circling eyes** (06, above).
