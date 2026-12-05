@@ -156,6 +156,7 @@ static void nextLevel(int straight);
 static void popup(double x, double y, const char *text, int col, int life);
 static void hitstop(int n);
 static void shake(double n);
+static double shakeRnd(double a, double b, uint32_t k);
 typedef struct { double x, w, y, z0, z1; } tor_box_t;
 static int nearDepth(double ay, double by, double tol);
 static tor_box_t attackBox(double ex, double ew, double ey, double ez, int face, double reach, int low);

@@ -186,6 +186,13 @@ static void popup(double x, double y, const char *text, int col, int life)
 }
 static void hitstop(int n) { S.freeze = S.freeze > n ? S.freeze : n; }
 static void shake(double n) { S.shake = js_max(S.shake, n); }
+/* the shake's offsets from a hash of the tick, not the generator: game.js's shakeRnd */
+static double shakeRnd(double a, double b, uint32_t k)
+{
+    uint32_t h = ((uint32_t)S.tick * 2u + k) * 0x27D4EB2Du;
+    h ^= h >> 15; h *= 0x2C1B3C6Du; h ^= h >> 12;
+    return a + ((double)(h >> 8) / 16777216.0) * (b - a);
+}
 static int nearDepth(double ay, double by, double tol) { return fabs(ay - by) <= tol; }
 
 /* an attack box in world space: from attacker's leading edge outward */

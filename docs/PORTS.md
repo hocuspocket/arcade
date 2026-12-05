@@ -722,13 +722,12 @@ Advice, so the JavaScript stays the source and the C is never edited. Measured t
   are on the SD card, and the ten tapes hold (01, above).
 - **Red Tape's draw: done**, the same night: a median 6.7 ms on the
   ES3N28P (01, above, the draw budget).
-- **Red Tape's screen shake draws from the generator.** `draw()` calls
-  `rnd(-S.shake, S.shake)` while the screen shakes, so the generator moves
-  with the number of frames drawn. A console that shows fewer frames than
-  ticks, as the ES3N28P does when the whole screen moves, then draws
-  different numbers from the emulator and does not replay like it. The port
-  keeps the call for parity; a separate generator for the shake is the
-  Phase 1 fix, on both sides.
+- **Red Tape's screen shake: done**, 5 December 2026. The offsets came
+  from `rnd()` inside `draw()`, so the generator moved with the frames drawn
+  and a console that draws fewer frames than it ticks played a different
+  game from the emulator. Both sides now take them from a hash of the tick
+  (`shakeRnd`, the same 32-bit arithmetic in game.js and in C); the ten
+  tapes hold, and a game plays the same at any frame rate.
 - **The generator's seed on the device.** The firmware seeds the console's
   generator from the chip's random source just before every cartridge's
   init, and Red Tape and Shoebox, which came from `Math.random`, use it as

@@ -605,8 +605,8 @@ static void draw(void)
     tor_ox = tor_oy = 0;
     if (S.mode == MODE_STORY || S.mode == MODE_CARD || S.mode == MODE_THEEND) { drawStoryScreen(); showStoryPalette(); return; }
     if (S.shake > 0.3) {
-        const double ax = rnd(-S.shake, S.shake);
-        const double ay = rnd(-S.shake, S.shake);
+        const double ax = shakeRnd(-S.shake, S.shake, 0);
+        const double ay = shakeRnd(-S.shake, S.shake, 1);
         tor_ox = (int)tor_round(ax); tor_oy = (int)tor_round(ay * 0.5);
     }
 

@@ -1006,6 +1006,15 @@
   function popup(x, y, text, col, life) { S.popups.push({ x: x, y: y, text: text, col: col, t: life || 50, vy: -0.35 }); }
   function hitstop(n) { S.freeze = Math.max(S.freeze, n); }
   function shake(n) { S.shake = Math.max(S.shake, n); }
+  /* The shake's offsets, a + r * (b - a) as rnd() is, with r a hash of the tick in place of
+     Math.random: drawn frames must not move the game's generator, or the game would play
+     differently on a screen that draws more or fewer frames than it ticks (the console does,
+     whenever the whole screen moves). */
+  function shakeRnd(a, b, k) {
+    let h = Math.imul(S.tick * 2 + k, 0x27D4EB2D);
+    h ^= h >>> 15; h = Math.imul(h, 0x2C1B3C6D); h ^= h >>> 12;
+    return a + ((h >>> 8) / 16777216) * (b - a);
+  }
 
   function overlapX(a, b, extra) { return Math.abs(a.x - b.x) < (a.w + b.w) / 2 + (extra || 0); }
   function nearDepth(a, b, tol) { return Math.abs(a.y - b.y) <= tol; }
@@ -3204,7 +3213,7 @@
   function draw() {
     if (S.mode === "story" || S.mode === "card" || S.mode === "theend") { drawStoryScreen(); return; }
     ctx.save();
-    if (S.shake > 0.3) ctx.translate(Math.round(rnd(-S.shake, S.shake)), Math.round(rnd(-S.shake, S.shake) * 0.5));
+    if (S.shake > 0.3) ctx.translate(Math.round(shakeRnd(-S.shake, S.shake, 0)), Math.round(shakeRnd(-S.shake, S.shake, 1) * 0.5));
 
     drawBackground();
 
