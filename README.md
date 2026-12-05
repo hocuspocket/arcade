@@ -15,6 +15,15 @@ A multi-game ROM for a 320 x 240 handheld. The handheld is an ESP32-S3 console w
 | 07 | **Ledger-on-Sea** | An open town to drive round in 3D: Ledger-on-Sea, a rainy seaside town that thinks it is a tax haven, and you a struck-off accountant with a hatchback. The first district is alive: traffic that keeps left, people who dive clear, any car to borrow and to write off. HMRC's brown envelopes and the missions are being built. |
 | 08 | **Goal Seek** | Six-a-side football against the schemes: a season of matches in weather, super shots and penalties. It held slot 05 until Final Demand took it, and came back as the eighth card. |
 
+Each picture is the game in the middle of its attract tape; click one to play it.
+
+<table>
+<tr><td><a href="https://hocuspocket.com/games/red-tape/"><img src="https://hocuspocket.com/cards/red-tape.png" width="400" alt="Red Tape, playing"></a></td><td><a href="https://hocuspocket.com/games/paper-storm/"><img src="https://hocuspocket.com/cards/paper-storm.png" width="400" alt="Paper Storm, playing"></a></td></tr>
+<tr><td><a href="https://hocuspocket.com/games/mileage/"><img src="https://hocuspocket.com/cards/mileage.png" width="400" alt="Mileage Allowance, playing"></a></td><td><a href="https://hocuspocket.com/games/tax-patrol/"><img src="https://hocuspocket.com/cards/tax-patrol.png" width="400" alt="Tax Patrol, playing"></a></td></tr>
+<tr><td><a href="https://hocuspocket.com/games/final-demand/"><img src="https://hocuspocket.com/cards/final-demand.png" width="400" alt="Final Demand, playing"></a></td><td><a href="https://hocuspocket.com/games/shoebox/"><img src="https://hocuspocket.com/cards/shoebox.png" width="400" alt="Shoebox, playing"></a></td></tr>
+<tr><td><a href="https://hocuspocket.com/games/ledger-on-sea/"><img src="https://hocuspocket.com/cards/ledger-on-sea.png" width="400" alt="Ledger-on-Sea, playing"></a></td><td><a href="https://hocuspocket.com/games/goal-seek/"><img src="https://hocuspocket.com/cards/goal-seek.png" width="400" alt="Goal Seek, playing"></a></td></tr>
+</table>
+
 ## Run it
 
 Open `index.html`. That is the whole build. For a local server (needed only if your browser blocks `file://` audio): `npx serve .` and open the printed URL.
