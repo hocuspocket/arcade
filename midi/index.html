@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hocus Pocket Arcade: MIDI previews</title>
+<link rel="icon" type="image/png" sizes="32x32" href="../icon/favicon-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+  :root { --bg: #0B0F1E; --panel: #10161C; --rule: rgba(255,255,255,.08); --text: #E6ECE8; --muted: #8A9A90; --neon: #19C97F; --mint: #8CFFD1; --amber: #FFD866; --red: #E4463C; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.5 "IBM Plex Sans", system-ui, sans-serif; }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 28px 20px 60px; }
+  header { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; flex-wrap: wrap; border-bottom: 1px solid var(--rule); padding-bottom: 14px; }
+  h1 { font: 22px "Archivo Black", sans-serif; letter-spacing: .04em; margin: 0; color: var(--mint); }
+  h1 small { display: block; font: 11px "IBM Plex Mono", monospace; letter-spacing: .14em; color: var(--muted); text-transform: uppercase; margin-top: 4px; }
+  header a { color: var(--muted); font: 11px "IBM Plex Mono", monospace; letter-spacing: .12em; text-transform: uppercase; text-decoration: none; }
+  header a:hover { color: var(--mint); }
+  .intro { color: var(--muted); max-width: 760px; margin: 14px 0 22px; }
+  .intro b { color: var(--text); font-weight: 600; }
+  .controls { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 18px; font: 12px "IBM Plex Mono", monospace; letter-spacing: .06em; }
+  .controls label { color: var(--muted); }
+  .controls select, .controls button { background: rgba(255,255,255,.06); color: var(--text); border: 0; border-radius: 6px; padding: 6px 10px; font: inherit; box-shadow: inset 0 0 0 1px var(--rule); cursor: pointer; }
+  .controls button:hover, .controls select:hover { background: rgba(255,255,255,.1); }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--rule); vertical-align: middle; }
+  th { font: 11px "IBM Plex Mono", monospace; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); font-weight: 400; }
+  td.num, th.num { text-align: right; font-family: "IBM Plex Mono", monospace; font-variant-numeric: tabular-nums; }
+  td .name { font-weight: 600; }
+  td .use { display: block; color: var(--muted); font-size: 12px; }
+  .play { width: 34px; height: 34px; border-radius: 50%; border: 0; background: linear-gradient(170deg, #2A3A34, #16211D); color: var(--mint); box-shadow: 0 2px 0 rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.12); cursor: pointer; font-size: 13px; }
+  .play.on { background: linear-gradient(170deg, #19C97F, #0F8A56); color: #05130C; }
+  tr.on td { background: rgba(140,255,209,.05); }
+  .bar { height: 4px; background: rgba(255,255,255,.08); border-radius: 2px; overflow: hidden; margin-top: 6px; }
+  .bar i { display: block; height: 100%; width: 0; background: var(--neon); }
+  .saving { color: var(--mint); }
+  #roll { display: block; width: 100%; height: 160px; margin-top: 22px; background: var(--panel); border-radius: 6px; image-rendering: pixelated; }
+  .foot { color: var(--muted); font-size: 12px; margin-top: 14px; }
+  .foot code { font-family: "IBM Plex Mono", monospace; color: var(--text); }
+  a.dl { color: var(--muted); font: 11px "IBM Plex Mono", monospace; text-decoration: none; }
+  a.dl:hover { color: var(--mint); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>MIDI previews<small>Hocus Pocket Arcade soundtrack, console form</small></h1>
+    <a href="../index.html">Back to the arcade</a>
+  </header>
+  <p class="intro">Every track in the ROM, transcribed from its Suno render to MIDI and played here through a <b>four voice chip synth</b> (two pulse, one triangle, one noise) built from the same rules as the console's audio. Nothing is streamed: the note data below is the whole file. The <b>saving</b> column is what each track sheds against its MP3.</p>
+  <div class="controls">
+    <label for="voices">Voices</label>
+    <select id="voices"><option value="4">4 (console)</option><option value="8" selected>8</option><option value="16">16</option><option value="64">all</option></select>
+    <label for="wave">Lead wave</label>
+    <select id="wave"><option value="square" selected>square</option><option value="triangle">triangle</option><option value="sawtooth">saw</option></select>
+    <label for="vol">Volume</label>
+    <input id="vol" type="range" min="0" max="100" value="60" style="width:120px">
+    <button id="stop">Stop</button>
+    <span id="status" style="color:var(--muted)"></span>
+  </div>
+  <table>
+    <thead><tr><th></th><th>Track</th><th>Where it plays</th><th class="num">Length</th><th class="num">Notes</th><th class="num">MP3</th><th class="num">MIDI</th><th class="num">Saving</th><th></th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+  <canvas id="roll" width="1100" height="160"></canvas>
+  <p class="foot">Transcription: Spotify's Basic Pitch over the repo's MP3s, then a pass that keeps the loudest notes per beat, quantises to a 60 Hz tick grid and drops anything shorter than a tick. Files are in <code>audio/midi/</code>; <code>tools/midi.py</code> makes them and this page's data. A transcription is a sketch of the record, not the record: expect the hooks and the bass, not the mix.</p>
+</div>
+<script src="tracks.js"></script>
+<script>
+(function () {
+  "use strict";
+  /* ---- a small MIDI file reader: notes with absolute seconds, tempo map honoured ---- */
+  function b64(s) { const bin = atob(s), a = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i); return a; }
+  function readVar(a, p) { let v = 0, b; do { b = a[p.i++]; v = (v << 7) | (b & 127); } while (b & 128); return v; }
+  function u32(a, i) { return (a[i] << 24 | a[i + 1] << 16 | a[i + 2] << 8 | a[i + 3]) >>> 0; }
+  function u16(a, i) { return a[i] << 8 | a[i + 1]; }
+  function parseMidi(a) {
+    if (u32(a, 0) !== 0x4D546864) throw new Error("not a MIDI file");
+    const ntracks = u16(a, 10), div = u16(a, 12);
+    let p = 14; const tracks = [];
+    for (let t = 0; t < ntracks; t++) {
+      if (u32(a, p) !== 0x4D54726B) throw new Error("bad track");
+      const len = u32(a, p + 4), end = p + 8 + len; const pos = { i: p + 8 }; let tick = 0, status = 0; const ev = [];
+      while (pos.i < end) {
+        tick += readVar(a, pos);
+        let b = a[pos.i];
+        if (b & 128) { status = b; pos.i++; } else b = status;
+        if (status === 0xFF) { const type = a[pos.i++], l = readVar(a, pos); if (type === 0x51) ev.push({ tick: tick, tempo: (a[pos.i] << 16 | a[pos.i + 1] << 8 | a[pos.i + 2]) }); pos.i += l; }
+        else if (status === 0xF0 || status === 0xF7) { const l = readVar(a, pos); pos.i += l; }
+        else {
+          const hi = status & 0xF0, ch = status & 15;
+          if (hi === 0x90 || hi === 0x80) { const n = a[pos.i++], v = a[pos.i++]; ev.push({ tick: tick, ch: ch, note: n, vel: hi === 0x90 ? v : 0 }); }
+          else if (hi === 0xC0 || hi === 0xD0) pos.i += 1;
+          else pos.i += 2;
+        }
+      }
+      tracks.push(ev); p = end;
+    }
+    /* merge, tempo map, seconds */
+    const all = []; tracks.forEach((ev) => ev.forEach((e) => all.push(e)));
+    all.sort((x, y) => x.tick - y.tick);
+    let tempo = 500000, lastTick = 0, lastSec = 0; const notes = [], open = {};
+    all.forEach((e) => {
+      const sec = lastSec + (e.tick - lastTick) * tempo / 1e6 / div; lastTick = e.tick; lastSec = sec;
+      if (e.tempo) { tempo = e.tempo; return; }
+      const key = e.ch * 128 + e.note;
+      if (e.vel > 0) { if (open[key]) { open[key].end = sec; notes.push(open[key]); } open[key] = { t: sec, end: 0, note: e.note, vel: e.vel, ch: e.ch }; }
+      else if (open[key]) { open[key].end = sec; notes.push(open[key]); delete open[key]; }
+    });
+    Object.keys(open).forEach((k) => { open[k].end = lastSec; notes.push(open[k]); });
+    notes.sort((x, y) => x.t - y.t);
+    return { notes: notes, seconds: lastSec };
+  }
+
+  /* ---- the chip: a few oscillators, gated envelopes, a noise voice for channel 9 ---- */
+  let ac = null, master = null, playing = null, timer = 0, startAt = 0, cursor = 0, current = -1;
+  const voicesSel = document.getElementById("voices"), waveSel = document.getElementById("wave"), vol = document.getElementById("vol"), status = document.getElementById("status");
+  function ensure() { if (ac) return; ac = new (window.AudioContext || window.webkitAudioContext)(); master = ac.createGain(); master.gain.value = vol.value / 100; master.connect(ac.destination); }
+  vol.addEventListener("input", () => { if (master) master.gain.value = vol.value / 100; });
+  let noiseBuf = null;
+  function noise() { if (noiseBuf) return noiseBuf; const n = ac.sampleRate; noiseBuf = ac.createBuffer(1, n, ac.sampleRate); const d = noiseBuf.getChannelData(0); let s = 0x1234; for (let i = 0; i < n; i++) { s ^= s << 13; s ^= s >>> 17; s ^= s << 5; d[i] = ((s >>> 0) % 2000) / 1000 - 1; } return noiseBuf; }
+  const live = [];
+  function voice(n, when) {
+    const dur = Math.max(0.03, Math.min(n.end - n.t, 2.5));
+    const g = ac.createGain(); const peak = 0.12 * (n.vel / 127);
+    g.gain.setValueAtTime(0.0001, when); g.gain.linearRampToValueAtTime(peak, when + 0.005); g.gain.setValueAtTime(peak, when + dur * 0.6); g.gain.linearRampToValueAtTime(0.0001, when + dur);
+    g.connect(master);
+    let src;
+    if (n.ch === 9) { src = ac.createBufferSource(); src.buffer = noise(); src.playbackRate.value = 0.5 + (n.note / 127); }
+    else { src = ac.createOscillator(); src.type = n.note < 48 ? "triangle" : waveSel.value; src.frequency.value = 440 * Math.pow(2, (n.note - 69) / 12); }
+    src.connect(g); src.start(when); src.stop(when + dur + 0.02);
+    live.push(src);
+  }
+  function stop() { if (timer) { clearInterval(timer); timer = 0; } live.forEach((s) => { try { s.stop(); } catch (e) {} }); live.length = 0; playing = null; if (current >= 0) { rows[current].classList.remove("on"); rows[current].querySelector(".play").classList.remove("on"); rows[current].querySelector(".play").textContent = "▶"; rows[current].querySelector(".bar i").style.width = "0"; } current = -1; status.textContent = ""; drawRoll(null, 0); }
+  document.getElementById("stop").addEventListener("click", stop);
+
+  function play(i) {
+    ensure(); if (ac.state === "suspended") ac.resume();
+    if (current === i) { stop(); return; }
+    stop();
+    const t = TRACKS[i]; playing = t.midi; current = i; cursor = 0; startAt = ac.currentTime + 0.1;
+    rows[i].classList.add("on"); const btn = rows[i].querySelector(".play"); btn.classList.add("on"); btn.textContent = "■";
+    const cap = parseInt(voicesSel.value, 10);
+    /* schedule a second ahead, capping simultaneous voices by keeping the loudest notes that start in each 1/60 s window */
+    timer = setInterval(() => {
+      const now = ac.currentTime - startAt, horizon = now + 1.0;
+      const notes = playing.notes;
+      while (cursor < notes.length && notes[cursor].t < horizon) {
+        const win = notes[cursor].t; const batch = [];
+        while (cursor < notes.length && notes[cursor].t < win + 1 / 60) batch.push(notes[cursor++]);
+        batch.sort((x, y) => y.vel - x.vel);
+        batch.slice(0, cap).forEach((n) => voice(n, startAt + n.t));
+      }
+      const pct = Math.min(100, now / playing.seconds * 100);
+      rows[i].querySelector(".bar i").style.width = pct + "%";
+      status.textContent = t.name + "  " + fmt(Math.max(0, now)) + " / " + fmt(playing.seconds); status.dataset.clock = ac.currentTime.toFixed(2) + " " + ac.state;
+      drawRoll(playing, now);
+      if (now > playing.seconds + 1) { cursor = 0; startAt = ac.currentTime; }
+    }, 100);
+  }
+  function fmt(s) { s = Math.floor(s); return Math.floor(s / 60) + ":" + (s % 60 < 10 ? "0" : "") + (s % 60); }
+  function kb(n) { return n < 1048576 ? (n / 1024).toFixed(1) + " KB" : (n / 1048576).toFixed(2) + " MB"; }
+
+  /* ---- the roll: eight seconds around the playhead ---- */
+  const roll = document.getElementById("roll"), rc = roll.getContext("2d");
+  function drawRoll(m, now) {
+    rc.fillStyle = "#10161C"; rc.fillRect(0, 0, roll.width, roll.height);
+    if (!m) { rc.fillStyle = "#3A4048"; rc.font = "12px IBM Plex Mono"; rc.fillText("piano roll", 12, 22); return; }
+    const span = 8, x0 = now - 2, pxs = roll.width / span;
+    rc.fillStyle = "rgba(255,255,255,.04)"; for (let s = Math.ceil(x0); s < x0 + span; s++) rc.fillRect((s - x0) * pxs, 0, 1, roll.height);
+    m.notes.forEach((n) => {
+      if (n.end < x0 || n.t > x0 + span) return;
+      const y = roll.height - ((n.note - 24) / 84) * roll.height;
+      rc.fillStyle = n.ch === 9 ? "#8A93AB" : (n.note < 48 ? "#FFD866" : "#8CFFD1");
+      rc.globalAlpha = 0.35 + 0.65 * (n.vel / 127);
+      rc.fillRect((n.t - x0) * pxs, y - 2, Math.max(2, (n.end - n.t) * pxs), 3);
+    });
+    rc.globalAlpha = 1; rc.fillStyle = "#E4463C"; rc.fillRect(2 * pxs, 0, 1, roll.height);
+  }
+
+  /* ---- the table ---- */
+  const rows = [];
+  const body = document.getElementById("rows");
+  TRACKS.forEach((t, i) => {
+    t.midi = parseMidi(b64(t.data));
+    const tr = document.createElement("tr");
+    const saving = 100 - (t.midiBytes / t.mp3Bytes) * 100;
+    tr.innerHTML = "<td><button class='play' title='play'>▶</button></td>" +
+      "<td><span class='name'>" + t.name + "</span><span class='use'>" + t.use + "</span><div class='bar'><i></i></div></td>" +
+      "<td>" + t.where + "</td>" +
+      "<td class='num'>" + fmt(t.midi.seconds) + "</td><td class='num'>" + t.midi.notes.length + "</td>" +
+      "<td class='num'>" + kb(t.mp3Bytes) + "</td><td class='num'>" + kb(t.midiBytes) + "</td>" +
+      "<td class='num saving'>" + saving.toFixed(1) + "%</td>" +
+      "<td><a class='dl' href='../" + t.file + "' download>.mid</a></td>";
+    tr.querySelector(".play").addEventListener("click", () => play(i));
+    body.appendChild(tr); rows.push(tr);
+  });
+  const totalMp3 = TRACKS.reduce((a, t) => a + t.mp3Bytes, 0), totalMidi = TRACKS.reduce((a, t) => a + t.midiBytes, 0);
+  const tf = document.createElement("tr");
+  tf.innerHTML = "<td></td><td><span class='name'>All " + TRACKS.length + " tracks</span></td><td></td><td></td><td></td><td class='num'>" + kb(totalMp3) + "</td><td class='num'>" + kb(totalMidi) + "</td><td class='num saving'>" + (100 - totalMidi / totalMp3 * 100).toFixed(1) + "%</td><td></td>";
+  body.appendChild(tf);
+  drawRoll(null, 0);
+})();
+</script>
+</body>
+</html>

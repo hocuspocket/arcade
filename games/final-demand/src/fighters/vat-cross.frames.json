@@ -1,0 +1,15 @@
+{
+ "source": "tools/fighter_art.py patch from art/source/final-demand/vat/cross-grid-v1.png",
+ "basePalette": "vat.png",
+ "stanceHeight": 140,
+ "frames": {
+  "cross": {
+   "x": 0,
+   "y": 0,
+   "w": 169,
+   "h": 139,
+   "ax": 58,
+   "ay": 138
+  }
+ }
+}

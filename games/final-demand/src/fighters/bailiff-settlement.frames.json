@@ -1,0 +1,23 @@
+{
+ "source": "tools/fighter_art.py patch from art/source/final-demand/bailiff/settlement-grid-v1.png",
+ "basePalette": "bailiff.png",
+ "stanceHeight": 128,
+ "frames": {
+  "settle1": {
+   "x": 0,
+   "y": 0,
+   "w": 88,
+   "h": 130,
+   "ax": 40,
+   "ay": 129
+  },
+  "settle2": {
+   "x": 89,
+   "y": 0,
+   "w": 110,
+   "h": 130,
+   "ax": 43,
+   "ay": 129
+  }
+ }
+}

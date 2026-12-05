@@ -1,0 +1,13 @@
+{
+  "id": "goal-seek",
+  "title": "GOAL SEEK",
+  "tagline": "Six-a-side football against the schemes",
+  "by": [
+    "socreative"
+  ],
+  "made_with": [
+    "Claude (Anthropic), in Claude Code"
+  ],
+  "license": "CC-BY-NC-4.0",
+  "console_spec": 1
+}

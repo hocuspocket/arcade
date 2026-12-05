@@ -1,0 +1,52 @@
+{
+ "source": "tools/fighter_art.py fx from art/source/final-demand/fx/spark.png",
+ "colours": [
+  "white",
+  "spark",
+  "gold",
+  "sparkHot",
+  "sparkRed"
+ ],
+ "frames": {
+  "spark1": {
+   "x": 143,
+   "y": 0,
+   "w": 14,
+   "h": 13,
+   "ax": 7,
+   "ay": 6
+  },
+  "spark2": {
+   "x": 86,
+   "y": 0,
+   "w": 32,
+   "h": 33,
+   "ax": 16,
+   "ay": 17
+  },
+  "spark3": {
+   "x": 0,
+   "y": 0,
+   "w": 43,
+   "h": 50,
+   "ax": 21,
+   "ay": 25
+  },
+  "spark4": {
+   "x": 44,
+   "y": 0,
+   "w": 41,
+   "h": 44,
+   "ax": 21,
+   "ay": 22
+  },
+  "spark5": {
+   "x": 119,
+   "y": 0,
+   "w": 23,
+   "h": 33,
+   "ax": 10,
+   "ay": 17
+  }
+ }
+}

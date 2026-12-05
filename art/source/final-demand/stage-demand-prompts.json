@@ -1,0 +1,34 @@
+{
+  "tool": "image_gen.imagegen",
+  "date": "2026-11-14",
+  "purpose": "Painted arena Final Demand props for the Shredding Pit and the Vat.",
+  "passes": [
+    {
+      "id": "stage-demands-v1",
+      "source": "fx/stage-demands-v1.png",
+      "prompt": "Use case: stylized-concept.\nAsset type: a two-prop transparent sprite sheet for arena finishers in FINAL DEMAND, an original 320 x 240 fighting game.\nInput image 1: native Shredding Pit arena, a materials and perspective reference only. Input image 2: native Vat arena, a materials and perspective reference only. Paint new isolated machinery props, not new backgrounds.\nLayout: exactly TWO complete objects in ONE ROW of TWO EQUAL CELLS. Both viewed from the same low side-on fighting-game camera, with the top surfaces slightly visible. Each object is broad and low, roughly three times wider than tall. Leave generous actual transparent margins on every side and a large transparent gap between cells. All components fit within each cell. No floor, scenery, people, body parts, gore, detached effects, lettering, logos, text, borders or shadows outside the objects. Real transparent alpha, no gradients or glows outside the silhouettes.\nRendering: detailed painted 1990s digitized arcade realism with crisp edges, chunky readable mechanical forms, deep charcoal shadows, restrained highlights. Designed to shrink to approximately 144 pixels wide and 48 pixels high in a limited palette. Keep the central openings dark and large, framed by a thick readable front lip.\nLEFT CELL: an open industrial paper-shredding floor hatch for the Shredding Pit. Wide rectangular heavy iron frame, low bevelled front wall, battered dark grey metal, small bronze bolts and a few worn muted yellow hazard strips. A wide deep BLACK opening occupies the top centre. Two opposing rows of interlocking dull steel cutter drums are partly visible deep inside the dark opening, without sharp outward spikes. Short strips of off-white paper cling inside the front rim, no paper outside the object. Front wall is solid dark iron and hides the lower machinery. Full object is a shallow trapezoid in perspective with a broad rectangular mouth, no elevated lid or handle, not a tall standalone shredder.\nRIGHT CELL: an open circular industrial vat drain sunk into a low broad black iron collar, consistent with the Vat arena. The collar is a flattened ellipse from this camera, with a thick bronze-riveted rim, short sloping dark iron front wall and two compact side mounting blocks. The large oval centre contains a deep emerald-green whirlpool with a nearly black central throat. A few fat olive-green bubbles sit within the liquid, but no splashes or glow outside the object. The front rim is thick enough to hide feet as a fighter sinks. No upright cauldron body, no tall pipes, no labels. The overall silhouette is equally broad and low as the left prop.\nBoth props must be complete, separate and usable as game sprites. The deep openings and front rims must remain clear when reduced to 144 x 48. Native dark charcoal, grey steel, aged gold, off-white paper and green palette; no neon rim light.",
+      "transparent_background": true,
+      "referenced_image_paths": [
+        "games/final-demand/src/stages/pit.png",
+        "games/final-demand/src/stages/vat.png"
+      ],
+      "generated": "/home/komsky/.codex/generated_images/01a1d746-a571-7732-9a9e-3311690b7898/exec-b226d51a-d43e-4a2e-b6f6-0e6ef4fc43f5.png"
+    },
+    {
+      "id": "stage-demands-v2",
+      "source": "fx/stage-demands-v2.png",
+      "transparent_background": true,
+      "referenced_image_paths": [
+        "art/source/final-demand/fx/stage-demands-v1.png"
+      ],
+      "prompt": "Use case: lighting-weather.\nEdit this production sprite sheet for FINAL DEMAND. Preserve the two objects, exact proportions, camera angle, cell positions, transparent background, dark central openings and all geometry. Change ONLY the material lighting and contrast so these props remain readable at 144 pixels wide in a 15-colour arcade palette. The left shredding hatch must have medium LIGHT GREY steel plates across its frame and front wall, with pale warm ivory edges and clear yellow-gold hazard bars. Its cutter drums inside must be clearly lit dull silver-grey against the near-black slot, with broad solid bands of grey rather than only thin outlines. The right vat collar must have medium GREY steel panels on its low front wall with golden bronze broad bevels and rivets. The liquid must be a much brighter saturated jade-green surface with distinct pale green ripple highlights and bubbles around the preserved near-black central throat. Use broad clear illuminated planes, not tiny speckled texture. Keep true black recesses, avoid washed-out contrast. No glow or shadow outside the original silhouettes. No new objects, people, text, scenery or background. Keep every component completely inside its own cell with the original transparent margins. The result must look like the same painted machinery under brighter neutral studio light, suitable for limited-colour pixel-art conversion.",
+      "generated": "/home/komsky/.codex/generated_images/01a1d746-a571-7732-9a9e-3311690b7898/exec-8105004d-6789-4e7f-b245-5c9b3f41f69d.png"
+    }
+  ],
+  "selected": "fx/stage-demands-v2.png",
+  "commands": [
+    "python3 -I tools/fighter_art.py fxgrid stage-demands art/source/final-demand/fx/stage-demands-v2.png --names 0shred,1compound --columns 2 --rows 1 --size 48 --width 144",
+    "node tools/build-final-demand.js"
+  ],
+  "review": "The first source lost too much surface detail in the existing fifteen-colour FX palette. A built-in lighting edit preserves the machinery geometry and transparency while brightening steel planes, hazard bars and liquid. The selected v2 source compiles to a 144x41 shredding hatch and a 144x44 vat drain. The original sources are retained without pixel edits. Stage banks split each prop into back/front sections without changing any pixels. In-game review moved the prop baseline to y=216 so the front rim remains visible above the caption and added travel from uppercut contact to the opening."
+}

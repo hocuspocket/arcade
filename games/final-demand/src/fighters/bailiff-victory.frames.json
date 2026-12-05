@@ -1,0 +1,23 @@
+{
+ "source": "tools/fighter_art.py patch from art/source/final-demand/bailiff/victory-grid-v1.png",
+ "basePalette": "bailiff.png",
+ "stanceHeight": 128,
+ "frames": {
+  "win1": {
+   "x": 83,
+   "y": 0,
+   "w": 82,
+   "h": 134,
+   "ax": 38,
+   "ay": 133
+  },
+  "win2": {
+   "x": 0,
+   "y": 0,
+   "w": 82,
+   "h": 136,
+   "ax": 38,
+   "ay": 135
+  }
+ }
+}

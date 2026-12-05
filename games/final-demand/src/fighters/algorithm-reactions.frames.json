@@ -1,0 +1,15 @@
+{
+ "source": "tools/fighter_art.py patch from art/source/final-demand/algorithm/reaction-grid-v1.png",
+ "basePalette": "algorithm.png",
+ "stanceHeight": 146,
+ "frames": {
+  "hitbody": {
+   "x": 0,
+   "y": 0,
+   "w": 92,
+   "h": 128,
+   "ax": 43,
+   "ay": 127
+  }
+ }
+}

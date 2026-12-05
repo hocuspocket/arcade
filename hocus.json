@@ -1,0 +1,19 @@
+{
+  "standard": 1,
+  "platform": "esp32-s3",
+  "console_spec": 1,
+  "carts": [
+    "red-tape",
+    "paper-storm",
+    "mileage",
+    "tax-patrol",
+    "final-demand",
+    "shoebox",
+    "ledger-on-sea",
+    "goal-seek"
+  ],
+  "canvas": [
+    "red-tape",
+    "shoebox"
+  ]
+}

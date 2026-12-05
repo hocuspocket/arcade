@@ -1,0 +1,7 @@
+{
+  "height": 140,
+  "columns": 3,
+  "rows": 3,
+  "xCuts": {"1": [0, 375, 800, 1199]},
+  "cells": ["stance", "walk1", "walk2", "walk3", "walk4", "walk5", "walk6", "heave", "toss"]
+}

@@ -1,0 +1,15 @@
+{
+ "source": "tools/fighter_art.py patch from art/source/final-demand/nondom/cross-grid-v1.png",
+ "basePalette": "nondom.png",
+ "stanceHeight": 128,
+ "frames": {
+  "cross": {
+   "x": 0,
+   "y": 0,
+   "w": 119,
+   "h": 130,
+   "ax": 49,
+   "ay": 129
+  }
+ }
+}

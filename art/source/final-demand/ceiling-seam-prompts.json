@@ -1,0 +1,29 @@
+{
+  "tool": "Built-in image_gen",
+  "intent": "Repair two upper-band joins while retaining each original base and palette.",
+  "images": [
+    {
+      "id": "abyss",
+      "prompt": "Use case: precise-object-edit. Edit target: the supplied 480 x 304 complete original pixel-painted underwater arena. Repair the faint horizontal seam at native y=64, where the added upper 64-pixel water band joins the original lower 240-pixel arena. Preserve the exact composition, scale, perspective and all content at y=64..303. Change only y=0..63: make the sun shafts, cyan water ripples and blue water continue naturally into the existing image below the boundary, without a horizontal brightness step or a rectangular bright patch. At x=190..300, the cyan shaft must have the SAME width, intensity and direction at y=63 as the lower scene at y=64; taper it upwards naturally. Continue the existing left kelp and right column edges exactly. No new objects, no new creatures, no new light sources. Keep the same restrained painted arcade pixel texture and palette, no smooth gradients or photographic detail. Output the same complete 480:304 composition, at a larger resolution if needed, with no labels, borders or crop. The pipeline extracts only the top 64/304 of the output and attaches it above the UNCHANGED original lower scene, so alignment and brightness at that boundary are essential.",
+      "reference": "art/source/final-demand/stages/abyss-seam-reference.png",
+      "original": "/home/komsky/.codex/generated_images/01a1d746-a571-7732-9a9e-3311690b7898/exec-e2ddc624-b253-4ce3-a4ee-a80d0c2a3aa7.png",
+      "workspace": "art/source/final-demand/stages/abyss-ceiling-v3.png",
+      "native": "games/final-demand/src/stages/abyss-ceiling.png",
+      "command": "python3 -I tools/fighter_art.py stage-ceiling abyss art/source/final-demand/stages/abyss-ceiling-v3.png --join-rows 12",
+      "sha256": "0146aad3fe26c26f166fe0d16c76995fd4fbd4f8ed34872f28444d4c99aa46a1",
+      "nativeSha256": "b9d109221798e4ddbab3605c0bee07f71b453c7ee0197c8210ee9bd552bb9e7c"
+    },
+    {
+      "id": "wastes",
+      "prompt": "Use case: precise-object-edit. Edit target: the supplied 480 x 304 complete original pixel-painted frozen industrial arena. Repair the visible horizontal seam at native y=64, where the added upper 64-pixel sky band joins the original lower 240-pixel arena. Preserve the exact composition, scale, perspective and all content at y=64..303. Change only y=0..63: continue the jagged green aurora, dark navy sky, pale steam and ice-covered server tower naturally down into the unchanged existing lower scene. At the y=63/64 boundary the aurora's green strokes and the snowy tower edges must meet at the SAME horizontal coordinates, width, colour and intensity, with no horizontal dark stripe, change of sky brightness, repeated aurora, or new chart. The sky should be deep navy throughout and the steam at the left should remain soft grey-blue. No new objects, no lettering or interface. Keep the original restrained painted arcade pixel texture. Output the same complete 480:304 composition, at a larger resolution if needed, with no labels, borders or crop. The pipeline extracts only the top 64/304 of the output and attaches it above the UNCHANGED original lower scene, so exact boundary matching matters more than adding detail.",
+      "reference": "art/source/final-demand/stages/wastes-seam-reference.png",
+      "original": "/home/komsky/.codex/generated_images/01a1d746-a571-7732-9a9e-3311690b7898/exec-d90b5550-1aab-4b3c-8974-99960f9f1e32.png",
+      "workspace": "art/source/final-demand/stages/wastes-ceiling-v3.png",
+      "native": "games/final-demand/src/stages/wastes-ceiling.png",
+      "command": "python3 -I tools/fighter_art.py stage-ceiling wastes art/source/final-demand/stages/wastes-ceiling-v3.png --join-rows 12",
+      "sha256": "000eda1c7d45c2745509a612b0b59f95fde16abc96d175a93b79689dcfeea91f",
+      "nativeSha256": "019240d9cb43a235cca9829aee3606b9bead8dfa8a491d79fd26ae343f27552f"
+    }
+  ],
+  "nativeJoin": "The last 12 newly generated rows converge to the existing top edge; original base images and palettes are unchanged."
+}

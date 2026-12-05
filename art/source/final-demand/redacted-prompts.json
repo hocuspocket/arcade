@@ -1,0 +1,82 @@
+{
+  "tool": "built-in image_gen.imagegen",
+  "base": {
+    "file": "pose-grid-v1.png",
+    "prompt": "Use case: stylized-concept. Asset type: production sprite pose sheet for an original 320x240 painted arcade fighting game. Generate one square transparent RGBA image, a precise FOUR COLUMN by FOUR ROW grid containing exactly SIXTEEN separate full-body poses of the SAME new fighter, REDACTED, with equal cell dimensions, generous transparent gutters and no borders or labels. Character: an androgynous adult witness erased from a supernatural tax ledger, lean athletic human proportions, an ivory paper face mask with one thick horizontal black redaction bar across the eye area, no visible eyes or mouth, short layered charcoal paper-like hair, charcoal tailored waistcoat and short split coat tails ending above the knees, pale grey rolled shirt sleeves, dark trousers, matte black gloves and boots, one small dark red wax seal at the sternum. Coat is clothing with subtle layered document tabs, not a flowing cape. Keep both legs, both hands and anatomy clear. No weapon, no floating papers, no aura. Style: detailed hand-painted realistic arcade character art with firm shapes, restrained highlights, dark grey/ivory/rust palette, neutral studio lighting without any coloured rim light, not pixel art, not anime, not glossy 3D. All poses face SCREEN RIGHT in consistent side-on three-quarter fighting-game view. Maintain identical body scale, costume, mask and head size in every cell. Each full figure, including every toe and fingertip, fits entirely inside its own cell. No text, symbols, interface, captions, shadows, scenery or opaque background. Row 1 left to right: 1 neutral fighting stance, knees slightly bent, both gloved fists raised; 2 forward walk first contact with leading rightward foot extended; 3 forward walk down position, weight over leading foot; 4 forward walk passing position, rear leg crossing underneath. Row 2: 5 forward walk opposite contact; 6 forward walk opposite down position; 7 forward walk opposite passing position; 8 deep crouch with both feet grounded and fists guarding. The six walk poses form one continuous alternating-leg stride, not six identical stances. Row 3: 9 upright forearms guard shielding the face; 10 deep crouched forearms guard shielding the face; 11 head recoil after a high hit; 12 folded torso recoil after a body hit. Row 4: 13 punch chamber with rear fist pulled beside ribs and front fist guarding; 14 straight lead jab fully extended horizontally toward screen right; 15 distinct rear-hand cross with shoulders and hips rotated into it toward screen right; 16 strong waist-high front kick extending the leading leg horizontally right, arms guarding. Preserve generous cell margins and equal camera scale across all sixteen figures. Actual transparent background."
+  },
+  "sheets": [
+    {
+      "id": 2,
+      "file": "pose-grid-motion-v1.png",
+      "cells": [
+        "stance",
+        "crouchdown",
+        "jumpcrouch",
+        "jumpup",
+        "flip1",
+        "flip2",
+        "jumppunch",
+        "jumpkick",
+        "hitcrouch",
+        "knockback",
+        "fall",
+        "floor",
+        "getup1",
+        "getup2",
+        "dizzy1",
+        "dizzy2"
+      ],
+      "prompt": "Use case: stylized-concept. Asset: production transparent RGBA pose sheet for an original painted arcade fighter. Use the attached sheet ONLY as the identity, costume, proportions, painting style and camera reference for REDACTED. Reproduce this exact adult masked witness: ivory paper face mask, thick horizontal black eye bar, short charcoal hair, charcoal waistcoat and split coat tails above knees with document tabs, pale rolled sleeves, black gloves, trousers and boots, small dark red wax seal at sternum. The same lean human body, same mask and costume in every cell. Detailed hand-painted arcade art, firm shapes and neutral lighting, no coloured rim, not pixel art or 3D. All poses travel/attack SCREEN RIGHT in side-on three-quarter fighting-game view, except natural recoil and upside-down tumbling. Keep anatomy, both hands and feet complete. Equal cell dimensions, generous transparent gutters, each figure entirely inside its own cell, consistent character scale. No scenery, cast shadow, text, labels, cell borders, aura or extra figures. Transparent background. A FOUR COLUMN by FOUR ROW square grid, exactly SIXTEEN full-body poses. Row 1: 1 neutral reference fighting stance upright, knees slightly bent, fists raised; 2 bending knees halfway into a crouch; 3 deep compact crouch preparing to spring upward; 4 airborne rising jump, knees flexed under body, fists guarding, no floor contact. Row 2: 5 airborne forward somersault, compact torso pitched horizontally with head to the right; 6 second somersault phase, upside down with boots overhead and head below; 7 airborne forward punch, lead fist extended right and legs tucked; 8 airborne flying side kick to the right, rightward boot fully extended, other knee folded. Row 3: 9 deep crouch recoiling from a body hit, one arm gripping ribs; 10 launched backward by a strike, leaning away from screen right, both boots airborne, arms flung back; 11 horizontal falling body, head left and feet right; 12 lying defeated on back along the floor line, head left, boots right, whole body visible. Row 4: 13 first get-up phase, pushing torso off floor with one palm, knees folded under; 14 second get-up phase, one knee down and one boot planted, lifting to stand; 15 upright dizzy stagger leaning left, loose guard; 16 upright dizzy stagger leaning right, different weight shift and loose guard. Stance sets the common body scale. Do not enlarge shorter crouched or horizontal poses to fill their cells."
+    },
+    {
+      "id": 3,
+      "file": "pose-grid-attacks-v1.png",
+      "cells": [
+        "stance",
+        "kchamber",
+        "roundhouse",
+        "lowkick",
+        "lowpunch",
+        "sweep",
+        "heavywind",
+        "heavy",
+        "coil",
+        "uppercut",
+        "uppertop",
+        "grab",
+        "heave",
+        "toss",
+        "thrown1",
+        "thrown2"
+      ],
+      "prompt": "Use case: stylized-concept. Asset: production transparent RGBA pose sheet for an original painted arcade fighter. Use the attached sheet ONLY as the identity, costume, proportions, painting style and camera reference for REDACTED. Reproduce this exact adult masked witness: ivory paper face mask, thick horizontal black eye bar, short charcoal hair, charcoal waistcoat and split coat tails above knees with document tabs, pale rolled sleeves, black gloves, trousers and boots, small dark red wax seal at sternum. The same lean human body, same mask and costume in every cell. Detailed hand-painted arcade art, firm shapes and neutral lighting, no coloured rim, not pixel art or 3D. All poses travel/attack SCREEN RIGHT in side-on three-quarter fighting-game view, except natural recoil and upside-down tumbling. Keep anatomy, both hands and feet complete. Equal cell dimensions, generous transparent gutters, each figure entirely inside its own cell, consistent character scale. No scenery, cast shadow, text, labels, cell borders, aura or extra figures. Transparent background. A FOUR COLUMN by FOUR ROW square grid, exactly SIXTEEN full-body poses. Row 1: 1 neutral reference fighting stance, fists raised; 2 kick chamber with leading knee raised high, lower leg folded, fists guarding; 3 powerful fully extended turning roundhouse kick horizontally right at chest height, shoulders turned, grounded support foot; 4 low shin kick toward the right with supporting knee bent. Row 2: 5 crouched straight punch toward the right at knee level; 6 very low sweeping leg extending along the ground toward the right, other knee folded, one hand balancing; 7 heavy strike windup, both fists drawn behind the shoulder, torso coiled away from target; 8 heavy double-fist hammer strike fully extended to the right at chest height, deep forward lunge. Row 3: 9 deep coiled crouch with rear fist beside hip preparing an uppercut; 10 rising uppercut in extension, one fist above head and torso rising, boots close to ground; 11 uppercut follow-through standing tall, fist fully overhead, torso twisted; 12 forward grab reach, both open hands extending toward an imaginary opponent on the right. Row 4: 13 throw heave, knees bent and hands lifting an invisible opponent upward to the right; 14 throw release, arms flung rightward and upper body rotated into the throw; 15 being thrown, entire body airborne horizontal, head to the left, limbs loose; 16 being thrown inverted, shoulders low and boots above, body folded in a different tumbling phase. No opponent, no impacts or effects. Stance establishes body scale; horizontal poses must remain at the same anatomical size and entirely within their cells."
+    },
+    {
+      "id": 4,
+      "file": "pose-grid-specials-v1.png",
+      "cells": [
+        "stance",
+        "sp1a",
+        "sp1b",
+        "sp2a",
+        "sp2b",
+        "sp3a",
+        "sp3b",
+        "win1",
+        "win2",
+        "fin1",
+        "fin2",
+        "beaten"
+      ],
+      "prompt": "Use case: stylized-concept. Asset: production transparent RGBA pose sheet for an original painted arcade fighter. Use the attached sheet ONLY as the identity, costume, proportions, painting style and camera reference for REDACTED. Reproduce this exact adult masked witness: ivory paper face mask, thick horizontal black eye bar, short charcoal hair, charcoal waistcoat and split coat tails above knees with document tabs, pale rolled sleeves, black gloves, trousers and boots, small dark red wax seal at sternum. The same lean human body, same mask and costume in every cell. Detailed hand-painted arcade art, firm shapes and neutral lighting, no coloured rim, not pixel art or 3D. All poses travel/attack SCREEN RIGHT in side-on three-quarter fighting-game view, except natural recoil and upside-down tumbling. Keep anatomy, both hands and feet complete. Equal cell dimensions, generous transparent gutters, each figure entirely inside its own cell, consistent character scale. No scenery, cast shadow, text, labels, cell borders, aura or extra figures. Transparent background. A THREE COLUMN by FOUR ROW grid, exactly TWELVE full-body poses. Row 1: 1 neutral reference fighting stance with both fists raised; 2 SEALED FILE preparation, left hand holding a small closed ivory document folder against the sternum and right palm poised behind it; 3 SEALED FILE release, right arm thrust out toward screen right with palm open, left hand draws back, folder has left the hand so no folder or projectile in this cell. Row 2: 4 OMITTED disappearance tell, arms crossed tightly over chest and coat drawn close, knees bent; 5 OMITTED reappearance, upright step toward the right with coat tails briefly spread and both hands opening; 6 OBJECTION counter stance, leading open palm upright toward opponent like a firm stop gesture, other fist tight beside ribs, balanced braced legs. Row 3: 7 OBJECTION reversal, leading palm sweeping outward to the right and rear fist following through in a short punch, grounded forward step; 8 victory first beat, lowered guard and one hand lifting an ivory document to chest height, head angled toward it; 9 victory final beat, standing quietly with document held toward viewer, other hand resting over the wax seal, mask stays on. Row 4: 10 finishing preparation, rolling a small ivory page in both hands at chest level; 11 finishing gesture, extending the sealed page decisively to the right with open left hand, restrained and grounded; 12 defeated slumped seated body on floor, knees bent, head bowed, one forearm resting on knee. At most one plain document in the specified holding poses only, with no readable marks. No floating effects. Stance sets consistent body size; don't enlarge crouching or seated poses."
+    }
+  ],
+  "environmentManifest": "redacted-environment-prompts.json",
+  "compiledOutputs": [
+    "games/final-demand/src/fighters/redacted.png",
+    "games/final-demand/src/fighters/redacted.frames.json",
+    "games/final-demand/src/fighters/redacted.portrait.png",
+    "games/final-demand/src/stages/archive.png",
+    "games/final-demand/src/stages/archive-ceiling.png"
+  ]
+}

@@ -1,0 +1,23 @@
+{
+ "source": "tools/fighter_art.py patch from art/source/final-demand/algorithm/throw-grid-v1.png",
+ "basePalette": "algorithm.png",
+ "stanceHeight": 146,
+ "frames": {
+  "thrown1": {
+   "x": 0,
+   "y": 0,
+   "w": 95,
+   "h": 145,
+   "ax": 50,
+   "ay": 144
+  },
+  "thrown2": {
+   "x": 96,
+   "y": 0,
+   "w": 133,
+   "h": 124,
+   "ax": 70,
+   "ay": 123
+  }
+ }
+}

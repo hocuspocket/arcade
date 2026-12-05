@@ -1,0 +1,26 @@
+{
+  "tool": "image_gen.imagegen",
+  "date": "2026-11-15",
+  "purpose": "Complete Excel Marlow's directional somersault with two missing quarter-turn poses.",
+  "passes": [
+    {
+      "source": "excel/somersault-grid-v1.png",
+      "transparent_background": true,
+      "referenced_image_paths": [
+        "art/source/final-demand/excel/intro-grid-v1.png"
+      ],
+      "prompt": "Use case: stylized-concept.\nAsset type: supplemental airborne animation paintings for FINAL DEMAND, an original 320 x 240 fighting game.\nInput image role: character identity, anatomical scale, costume and painting-style reference. Make a NEW three-pose transparent sheet of exactly this Excel Marlow.\nSubject: muscular dark-haired male accountant warrior, red headband with two long red tails, shredded sleeveless white shirt open over chest, narrow loose red necktie, glowing pale green ledger-grid markings across bare chest and arms, black wrist bracers, dark navy work trousers, grey knee pads, black lace-up combat boots. Keep the same face, tan skin, broad shoulders, limb mass, costume details and colours. No weapons, new accessories or extra limbs.\nLayout: THREE COMPLETE isolated figures in THREE EQUAL CELLS in ONE ROW on a wide landscape canvas. Genuinely transparent alpha outside and between all body parts. Same anatomical scale and head size in every cell; do not enlarge the compact tumbling figures to fill their cells. Generous margins, no cropped feet or headband tails. No floor, shadow, trails, effects, lettering, grid or background.\nLEFT CELL: full standing scale calibration. Reproduce the reference leftmost neutral fighting stance, facing SCREEN RIGHT, feet apart and fists guarding the chest and jaw. This standing figure sets scale for the other two cells.\nMIDDLE CELL: FIRST QUARTER of a forward clockwise somersault. A compact curled airborne body with spine approximately HORIZONTAL. HEAD at the RIGHT end; both bent KNEES and BOOTS toward the LEFT and slightly above the head. Knees pulled closely toward chest, elbows bent, both hands tucked against the shins. Face looks inward/down into the rotation, still readable. Chest, muscular arms, white shirt and navy trousers stay distinct. Headband tails and loose tie follow the rotating body. This is a tightly tucked tumbling pose, not a kick, horizontal diving pose or standing crouch. Both legs remain bent and separate enough to read.\nRIGHT CELL: THIRD QUARTER of the SAME somersault, 180 degrees farther around than the middle cell. Spine approximately HORIZONTAL again, HEAD at the LEFT end, folded KNEES and BOOTS toward the RIGHT and slightly below head level. Maintain the same compact tuck and anatomical scale, with knees beginning to open toward landing. This figure is naturally rotated over, not a left-facing standing stance. The white shirt, tie, grid markings and headband rotate coherently with the torso; both hands remain near the shins. Head left, boots right. Do not repeat the middle pose.\nRendering: detailed painted arcade realism matching the reference. Clean silhouette, strong body masses, clean joint anatomy, readable at 128-pixel standing height. Neutral white illumination, no coloured rim light because the game supplies it. Preserve real transparency and complete silhouettes.",
+      "generated": "/home/komsky/.codex/generated_images/01a1d746-a571-7732-9a9e-3311690b7898/exec-bb0f29da-95a4-4160-a15d-2eaafbccdfb9.png"
+    }
+  ],
+  "selected": "excel/somersault-grid-v1.png",
+  "native": {
+    "grid": "games/final-demand/src/fighters/excel-somersault.grid.json",
+    "atlas": "games/final-demand/src/fighters/excel-somersault.png",
+    "frames": "games/final-demand/src/fighters/excel-somersault.frames.json",
+    "commands": [
+      "python3 -I tools/fighter_art.py patch excel excel-somersault art/source/final-demand/excel/somersault-grid-v1.png",
+      "npm run build-final-demand"
+    ]
+  }
+}

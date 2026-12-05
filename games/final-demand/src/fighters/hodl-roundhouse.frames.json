@@ -1,0 +1,15 @@
+{
+ "source": "tools/fighter_art.py patch from art/source/final-demand/hodl/roundhouse-grid-v1.png",
+ "basePalette": "hodl.png",
+ "stanceHeight": 128,
+ "frames": {
+  "roundhouse": {
+   "x": 0,
+   "y": 0,
+   "w": 122,
+   "h": 130,
+   "ax": 42,
+   "ay": 129
+  }
+ }
+}

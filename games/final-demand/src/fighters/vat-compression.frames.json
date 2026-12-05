@@ -1,0 +1,23 @@
+{
+ "source": "tools/fighter_art.py patch from art/source/final-demand/vat/compression-grid-v1.png",
+ "basePalette": "vat.png",
+ "stanceHeight": 140,
+ "frames": {
+  "crouchdown": {
+   "x": 0,
+   "y": 0,
+   "w": 102,
+   "h": 128,
+   "ax": 50,
+   "ay": 127
+  },
+  "jumpcrouch": {
+   "x": 103,
+   "y": 0,
+   "w": 113,
+   "h": 106,
+   "ax": 58,
+   "ay": 105
+  }
+ }
+}

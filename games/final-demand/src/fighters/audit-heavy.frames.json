@@ -1,0 +1,23 @@
+{
+ "source": "tools/fighter_art.py patch from art/source/final-demand/audit/heavy-grid-v1.png",
+ "basePalette": "audit.png",
+ "stanceHeight": 128,
+ "frames": {
+  "heavywind": {
+   "x": 119,
+   "y": 0,
+   "w": 99,
+   "h": 122,
+   "ax": 34,
+   "ay": 121
+  },
+  "heavy": {
+   "x": 0,
+   "y": 0,
+   "w": 118,
+   "h": 126,
+   "ax": 58,
+   "ay": 125
+  }
+ }
+}

@@ -1,0 +1,31 @@
+{
+ "source": "tools/fighter_art.py patch from art/source/final-demand/bailiff/uppercut-grid-v2.png",
+ "basePalette": "bailiff.png",
+ "stanceHeight": 128,
+ "frames": {
+  "coil": {
+   "x": 0,
+   "y": 138,
+   "w": 89,
+   "h": 110,
+   "ax": 47,
+   "ay": 109
+  },
+  "uppercut": {
+   "x": 0,
+   "y": 0,
+   "w": 90,
+   "h": 137,
+   "ax": 50,
+   "ay": 136
+  },
+  "uppertop": {
+   "x": 91,
+   "y": 0,
+   "w": 87,
+   "h": 136,
+   "ax": 46,
+   "ay": 135
+  }
+ }
+}

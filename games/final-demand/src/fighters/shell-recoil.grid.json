@@ -1,0 +1,18 @@
+{
+  "height": 128,
+  "columns": 3,
+  "rows": 1,
+  "cells": [
+    "stance",
+    "hithigh",
+    "hitbody"
+  ],
+  "xCuts": {
+    "0": [
+      0,
+      658,
+      1490,
+      2172
+    ]
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "tool": "built-in image_gen.imagegen",
+  "assets": [
+    {
+      "key": "portrait",
+      "file": "portrait-v1.png",
+      "prompt": "Use case: stylized-concept. Create a dedicated painted character-select portrait of REDACTED, the exact original masked adult witness in the attached character sheet. Preserve the ivory paper mask with one broad black horizontal redaction bar hiding the eyes, no visible mouth, short layered charcoal hair, charcoal tailored waistcoat, pale rolled shirt sleeves, small dark red wax seal at sternum. A tight head and upper-chest portrait, head three-quarter toward screen right, quiet, resolute presence. Detailed hand-painted arcade character art with strong readable planes and restrained texture, realistic human proportions, not anime, not a photo, not glossy 3D. Crown of head and both shoulders fully visible with a modest margin. The face mask must dominate the portrait and remain striking at only 40x48 game pixels. Warm ivory key light, faint cool shoulder edge. Dim desaturated blue-grey archival wall behind, soft without distinct objects. Portrait 5:6 aspect ratio. No text, logos, interface, labels or extra people.",
+      "ref": true
+    },
+    {
+      "key": "arena",
+      "file": "archive-full-v1.png",
+      "prompt": "Use case: stylized-concept. Create an original painted fighting-game arena background named THE SEALED ARCHIVE, landscape approximately 30:19 aspect ratio, production artwork to be reduced to 480x304 pixels. Side-on fixed fighting-game camera, no people or characters. A vast underground archive where the supernatural tax ledger hides erased testimony: towering shelves and metal document drawers at left and right, a large sealed circular archive door centered on the rear wall, faint layers of ivory case files behind narrow glass recesses, restrained muted brass architecture with dark red wax seals and hanging chains. The upper 21 percent is the soaring ribbed ceiling and hanging shaded lamps, a useful extra upward camera reveal. Below it is the principal arena: a legible softly lit rear wall in desaturated slate blue and old brass, with a continuous unobstructed horizontal stone fighting floor across the full width near the bottom. The contact floor line is at 96 percent of total image height, with a thin dark foreground lip below; no railings or objects across the foreground. Keep the center third visually quiet for character silhouettes. Warm amber lamp glow from the left and cold blue from the right, deep restrained atmosphere, no neon green. Rich hand-painted 1990s arcade environment, detailed architecture at large scale but bold masses that survive downsampling, no pixel grid, no glossy 3D look. Strong depth without any tilted horizon or steep floor perspective. No writing, letters, numerals, signs, logos, UI, figures or enemies.",
+      "ref": false
+    }
+  ]
+}

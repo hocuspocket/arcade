@@ -1,0 +1,15 @@
+{
+ "source": "tools/fighter_art.py patch from art/source/final-demand/bailiff/cross-grid-v1.png",
+ "basePalette": "bailiff.png",
+ "stanceHeight": 128,
+ "frames": {
+  "cross": {
+   "x": 0,
+   "y": 0,
+   "w": 140,
+   "h": 126,
+   "ax": 64,
+   "ay": 125
+  }
+ }
+}

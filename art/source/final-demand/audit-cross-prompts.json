@@ -1,0 +1,26 @@
+{
+  "tool": "image_gen.imagegen",
+  "date": "2026-11-15",
+  "purpose": "Give Audit a distinct rear-hand cross with hip and shoulder rotation, preserving her original palette and anatomy.",
+  "passes": [
+    {
+      "source": "audit/cross-grid-v1.png",
+      "transparent_background": true,
+      "referenced_image_paths": [
+        "art/source/final-demand/audit/intro-grid-v1.png"
+      ],
+      "prompt": "Use case: stylized-concept.\nAsset type: a supplemental attack pose sheet for FINAL DEMAND, an original 320 x 240 fighting game.\nReference image role: exact character identity, costume, anatomy, standing scale and painted arcade style. Create a NEW transparent TWO-CELL sheet of this same Audit character, facing SCREEN RIGHT. Audit is an athletic masked woman with black hair in a bun pinned by red sticks, charcoal segmented fitted armour, grey face mask, bare fingers with armoured wrist guards, a small green waist badge, black fitted trousers and boots, and a red-handled sheathed weapon fixed diagonally across her back. Preserve her face, costume, realistic proportions and all accessories. Do not draw or swing the weapon; this is an unarmed punch.\nLayout: TWO COMPLETE isolated figures in TWO EQUAL CELLS in ONE ROW, wide landscape canvas, truly transparent alpha around and between figures. Left is neutral standing calibration; right is the fully extended rear-hand CROSS. Same anatomical scale and head size in both cells. At least 5 percent transparent margin around every complete figure, including weapon handle, bun pins, fingertips and boots. Feet lie on the same horizontal baseline. No floor, shadows, effects, trails, speed lines, text, labels or border.\nLEFT CELL: reproduce the leftmost neutral guard of the reference, left-facing side of her body at screen left, looking screen right, both fists up and legs spread in a stable fighting stance. This is a scale calibration, not a new idle design.\nRIGHT CELL: a powerful REAR-HAND STRAIGHT CROSS aimed SCREEN RIGHT at an opponent's jaw level. The rear shoulder and hip rotate decisively forward so we see more of the back of her armour than in the neutral pose. Her rear fist drives out from beside her jaw across the centreline into one fully extended horizontal arm, the glove-free closed fist beyond her face. The other hand retracts tightly beside the cheek in guard, with its elbow close to the ribs; it does NOT hang at her waist or extend alongside the striking arm. Her head stays upright behind the raised punching shoulder, eyes locked screen right. The forward knee bends slightly to take her weight; the rear heel pivots up with its toes still planted. Both legs remain at standing length and both feet touch the baseline. A grounded compact boxing cross with clear hip-and-shoulder rotation, not a jab with an unchanged torso, not a lunge, kick, hook, open-palm strike or second fighter. Show a strong diagonal from the rear boot through the turning hips to the extended fist. The strapped red-handled weapon moves with her torso but remains firmly on her back and never becomes the striking object.\nRendering: detailed painted arcade realism matching the supplied reference, neutral white lighting because the game adds coloured rims. Charcoal and grey armour with restrained red and green accents. Crisp silhouette, readable shoulder rotation and separation between the punching arm and guarded hand at 128-pixel standing height. Preserve both complete figures without cropping or overlapping cells.",
+      "generated": "/home/komsky/.codex/generated_images/01a1d746-a571-7732-9a9e-3311690b7898/exec-4df9ed96-ff89-477d-916f-fcdd088af4ef.png"
+    }
+  ],
+  "selected": "audit/cross-grid-v1.png",
+  "native": {
+    "grid": "games/final-demand/src/fighters/audit-cross.grid.json",
+    "atlas": "games/final-demand/src/fighters/audit-cross.png",
+    "frames": "games/final-demand/src/fighters/audit-cross.frames.json",
+    "commands": [
+      "python3 -I tools/fighter_art.py patch audit audit-cross art/source/final-demand/audit/cross-grid-v1.png",
+      "npm run build-final-demand"
+    ]
+  }
+}

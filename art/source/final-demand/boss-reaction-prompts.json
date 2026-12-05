@@ -1,0 +1,41 @@
+{
+  "tool": "image_gen.imagegen",
+  "date": "2026-11-14",
+  "purpose": "Distinct boss body-hit reactions and a second vulnerable VAT stun pose.",
+  "passes": [
+    {
+      "id": "vat",
+      "height": 140,
+      "source": "vat/reaction-grid-v1.png",
+      "prompt": "Use case: stylized-concept.\nAsset type: supplemental reaction sprites for FINAL DEMAND, an original 320 x 240 fighting game.\nInput images: image 1 is the CURRENT NATIVE STANCE, the authority for the full costume, silhouette, proportions and colours. Image 2 is a painted portrait, for facial identity and materials only. Create a NEW sprite sheet, without the portrait background.\nRendering: painted 1990s digitized fighting-game realism, crisp opaque silhouettes, restrained material texture, neutral white light. Shapes must survive reduction to the existing limited fighter palette. Actual transparent alpha outside the figures and between their limbs. No labels, lettering, frames, scenery, ground, shadows, extra objects, detached effects, sparks, particles or auras.\nLayout: ONE ROW of complete full-body figures in EQUAL cells on a wide landscape canvas. Every figure at the SAME anatomical scale, with feet on ONE baseline. Generous transparent margins above heads, below feet, beside hands and BETWEEN figures. Each entire head, hand, foot, garment and costume detail fits comfortably within its own cell. No clipping or overlaps.\nLEFT CELL, scale calibration: reproduce the current fighting guard facing SCREEN RIGHT in image 1, with identical build and costume. This is only the reference for the size of the new reaction poses.\nExactly THREE equal cells: stance, body-hit, stunned.\nSubject: VAT, an enormous olive-green sludge brute emerging from a cracked round black iron cauldron worn around his hips. Massive wet muscular green arms and shoulders, small sunken yellow-green eyes, broad heavy brow, blunt mouth, two thick slime legs and broad bare feet. Preserve the pot's bronze rim and ring handles and dark cracked metal front. Same solid anatomy and proportions throughout. No new costume, no detachable slime.\nMIDDLE CELL, BODY HIT: facing SCREEN RIGHT, VAT has just been punched hard in the upper belly immediately above the vessel. His knees flex, his torso folds forward at the waist, shoulders drop, head pitches forward with chin tucked, mouth grimaces. Both forearms clutch across the upper belly over the pot rim. Hands protect the belly, distinctly BELOW the face. The massive pot stays between the same widely planted feet. This is a compact involuntary folded-forward recoil, not a guard, not a face hit, not an attacking lunge. Bend enough to read immediately but retain his huge mass and recognisable stature.\nRIGHT CELL, STUNNED SWAY: facing SCREEN RIGHT, the same giant is dazed and vulnerable. Both feet stay planted, knees slightly bent, upper body slumps slightly toward screen left, heavy head tilted down toward his right shoulder. One limp arm dangles alongside the pot with fingers open, the other hand weakly touches the side of the head, elbow held low. Eyes half closed and mouth slack. No clenched fists, no fighting guard. Keep his centre of mass over the vessel and the arms close enough for a stable looping stun animation.\nMatch the 140-pixel native standing height using the left calibration figure. No detached droplets or objects. Exactly two arms, two hands, two legs per figure.",
+      "transparent_background": true,
+      "referenced_image_paths": [
+        "art/source/final-demand/references/vat-stance.png",
+        "art/source/final-demand/portraits/vat.png"
+      ],
+      "generated": "/home/komsky/.codex/generated_images/01a1d746-a571-7732-9a9e-3311690b7898/exec-935e998f-cf0e-43a7-bd27-7e4c38b504da.png"
+    },
+    {
+      "id": "algorithm",
+      "height": 146,
+      "source": "algorithm/reaction-grid-v1.png",
+      "prompt": "Use case: stylized-concept.\nAsset type: supplemental reaction sprites for FINAL DEMAND, an original 320 x 240 fighting game.\nInput images: image 1 is the CURRENT NATIVE STANCE, the authority for the full costume, silhouette, proportions and colours. Image 2 is a painted portrait, for facial identity and materials only. Create a NEW sprite sheet, without the portrait background.\nRendering: painted 1990s digitized fighting-game realism, crisp opaque silhouettes, restrained material texture, neutral white light. Shapes must survive reduction to the existing limited fighter palette. Actual transparent alpha outside the figures and between their limbs. No labels, lettering, frames, scenery, ground, shadows, extra objects, detached effects, sparks, particles or auras.\nLayout: ONE ROW of complete full-body figures in EQUAL cells on a wide landscape canvas. Every figure at the SAME anatomical scale, with feet on ONE baseline. Generous transparent margins above heads, below feet, beside hands and BETWEEN figures. Each entire head, hand, foot, garment and costume detail fits comfortably within its own cell. No clipping or overlaps.\nLEFT CELL, scale calibration: reproduce the current fighting guard facing SCREEN RIGHT in image 1, with identical build and costume. This is only the reference for the size of the new reaction poses.\nExactly TWO equal cells: stance and body-hit.\nSubject: THE ALGORITHM, a towering severe humanoid machine. Jagged emerald crystal crown and angular faceless green crystal helmet, narrow luminous green eyes, dark obsidian and tarnished bronze segmented armour, angular shoulder plates, bright diamond-shaped green crystal core in the chest, long layered pointed metal tabard and armoured boots. Preserve the exact existing armour silhouette and muted bronze, black and emerald palette. No cape or weapon. Green glow confined to the existing crystal surfaces and eyes; no light spilling into transparency.\nRIGHT CELL, BODY HIT: facing SCREEN RIGHT, the machine has just been struck hard in the solar plexus below its chest core. Both boots remain planted with knees flexed. Its torso folds forward at the waist, shoulders drop, crown tilts forward and down, head drawn toward the chest. One open hand braces across the upper abdomen directly BELOW the still-visible chest diamond, the other forearm folds protectively over it, elbows low. This is a compact involuntary recoil with a clear forward bend, not a guard and not an attacking lunge. Show the armour plates compressed across the abdomen and tabard hanging between the legs. Keep the full crown, both hands, tabard and boots visible, at the exact same anatomical scale as the stance. The pose should clearly communicate a hit to the body, rather than a hit to the face.\nMatch the 146-pixel native standing height using the left calibration figure. Exactly two arms, two hands and two legs per figure.",
+      "transparent_background": true,
+      "referenced_image_paths": [
+        "art/source/final-demand/references/algorithm-stance.png",
+        "art/source/final-demand/portraits/algorithm.png"
+      ],
+      "generated": "/home/komsky/.codex/generated_images/01a1d746-a571-7732-9a9e-3311690b7898/exec-e8a62fd0-974b-4bde-82e9-79c99f195f8f.png"
+    }
+  ],
+  "selected": {
+    "vat": "vat/reaction-grid-v1.png",
+    "algorithm": "algorithm/reaction-grid-v1.png"
+  },
+  "commands": [
+    "python3 -I tools/fighter_art.py patch vat vat-reactions art/source/final-demand/vat/reaction-grid-v1.png",
+    "python3 -I tools/fighter_art.py patch algorithm algorithm-reactions art/source/final-demand/algorithm/reaction-grid-v1.png",
+    "node tools/build-final-demand.js"
+  ],
+  "review": "Both first-pass sheets fit equal-width cells with real transparent gutters. No source pixels were edited. The original fighter palettes are unchanged. VAT hitbody/dizzy2 are 106x122 and 111x131; Algorithm hitbody is 92x128. Body-hit silhouettes fold forward with hands below the face; VAT stays visibly vulnerable during both stun frames. Native in-arena captures cover both facings. Initial art-derived hurtboxes shortened the targets and caused some uppercuts to miss. Explicit hurtboxFrom references restore every prior boss hurtbox exactly while retaining the new art. Grounded follow-up contact is checked for eight attacks, six playable fighters, two bosses and both facings."
+}

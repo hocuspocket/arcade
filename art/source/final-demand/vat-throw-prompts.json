@@ -1,0 +1,24 @@
+{
+  "tool": "image_gen.imagegen",
+  "date": "2026-11-14",
+  "purpose": "Dedicated seized and hoisted reaction poses for VAT.",
+  "passes": [
+    {
+      "id": "vat-thrown-v1",
+      "source": "vat/throw-grid-v1.png",
+      "transparent_background": true,
+      "prompt": "Use case: stylized-concept.\nAsset type: supplemental throw-reaction sprites for FINAL DEMAND, an original 320 x 240 fighting game.\nReferences: input 1 is the CURRENT NATIVE STANCE, authority for proportions, costume, face and colours. Input 2 is a recent high-resolution reaction sheet, for matching painterly materials and exact character identity. Create a NEW sprite sheet, not a background or illustration.\nSubject in every cell: VAT, an enormous olive-green sludge brute emerging from a cracked round black iron cauldron worn around his hips. Massive wet muscular green shoulders and arms, small sunken yellow-green eyes, heavy brow, blunt wide mouth, two thick green legs and broad bare feet. Preserve the vessel's bronze rim, side ring handles and cracked dark metal front. The vessel is attached around his waist in every pose. No new costume, no spilled or detached slime, no detached vessel.\nRendering: painted 1990s digitized fighting-game realism. Crisp opaque contours, broad readable material planes, restrained texture, neutral white light, no coloured rim light. Actual transparent alpha outside all figures and between limbs. No scenery, ground, shadows, lettering, borders, labels, particles, motion streaks, gore, other characters, props or auras.\nLayout: exactly THREE EQUAL CELLS in ONE ROW on a wide landscape canvas. Each figure is complete and has generous transparent margins on all four sides. Anatomical scale identical in all cells: the same size head, hands and vessel. The standing reference calibrates the other poses to a 140-pixel native standing height. Do not enlarge the shorter airborne silhouette to fill its cell. No cropping, overlaps or parts touching cell boundaries.\nLEFT CELL: reproduce the standing fighting guard facing SCREEN RIGHT in input 1, at full height, complete feet. This cell is scale calibration only.\nMIDDLE CELL, GRABBED: VAT is being seized at the chest by an unseen opponent to SCREEN RIGHT. Remain facing RIGHT. His chest arches slightly back toward screen left, head recoils back, mouth surprised. Both hands open and spread near shoulder level, elbows bent, palms forward; the silhouette must clearly communicate helpless loss of balance rather than guarding or attacking. Knees loosen, one heel lifts but feet remain near a common baseline. Keep arms within a compact silhouette. Entire iron pot visible, upright around his hips.\nRIGHT CELL, HOISTED: the same giant has been lifted bodily by the unseen opponent to SCREEN RIGHT and is tipping backward over their shoulder. His head is toward the UPPER LEFT and both bent knees and bare feet extend toward the LOWER RIGHT; torso and attached cauldron recline on a strong roughly 45-degree diagonal. Both feet are off the ground with knees pulled forward toward the belly. The arms flail open near his head and chest, elbows bent, hands open. Face remains directed generally SCREEN RIGHT toward the unseen thrower, with an alarmed grimace. Show the front/side of the cracked pot, same full vessel around the waist, tilted with his body. This is a compact, heavy helpless airborne rotation, no standing or seated-on-floor stance. Ensure each limb is distinct and anatomically coherent; exactly two arms, two hands, two legs and two feet. Include the entire figure with no clipped fingertips, toes or vessel. No supporting hand, no other fighter.\nThe two new poses must be clearly different from each other: upright seized recoil, then diagonal knees-up hoist. Preserve identical character and anatomical scale.",
+      "referenced_image_paths": [
+        "art/source/final-demand/references/vat-stance.png",
+        "art/source/final-demand/vat/reaction-grid-v1.png"
+      ],
+      "generated": "/home/komsky/.codex/generated_images/01a1d746-a571-7732-9a9e-3311690b7898/exec-087c5561-b940-4903-b144-af16cabb5f3d.png"
+    }
+  ],
+  "selected": "vat/throw-grid-v1.png",
+  "commands": [
+    "python3 -I tools/fighter_art.py patch vat vat-thrown art/source/final-demand/vat/throw-grid-v1.png",
+    "node tools/build-final-demand.js"
+  ],
+  "review": "The first painting has clear seized and diagonal knees-up silhouettes. Column cuts at 755 and 1373 follow genuine transparent gutters; the equal-width default cut crossed the final pose and was rejected. No source pixels were edited. The native patch uses the unchanged VAT palette, with 118x139 and 154x121 poses. Actual throws in both facings and a mirror show the captive in front of the thrower during the lift. All fighters switch to the second captive pose when the lift starts; release behavior is unchanged."
+}

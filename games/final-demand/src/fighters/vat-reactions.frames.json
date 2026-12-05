@@ -1,0 +1,23 @@
+{
+ "source": "tools/fighter_art.py patch from art/source/final-demand/vat/reaction-grid-v1.png",
+ "basePalette": "vat.png",
+ "stanceHeight": 140,
+ "frames": {
+  "hitbody": {
+   "x": 112,
+   "y": 0,
+   "w": 106,
+   "h": 122,
+   "ax": 53,
+   "ay": 121
+  },
+  "dizzy2": {
+   "x": 0,
+   "y": 0,
+   "w": 111,
+   "h": 131,
+   "ax": 51,
+   "ay": 130
+  }
+ }
+}

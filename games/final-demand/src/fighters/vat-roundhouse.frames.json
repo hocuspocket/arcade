@@ -1,0 +1,15 @@
+{
+ "source": "tools/fighter_art.py patch from art/source/final-demand/vat/roundhouse-grid-v2.png",
+ "basePalette": "vat.png",
+ "stanceHeight": 140,
+ "frames": {
+  "roundhouse": {
+   "x": 0,
+   "y": 0,
+   "w": 144,
+   "h": 142,
+   "ax": 65,
+   "ay": 141
+  }
+ }
+}

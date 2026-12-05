@@ -1,0 +1,23 @@
+{
+ "source": "tools/fighter_art.py patch from art/source/final-demand/vat/intro-grid-v1.png",
+ "basePalette": "vat.png",
+ "stanceHeight": 140,
+ "frames": {
+  "intro1": {
+   "x": 0,
+   "y": 0,
+   "w": 109,
+   "h": 138,
+   "ax": 59,
+   "ay": 137
+  },
+  "intro2": {
+   "x": 110,
+   "y": 0,
+   "w": 126,
+   "h": 135,
+   "ax": 61,
+   "ay": 134
+  }
+ }
+}

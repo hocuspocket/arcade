@@ -1,0 +1,38 @@
+{
+ "source": "tools/fighter_art.py fxgrid from art/source/final-demand/fx/stage-demands-v2.png",
+ "colours": [
+  "shadow",
+  "dustLo",
+  "dust",
+  "paperLine",
+  "paper",
+  "white",
+  "stamp",
+  "sparkRed",
+  "sparkHot",
+  "gold",
+  "spark",
+  "neonLo",
+  "neon",
+  "blockDeep",
+  "block"
+ ],
+ "frames": {
+  "0shred": {
+   "x": 0,
+   "y": 45,
+   "w": 144,
+   "h": 41,
+   "ax": 72,
+   "ay": 40
+  },
+  "1compound": {
+   "x": 0,
+   "y": 0,
+   "w": 144,
+   "h": 44,
+   "ax": 72,
+   "ay": 43
+  }
+ }
+}

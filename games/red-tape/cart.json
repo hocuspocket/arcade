@@ -1,0 +1,40 @@
+{
+  "id": "red-tape",
+  "title": "RED TAPE",
+  "tagline": "Tally Marsh against the tax office",
+  "by": [
+    "socreative"
+  ],
+  "made_with": [
+    "Claude (Anthropic), in Claude Code",
+    "Nano Banana Pro (Google), for the key art and story paintings"
+  ],
+  "license": "CC-BY-NC-4.0",
+  "console_spec": 1,
+  "music": "Made with Suno, CC BY-NC 4.0.",
+  "files": {
+    "scripts": [
+      "audio/sfx.js",
+      "story.js"
+    ],
+    "media": [
+      "audio/attract.mp3",
+      "audio/filed.mp3",
+      "audio/stage1.mp3",
+      "audio/stage2.mp3",
+      "audio/stage3.mp3",
+      "img/hero-win.png",
+      "img/hero.png",
+      "img/story/e1.png",
+      "img/story/e2.png",
+      "img/story/l1a.png",
+      "img/story/l1b.png",
+      "img/story/l2a.png",
+      "img/story/l2b.png",
+      "img/story/l3a.png",
+      "img/story/l3b.png",
+      "img/story/l4a.png",
+      "img/story/l4b.png"
+    ]
+  }
+}

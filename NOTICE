@@ -1,0 +1,35 @@
+Hocus Pocket Arcade
+Copyright 2026 socreative and komsky
+
+The games, their art, their music and the rest of this repository are
+licensed under the Creative Commons Attribution-NonCommercial 4.0
+International licence (CC BY-NC 4.0), whose text is in LICENSE, except for
+the files listed below. You may share and adapt them for non-commercial
+purposes if you credit the authors, link to the licence and say what you
+changed. The people and the AI models that made each game are named in its
+games/<id>/cart.json and in CREDITS.md.
+
+The music was made with Suno by the authors on a paid plan. It is under the
+same CC BY-NC 4.0 licence.
+
+These files come from the Hocus Pocket starter
+(https://github.com/hocuspocket/starter-esp32-s3) and keep its Apache
+License 2.0, in LICENSES/Apache-2.0.txt:
+
+  runtime/console-shim.js
+  tools/sim-common.js
+  tools/tape.js
+  tools/clip.js
+
+The console engine in firmware/console, firmware/main and tools/jsc is the
+same engine the starter publishes under the Apache License 2.0; the copy here
+carries this repository's changes for the arcade. Its runtime, drivers and
+browser shim are by komsky, the JavaScript to C compiler and the web shell by
+socreative, and the battery, power and button drivers by graemejob.
+
+The Hocus Pocket wordmark in index.html and firmware/console/tables.h is
+drawn from Archivo Black by The Archivo Black Project Authors, under the SIL
+Open Font License 1.1 in LICENSES/OFL-ArchivoBlack.txt.
+
+"Hocus Pocket" is the project's name. The trademark rules are in the
+starter's TRADEMARKS.md.

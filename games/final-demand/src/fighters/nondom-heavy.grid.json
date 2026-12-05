@@ -1,0 +1,10 @@
+{
+  "height": 128,
+  "rows": 1,
+  "columns": 3,
+  "cells": [
+    "stance",
+    "heavywind",
+    "heavy"
+  ]
+}

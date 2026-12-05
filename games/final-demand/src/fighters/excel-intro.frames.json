@@ -1,0 +1,23 @@
+{
+ "source": "tools/fighter_art.py patch from art/source/final-demand/excel/intro-grid-v1.png",
+ "basePalette": "excel.png",
+ "stanceHeight": 128,
+ "frames": {
+  "intro1": {
+   "x": 0,
+   "y": 0,
+   "w": 91,
+   "h": 129,
+   "ax": 45,
+   "ay": 128
+  },
+  "intro2": {
+   "x": 92,
+   "y": 0,
+   "w": 89,
+   "h": 129,
+   "ax": 42,
+   "ay": 128
+  }
+ }
+}

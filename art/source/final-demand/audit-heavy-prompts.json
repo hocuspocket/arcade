@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "purpose": "A compressed open-hand windup and committed palm-heel heavy strike for Audit.",
+  "passes": [
+    {
+      "mode": "built-in image_gen",
+      "reference": "art/source/final-demand/audit/cross-grid-v1.png",
+      "prompt": "Use case: stylized-concept.\nAsset type: transparent painted combat sprite sheet for the original 320x240 fighting game FINAL DEMAND.\nInput image: reference only for Audit's identity, costume, proportions, standing scale and painted materials. Create new PALM-HEEL heavy-strike poses, not another closed-fist straight punch.\n\nSubject: Audit, the same athletic female masked assassin. Black hair in a tight high bun with two dark-red hair sticks, stern visible eyes, charcoal lower-face mask, fitted charcoal and steel-grey articulated armour, shoulder plates, bracers, thigh armour, knee pads and armoured boots. Small green ID tag at belt, red-wrapped sheathed weapon on her back. Preserve her face, exact armour design, slender athletic proportions, skin tone and restrained palette. The weapon remains sheathed throughout.\n\nComposition: exactly THREE full-body figures in one horizontal row, THREE EQUAL-WIDTH CELLS, wide landscape canvas. All face SCREEN RIGHT in the same three-quarter side view. Same head size, body scale and planted-foot baseline. Each figure fully inside its own cell with generous empty gutters. Genuine transparent alpha=0 everywhere outside the figures, including between legs, canvas margins and cell boundaries; opaque character interiors. No grey matte or haze.\n\nCell 1: standing reference. Repeat the guarded stance identity from the reference with both hands near the chest, slight bent knees. This defines the native 128-pixel standing height.\n\nCell 2: HEAVY WINDUP. Load a powerful palm-heel thrust. Bend the knees, shift weight onto the rear leg and coil the torso slightly away from the target. Draw the rear striking hand open beside the lower ribs: fingers pointing upward, palm facing screen right, elbow close to the waist. Keep the other hand raised beside the cheek as guard. Make this a distinctly compressed preparation, not a fully extended punch. Both boots grounded, head still looking toward screen right.\n\nCell 3: ACTIVE HEAVY PALM STRIKE. Uncoil shoulders and hips, drive weight over the planted front knee, rear heel slightly lifted with toe touching ground. Extend the striking arm to screen right at upper-chest height with a slight bend in its elbow. The OPEN HAND is unmistakable: fingers held together pointing vertically upward, wrist bent back, heel of the palm leading toward the target. Palm heel at her own upper chest/shoulder height, fingertips around nose height. The palm is the furthest-right contact. Other hand stays close to the jaw. Reach should be comparable to the reference punch, with physically plausible anatomy. Strong forward commitment without jumping, crouching low, kicking or drawing the weapon. Keep the head size and armoured body proportions consistent.\n\nStyle: detailed painted arcade realism matching the reference. Strong readable silhouettes suitable for 128-pixel-tall native sprites. Neutral white illumination, no baked coloured light. No labels, text, borders, ground, cast shadows, motion trails, particles, glow, extra limbs, extra fingers or cropped anatomy. Prioritize the compressed chamber and clearly open palm over ornamental details.\n",
+      "output": "art/source/final-demand/audit/heavy-grid-v1.png",
+      "originalOutput": "/home/komsky/.codex/generated_images/01a1d746-a571-7732-9a9e-3311690b7898/exec-efa3f974-8316-469f-9474-dd2461aba46a.png",
+      "inspection": "Selected: clear palm contact, consistent armour and proportions, clean alpha and three separated cells."
+    }
+  ],
+  "selected": "art/source/final-demand/audit/heavy-grid-v1.png",
+  "recipe": "python3 -s tools/fighter_art.py patch audit audit-heavy art/source/final-demand/audit/heavy-grid-v1.png; node tools/build-final-demand.js",
+  "review": "Native chamber, active pose, old/new contact comparison and physical mirrored strike reviewed. Both dedicated slots replaced; no new move or timing change. Active hit [19,-108,59,-78], tip one pixel shorter. All 664 other frames and all palettes remain exact. All focused contact, physical keyboard, AI match and full replay checks pass. Native art and replay differences reviewed.",
+  "nativeFrames": {
+    "heavywind": {
+      "x": 119,
+      "y": 0,
+      "w": 99,
+      "h": 122,
+      "ax": 34,
+      "ay": 121
+    },
+    "heavy": {
+      "x": 0,
+      "y": 0,
+      "w": 118,
+      "h": 126,
+      "ax": 58,
+      "ay": 125
+    }
+  }
+}

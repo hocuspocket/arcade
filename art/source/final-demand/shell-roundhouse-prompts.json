@@ -1,0 +1,22 @@
+{
+  "tool": "image_gen.imagegen",
+  "date": "2026-11-15",
+  "purpose": "Shell turns his mounted spiral shell through a planted claw-foot roundhouse with both pincers guarding.",
+  "passes": [
+    {
+      "prompt": "Use case: stylized-concept.\nAsset type: a supplemental combat sprite sheet for FINAL DEMAND, an original 320 x 240 fighting game.\nInput image role: exact identity, anatomy, costume, proportions and painted rendering reference only. Create a NEW two-pose sheet for SHELL, the same stocky red crustacean sea-sorcerer with two black-tipped eyestalks, stern red face, two large red lobster pincers, a single tan spiral shell mounted on his back, teal silk robe with gold edging, raised collar, silver pearl necklace and red clawed feet. Preserve the original scale of the shell, head, claws and feet. No human hands or human boots, new equipment or extra limbs.\nComposition: exactly TWO separate full-body figures in TWO EQUAL CELLS in ONE ROW, genuinely transparent background. Both face and attack toward SCREEN RIGHT, with identical anatomical scale and supporting-foot baseline. Give each complete figure generous transparent margins around the shell, eyestalks, robe, pincers and feet. No overlap between cells or clipped extremities. Wide landscape canvas.\nLEFT CELL: neutral guarded standing calibration pose matching the reference's leftmost figure, complete from eyestalk and shell tip to planted clawed feet. This neutral figure calibrates to 128 native pixels tall.\nRIGHT CELL: a grounded rear-leg ROUNDHOUSE kick toward SCREEN RIGHT at opponent upper-chest height. Turn the broad hips, shoulders and entire mounted spiral shell as one so the camera sees his THREE-QUARTER BACK and the large spiral shell, while his stern face and both eyestalks look right over the shoulder toward the opponent. Extend the kicking thigh and lower leg almost horizontally toward the RIGHT; the outer edge of his normal-sized red clawed foot is the furthest-right contact silhouette. The supporting red foot stays planted beneath his heavy body, toes pivoted away from the target, supporting knee flexed. Lean the torso only modestly to counterbalance the shell. The teal robe parts naturally around the raised leg, preserving its gold trim and concealing the pelvis; no skirt of cloth should extend beyond the striking foot. Keep both lobster pincers tucked close to the jaw and upper ribs in a defensive guard, with neither arm reaching forward. Exactly two arms, two pincers, two legs and two clawed feet. The entire single shell remains firmly attached to the same body and turns with him; never detach or duplicate it. A readable weighty whole-body pivot with a clear horizontal leg strike, distinct from a front kick, flying kick or magic cast. Preserve stocky proportions rather than stretching him into a long-limbed human.\nStyle: detailed painted arcade realism matching the reference, crisp coherent silhouette readable at 128 pixels tall, neutral white light and restrained material colours. The game supplies stage lighting and contact effects. Genuine transparent alpha. No floor, cast shadow, background, checkerboard, particles, water, aura, sparks, magic, motion smear, labels, borders, text or watermark.",
+      "transparent_background": true,
+      "referenced_image_paths": [
+        "art/source/final-demand/shell/intro-grid-v1.png"
+      ],
+      "generated": "/home/komsky/.codex/generated_images/01a1d746-a571-7732-9a9e-3311690b7898/exec-c9e07df4-e91d-4956-946c-54bcd430a726.png",
+      "source": "shell/roundhouse-grid-v1.png"
+    }
+  ],
+  "selected": "shell/roundhouse-grid-v1.png",
+  "nativeRecipe": [
+    "python3 -s tools/fighter_art.py patch shell shell-roundhouse art/source/final-demand/shell/roundhouse-grid-v1.png",
+    "node tools/build-final-demand.js"
+  ],
+  "review": "The shell, hips and robe turn together over a planted red foot. The guarded pincers stay close to his face, and the eyestalks follow the target. The unchanged native compiler and existing palette produce 132 x 124 pixels, anchor 62,123. Its default leading-third search joins the guarded claw and robe to the kicking foot, yielding hit [24,-103,69,-36]. The existing forwardHitSpan setting of 22 confines contact to the exposed foot: hit [48,-84,69,-65]. Hurt remains [-44,-119,25,0]. There is no image retouch or hand-edited bank. Timing 10/6/16 replaces 6/6/10, with 110 damage and knockdown retained. The foot endpoint extends 21 pixels past the former 48."
+}

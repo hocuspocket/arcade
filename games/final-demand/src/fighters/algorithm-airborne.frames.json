@@ -1,0 +1,23 @@
+{
+ "source": "tools/fighter_art.py patch from art/source/final-demand/algorithm/airborne-grid-v1.png",
+ "basePalette": "algorithm.png",
+ "stanceHeight": 146,
+ "frames": {
+  "flip1": {
+   "x": 84,
+   "y": 0,
+   "w": 72,
+   "h": 108,
+   "ax": 38,
+   "ay": 139
+  },
+  "flip2": {
+   "x": 0,
+   "y": 0,
+   "w": 83,
+   "h": 140,
+   "ax": 43,
+   "ay": 139
+  }
+ }
+}

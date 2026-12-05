@@ -1,0 +1,23 @@
+{
+ "source": "tools/fighter_art.py patch from art/source/final-demand/nondom/flight-grid-v2.png",
+ "basePalette": "nondom.png",
+ "stanceHeight": 128,
+ "frames": {
+  "flip1": {
+   "x": 107,
+   "y": 0,
+   "w": 94,
+   "h": 104,
+   "ax": 46,
+   "ay": 129
+  },
+  "flip2": {
+   "x": 0,
+   "y": 0,
+   "w": 106,
+   "h": 130,
+   "ax": 47,
+   "ay": 129
+  }
+ }
+}

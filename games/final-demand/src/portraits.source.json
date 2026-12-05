@@ -1,0 +1,12 @@
+{
+  "portraits": {
+    "excel": { "file": "portraits/excel.png" },
+    "audit": { "file": "portraits/audit.png" },
+    "bailiff": { "file": "portraits/bailiff.png" },
+    "shell": { "file": "portraits/shell.png" },
+    "hodl": { "file": "portraits/hodl.png" },
+    "nondom": { "file": "portraits/nondom.png" },
+    "vat": { "file": "portraits/vat.png" },
+    "algorithm": { "file": "portraits/algorithm.png" }
+  }
+}

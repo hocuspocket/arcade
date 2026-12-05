@@ -1,0 +1,23 @@
+{
+ "source": "tools/fighter_art.py patch from art/source/final-demand/excel/victory-grid-v1.png",
+ "basePalette": "excel.png",
+ "stanceHeight": 128,
+ "frames": {
+  "win1": {
+   "x": 65,
+   "y": 0,
+   "w": 62,
+   "h": 132,
+   "ax": 31,
+   "ay": 131
+  },
+  "win2": {
+   "x": 0,
+   "y": 0,
+   "w": 64,
+   "h": 133,
+   "ax": 33,
+   "ay": 132
+  }
+ }
+}

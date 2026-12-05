@@ -1,0 +1,31 @@
+{
+ "source": "tools/fighter_art.py patch from art/source/final-demand/algorithm/strikes-grid-v3.png",
+ "basePalette": "algorithm.png",
+ "stanceHeight": 146,
+ "frames": {
+  "cross": {
+   "x": 0,
+   "y": 155,
+   "w": 132,
+   "h": 148,
+   "ax": 51,
+   "ay": 147
+  },
+  "kchamber": {
+   "x": 0,
+   "y": 0,
+   "w": 83,
+   "h": 154,
+   "ax": 44,
+   "ay": 153
+  },
+  "roundhouse": {
+   "x": 84,
+   "y": 0,
+   "w": 164,
+   "h": 150,
+   "ax": 67,
+   "ay": 149
+  }
+ }
+}

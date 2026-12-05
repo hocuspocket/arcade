@@ -1,0 +1,168 @@
+{
+ "source": "tools/fighter_art.py projectiles from art/source/final-demand/algorithm/projectiles-grid-v1.png",
+ "basePalette": "algorithm.png",
+ "groups": [
+  {
+   "id": "stream",
+   "flight": [
+    "stream-flight1",
+    "stream-flight2",
+    "stream-flight3",
+    "stream-flight4"
+   ],
+   "low": false,
+   "burst": [
+    "stream-burst1",
+    "stream-burst2",
+    "stream-burst3",
+    "stream-burst4"
+   ]
+  },
+  {
+   "id": "storm",
+   "flight": [
+    "storm-flight1",
+    "storm-flight2",
+    "storm-flight3",
+    "storm-flight4"
+   ],
+   "low": true,
+   "burst": [
+    "storm-burst1",
+    "storm-burst2",
+    "storm-burst3",
+    "storm-burst4"
+   ]
+  }
+ ],
+ "frames": {
+  "stream-flight1": {
+   "x": 0,
+   "y": 31,
+   "w": 31,
+   "h": 15,
+   "ax": 18,
+   "ay": 8
+  },
+  "stream-flight2": {
+   "x": 32,
+   "y": 31,
+   "w": 29,
+   "h": 15,
+   "ax": 17,
+   "ay": 8
+  },
+  "stream-flight3": {
+   "x": 62,
+   "y": 31,
+   "w": 32,
+   "h": 15,
+   "ax": 20,
+   "ay": 8
+  },
+  "stream-flight4": {
+   "x": 95,
+   "y": 31,
+   "w": 30,
+   "h": 15,
+   "ax": 17,
+   "ay": 8
+  },
+  "stream-burst1": {
+   "x": 0,
+   "y": 47,
+   "w": 14,
+   "h": 12,
+   "ax": 7,
+   "ay": 6
+  },
+  "stream-burst2": {
+   "x": 96,
+   "y": 0,
+   "w": 30,
+   "h": 25,
+   "ax": 15,
+   "ay": 13
+  },
+  "stream-burst3": {
+   "x": 63,
+   "y": 0,
+   "w": 32,
+   "h": 27,
+   "ax": 16,
+   "ay": 13
+  },
+  "stream-burst4": {
+   "x": 127,
+   "y": 0,
+   "w": 34,
+   "h": 24,
+   "ax": 17,
+   "ay": 12
+  },
+  "storm-flight1": {
+   "x": 126,
+   "y": 31,
+   "w": 40,
+   "h": 15,
+   "ax": 31,
+   "ay": 7
+  },
+  "storm-flight2": {
+   "x": 167,
+   "y": 31,
+   "w": 40,
+   "h": 15,
+   "ax": 31,
+   "ay": 7
+  },
+  "storm-flight3": {
+   "x": 195,
+   "y": 0,
+   "w": 40,
+   "h": 16,
+   "ax": 31,
+   "ay": 8
+  },
+  "storm-flight4": {
+   "x": 208,
+   "y": 31,
+   "w": 40,
+   "h": 15,
+   "ax": 31,
+   "ay": 7
+  },
+  "storm-burst1": {
+   "x": 15,
+   "y": 47,
+   "w": 13,
+   "h": 10,
+   "ax": 7,
+   "ay": 2
+  },
+  "storm-burst2": {
+   "x": 162,
+   "y": 0,
+   "w": 32,
+   "h": 20,
+   "ax": 16,
+   "ay": 12
+  },
+  "storm-burst3": {
+   "x": 0,
+   "y": 0,
+   "w": 34,
+   "h": 30,
+   "ax": 17,
+   "ay": 22
+  },
+  "storm-burst4": {
+   "x": 35,
+   "y": 0,
+   "w": 27,
+   "h": 28,
+   "ax": 14,
+   "ay": 20
+  }
+ }
+}

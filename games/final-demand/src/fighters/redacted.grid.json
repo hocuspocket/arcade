@@ -1,0 +1,114 @@
+{
+  "columns": 4,
+  "rows": 4,
+  "height": 128,
+  "cells": [
+    "stance",
+    "walk1",
+    "walk2",
+    "walk3",
+    "walk4",
+    "walk5",
+    "walk6",
+    "crouch",
+    "block",
+    "crouchblock",
+    "hithigh",
+    "hitbody",
+    "pchamber",
+    "jab",
+    "cross",
+    "frontkick"
+  ],
+  "aliases": {},
+  "extraSheets": [
+    {
+      "file": "pose-grid-motion-v1.png",
+      "columns": 4,
+      "rows": 4,
+      "cells": [
+        "stance",
+        "crouchdown",
+        "jumpcrouch",
+        "jumpup",
+        "flip1",
+        "flip2",
+        "jumppunch",
+        "jumpkick",
+        "hitcrouch",
+        "knockback",
+        "fall",
+        "floor",
+        "getup1",
+        "getup2",
+        "dizzy1",
+        "dizzy2"
+      ],
+      "yCuts": [
+        0,
+        317,
+        627,
+        940,
+        1254
+      ]
+    },
+    {
+      "file": "pose-grid-attacks-v1.png",
+      "columns": 4,
+      "rows": 4,
+      "cells": [
+        "stance",
+        "kchamber",
+        "roundhouse",
+        "lowkick",
+        "lowpunch",
+        "sweep",
+        "heavywind",
+        "heavy",
+        "coil",
+        "uppercut",
+        "uppertop",
+        "grab",
+        "heave",
+        "toss",
+        "thrown1",
+        "thrown2"
+      ],
+      "yCuts": [
+        0,
+        313,
+        620,
+        940,
+        1254
+      ],
+      "xCuts": {
+        "3": [
+          0,
+          313,
+          626,
+          942,
+          1254
+        ]
+      }
+    },
+    {
+      "file": "pose-grid-specials-v1.png",
+      "columns": 3,
+      "rows": 4,
+      "cells": [
+        "stance",
+        "sp1a",
+        "sp1b",
+        "sp2a",
+        "sp2b",
+        "sp3a",
+        "sp3b",
+        "win1",
+        "win2",
+        "fin1",
+        "fin2",
+        "beaten"
+      ]
+    }
+  ]
+}

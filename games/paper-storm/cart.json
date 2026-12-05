@@ -1,0 +1,27 @@
+{
+  "id": "paper-storm",
+  "title": "PAPER STORM",
+  "tagline": "Fly a tax drone over London, file the schemes",
+  "by": [
+    "socreative"
+  ],
+  "made_with": [
+    "Claude (Anthropic), in Claude Code",
+    "Nano Banana image model (Google), through Higgsfield, for the painted bosses, drone and schemes"
+  ],
+  "license": "CC-BY-NC-4.0",
+  "console_spec": 1,
+  "music": "Made with Suno, CC BY-NC 4.0.",
+  "files": {
+    "load": [
+      "banks/stage-1.js",
+      "banks/stage-2.js",
+      "banks/stage-3.js",
+      "banks/stage-4.js"
+    ],
+    "media": [
+      "audio/stage.mp3",
+      "audio/theme.mp3"
+    ]
+  }
+}

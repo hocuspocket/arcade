@@ -1,0 +1,24 @@
+{
+  "tool": "image_gen.imagegen",
+  "date": "2026-11-15",
+  "purpose": "Hodl turns through a guarded rear-leg roundhouse while his crystal pick remains strapped away.",
+  "passes": [
+    {
+      "tool": "image_gen.imagegen",
+      "date": "2026-11-15",
+      "prompt": "Use case: stylized-concept.\nAsset type: supplemental combat sprite sheet for FINAL DEMAND, an original 320 x 240 fighting game.\nInput image role: identity, costume, anatomy, scale and painted rendering reference only. Create a NEW two-pose combat sheet.\nSubject: Hodl, the same adult male cyber-miner martial artist with dark swept hair beneath a charcoal hood with bright green trim, a narrow opaque red visor, black padded jacket with sharp green rising and red falling market-chart zigzags, fitted black trousers with red side strips, steel knee pads, dark boots and a bright BLUE CRYSTAL MINING PICK strapped diagonally across his back on grey backpack straps. Keep his mature face, lean athletic anatomy, existing colours and exact costume. The pick remains strapped away, with one coherent handle and crystal head; no weapon in his hands, no new equipment.\nComposition: exactly TWO separate full-body figures in TWO EQUAL CELLS, ONE ROW, genuinely transparent background. Both figures look and attack toward SCREEN RIGHT. Identical anatomical scale, head size and planted-foot baseline. Generous empty margins around every limb and the pick, especially past the kicking boot. Wide landscape canvas. No overlap between cells, cropped extremities, floor, cast shadows, particles, labels, borders, text or watermark.\nLEFT CELL: neutral calibration stance matching the reference's leftmost figure: hood up, visor toward the right, knees softly bent, fists guarding chest and jaw. This complete figure calibrates to 128 native pixels of standing height.\nRIGHT CELL: a sharp planted rear-leg ROUNDHOUSE kick toward SCREEN RIGHT. Pivot his hips and shoulders so the camera sees the THREE-QUARTER BACK of his dark padded jacket and the strapped blue crystal mining pick. Turn his hooded head over the shoulder to watch the opponent on the right, red visor still visible. Extend the kicking thigh and shin almost horizontally to the RIGHT at upper-chest height, with the outside edge of his normal-sized boot leading the strike as the furthest-right silhouette. His supporting leg stays planted beneath the body, knee slightly flexed and boot pivoted away from the target. Keep his head near standing height with a modest torso counter-lean. Both fists stay close: one protects his jaw and the other elbow guards his ribs. No forward-reaching arms. Exactly two arms and two legs, plausible joints and feet. Keep the hood, backpack straps, chart pattern and pick firmly attached to the same body through the turn. A fast grounded martial-arts strike with a clear whole-body rotation, distinct from a straight front kick, flying side kick or dive kick. No jump, split, extreme bend, enlarged foot, extra weapon, floating crystal, duplicate pick or motion smear.\nStyle: detailed painted arcade realism matching the reference, crisp readable silhouette at 128 pixels tall. Neutral white lighting with restrained material colours. Runtime supplies arena lighting and impact effects. No aura, neon fog, spark, halo or coloured rim light. Preserve genuine transparent alpha; never paint a checkerboard.",
+      "transparent_background": true,
+      "referenced_image_paths": [
+        "art/source/final-demand/hodl/intro-grid-v1.png"
+      ],
+      "generated": "/home/komsky/.codex/generated_images/01a1d746-a571-7732-9a9e-3311690b7898/exec-af5c0c47-f0ea-4664-862b-099183161190.png",
+      "source": "hodl/roundhouse-grid-v1.png"
+    }
+  ],
+  "selected": "hodl/roundhouse-grid-v1.png",
+  "nativeRecipe": [
+    "python3 -s tools/fighter_art.py patch hodl hodl-roundhouse art/source/final-demand/hodl/roundhouse-grid-v1.png",
+    "node tools/build-final-demand.js"
+  ],
+  "review": "The selected pose turns the hood, chart-marked jacket and strapped crystal pick through a grounded rear-leg kick, keeping the red visor on the target and fists guarding the body. Standing calibration at 128 pixels produces a 122 x 130 native frame, anchor 42,129, hit [38,-102,79,-78] and hurt [-26,-124,42,0]. The boot extends five pixels beyond the old endpoint of 74. Startup/active/recovery of 8/6/14 replaces 6/6/10; 110 damage and knockdown remain. The existing palette and default compiler geometry are used. Independent old/new probe: both hit at 96, 100 and 102 pixels; the old kick misses at 104 and 106 while the new one hits; both miss at 108, 112 and 118. Physical keyboard play in both facings through a real jump crossover confirms the new frame, 110 damage, pause, reset, audio and Home."
+}

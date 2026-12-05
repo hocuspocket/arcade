@@ -1,0 +1,70 @@
+{
+ "source": "tools/fighter_art.py fxgrid from art/source/final-demand/fx/finale-props-v2.png",
+ "colours": [
+  "shadow",
+  "dustLo",
+  "dust",
+  "paperLine",
+  "paper",
+  "white",
+  "stamp",
+  "sparkRed",
+  "sparkHot",
+  "gold",
+  "spark",
+  "neonLo",
+  "neon",
+  "blockDeep",
+  "block"
+ ],
+ "frames": {
+  "0excel": {
+   "x": 0,
+   "y": 0,
+   "w": 86,
+   "h": 120,
+   "ax": 43,
+   "ay": 119
+  },
+  "1audit": {
+   "x": 87,
+   "y": 0,
+   "w": 96,
+   "h": 113,
+   "ax": 48,
+   "ay": 112
+  },
+  "2bailiff": {
+   "x": 0,
+   "y": 121,
+   "w": 96,
+   "h": 111,
+   "ax": 48,
+   "ay": 110
+  },
+  "3shell": {
+   "x": 0,
+   "y": 233,
+   "w": 96,
+   "h": 96,
+   "ax": 48,
+   "ay": 95
+  },
+  "4hodl": {
+   "x": 97,
+   "y": 233,
+   "w": 96,
+   "h": 96,
+   "ax": 48,
+   "ay": 95
+  },
+  "5nondom": {
+   "x": 97,
+   "y": 121,
+   "w": 96,
+   "h": 107,
+   "ax": 48,
+   "ay": 106
+  }
+ }
+}

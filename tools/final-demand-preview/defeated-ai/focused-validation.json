@@ -1,0 +1,261 @@
+{
+  "checks": 12,
+  "contacts": 38,
+  "deadTicks": 9666,
+  "roundResets": 26,
+  "pictures": 20,
+  "rows": [
+    {
+      "fighter": "excel",
+      "slot": 0,
+      "face": 1,
+      "deciding": false,
+      "deadRngDraws": 0
+    },
+    {
+      "fighter": "excel",
+      "slot": 0,
+      "face": -1,
+      "deciding": true,
+      "deadRngDraws": 0
+    },
+    {
+      "fighter": "excel",
+      "slot": 1,
+      "face": 1,
+      "deciding": false,
+      "deadRngDraws": 0
+    },
+    {
+      "fighter": "excel",
+      "slot": 1,
+      "face": -1,
+      "deciding": true,
+      "deadRngDraws": 0
+    },
+    {
+      "fighter": "audit",
+      "slot": 0,
+      "face": 1,
+      "deciding": false,
+      "deadRngDraws": 0
+    },
+    {
+      "fighter": "audit",
+      "slot": 0,
+      "face": -1,
+      "deciding": true,
+      "deadRngDraws": 0
+    },
+    {
+      "fighter": "audit",
+      "slot": 1,
+      "face": 1,
+      "deciding": false,
+      "deadRngDraws": 0
+    },
+    {
+      "fighter": "audit",
+      "slot": 1,
+      "face": -1,
+      "deciding": true,
+      "deadRngDraws": 0
+    },
+    {
+      "fighter": "bailiff",
+      "slot": 0,
+      "face": 1,
+      "deciding": false,
+      "deadRngDraws": 0
+    },
+    {
+      "fighter": "bailiff",
+      "slot": 0,
+      "face": -1,
+      "deciding": true,
+      "deadRngDraws": 0
+    },
+    {
+      "fighter": "bailiff",
+      "slot": 1,
+      "face": 1,
+      "deciding": false,
+      "deadRngDraws": 0
+    },
+    {
+      "fighter": "bailiff",
+      "slot": 1,
+      "face": -1,
+      "deciding": true,
+      "deadRngDraws": 0
+    },
+    {
+      "fighter": "shell",
+      "slot": 0,
+      "face": 1,
+      "deciding": false,
+      "deadRngDraws": 0
+    },
+    {
+      "fighter": "shell",
+      "slot": 0,
+      "face": -1,
+      "deciding": true,
+      "deadRngDraws": 0
+    },
+    {
+      "fighter": "shell",
+      "slot": 1,
+      "face": 1,
+      "deciding": false,
+      "deadRngDraws": 0
+    },
+    {
+      "fighter": "shell",
+      "slot": 1,
+      "face": -1,
+      "deciding": true,
+      "deadRngDraws": 0
+    },
+    {
+      "fighter": "hodl",
+      "slot": 0,
+      "face": 1,
+      "deciding": false,
+      "deadRngDraws": 0
+    },
+    {
+      "fighter": "hodl",
+      "slot": 0,
+      "face": -1,
+      "deciding": true,
+      "deadRngDraws": 0
+    },
+    {
+      "fighter": "hodl",
+      "slot": 1,
+      "face": 1,
+      "deciding": false,
+      "deadRngDraws": 0
+    },
+    {
+      "fighter": "hodl",
+      "slot": 1,
+      "face": -1,
+      "deciding": true,
+      "deadRngDraws": 0
+    },
+    {
+      "fighter": "nondom",
+      "slot": 0,
+      "face": 1,
+      "deciding": false,
+      "deadRngDraws": 0
+    },
+    {
+      "fighter": "nondom",
+      "slot": 0,
+      "face": -1,
+      "deciding": true,
+      "deadRngDraws": 0
+    },
+    {
+      "fighter": "nondom",
+      "slot": 1,
+      "face": 1,
+      "deciding": false,
+      "deadRngDraws": 0
+    },
+    {
+      "fighter": "nondom",
+      "slot": 1,
+      "face": -1,
+      "deciding": true,
+      "deadRngDraws": 0
+    },
+    {
+      "fighter": "vat",
+      "slot": 0,
+      "face": 1,
+      "deciding": false,
+      "deadRngDraws": 0
+    },
+    {
+      "fighter": "vat",
+      "slot": 0,
+      "face": -1,
+      "deciding": true,
+      "deadRngDraws": 0
+    },
+    {
+      "fighter": "vat",
+      "slot": 1,
+      "face": 1,
+      "deciding": false,
+      "deadRngDraws": 0
+    },
+    {
+      "fighter": "vat",
+      "slot": 1,
+      "face": -1,
+      "deciding": true,
+      "deadRngDraws": 0
+    },
+    {
+      "fighter": "algorithm",
+      "slot": 0,
+      "face": 1,
+      "deciding": false,
+      "deadRngDraws": 0
+    },
+    {
+      "fighter": "algorithm",
+      "slot": 0,
+      "face": -1,
+      "deciding": true,
+      "deadRngDraws": 0
+    },
+    {
+      "fighter": "algorithm",
+      "slot": 1,
+      "face": 1,
+      "deciding": false,
+      "deadRngDraws": 0
+    },
+    {
+      "fighter": "algorithm",
+      "slot": 1,
+      "face": -1,
+      "deciding": true,
+      "deadRngDraws": 0
+    },
+    {
+      "fighter": "redacted",
+      "slot": 0,
+      "face": 1,
+      "deciding": false,
+      "deadRngDraws": 0
+    },
+    {
+      "fighter": "redacted",
+      "slot": 0,
+      "face": -1,
+      "deciding": true,
+      "deadRngDraws": 0
+    },
+    {
+      "fighter": "redacted",
+      "slot": 1,
+      "face": 1,
+      "deciding": false,
+      "deadRngDraws": 0
+    },
+    {
+      "fighter": "redacted",
+      "slot": 1,
+      "face": -1,
+      "deciding": true,
+      "deadRngDraws": 0
+    }
+  ]
+}

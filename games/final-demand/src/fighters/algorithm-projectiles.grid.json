@@ -1,0 +1,7 @@
+{
+  "rows": 4,
+  "groups": [
+    {"id": "stream", "flightRow": 0, "burstRow": 1, "flightSize": [30, 18], "burstSize": [34, 30]},
+    {"id": "storm", "flightRow": 2, "burstRow": 3, "flightSize": [38, 16], "burstSize": [34, 30], "low": true}
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "tool": "image_gen.imagegen",
+  "date": "2026-11-15",
+  "purpose": "Replace Lady Non-Dom's repeated inverted poses with an upright cape-led leap and feet-down descent.",
+  "passes": [
+    {
+      "source": "nondom/flight-grid-v1.png",
+      "transparent_background": true,
+      "referenced_image_paths": [
+        "art/source/final-demand/nondom/intro-grid-v1.png"
+      ],
+      "prompt": "Use case: stylized-concept.\nAsset type: supplemental airborne animation sheet for FINAL DEMAND, an original 320 x 240 fighting game.\nInput image role: character identity and painting style reference only. Make a NEW transparent three-pose sheet of the same Lady Non-Dom.\nSubject: the same pale aristocratic vampire woman, silver-white hair piled high and trailing behind, sharply raised burgundy collar, pearl necklace, dark fitted charcoal coat and trousers, red corset and red-lined split cape, black gloves and boots. Preserve her face, anatomical proportions, costume and restrained colours. No new accessories, wings or weapons.\nLayout: THREE COMPLETE isolated figures in THREE EQUAL CELLS in ONE ROW on a wide landscape canvas. Truly transparent alpha around and between the complete figures. LEFT is a standing scale calibration. MIDDLE and RIGHT are two consecutive phases of the SAME graceful upright airborne leap. All use the SAME anatomical scale, head size and camera angle. Do not enlarge the tucked pose to fill its cell. Generous empty transparent margins around every complete silhouette. All face SCREEN RIGHT in the same side/three-quarter fighting game view as the reference. No floor, cast shadow, dust, magical effects, lines, text, labels or background.\nLEFT CELL: reproduce the reference leftmost neutral fighting stance, both boots planted, both hands raised in a light claw-like guard. This figure calibrates the standing body scale.\nMIDDLE CELL: the apex of a graceful UPRIGHT AIRBORNE TUCK. Her head stays above her shoulders, chin level, back poised and nearly vertical. Both knees fold up toward her hips, one slightly higher and farther forward, both boots gathered below the knees with toes relaxed. Both gloved hands guard in front of the chest, elbows softly bent. The long cape lifts and fans out behind her toward screen left, revealing its burgundy lining in large readable folds, but remains attached naturally to the shoulders. White hair trails gently left. This is one elegant airborne woman with both feet visibly lifted, not a somersault, inversion, crouch on the ground, kick or seated pose.\nRIGHT CELL: FEET-DOWN DESCENT from the same leap. Torso and head stay upright in the same orientation. Her legs unfold downward, leading boot toward screen right and lower than the rear boot, knees softly bent and ready to absorb landing. Her boots are nearly a full standing leg length below the hips. Arms remain poised in guard. The cape streams upward and left behind her shoulders and hips, visibly falling more slowly than her body. Keep head size, face, costume and shoulder mass identical to the middle figure. She is suspended in air, not standing. No spin.\nRendering: detailed painted arcade realism matching the supplied reference, clean anatomy, readable large fabric folds and clear limb separation at 128-pixel standing scale. Neutral white lighting; the game adds coloured rim light. Charcoal, burgundy, silver-white and pale skin. Every hair tip, cape edge, hand and boot must be complete, with transparent space separating cells.",
+      "generated": "/home/komsky/.codex/generated_images/01a1d746-a571-7732-9a9e-3311690b7898/exec-1f00a5e3-703a-4d7e-b0f9-8765976e14ea.png"
+    },
+    {
+      "source": "nondom/flight-grid-v2.png",
+      "transparent_background": true,
+      "referenced_image_paths": [
+        "art/source/final-demand/nondom/flight-grid-v1.png"
+      ],
+      "prompt": "Use case: precise-object-edit.\nEdit target: the attached three-pose transparent Lady Non-Dom sheet.\nChange only the layout margins: fit all three existing complete figures comfortably inside the canvas with at least 5 percent transparent space above the highest hair and below the lowest boot. Preserve the same canvas aspect ratio and three equal cells. Uniformly scale all three figures together if needed; do not independently resize them. Every figure and every hair tip must be fully contained, with no disconnected stray pixels or clipping. Keep the exact character identity, poses, costume, painted details, cape shapes, lighting and colours. Left standing, middle upright airborne tuck, right feet-down descent remain unchanged. Truly transparent background and gaps. No floor, text, border or new content.",
+      "generated": "/home/komsky/.codex/generated_images/01a1d746-a571-7732-9a9e-3311690b7898/exec-30a30667-17cd-41ac-a740-18f2eb8e993b.png"
+    }
+  ],
+  "selected": "nondom/flight-grid-v2.png",
+  "native": {
+    "grid": "games/final-demand/src/fighters/nondom-flight.grid.json",
+    "atlas": "games/final-demand/src/fighters/nondom-flight.png",
+    "frames": "games/final-demand/src/fighters/nondom-flight.frames.json",
+    "commands": [
+      "python3 -I tools/fighter_art.py patch nondom nondom-flight art/source/final-demand/nondom/flight-grid-v2.png",
+      "npm run build-final-demand"
+    ]
+  }
+}

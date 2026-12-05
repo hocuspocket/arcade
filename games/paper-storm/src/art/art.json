@@ -1,0 +1,43 @@
+{
+  "glider": {
+    "file": "boss-glider.png"
+  },
+  "zeppelin": {
+    "file": "boss-zeppelin.png"
+  },
+  "seaplane": {
+    "file": "boss-seaplane.png"
+  },
+  "heli": {
+    "file": "boss-heli.png"
+  },
+  "rocket": {
+    "file": "boss-rocket.png"
+  },
+  "phoenix": {
+    "file": "boss-phoenix.png"
+  },
+  "phoenix2": {
+    "file": "boss-phoenix2.png"
+  },
+  "logo": {
+    "file": "logo.png"
+  },
+  "drone": {
+    "file": "drone.png",
+    "band": "hero",
+    "flames": [
+      [
+        11,
+        26
+      ],
+      [
+        15,
+        26
+      ]
+    ]
+  },
+  "schemes": {
+    "prefix": "scheme-"
+  }
+}

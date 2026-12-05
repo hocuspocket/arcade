@@ -1,0 +1,145 @@
+{
+  "version": 1,
+  "mode": "built-in image_gen",
+  "purpose": "A composed knife-hand chamber and planted descending heavy chop for Lady Non-Dom.",
+  "baseline": "4c1e86adeadd33c561fa0ede4ac208e0acbd5133",
+  "status": "Native art, paired contact and replay differences reviewed; full combined regression, AI matches, browser controls and replay checks passed.",
+  "reference": "art/source/final-demand/nondom/cross-grid-v1.png",
+  "plannedOutput": "art/source/final-demand/nondom/heavy-grid-v1.png",
+  "prompt": "Use case: stylized-concept.\nAsset type: transparent three-cell full-body fighter pose sheet for FINAL DEMAND, a painted 1990s arcade fighting game.\nInput image 1 is an identity and style reference ONLY: LADY NON-DOM, the aristocratic vampire countess. Keep the same adult woman, pale face, stern expression, silver hair in a high bun with swept locks, pearl necklace, fitted charcoal coat and trousers, burgundy waistcoat and cape lining, raised collar, black gloves and heeled black boots. Match her established proportions and rich painted arcade sprite rendering. No weapons, new jewellery or accessories.\nComposition: exactly THREE equal-width cells in one horizontal row on a genuine transparent background. All three full-body figures face RIGHT. Cell 1 is standing scale calibration, cell 2 a compact knife-hand windup, cell 3 a committed descending knife-hand strike. Same body scale and floor baseline across the sheet. Leave broad transparent gutters and clear space around EVERY figure, including cape, hair, hands and boots. Keep every part strictly inside its own cell. No letters, numbers, borders, UI, scenery, ground, cast shadows, motion trails or impact effects.\nCell 1: the reference woman in a composed upright fighting stance, gloved hands ready, both heeled boots fully visible on the floor. This figure will calibrate to 128 native pixels.\nCell 2: a deliberate, visibly loaded heavy CHOP. Turn her shoulders slightly away from the opponent, bend both knees and lift the striking black-gloved hand beside her ear. That hand is flat with four fingers tightly together, thumb folded in, edge facing toward the opponent; it is not a fist or claw. Keep the elbow bent close to her side and the hand below the top of the hair bun. The other gloved hand guards her sternum. Eyes remain fixed to the right; cape folds behind her instead of obscuring her arms. Controlled aristocratic posture, clear preparation before the blow.\nCell 3: she plants a forward step and drives a precise descending knife-hand strike FORWARD AND SLIGHTLY DOWN to an opponent's upper-chest height. Show the outer edge of the flat black glove leading, fingers straight and together, palm angled downward, with a bent elbow and committed shoulder turn. The hand finishes below her face and above her waist, clearly ahead of her torso; do not leave it overhead and do not turn it into a palm thrust, straight punch, backhand or clawing grab. The free hand stays at her ribs. The lead knee bends, rear heel remains planted, and the burgundy-lined cape swings behind the hips while staying clear of both legs and the striking hand. Both complete boots stay visible, no leap.\nStyle: crisp carefully shaded painted sprite, clean readable silhouette, coherent anatomy, two arms and two legs only. Preserve the face, pearl necklace, silver bun, black gloves and all original clothing colours. Restrained highlights, opaque character interiors and clean transparent surroundings. Entire body visible in all three cells, no miniature figure or changed body scale. Maintain the fierce, composed character rather than a smiling or pin-up pose.",
+  "notes": [
+    "Original windup and active heavy frames inspected. They already use dedicated slots; the active hand reads as a clawing reach.",
+    "New gloves match the current cross sheet and the chop distinguishes this heavy from her backhand.",
+    "Use unchanged palette and art compiler, then measure actual contacts and reach; preserve existing 120 damage and 9/5/11 timing unless evidence justifies a balance change.",
+    "Integrate preceding character releases before changing shared tests and replay fixtures."
+  ],
+  "selected": "art/source/final-demand/nondom/heavy-grid-v1.png",
+  "selectedSha256": "b56ee7f9e871ad398130c492efe6fc79189fb0cac20f541ecc1ceae717cd39d5",
+  "originalOutput": "/home/komsky/.codex/generated_images/01a1d746-a571-7732-9a9e-3311690b7898/exec-bedd1b73-b021-49a3-acea-9c20ddfa7555.png",
+  "compilerCommand": "python3 -s tools/fighter_art.py patch nondom nondom-heavy art/source/final-demand/nondom/heavy-grid-v1.png",
+  "contactReview": {
+    "selectedForwardHitSpan": 22,
+    "expectedHit": [
+      37,
+      -85,
+      58,
+      -68
+    ],
+    "reason": "Exclude silver hair and the shoulder behind the flat glove and wrist.",
+    "study": "tools/final-demand-preview/heavy-roster/earlier/nondom/span-study.json",
+    "compilerUnchanged": true,
+    "pixelsAndAnchorsUnedited": true
+  },
+  "integrationBaseline": "4c1e86adeadd33c561fa0ede4ac208e0acbd5133",
+  "unchangedFrameGeometrySlots": 658,
+  "review": {
+    "baseline": "4c1e86adeadd33c561fa0ede4ac208e0acbd5133",
+    "allPalettesExact": true,
+    "geometry": [
+      {
+        "id": "nondom",
+        "index": 39,
+        "name": "heavywind",
+        "before": {
+          "w": 81,
+          "h": 123,
+          "ax": 43,
+          "ay": 122,
+          "hit": [
+            10,
+            -122,
+            37,
+            -6
+          ],
+          "hurt": [
+            -27,
+            -118,
+            24,
+            0
+          ]
+        },
+        "after": {
+          "w": 89,
+          "h": 129,
+          "ax": 45,
+          "ay": 128,
+          "hit": [
+            13,
+            -120,
+            43,
+            0
+          ],
+          "hurt": [
+            -26,
+            -123,
+            26,
+            0
+          ]
+        }
+      },
+      {
+        "id": "nondom",
+        "index": 40,
+        "name": "heavy",
+        "before": {
+          "w": 118,
+          "h": 124,
+          "ax": 49,
+          "ay": 123,
+          "hit": [
+            28,
+            -119,
+            68,
+            -78
+          ],
+          "hurt": [
+            -26,
+            -119,
+            31,
+            0
+          ]
+        },
+        "after": {
+          "w": 110,
+          "h": 128,
+          "ax": 51,
+          "ay": 127,
+          "hit": [
+            37,
+            -85,
+            58,
+            -68
+          ],
+          "hurt": [
+            -33,
+            -122,
+            32,
+            0
+          ]
+        }
+      }
+    ],
+    "nativeSheetViewed": true,
+    "nativeComparisonViewed": true,
+    "bankSha256": "bda459b8a835658b3606db8859db3579b499a498a270701a2c8e0b35219be5b9",
+    "manualPixelOrAnchorEdits": false,
+    "contactBounds": "Derived from opaque pixels using the existing per-frame forwardHitSpan source setting."
+  },
+  "validation": {
+    "focusedChecks": 90,
+    "contacts": 342,
+    "pureScreens": 126,
+    "jumpClearances": 8,
+    "pairedFalseContactCases": 8,
+    "replays": 80,
+    "ticks": 74560,
+    "sampledFrames": 9350,
+    "browserScenarios": 73,
+    "browserLaunches": 219,
+    "oldWholeGoldensExact": 70,
+    "oldStateRoutesExact": 75,
+    "unitChecks": 3351,
+    "playableMatches": 252,
+    "bossMatches": 72
+  }
+}

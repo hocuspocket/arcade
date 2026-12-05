@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "prompts": [
+    {
+      "mode": "built-in image_gen",
+      "reference": "art/source/final-demand/bailiff/cross-grid-v1.png",
+      "prompt": "Use case: stylized-concept. Asset type: transparent painted sprite sheet for the original 320x240 fighting game FINAL DEMAND. Use the attached Bailiff sheet as the character identity and material reference, not as poses to repeat. Create FOUR complete isolated full-body poses in one horizontal row of four equal-width cells. All face screen-right, same three-quarter side view, same anatomy scale and ground baseline, generous transparent clearance around every limb. No text, cell lines, floor, shadows or effects.\n\nKeep this exact broad bald scarred enforcer: metal jaw guard, one amber eyepiece, battered yellow and dark hazard-striped shoulder/chest plates, heavy shoulder chains, bare muscular upper arms, blue-grey trousers, steel knee and shin guards, heavy steel boots. His forward hand is the circular yellow wheel clamp; his other hand is a closed steel gauntlet. The PUNCHING hand in this new uppercut is the plain steel gauntlet. The yellow clamp stays close to his ribs or waist, behind the punching hand. Never swap or duplicate these hands.\n\nCell 1: ordinary standing fighting guard matching the reference, to calibrate body scale.\nCell 2: uppercut anticipation. Both boots grounded, knees deeply flexed, torso coiled, plain steel fist loaded near the rear hip, clamp tucked protectively at chest. A compact low wind-up, no jump.\nCell 3: ACTIVE RISING PUNCH. He drives his hips forward and rises from the crouch. The plain steel fist sweeps FORWARD AND UP, ending well in front of his face to the right. Its top knuckles are only slightly above his forehead, about one fist higher, while its bent elbow stays at upper-chest height. The substantial steel forearm connects this raised fist down through the height of an opponent's face and chin. Do not extend the arm straight overhead. This is a compact bent-elbow uppercut, not a horizontal cross. Front boot planted, rear heel lifting; torso twisted, chin protected. Clamp held near abdomen, clearly behind the striking forearm. Leave clean negative space around the fist and bent elbow.\nCell 4: uppercut follow-through. The same plain steel fist finishes above his own forehead, elbow unfolding, torso tall and turned, both legs support his weight, rear heel lifted. The clamp remains tucked. A clear upward continuation of cell 3, not a jump or a kick.\n\nMatch the detailed hand-painted 1990s arcade sprite reference, crisp separable silhouette, neutral material lighting, opaque body and actual transparent background. The four poses form one readable loaded-to-rising-to-high steel-fist arc. Keep all heads, fists, boots and chains entirely inside their individual cells. No weapons beyond the established clamp, no extra arms, no motion blur, no motion trails.",
+      "purpose": "A native keyboard probe shows the existing uppercut hit y[-166,-129] misses standing Excel hurt top -124 at body contact52px. Paint a rising chin-level active fist followed by a higher recovery pose; use ordinary native extraction and preserve damage/timing.",
+      "output": "art/source/final-demand/bailiff/uppercut-grid-v1.png",
+      "originalOutput": "/home/komsky/.codex/generated_images/01a1d746-a571-7732-9a9e-3311690b7898/exec-f795e620-5054-4e51-bb00-3aec89da9640.png",
+      "inspection": "Rejected active pose: the head is higher than its fist, causing the existing upward-limb extractor to select the head. A targeted second pass raises the active steel fist."
+    },
+    {
+      "mode": "built-in image_gen",
+      "reference": "art/source/final-demand/bailiff/uppercut-grid-v1.png",
+      "prompt": "Edit this transparent four-pose Bailiff sprite sheet. Preserve the character design, scale, four equal cells, baseline, identity, palette and all other pose details. Correct ONLY the THIRD pose, the active uppercut: its plain steel gauntlet is currently lower than his bald crown. Lift the punching fist clearly ABOVE his bald crown by approximately the height of one clenched fist, while keeping the bent elbow at upper-chest height. Keep a substantial connected forearm extending down from the raised fist in front of the face. The fist must be the highest part of this third figure, separated well to the right of his head; the head must not be the uppermost striking silhouette. This is a rising bent-elbow uppercut, not a straight-arm salute. Preserve the tucked yellow wheel clamp and planted front boot. Do not change cells one, two or four. Retain actual alpha transparency, with generous clear gutters and no labels, shadows, glow or motion trails.",
+      "output": "art/source/final-demand/bailiff/uppercut-grid-v2.png",
+      "originalOutput": "/home/komsky/.codex/generated_images/01a1d746-a571-7732-9a9e-3311690b7898/exec-3de7c5dd-e112-4190-b736-2eed8ec0c6fe.png",
+      "inspection": "Selected: raised fist is the highest forward limb. Native active137px high, hit[16,-136,37,-105], all36standing contacts pass. No collision override or compiler change."
+    }
+  ],
+  "recipe": "python3 -s tools/fighter_art.py patch bailiff bailiff-uppercut art/source/final-demand/bailiff/uppercut-grid-v2.png; node tools/build-final-demand.js",
+  "nativeFrames": {
+    "coil": {
+      "w": 89,
+      "h": 110,
+      "ax": 47,
+      "ay": 109
+    },
+    "uppercut": {
+      "w": 90,
+      "h": 137,
+      "ax": 50,
+      "ay": 136,
+      "hit": [
+        16,
+        -136,
+        37,
+        -105
+      ]
+    },
+    "uppertop": {
+      "w": 87,
+      "h": 136,
+      "ax": 46,
+      "ay": 135
+    }
+  },
+  "selected": "art/source/final-demand/bailiff/uppercut-grid-v2.png"
+}

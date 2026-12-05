@@ -1,0 +1,4 @@
+{
+  "_comment": "Mends for this fighter's sheets; tools/fighter_art.py FIX_HELP explains the keys. 06b's floor lies head to the right, the other way from its fall and its getting up.",
+  "flip": { "06b": ["floor"] }
+}

@@ -1,0 +1,22 @@
+{
+  "tool": "image_gen.imagegen",
+  "date": "2026-11-15",
+  "purpose": "Lady Non-Dom turns through a planted heel strike with guarded hands and a trailing split cape.",
+  "passes": [
+    {
+      "prompt": "Use case: stylized-concept.\nAsset type: supplemental combat sprite sheet for FINAL DEMAND, an original 320 x 240 fighting game.\nInput image role: exact identity, anatomy, proportions, costume and painted rendering reference only. Create a NEW two-pose sheet of Lady Non-Dom, the same mature adult pale vampire countess with a large aristocratic silver-white hair bun, curled locks, composed stern face, pearl necklace, burgundy fitted corset, charcoal-black fitted coat and trousers, black gloves, sturdy black low-heeled boots, raised burgundy collar and a long split cape lined burgundy. Preserve her face, head size, bun, elegant strong anatomy, existing colours and complete outfit. No weapons, new equipment or jewellery.\nComposition: exactly TWO separate full-body figures in TWO EQUAL CELLS, ONE ROW, genuinely transparent background. Both face and attack toward SCREEN RIGHT. Identical anatomical scale and supporting-boot baseline, with generous transparent padding around the complete bun, cape, hands and boots. No cropped extremities or overlap between cells. Wide landscape canvas.\nLEFT CELL: guarded neutral standing calibration pose matching the reference's leftmost figure, with both boots planted and black-gloved hands ready. This complete neutral figure calibrates to 128 native pixels of standing height.\nRIGHT CELL: a forceful, elegant planted rear-leg ROUNDHOUSE kick toward SCREEN RIGHT at the opponent's upper-chest height. Rotate hips, shoulders and coat together so the camera sees her THREE-QUARTER BACK. Her raised collar and silver bun turn with her, and she looks right over the shoulder toward the opponent. The kicking thigh and shin extend almost horizontally toward the RIGHT, with the outer heel edge of her normal-sized black boot leading as the furthest-right silhouette. Keep the supporting boot planted beneath her body, supporting knee slightly flexed and boot pivoted away from the opponent. Keep her head close to standing height with a moderate torso counter-lean. Both gloved hands stay close in guard, one beside her cheek and the other elbow covering her ribs, never extended toward the opponent. The complete split cape swings BEHIND HER to SCREEN LEFT, close enough to the body to read clearly, with its burgundy lining visible. The cape must not reach above the bun, cross the attacking leg, hang beyond the kicking boot or touch the cell boundary. Exactly two arms, two hands, two legs and two normal boots, with plausible hips, knees and ankles. A readable grounded whole-body turn, not a front kick, flying side kick, split, contortion or acrobatic fall. No jump, exaggerated leg length, enormous foot, extra limbs, detached cape or motion trail.\nStyle: detailed painted arcade realism matching the reference, crisp coherent silhouette readable at 128 pixels tall, neutral white lighting and restrained colours. Runtime supplies arena light and contact effects. Genuine transparent alpha. No floor, ground shadow, background, checkerboard, magic, particles, aura, sparks, fog, text, label, border or watermark.",
+      "transparent_background": true,
+      "referenced_image_paths": [
+        "art/source/final-demand/nondom/intro-grid-v1.png"
+      ],
+      "generated": "/home/komsky/.codex/generated_images/01a1d746-a571-7732-9a9e-3311690b7898/exec-59c6e936-b844-40ac-acce-dffe0cf89e1b.png",
+      "source": "nondom/roundhouse-grid-v1.png"
+    }
+  ],
+  "selected": "nondom/roundhouse-grid-v1.png",
+  "nativeRecipe": [
+    "python3 -s tools/fighter_art.py patch nondom nondom-roundhouse art/source/final-demand/nondom/roundhouse-grid-v1.png",
+    "node tools/build-final-demand.js"
+  ],
+  "review": "The planted boot supports a full torso and hip turn. Both gloved hands stay in guard, the silver bun and collar turn with the head, and the split cape trails behind the striking leg. Standing calibration at 128 pixels produces a 142 x 130 frame, anchor 45,129, hit [48,-98,96,-74] and hurt [-23,-124,41,0]. The default compiler extraction isolates the heel and leg without a geometry override. The endpoint gains 28 pixels beyond the former 68. Timing 12/6/18 replaces 6/6/10; 110 damage and knockdown remain. The existing palette and compiler are unchanged. The encoded Non-Dom bank is 356,422 bytes, a reduction of 752."
+}

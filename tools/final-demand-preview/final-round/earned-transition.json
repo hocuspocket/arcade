@@ -1,0 +1,39 @@
+{
+  "cfg": {
+    "seed": "2",
+    "start": "fight",
+    "p1": "shell",
+    "p2": "nondom",
+    "auto": "1",
+    "level": "5"
+  },
+  "ticks": 3705,
+  "events": [
+    {
+      "name": "musicStop",
+      "args": [
+        30
+      ],
+      "round": 2,
+      "phase": 3,
+      "t": 130,
+      "wins": [
+        1,
+        1
+      ]
+    },
+    {
+      "name": "music",
+      "args": [
+        "audio/castle-final.mp3"
+      ],
+      "round": 3,
+      "phase": 0,
+      "t": 0,
+      "wins": [
+        1,
+        1
+      ]
+    }
+  ]
+}

@@ -1,0 +1,88 @@
+{
+ "source": "tools/fighter_art.py projectiles from art/source/final-demand/vat/projectiles-grid-v2.png",
+ "basePalette": "vat.png",
+ "groups": [
+  {
+   "id": "sludge",
+   "flight": [
+    "sludge-flight1",
+    "sludge-flight2",
+    "sludge-flight3",
+    "sludge-flight4"
+   ],
+   "low": false,
+   "burst": [
+    "sludge-burst1",
+    "sludge-burst2",
+    "sludge-burst3",
+    "sludge-burst4"
+   ]
+  }
+ ],
+ "frames": {
+  "sludge-flight1": {
+   "x": 87,
+   "y": 0,
+   "w": 27,
+   "h": 15,
+   "ax": 18,
+   "ay": 7
+  },
+  "sludge-flight2": {
+   "x": 115,
+   "y": 0,
+   "w": 28,
+   "h": 15,
+   "ax": 16,
+   "ay": 7
+  },
+  "sludge-flight3": {
+   "x": 144,
+   "y": 0,
+   "w": 29,
+   "h": 15,
+   "ax": 17,
+   "ay": 8
+  },
+  "sludge-flight4": {
+   "x": 174,
+   "y": 0,
+   "w": 28,
+   "h": 15,
+   "ax": 18,
+   "ay": 8
+  },
+  "sludge-burst1": {
+   "x": 203,
+   "y": 0,
+   "w": 19,
+   "h": 14,
+   "ax": 10,
+   "ay": 7
+  },
+  "sludge-burst2": {
+   "x": 60,
+   "y": 0,
+   "w": 26,
+   "h": 23,
+   "ax": 13,
+   "ay": 11
+  },
+  "sludge-burst3": {
+   "x": 0,
+   "y": 0,
+   "w": 31,
+   "h": 30,
+   "ax": 15,
+   "ay": 15
+  },
+  "sludge-burst4": {
+   "x": 32,
+   "y": 0,
+   "w": 27,
+   "h": 25,
+   "ax": 13,
+   "ay": 12
+  }
+ }
+}

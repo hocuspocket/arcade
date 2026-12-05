@@ -1,0 +1,23 @@
+{
+ "source": "tools/fighter_art.py patch from art/source/final-demand/excel/heavy-grid-v2.png",
+ "basePalette": "excel.png",
+ "stanceHeight": 128,
+ "frames": {
+  "heavywind": {
+   "x": 0,
+   "y": 0,
+   "w": 96,
+   "h": 134,
+   "ax": 52,
+   "ay": 133
+  },
+  "heavy": {
+   "x": 97,
+   "y": 0,
+   "w": 125,
+   "h": 122,
+   "ax": 61,
+   "ay": 121
+  }
+ }
+}

@@ -1,0 +1,15 @@
+{
+  "tool": "built-in image_gen",
+  "date": "2026-11-14",
+  "images": [
+    {
+      "id": "vat-strikes-v1",
+      "source": "vat/strikes-grid-v1.png",
+      "references": [
+        "vat/pose-grid.png",
+        "vat/pose-grid-actions.png"
+      ],
+      "prompt": "Use case: stylized-concept. Asset type: transparent fighting-game animation pose sheet, six cells in a strict 3-column by 2-row grid. Input image 1 and input image 2 are character identity and painted rendering references for VAT, the green sludge brute in a cracked dark iron cauldron worn around its waist. Create a NEW supplemental pose sheet of this exact original character. Match the yellow-green translucent muscular sludge, bald snarling head, tiny amber eyes, drooping mouth, huge hands, short thick bare legs, riveted bronze cauldron rim and iron ring handles. Match the reference's detailed painted arcade sprite style and neutral lighting. Every figure faces SCREEN RIGHT, a readable side-on three-quarter view. Keep the same anatomy, scale, costume and camera in every cell. Landscape sheet, uniform equal cells, generous transparent margins and gaps, no labels, no cell borders, no floor, no shadows, no glow outside the body, no other objects or characters. Whole body and every limb fully inside its own cell. Same floor line within each row. Upper left: neutral upright fighting stance, both fists raised, used only as scale reference. Upper middle: active SHOULDER RAM, torso leaning hard forward to the right, leading shoulder thrust toward opponent, forward arm folded tightly across chest, trailing fist pulled back, one planted bent front leg and rear leg driving behind. It must clearly be a body charge, not an extended punch. Upper right: PROJECTILE GATHER, grounded stance, both cupped hands close together near upper chest and in front of the right shoulder, elbows bent, preparing to throw; no ball or separate magic painted between hands. Lower left: PROJECTILE RELEASE, strong planted stance, leading arm fully extended horizontally right at shoulder height with an open palm, trailing arm recoiled, clear follow-through, no projectile painted. Lower middle: KICK CHAMBER, balancing on the rear leg, forward knee raised high and tightly bent in front of the cauldron, fists guarding, preparing a powerful kick to the right. Lower right: TURNING KICK, torso twisted, one leg planted, other leg fully extended horizontally right at opponent chest height, striking with heel, arms counterbalancing; ensure extended foot is furthest to screen right, more forceful and extended than a simple front kick. Every cell contains exactly one intact VAT figure. Do not draw detached arms, duplicate feet, smoke, motion trails, text, watermarks, or particles. Actual transparent alpha background."
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "purpose": "Distinct coiled windup and bent-arm overhand for Excel's existing heavy strike.",
+  "passes": [
+    {
+      "mode": "built-in image_gen",
+      "reference": "art/source/final-demand/excel/cross-grid-v1.png",
+      "prompt": "Use case: stylized-concept.\nAsset type: transparent painted combat sprite sheet for the original 320x240 fighting game FINAL DEMAND.\nInput image: character identity, anatomy, costume, standing scale and material reference only. Create NEW heavy-punch poses rather than repeating the reference's straight cross.\n\nSubject: Excel Marlow, the same muscular ledger warrior. Short dark hair, red headband with two trailing ends, stern clean-shaven face, torn white sleeveless shirt open over green ledger-grid tattoos, loose red tie, dark blue work trousers, black belt, round grey knee pads, heavy dark boots, dark wrist wraps. Preserve the exact costume, face, proportions and green markings. No props or weapons.\n\nComposition: exactly THREE isolated full-body figures in ONE horizontal row, THREE EQUAL-WIDTH CELLS, wide landscape canvas. Every figure faces SCREEN RIGHT in the same three-quarter side view. Same head size, anatomy scale and foot baseline. Generous genuinely transparent gutters and margins. Nothing may cross its cell boundary.\n\nCell 1: standing scale reference, the guarded bent-knee stance from the reference, both fists near the chest. This establishes the game's 128-pixel standing height.\n\nCell 2: HEAVY WINDUP. A clearly loaded, coiled pose. Both boots grounded in a broad stance; bend both knees, weight over the rear leg. Rotate the chest away from the target. Load the REAR fist just behind and slightly above the back of the head, elbow bent and high. Lead fist stays tucked at the chin. This winding arm will deliver a committed arcing overhand punch toward screen right. The silhouette must clearly differ from a normal jab chamber. No leap.\n\nCell 3: ACTIVE HEAVY OVERHAND. Uncoil hips and shoulders, leaning forward with the front knee braced. Rear fist swings forward in an arcing overhand punch toward screen right. Show the striking elbow above the wrist, with a visibly BENT arm: elbow at forehead height and the fist forward at own chin height, so the forearm slopes diagonally DOWN toward the target. The fist is the farthest-right striking point. Keep a compact physically plausible arm length, not a fully straight cross or hook hidden across the chest. The other hand stays at the jaw as guard. Front boot fully planted, rear heel lifts slightly with toe on the ground. Keep head height and body scale consistent. No jump, uppercut, kick, low strike or deep crouch.\n\nStyle: detailed painted arcade realism matching the reference, crisp readable silhouettes and restrained material colours. Neutral white lighting; the runtime adds arena light. Actual transparent alpha around and between figures. No labels, text, borders, floor, cast shadows, particles, glow, motion trails, extra limbs or cropped body parts. The two action poses should read as a strong coiled-to-overhand heavy punch at only 128 pixels tall.",
+      "output": "art/source/final-demand/excel/heavy-grid-v1.png",
+      "originalOutput": "/home/komsky/.codex/generated_images/01a1d746-a571-7732-9a9e-3311690b7898/exec-a8058069-833c-4990-bf8b-ff1781603151.png",
+      "inspection": "Pose silhouettes are usable; reject for compilation because background has alpha 6..253 everywhere and opaque threshold crosses every cell boundary. Request clean alpha extraction."
+    },
+    {
+      "mode": "built-in image_gen",
+      "reference": "art/source/final-demand/excel/heavy-grid-v1.png",
+      "prompt": "Use case: background-extraction. Edit the attached three-cell Excel Marlow sprite sheet. Preserve all three full-body character poses, their exact scale, positions, colours, costume, limbs, outlines and equal cell layout. Remove EVERY trace of the light grey paper-like background, floor shadows, haze and semitransparent background noise. Output a proper sprite cutout with fully transparent alpha=0 in ALL empty areas, including canvas edges, gutters between the three figures, between legs, and around elbows and headband tails. Character interiors should be fully opaque alpha=255; only a narrow antialiased contour may have intermediate alpha. Do not leave a white or grey matte, cloudy veil, checkerboard pattern, cast shadow or reflection. Keep every figure intact inside its own third. No pose edits, no rescaling, no cropping, no new content. This asset will be compiled by testing alpha>=128, so empty space must be truly empty and all cell boundaries must be alpha=0.",
+      "output": "art/source/final-demand/excel/heavy-grid-v2.png",
+      "originalOutput": "/home/komsky/.codex/generated_images/01a1d746-a571-7732-9a9e-3311690b7898/exec-31b26f0f-5704-4a3a-8b46-de1e2bf32162.png",
+      "inspection": "Selected after clean alpha extraction. Solid spans [201,648], [817,1293], [1447,2069]; the last rear boot crosses the nominal equal third, so existing xCuts [0,724,1370,2172] split actual empty gutters without editing artwork. Both poses compile cleanly."
+    }
+  ],
+  "selected": "art/source/final-demand/excel/heavy-grid-v2.png",
+  "recipe": "python3 -s tools/fighter_art.py patch excel excel-heavy art/source/final-demand/excel/heavy-grid-v2.png; node tools/build-final-demand.js",
+  "nativeFrames": {
+    "heavywind": {
+      "x": 0,
+      "y": 0,
+      "w": 96,
+      "h": 134,
+      "ax": 52,
+      "ay": 133
+    },
+    "heavy": {
+      "x": 97,
+      "y": 0,
+      "w": 125,
+      "h": 122,
+      "ax": 61,
+      "ay": 121
+    }
+  },
+  "review": "Native windup, old/new active contact and compiler preview viewed. Distinct heavy silhouette; no new move, timing or damage change. Active hit [21,-118,63,-79], +8px forward tip. All other 664 frame slots and palettes exact. Focused contacts, physical keyboard, 324-match sample, paired route review and native preview pass. All 73 replays and 198 browser launches pass, including the revised earned discovery."
+}

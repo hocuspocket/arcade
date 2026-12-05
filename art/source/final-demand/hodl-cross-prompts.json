@@ -1,0 +1,26 @@
+{
+  "tool": "image_gen.imagegen",
+  "date": "2026-11-15",
+  "purpose": "Give Hodl a distinct compact rear-hand punch with his mining pick strapped to his back.",
+  "passes": [
+    {
+      "source": "hodl/cross-grid-v1.png",
+      "transparent_background": true,
+      "referenced_image_paths": [
+        "art/source/final-demand/hodl/intro-grid-v1.png"
+      ],
+      "prompt": "Create a NEW transparent TWO-CELL supplemental fighting-pose sheet for FINAL DEMAND. Match the attached reference EXACTLY: HODL, an athletic cyber-ninja miner in a padded charcoal hood and fitted tracksuit, bright green hood trim and jagged green/red market-chart markings, red horizontal visor, grey shoulder straps, dark kneepads and boots. Bare human fists. His translucent blue crystalline double-ended mining pick stays STRAPPED diagonally to his back throughout; it is never held or swung. Preserve face, build, outfit, pick and detailed painted arcade style.\nLayout TWO EQUAL cells in one horizontal row. Two COMPLETE isolated full-body figures facing SCREEN RIGHT, equal head/body scale, feet on the same ground baseline. At least 6 percent transparent padding around every figure and equipment extremity. No clipping or overlaps.\nLEFT CELL: original neutral guarded stance from the leftmost reference pose, unchanged, for scale calibration.\nRIGHT CELL: a sharp, compact rear-hand STRAIGHT CROSS aimed SCREEN RIGHT at opponent jaw height. Turn the rear shoulder and hip forward so his upper back is in three-quarter view; extend one bare closed fist beyond his face in a clear horizontal line. Other fist guards close to his cheek, elbow tucked, never dangling by his waist. Head and red visor look right over the raised punching shoulder. Stable bent front knee, planted forward boot, rear heel pivoting on its toes. Athletic quick hip snap, not a deep body lunge. His original lean build stays the same. The strapped pick turns WITH his back and stays entirely behind the forward striking hand, unobstructed enough to recognize its blue crystalline head. Do not place any part of the pick ahead of the punch or draw a second pick. One fist strikes, the other guards. Two arms and two legs. Maintain normal arm length and head size.\nCrisp silhouette readable at 128-pixel standing height; detailed hand-painted arcade fighter realism matching reference, neutral white lighting, no new coloured rims. Transparent background with no floor, shadows, energy, trails, blur, sparks, text, labels or border. Keep all boots, hood and pick extremities inside their cells.",
+      "generated": "/home/komsky/.codex/generated_images/01a1d746-a571-7732-9a9e-3311690b7898/exec-59dbaa88-075b-417c-84ce-a3c93de74807.png"
+    }
+  ],
+  "selected": "hodl/cross-grid-v1.png",
+  "native": {
+    "grid": "games/final-demand/src/fighters/hodl-cross.grid.json",
+    "atlas": "games/final-demand/src/fighters/hodl-cross.png",
+    "frames": "games/final-demand/src/fighters/hodl-cross.frames.json",
+    "commands": [
+      "python3 -I tools/fighter_art.py patch hodl hodl-cross art/source/final-demand/hodl/cross-grid-v1.png",
+      "npm run build-final-demand"
+    ]
+  }
+}

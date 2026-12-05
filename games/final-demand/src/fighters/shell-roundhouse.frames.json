@@ -1,0 +1,15 @@
+{
+ "source": "tools/fighter_art.py patch from art/source/final-demand/shell/roundhouse-grid-v1.png",
+ "basePalette": "shell.png",
+ "stanceHeight": 128,
+ "frames": {
+  "roundhouse": {
+   "x": 0,
+   "y": 0,
+   "w": 132,
+   "h": 124,
+   "ax": 62,
+   "ay": 123
+  }
+ }
+}

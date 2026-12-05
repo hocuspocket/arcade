@@ -1,0 +1,47 @@
+{
+ "source": "tools/fighter_art.py patch from art/source/final-demand/vat/strikes-grid-v1.png",
+ "basePalette": "vat.png",
+ "stanceHeight": 140,
+ "frames": {
+  "sp1b": {
+   "x": 0,
+   "y": 421,
+   "w": 147,
+   "h": 126,
+   "ax": 83,
+   "ay": 125
+  },
+  "sp2a": {
+   "x": 102,
+   "y": 0,
+   "w": 122,
+   "h": 141,
+   "ax": 59,
+   "ay": 140
+  },
+  "sp2b": {
+   "x": 0,
+   "y": 288,
+   "w": 156,
+   "h": 132,
+   "ax": 53,
+   "ay": 131
+  },
+  "kchamber": {
+   "x": 0,
+   "y": 0,
+   "w": 101,
+   "h": 146,
+   "ax": 52,
+   "ay": 145
+  },
+  "roundhouse": {
+   "x": 0,
+   "y": 147,
+   "w": 170,
+   "h": 140,
+   "ax": 81,
+   "ay": 139
+  }
+ }
+}

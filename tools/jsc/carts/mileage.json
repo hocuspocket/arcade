@@ -1,0 +1,25 @@
+{
+  "id": "mileage",
+  "source": "games/mileage/game.js",
+  "assets": [
+    "games/mileage/assets.js"
+  ],
+  "assetGlobals": {
+    "MILEAGE_ASSETS": "assets.c"
+  },
+  "prefix": "ma",
+  "out": "firmware/cartridges/mileage",
+  "game": "mileage.c",
+  "header": "mileage.h",
+  "symbol": "MILEAGE_CART",
+  "manual": "MANUAL",
+  "capacity": {
+    "cars": 8,
+    "pickups": 8,
+    "EVENT_ROWS": 8
+  },
+  "verify": [
+    "node",
+    "tools/host-replay-mileage.js"
+  ]
+}

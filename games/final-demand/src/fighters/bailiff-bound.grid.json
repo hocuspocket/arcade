@@ -1,0 +1,7 @@
+{
+  "height": 128,
+  "columns": 3,
+  "rows": 1,
+  "cells": ["stance", "flip1", "flip2"],
+  "nudge": {"flip1": [0, 23]}
+}

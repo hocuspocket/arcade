@@ -1,0 +1,23 @@
+{
+ "source": "tools/fighter_art.py patch from art/source/final-demand/vat/victory-grid-v1.png",
+ "basePalette": "vat.png",
+ "stanceHeight": 140,
+ "frames": {
+  "win1": {
+   "x": 138,
+   "y": 0,
+   "w": 112,
+   "h": 130,
+   "ax": 57,
+   "ay": 129
+  },
+  "win2": {
+   "x": 0,
+   "y": 0,
+   "w": 137,
+   "h": 142,
+   "ax": 62,
+   "ay": 141
+  }
+ }
+}

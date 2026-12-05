@@ -1,0 +1,7 @@
+{
+  "height": 146,
+  "columns": 3,
+  "rows": 3,
+  "yCuts": [0, 415, 812, 1246],
+  "cells": ["stance", "walk1", "walk2", "walk3", "walk4", "walk5", "walk6", "heave", "toss"]
+}

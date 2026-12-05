@@ -1,0 +1,28 @@
+{
+  "tool": "image_gen.imagegen",
+  "date": "2026-11-15",
+  "purpose": "Give Shell a distinct rear-pincer cross with a whole-shell turn and guarded free claw.",
+  "passes": [
+    {
+      "source": "shell/cross-grid-v1.png",
+      "transparent_background": true,
+      "referenced_image_paths": [
+        "art/source/final-demand/shell/intro-grid-v1.png"
+      ],
+      "prompt": "Create a NEW transparent TWO-CELL fighting-pose sheet for FINAL DEMAND from the attached exact SHELL character reference. Preserve a red crustacean sea-sorcerer with two black-tipped eyestalks, stern red face, TWO big red lobster pincers (no human hands), tan spiral shell on his back, a teal silk robe with gold edging, high collar and silver pearl necklace, and red clawed feet. Same head, shell scale, anatomy, palette and hand-painted arcade realism. No extra arms, pincers, legs, shells or equipment.\nLayout TWO EQUAL cells in ONE horizontal row. TWO complete full-body figures face SCREEN RIGHT at the same anatomical/head scale and ground baseline, each fully inside its own cell with generous transparent padding (at least 6 percent) around the entire shell, eyestalks, claws and feet. No overlap or clipping.\nLEFT CELL: faithfully reproduce the leftmost original guarded neutral stance, for scale calibration only.\nRIGHT CELL: a strong COMPACT REAR-PINCER CROSS aimed SCREEN RIGHT at opponent upper-chest/head height. The rear arm and shoulder rotate forward, the torso and big spiral shell visibly pivot as one, showing more of his back/side than in the stance. The striking red lobster pincer is held almost CLOSED, its broad hard outer claw leading the impact like a backhand club, extended horizontally beyond his face. Keep its two lobes clearly readable but together, not huge open jaws. The OTHER pincer is drawn tightly back beside his cheek/high collar in guard. Two pincers only, one striking and one guarding. His stern face looks right toward the target. Stable wide stance, front clawed foot planted, rear foot pivots on its toes. Keep a compact weighted body turn; do not overextend into a long lunge. The robe follows his turning hips, its trailing cloth stays behind and close to the legs. The complete spiral shell stays mounted on his back, not detached. Preserve the original stocky character proportions and original claw/shell sizes.\nThe pose must read as a distinct second blow rather than the neutral pose with one arm moved. Render with detailed painted arcade realism and crisp shapes readable at 128-pixel native height, neutral white light without added coloured rims. Transparent background, no floor, shadows, motion streaks, blur, magic, water, sparks, text, labels or borders.",
+      "generated": "/home/komsky/.codex/generated_images/01a1d746-a571-7732-9a9e-3311690b7898/exec-595ff5f6-0585-4db4-bfb9-5e825807823e.png"
+    }
+  ],
+  "selected": "shell/cross-grid-v1.png",
+  "native": {
+    "grid": "games/final-demand/src/fighters/shell-cross.grid.json",
+    "atlas": "games/final-demand/src/fighters/shell-cross.png",
+    "frames": "games/final-demand/src/fighters/shell-cross.frames.json",
+    "commands": [
+      "python3 -I tools/fighter_art.py patch shell shell-cross art/source/final-demand/shell/cross-grid-v1.png",
+      "npm run build-final-demand"
+    ],
+    "height": 127,
+    "calibrationNote": "The 128-pixel standing calibration exceeded the largest art working set by 43 bytes. The 127-pixel calibration retains the complete figure and fits with 53 bytes remaining."
+  }
+}

@@ -1,0 +1,54 @@
+.DS_Store
+node_modules/
+.omc/
+tools/build-*.log
+tools/midi-venv/
+tools/sheet-*.png
+tools/smoke-*.png
+tools/mobile-*.png
+tools/sprite-sheet.html
+tools/sprite-sheet.png
+tools/track-*.png
+tools/tour-*.png
+*.wav
+firmware/build/
+firmware/build-*/
+firmware/sdkconfig
+firmware/sdkconfig.*
+firmware/main/pins_local.h
+!firmware/sdkconfig.defaults
+!firmware/sdkconfig.defaults.*
+firmware/managed_components/
+firmware/dependencies.lock
+__pycache__/
+firmware/sdcard/
+tools/story-*.png
+# the full-size Nano Banana paintings stay local; tools/story_art.py turns them into games/red-tape/img/story
+art/source/story/*.png
+tools/windows-pad/build/
+# Final Demand's generated paintings stay local; tools/fighter_art.py turns them into games/final-demand/src
+art/source/final-demand/**/*.png
+art/source/final-demand/**/*.jpg
+art/source/final-demand/**/*.webp
+art/source/final-demand/**/*.mp4
+art/source/final-demand/**/idle/idle.json
+tools/final-demand-preview/
+tools/sim-final-demand-*.png
+tools/training-tk-*.png
+tools/setup-tk-*.png
+
+# Paper Storm scenery previews (node tools/evaders-scenery/preview.js)
+tools/evaders-preview/
+
+# Paper Storm's generated paintings stay local; tools/evaders_art.py turns them into games/paper-storm/src/art
+art/source/paper-storm/**/*.png
+art/source/paper-storm/**/*.jpg
+art/source/paper-storm/**/*.webp
+
+# Tax Patrol previews (node tools/build-tax-patrol.js --preview, node tools/sim-tax-patrol.js)
+tools/patrol-preview/
+tools/patrol-shots/
+tools/patrol-terrain-cache/
+tools/ledger-preview/
+tools/ledger-shots/
+clips/

@@ -1,0 +1,48 @@
+{
+  "_source": "Painted with the built-in image generator; exact prompts in art/source/final-demand/PROMPTS.md. Compile with python3 -I tools/fighter_art.py scenes.",
+  "scenes": {
+    "prologue-ledger": {
+      "file": "scenes/prologue-ledger.png"
+    },
+    "prologue-summons": {
+      "file": "scenes/prologue-summons.png"
+    },
+    "ending-excel-0": {
+      "file": "scenes/ending-excel-0.png"
+    },
+    "ending-excel-1": {
+      "file": "scenes/ending-excel-1.png"
+    },
+    "ending-audit-0": {
+      "file": "scenes/ending-audit-0.png"
+    },
+    "ending-audit-1": {
+      "file": "scenes/ending-audit-1-v2.png",
+      "y": 0.8
+    },
+    "ending-bailiff-0": {
+      "file": "scenes/ending-bailiff-0.png"
+    },
+    "ending-bailiff-1": {
+      "file": "scenes/ending-bailiff-1.png"
+    },
+    "ending-shell-0": {
+      "file": "scenes/ending-shell-0.png"
+    },
+    "ending-shell-1": {
+      "file": "scenes/ending-shell-1.png"
+    },
+    "ending-hodl-0": {
+      "file": "scenes/ending-hodl-0.png"
+    },
+    "ending-hodl-1": {
+      "file": "scenes/ending-hodl-1.png"
+    },
+    "ending-nondom-0": {
+      "file": "scenes/ending-nondom-0.png"
+    },
+    "ending-nondom-1": {
+      "file": "scenes/ending-nondom-1.png"
+    }
+  }
+}

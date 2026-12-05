@@ -1,0 +1,13 @@
+{
+  "id": "ledger-on-sea",
+  "title": "LEDGER-ON-SEA",
+  "tagline": "Nothing to declare",
+  "by": [
+    "socreative"
+  ],
+  "made_with": [
+    "Claude (Anthropic), in Claude Code"
+  ],
+  "license": "CC-BY-NC-4.0",
+  "console_spec": 1
+}

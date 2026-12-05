@@ -1,0 +1,33 @@
+{
+  "tool": "image_gen.imagegen",
+  "date": "2026-11-15",
+  "purpose": "VAT rotates its full body and iron vessel through a planted heel strike.",
+  "passes": [
+    {
+      "prompt": "Use case: stylized-concept.\nAsset type: supplemental combat sprite sheet for FINAL DEMAND, an original 320 x 240 fighting game.\nInput image role: exact identity, proportions, materials, anatomy and painted rendering reference only. Create a NEW two-pose sheet of VAT, the same hulking broad green sludge creature with a small bald monstrous head, heavy brow, yellow eyes, blunt uneven teeth, a dripping chin, thick lumpy forearms and legs, huge bare green feet, and a cracked dark iron cauldron worn around its hips. Preserve the dark iron vessel with a bronze riveted rim and circular metal handles. Preserve its recognizable face, broad mass, restrained yellow-green slime and existing costume. No weapons, new equipment or clothing.\nComposition: exactly TWO complete separated full-body figures in TWO EQUAL CELLS in ONE ROW, wide landscape canvas, genuinely transparent background. Both face and attack toward SCREEN RIGHT. Identical anatomical scale and supporting-foot baseline, with generous transparent space around every extremity. Nothing overlaps cells or touches a canvas edge.\nLEFT CELL: guarded neutral standing calibration pose matching the reference top-left figure. Both big bare feet planted, fists raised near chest, the full head and cauldron visible. This neutral standing figure calibrates to 140 native pixels tall.\nRIGHT CELL: a powerful planted rear-leg ROUNDHOUSE kick toward SCREEN RIGHT at the opponent's upper-chest height. Rotate the shoulders, hips and entire cauldron together so the camera sees the creature's THREE-QUARTER BACK. Its head turns to look right over its shoulder at the target. The kicking thigh and shin extend almost horizontally to the right, with the outer heel edge of the normal-sized bare green foot as the furthest-right silhouette. The support foot stays firmly on the ground below its body, knee slightly bent and foot pivoted away. Both huge hands stay CLOSE to its upper body in a compact guard, one near the jaw and the other covering the ribs; neither hand extends toward the opponent. The broad rounded back and rotating cracked iron vessel show the whole-body turn, with the back handle and riveted rim clearly consistent with the neutral figure. Keep the head close to neutral standing height with a moderate counter-lean. Exactly two arms, two hands, two legs and two feet, with plausible shoulders, hips, knees and ankles. A grounded rotational strike, not a front kick, flying side kick, split, leap or fall. No enlarged attacking foot, stretched leg, extra limb or disconnected droplet.\nStyle: detailed painted arcade realism matching the reference, solid coherent silhouette readable at 140 pixels tall, neutral white lighting, restrained highlights. Runtime adds arena lighting and impacts. Actual transparent alpha, no green backdrop, vignette, ground plane, shadow, checkerboard, particles, motion trails, aura, text, labels, border or watermark.",
+      "transparent_background": true,
+      "referenced_image_paths": [
+        "art/source/final-demand/vat/strikes-grid-v1.png"
+      ],
+      "generated": "/home/komsky/.codex/generated_images/01a1d746-a571-7732-9a9e-3311690b7898/exec-a9f5b2f1-6b23-4d58-b524-1a3d4d91a8c4.png",
+      "source": "vat/roundhouse-grid-v1.png",
+      "review": "Rejected: guarded hands improve, but torso and vessel remain too frontal; it still reads as a straight front kick."
+    },
+    {
+      "prompt": "Use case: precise-object-edit.\nEdit target: the supplied two-pose VAT sprite sheet. Change ONLY the right-hand figure's action pose. Keep the complete left neutral figure unchanged, and preserve the creature's identity, overall size, limbs, slime material, cracked cauldron costume, rendering and transparent background.\nThe right-hand figure MUST show a true planted turning roundhouse with the BACK toward the viewer. Rotate the whole pelvis, shoulders and iron vessel about 120 degrees away from the current frontal orientation. The main visible torso surface must be a broad lumpy BACK, with shoulder blades and a central spine fold. The chest, abdomen and front of the cauldron should be hidden on the far side. Show the BACK of the cauldron and its rear rivets and handle. The camera sees the back of the near shoulder. The creature turns its head toward SCREEN RIGHT, looking over that shoulder so only a small right-facing side profile of its eye and teeth is visible. Keep both hands tucked near the far-side jaw and ribs; neither hand projects to the right of the torso.\nKeep the same grounded heel-strike action: one support leg stands under the body, foot pivoting toward screen-left; the other leg swings around from the rear hip and extends horizontally toward SCREEN RIGHT at chest height, outer heel leading. The kicking foot must be the furthest-right part of the figure. Preserve normal limb length and foot size. Full-body silhouette, no crop, two arms/two legs only. This must look visibly different from the supplied front-facing front kick. No new effects, no motion streaks, no ground or shadows. Preserve genuine transparent alpha.",
+      "transparent_background": true,
+      "referenced_image_paths": [
+        "art/source/final-demand/vat/roundhouse-grid-v1.png"
+      ],
+      "generated": "/home/komsky/.codex/generated_images/01a1d746-a571-7732-9a9e-3311690b7898/exec-6239938e-78f1-4a28-86a4-14f705bb74c7.png",
+      "source": "vat/roundhouse-grid-v2.png",
+      "review": "Selected: a broad three-quarter back and rotated cauldron distinguish the rear-leg heel strike from the prior front-facing kick. Both hands stay tucked by the torso. The original transparent output is preserved."
+    }
+  ],
+  "selected": "vat/roundhouse-grid-v2.png",
+  "nativeRecipe": [
+    "python3 -s tools/fighter_art.py patch vat vat-roundhouse art/source/final-demand/vat/roundhouse-grid-v2.png",
+    "node tools/build-final-demand.js"
+  ],
+  "review": "Standing calibration at140pixels gives a144x142 frame with anchor65,141. Default compiler extraction yields hit[29,-103,78,-61] and hurt[-46,-136,32,0], compared with old hit[30,-120,88,-63] and hurt[-46,-134,41,0]. No manual retouch or geometry override. The actual foot endpoint is10pixels shorter; real-pad checks hit Excel at106pixels and miss at108. Existing12/6/20 timing,110damage and knockdown remain unchanged. VAT bank443842bytes saves801; total4357018; largestVAT1044557leaves4019. These are encoded-art estimates, not board profiling."
+}

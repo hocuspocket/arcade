@@ -1,0 +1,23 @@
+{
+ "source": "tools/fighter_art.py patch from art/source/final-demand/vat/airborne-grid-v1.png",
+ "basePalette": "vat.png",
+ "stanceHeight": 140,
+ "frames": {
+  "flip1": {
+   "x": 98,
+   "y": 0,
+   "w": 87,
+   "h": 111,
+   "ax": 42,
+   "ay": 136
+  },
+  "flip2": {
+   "x": 0,
+   "y": 0,
+   "w": 97,
+   "h": 137,
+   "ax": 47,
+   "ay": 136
+  }
+ }
+}

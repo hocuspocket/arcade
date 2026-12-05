@@ -1,0 +1,15 @@
+{
+ "source": "tools/fighter_art.py patch from art/source/final-demand/algorithm/ground-grid-v1.png",
+ "basePalette": "algorithm.png",
+ "stanceHeight": 146,
+ "frames": {
+  "sp2b": {
+   "x": 0,
+   "y": 0,
+   "w": 153,
+   "h": 97,
+   "ax": 77,
+   "ay": 96
+  }
+ }
+}

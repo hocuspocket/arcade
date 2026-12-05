@@ -1,0 +1,26 @@
+{
+  "tool": "image_gen.imagegen",
+  "date": "2026-11-15",
+  "purpose": "Replace the Bailiff's repeated inversions with a heavy upright bound.",
+  "passes": [
+    {
+      "source": "bailiff/bound-grid-v1.png",
+      "transparent_background": true,
+      "referenced_image_paths": [
+        "art/source/final-demand/bailiff/intro-grid-v2.png"
+      ],
+      "prompt": "Use case: stylized-concept.\nAsset type: supplemental airborne animation sheet for FINAL DEMAND, an original 320 x 240 fighting game.\nInput image role: character identity and painting style reference only. Make a NEW transparent three-pose sheet of the same Bailiff.\nSubject: the same bald, scarred, massively built enforcer with a bolted steel jaw guard, a small amber monocular eyepiece, battered yellow-and-black hazard-stripe shoulder and chest armour, thick steel chains over his shoulders, blue-grey work trousers, steel knee and shin guards, and heavy steel work boots. One forearm ends in the same large yellow wheel-clamp gauntlet; the other hand wears the same steel fingered gauntlet. Preserve exactly which limb holds the yellow clamp, the arm anatomy, proportions, costume, skin tone and industrial materials. No new accessories or weapons.\nLayout: THREE COMPLETE isolated figures in THREE EQUAL CELLS in ONE ROW on a wide landscape canvas, with truly transparent alpha around and between all body parts. LEFT is a standing scale calibration. MIDDLE and RIGHT are two consecutive phases of the SAME heavy airborne bound. Every figure uses the SAME anatomical scale and head size. Do not enlarge the tucked figure to fill the cell. Generous transparent margins around every complete silhouette. All three face SCREEN RIGHT in the same side/three-quarter game view as the reference. No floor, shadow, dust, effects, lines, text, labels, grids or background.\nLEFT CELL: reproduce the reference leftmost neutral fighting stance, both feet planted, clamp held at waist and ordinary steel fist raised. This figure sets the standing scale.\nMIDDLE CELL: a compact HEAVY AIRBORNE TUCK. His head and torso remain upright, shoulders slightly forward, BOTH knees drawn upward and forward toward his belly, both boots lifted clearly above an imaginary standing floor. Keep both knees bent, feet close under the thighs and apart enough to read separately. The huge yellow clamp folds tight across his belly, ordinary gauntlet guards near the jaw. The weight looks compressed and carried through the hips. This is a big armoured man jumping, not a somersault, a kick, a squat on the floor or a seated pose.\nRIGHT CELL: FEET-DOWN DESCENT out of the same tuck. Torso stays upright and faces screen right; knees unfold downward with both boot soles preparing to land, but knees remain softly bent. One boot leads slightly toward screen right, the other trails slightly left. Boots are lower than in the middle pose, almost a full standing leg length below the hips, visibly airborne with no ground contact. Clamp stays near the torso, steel fist guards the jaw. Head, armour, shoulders and clamp keep the same mass and size as the middle figure. It should look like the same heavy body opening after the apex, ready to absorb the landing. No inversion or spin.\nRendering: detailed painted arcade realism matching the supplied reference, readable bulky body masses and clean joint anatomy at 128-pixel standing scale. Neutral white lighting; no coloured rim because the game adds its own. Restrained worn yellow, charcoal, blue-grey and steel palette. Ensure every boot, clamp jaw, chain and elbow is complete and separate from neighbouring cells.",
+      "generated": "/home/komsky/.codex/generated_images/01a1d746-a571-7732-9a9e-3311690b7898/exec-09964c55-8006-4e3d-9c4a-4b9649e7acf6.png"
+    }
+  ],
+  "selected": "bailiff/bound-grid-v1.png",
+  "native": {
+    "grid": "games/final-demand/src/fighters/bailiff-bound.grid.json",
+    "atlas": "games/final-demand/src/fighters/bailiff-bound.png",
+    "frames": "games/final-demand/src/fighters/bailiff-bound.frames.json",
+    "commands": [
+      "python3 -I tools/fighter_art.py patch bailiff bailiff-bound art/source/final-demand/bailiff/bound-grid-v1.png",
+      "npm run build-final-demand"
+    ]
+  }
+}

@@ -1,0 +1,15 @@
+{
+ "source": "tools/fighter_art.py patch from art/source/final-demand/hodl/air-strike-grid-v1.png",
+ "basePalette": "hodl.png",
+ "stanceHeight": 128,
+ "frames": {
+  "jumppunch": {
+   "x": 0,
+   "y": 0,
+   "w": 119,
+   "h": 101,
+   "ax": 42,
+   "ay": 100
+  }
+ }
+}

@@ -1,0 +1,26 @@
+{
+  "tool": "image_gen.imagegen",
+  "date": "2026-11-15",
+  "purpose": "Give Lady Non-Dom a distinct turning backhand with guarded cheek and trailing cape, preserving her original palette and anatomy.",
+  "passes": [
+    {
+      "source": "nondom/cross-grid-v1.png",
+      "transparent_background": true,
+      "referenced_image_paths": [
+        "art/source/final-demand/nondom/intro-grid-v1.png"
+      ],
+      "prompt": "Create a transparent-background sprite source sheet for FINAL DEMAND. Use the attached reference to reproduce EXACTLY Lady Non-Dom: pale elegant vampire countess, silver-white hair in a large high aristocratic bun with curled locks, pearl necklace, burgundy corset, fitted charcoal-black coat and trousers, black gloves and black heeled boots, high burgundy collar and long split cape lined burgundy. Same face, proportions and detailed painted pixel-fighter aesthetic. TWO equally spaced full-body figures in a single horizontal row, each inside its own equal-width cell, with generous transparent padding on every side (at least 8 percent) and no clipping. Equal head/body scale, same ground baseline. Both face SCREEN RIGHT. LEFT CELL: reproduce the original guarded fighting stance from the leftmost reference pose, used only for scale calibration. RIGHT CELL: a distinct powerful elegant TURNING REAR-HAND BACKHAND strike toward an opponent on screen right. Show a strong three-quarter back/side torso rotation, hips pivoted, rear heel lifted, front boot planted, attacking gloved arm extended horizontally toward screen right at opponent upper-chest/head height with the back of the firmly curled gloved hand leading the impact. One unmistakable forward striking hand well beyond the torso, other gloved hand near her cheek in guard. Head looks right over shoulder toward opponent. Balanced recognizable fighting posture, natural anatomy, two arms and two legs. Keep the cape trailing BEHIND to screen left, not beyond the attacking hand. Strong readable silhouette, firm short backhand follow-through, no motion blur or trails. Preserve outfit and head/body scale. No weapon, magic, particles, text, labels, background, ground shadow or border. Entire bun, cape, fists and boots visibly contained inside cells.",
+      "generated": "/home/komsky/.codex/generated_images/01a1d746-a571-7732-9a9e-3311690b7898/exec-5d7226e5-4fbc-4255-adbc-1a823c2dd8b6.png"
+    }
+  ],
+  "selected": "nondom/cross-grid-v1.png",
+  "native": {
+    "grid": "games/final-demand/src/fighters/nondom-cross.grid.json",
+    "atlas": "games/final-demand/src/fighters/nondom-cross.png",
+    "frames": "games/final-demand/src/fighters/nondom-cross.frames.json",
+    "commands": [
+      "python3 -I tools/fighter_art.py patch nondom nondom-cross art/source/final-demand/nondom/cross-grid-v1.png",
+      "npm run build-final-demand"
+    ]
+  }
+}

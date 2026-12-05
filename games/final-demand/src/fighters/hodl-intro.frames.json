@@ -1,0 +1,23 @@
+{
+ "source": "tools/fighter_art.py patch from art/source/final-demand/hodl/intro-grid-v1.png",
+ "basePalette": "hodl.png",
+ "stanceHeight": 128,
+ "frames": {
+  "intro1": {
+   "x": 0,
+   "y": 0,
+   "w": 92,
+   "h": 130,
+   "ax": 43,
+   "ay": 129
+  },
+  "intro2": {
+   "x": 93,
+   "y": 0,
+   "w": 93,
+   "h": 130,
+   "ax": 43,
+   "ay": 129
+  }
+ }
+}

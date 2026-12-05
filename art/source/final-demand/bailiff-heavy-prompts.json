@@ -1,0 +1,120 @@
+{
+  "version": 1,
+  "purpose": "A loaded clamp hammer and committed upper-chest heavy strike for the Bailiff.",
+  "status": "native art, paired geometry and replay differences reviewed; all required focused, regression, AI, browser and full replay checks passed",
+  "reference": "art/source/final-demand/bailiff/cross-grid-v1.png",
+  "plannedOutput": "art/source/final-demand/bailiff/heavy-grid-v1.png",
+  "draftPrompt": "Use case: stylized-concept.\nAsset type: transparent painted combat sprite sheet for the original 320x240 fighting game FINAL DEMAND.\nInput image: reference only for the Bailiff's identity, costume, proportions, standing scale and painted materials. Generate a new, forceful CLAMP HAMMER heavy-strike sequence using the yellow clamp arm, with a clear loading pose and committed upper-chest impact.\n\nSubject: the same extremely muscular bald male debt enforcer, scarred scalp, stern face, steel lower-jaw mask, scratched yellow-and-black hazard shoulder and chest armour, chains over the shoulders, blue-grey work trousers, steel knee and shin plates, heavy boots. One forearm has the distinctive huge yellow C-shaped clamp around its steel fist; the other has an ordinary grey steel gauntlet. Preserve this exact equipment and which arm carries the clamp. The clamp remains visibly attached to the forearm in every pose, with the steel fist inside its C shape.\n\nComposition: exactly THREE full-body figures in one horizontal row, THREE EQUAL-WIDTH CELLS on a wide landscape canvas. All face SCREEN RIGHT in the same three-quarter side view. Identical head size and body scale, shared planted-foot baseline. Every figure fully inside its own cell with generous empty gutters. Genuine transparent alpha=0 outside the figures, including the space between legs and the open clamp; opaque character interiors. No matte or haze.\n\nCell 1: standing reference. Repeat the guarded stance identity from the reference, knees slightly bent, yellow clamp forward at waist level and steel fist raised near the face. This defines native standing height 128 pixels.\n\nCell 2: HEAVY WINDUP. Load the clamp's mass for a short descending hammer punch. Bend both knees, place weight over the rear leg and coil the torso away from the target. Draw the yellow clamp beside and slightly above the rear shoulder, its elbow clearly bent and the fist tightly enclosed in the clamp. Keep the other grey fist near the jaw as guard. Head looks toward screen right. Both boots remain planted. The pose must read as compressed preparation, with the clamp close to the body rather than already reaching toward the target. Keep the yellow chest armour and steel mask visible.\n\nCell 3: ACTIVE HEAVY CLAMP HAMMER. Drive the yellow clamp forward and slightly downward into an imagined target's upper chest. Uncoil hips and shoulders, brace over the bent front knee, rear heel slightly raised with toe grounded. The striking arm is nearly extended with a slight elbow bend; the yellow clamp and enclosed fist lead at the Bailiff's own upper-chest height, not near the floor. The metal C shape remains unmistakable and the furthest-right contact. Keep the other grey fist close to the jaw. Preserve visible hazard chest armour and steel mask with the same three-quarter angle. Use comparable horizontal reach to the reference punch and plausible anatomy. Grounded attack, not a jump, low crouch, overhead weapon swing or grab.\n\nStyle: detailed painted arcade realism matching the reference, clear silhouettes that survive reduction to 128-pixel-tall sprites. Neutral white illumination, no baked coloured lights. No text, labels, borders, floor, cast shadows, trails, particles, glow, extra limbs, loose props or cropped anatomy. Prioritize the distinct loaded clamp and readable weight transfer while preserving the character's equipment.\n",
+  "passes": [
+    {
+      "mode": "built-in image_gen",
+      "reference": "art/source/final-demand/bailiff/cross-grid-v1.png",
+      "prompt": "Use case: stylized-concept.\nAsset type: transparent painted combat sprite sheet for the original 320x240 fighting game FINAL DEMAND.\nInput image: reference only for the Bailiff's identity, costume, proportions, standing scale and painted materials. Generate a new, forceful CLAMP HAMMER heavy-strike sequence using the yellow clamp arm, with a clear loading pose and committed upper-chest impact.\n\nSubject: the same extremely muscular bald male debt enforcer, scarred scalp, stern face, steel lower-jaw mask, scratched yellow-and-black hazard shoulder and chest armour, chains over the shoulders, blue-grey work trousers, steel knee and shin plates, heavy boots. One forearm has the distinctive huge yellow C-shaped clamp around its steel fist; the other has an ordinary grey steel gauntlet. Preserve this exact equipment and which arm carries the clamp. The clamp remains visibly attached to the forearm in every pose, with the steel fist inside its C shape.\n\nComposition: exactly THREE full-body figures in one horizontal row, THREE EQUAL-WIDTH CELLS on a wide landscape canvas. All face SCREEN RIGHT in the same three-quarter side view. Identical head size and body scale, shared planted-foot baseline. Every figure fully inside its own cell with generous empty gutters. Genuine transparent alpha=0 outside the figures, including the space between legs and the open clamp; opaque character interiors. No matte or haze.\n\nCell 1: standing reference. Repeat the guarded stance identity from the reference, knees slightly bent, yellow clamp forward at waist level and steel fist raised near the face. This defines native standing height 128 pixels.\n\nCell 2: HEAVY WINDUP. Load the clamp's mass for a short descending hammer punch. Bend both knees, place weight over the rear leg and coil the torso away from the target. Draw the yellow clamp beside and slightly above the rear shoulder, its elbow clearly bent and the fist tightly enclosed in the clamp. Keep the other grey fist near the jaw as guard. Head looks toward screen right. Both boots remain planted. The pose must read as compressed preparation, with the clamp close to the body rather than already reaching toward the target. Keep the yellow chest armour and steel mask visible.\n\nCell 3: ACTIVE HEAVY CLAMP HAMMER. Drive the yellow clamp forward and slightly downward into an imagined target's upper chest. Uncoil hips and shoulders, brace over the bent front knee, rear heel slightly raised with toe grounded. The striking arm is nearly extended with a slight elbow bend; the yellow clamp and enclosed fist lead at the Bailiff's own upper-chest height, not near the floor. The metal C shape remains unmistakable and the furthest-right contact. Keep the other grey fist close to the jaw. Preserve visible hazard chest armour and steel mask with the same three-quarter angle. Use comparable horizontal reach to the reference punch and plausible anatomy. Grounded attack, not a jump, low crouch, overhead weapon swing or grab.\n\nStyle: detailed painted arcade realism matching the reference, clear silhouettes that survive reduction to 128-pixel-tall sprites. Neutral white illumination, no baked coloured lights. No text, labels, borders, floor, cast shadows, trails, particles, glow, extra limbs, loose props or cropped anatomy. Prioritize the distinct loaded clamp and readable weight transfer while preserving the character's equipment.\n",
+      "output": "art/source/final-demand/bailiff/heavy-grid-v1.png",
+      "originalOutput": "/home/komsky/.codex/generated_images/01a1d746-a571-7732-9a9e-3311690b7898/exec-0ffa3614-a297-4055-90ca-efeced439eed.png",
+      "inspection": "Layout rejected by unchanged compiler: active-pose rear boot crosses into middle cell, so heavywind touches a cell edge. Poses and identity are useful; generate a layout-only revision."
+    },
+    {
+      "mode": "built-in image_gen",
+      "references": [
+        "art/source/final-demand/bailiff/heavy-grid-v1.png",
+        "art/source/final-demand/bailiff/cross-grid-v1.png"
+      ],
+      "prompt": "Use case: precise-object-edit.\nAsset type: transparent three-cell fighting-game sprite sheet.\nInput image 1 is the EDIT TARGET, the Bailiff clamp-hammer sheet. Input image 2 is only an identity/style reference.\n\nRepair ONLY the layout and transparency gutters of image 1. Keep its three exact poses, arm assignment, anatomy, costume, painted materials, faces, clamp and chains. Do not redesign the character or alter the intended windup and impact.\n\nUse exactly three EQUAL-WIDTH invisible cells in one horizontal row. Place one full-body figure entirely inside each cell. Uniformly reduce ALL THREE figures to the same approximately 82% of their present scale, including the standing reference. Keep identical head/body scale and a shared foot baseline. Center each whole figure by its complete silhouette inside its own cell, including both boots and the projecting clamp. Give each silhouette at least 6% of one cell width of genuinely transparent padding on BOTH sides. In particular, the active figure's rear boot MUST stay inside the THIRD cell and must not spill into the second cell. Its clamp MUST remain inside the third cell too. The stance stays in cell 1, loading pose cell 2, active strike cell 3.\n\nProvide a wide 3:1 canvas with true alpha=0 between and around the figures, including leg gaps and clamp openings. Keep opaque character interiors. No border lines, labels, text, grey matte, ground, shadows, effects, particles, extra limbs, new props, cropped boots or clipped clamp. Every coloured character pixel must be safely away from a cell boundary. Preserve the selected poses and identity; only give them correct equal-cell spacing and safe margins.\n",
+      "output": "art/source/final-demand/bailiff/heavy-grid-v2.png",
+      "originalOutput": "/home/komsky/.codex/generated_images/01a1d746-a571-7732-9a9e-3311690b7898/exec-424c82bb-b5cd-4332-a9b9-87fdd95c46d5.png",
+      "inspection": "Layout revision selected: three separate figures, active boot contained in third cell, poses and equipment retained."
+    }
+  ],
+  "baseline": "8ab5c4fe65ee8cabbe7c9ea4fb722ecccada5de8",
+  "invariants": {
+    "damage": 140,
+    "startup": 9,
+    "active": 5,
+    "recovery": 11,
+    "guardZone": 0,
+    "knockdown": true,
+    "frameSlots": [
+      39,
+      40
+    ]
+  },
+  "notes": [
+    "Existing heavy uses two dedicated poses; no reused-frame bug is claimed.",
+    "Before windup and active native frames inspected; preserve the clamp identity while refining weight and silhouette.",
+    "Use built-in image_gen with transparent_background true and the inspected reference; copy selected raw output into this worktree and main ignored source directory, record full prompt and original output.",
+    "Compile through existing fighter_art.py patch path and unchanged palette; no manual pixel, anchor or collision edits.",
+    "Generalize heavy checks to Bailiff actual 140 damage, then contact/guards/mirrors/interruption/recovery/pause/reset, old/new geometry+replay audit, AI balance, physical keyboard, full replays/browser and native comparison before publication."
+  ],
+  "selected": "art/source/final-demand/bailiff/heavy-grid-v2.png",
+  "generatedAt": "2026-11-15T15:35:47.790382+00:00",
+  "revisionPrompt": "Use case: precise-object-edit.\nAsset type: transparent three-cell fighting-game sprite sheet.\nInput image 1 is the EDIT TARGET, the Bailiff clamp-hammer sheet. Input image 2 is only an identity/style reference.\n\nRepair ONLY the layout and transparency gutters of image 1. Keep its three exact poses, arm assignment, anatomy, costume, painted materials, faces, clamp and chains. Do not redesign the character or alter the intended windup and impact.\n\nUse exactly three EQUAL-WIDTH invisible cells in one horizontal row. Place one full-body figure entirely inside each cell. Uniformly reduce ALL THREE figures to the same approximately 82% of their present scale, including the standing reference. Keep identical head/body scale and a shared foot baseline. Center each whole figure by its complete silhouette inside its own cell, including both boots and the projecting clamp. Give each silhouette at least 6% of one cell width of genuinely transparent padding on BOTH sides. In particular, the active figure's rear boot MUST stay inside the THIRD cell and must not spill into the second cell. Its clamp MUST remain inside the third cell too. The stance stays in cell 1, loading pose cell 2, active strike cell 3.\n\nProvide a wide 3:1 canvas with true alpha=0 between and around the figures, including leg gaps and clamp openings. Keep opaque character interiors. No border lines, labels, text, grey matte, ground, shadows, effects, particles, extra limbs, new props, cropped boots or clipped clamp. Every coloured character pixel must be safely away from a cell boundary. Preserve the selected poses and identity; only give them correct equal-cell spacing and safe margins.\n",
+  "compilerCommand": "python3 -s tools/fighter_art.py patch bailiff bailiff-heavy art/source/final-demand/bailiff/heavy-grid-v2.png",
+  "buildCommand": "node tools/build-final-demand.js",
+  "selectedSha256": "f9c028808cc091db522b0004e93c411ca3f7a734b2ce9717bd1387532f7f0e12",
+  "outputs": [
+    "games/final-demand/src/fighters/bailiff-heavy.png",
+    "games/final-demand/src/fighters/bailiff-heavy.frames.json",
+    "games/final-demand/src/fighters/bailiff-heavy.grid.json",
+    "games/final-demand/banks/bailiff.js"
+  ],
+  "review": {
+    "windup": {
+      "size": [
+        103,
+        128
+      ],
+      "anchor": [
+        56,
+        127
+      ],
+      "hurt": [
+        -35,
+        -122,
+        28,
+        0
+      ]
+    },
+    "active": {
+      "size": [
+        132,
+        121
+      ],
+      "anchor": [
+        71,
+        120
+      ],
+      "hit": [
+        15,
+        -118,
+        60,
+        -65
+      ],
+      "hurt": [
+        -36,
+        -116,
+        32,
+        0
+      ]
+    },
+    "paintedTipDelta": -9,
+    "nativeSheetAndGameViewed": true,
+    "unchangedOtherSlots": 664,
+    "bankEncodedBytes": 386358,
+    "allPalettesUnchanged": true,
+    "manualPixelOrGeometryEdits": false
+  },
+  "validation": {
+    "focusedChecks": 45,
+    "contacts": 171,
+    "pureScreens": 63,
+    "replays": 77,
+    "ticks": 74244,
+    "sampledFrames": 9309,
+    "browserLaunches": 210,
+    "oldWholeGoldensExact": 76,
+    "unitChecks": 3351,
+    "playableMatches": 252,
+    "bossMatches": 72
+  }
+}

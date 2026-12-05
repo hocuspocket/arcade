@@ -1,0 +1,23 @@
+{
+ "source": "tools/fighter_art.py patch from art/source/final-demand/nondom/intro-grid-v1.png",
+ "basePalette": "nondom.png",
+ "stanceHeight": 128,
+ "frames": {
+  "intro1": {
+   "x": 0,
+   "y": 0,
+   "w": 85,
+   "h": 130,
+   "ax": 43,
+   "ay": 129
+  },
+  "intro2": {
+   "x": 86,
+   "y": 0,
+   "w": 89,
+   "h": 129,
+   "ax": 42,
+   "ay": 128
+  }
+ }
+}

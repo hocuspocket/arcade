@@ -1,0 +1,15 @@
+{
+ "source": "tools/fighter_art.py patch from art/source/final-demand/vat/uppercut-grid-v1.png",
+ "basePalette": "vat.png",
+ "stanceHeight": 140,
+ "frames": {
+  "uppertop": {
+   "x": 0,
+   "y": 0,
+   "w": 118,
+   "h": 143,
+   "ax": 52,
+   "ay": 142
+  }
+ }
+}

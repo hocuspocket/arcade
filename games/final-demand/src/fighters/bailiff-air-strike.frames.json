@@ -1,0 +1,15 @@
+{
+ "source": "tools/fighter_art.py patch from art/source/final-demand/bailiff/air-strike-grid-v1.png",
+ "basePalette": "bailiff.png",
+ "stanceHeight": 128,
+ "frames": {
+  "jumppunch": {
+   "x": 0,
+   "y": 0,
+   "w": 125,
+   "h": 107,
+   "ax": 34,
+   "ay": 106
+  }
+ }
+}

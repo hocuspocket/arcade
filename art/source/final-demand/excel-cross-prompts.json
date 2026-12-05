@@ -1,0 +1,18 @@
+{
+  "tool": "image_gen.imagegen",
+  "date": "2026-11-15",
+  "purpose": "A distinct rear-hand cross for Excel Marlow, replacing the repeated lead-punch silhouette.",
+  "passes": [
+    {
+      "source": "excel/cross-grid-v1.png",
+      "transparent_background": true,
+      "referenced_image_paths": [
+        "art/source/final-demand/excel/intro-grid-v1.png"
+      ],
+      "prompt": "Use case: stylized-concept.\nAsset type: a supplemental combat sprite sheet for FINAL DEMAND, an original 320 x 240 fighting game.\nInput image: identity, costume, anatomy, standing scale and painted rendering reference. Create a NEW two-pose sheet, not another introduction sheet.\nSubject: Excel Marlow, the same muscular ledger warrior: short dark hair, red headband with two trailing ends, stern clean-shaven face, torn white sleeveless shirt open over green ledger-grid tattoos, loose red tie, dark blue work trousers, black belt, round grey knee pads, heavy dark boots and dark wrist wraps. Preserve his exact outfit, face, muscular proportions and green skin markings. No new props, weapons, particles or costume changes.\nComposition: exactly TWO separate full-body figures side by side, TWO EQUAL CELLS in ONE ROW, with genuinely transparent alpha behind and between them. Both face SCREEN RIGHT in a fighting-game three-quarter view. Same anatomical scale, head size and foot baseline. Generous empty margins, including beyond the extended fist; every figure stays inside its own half. Wide landscape canvas, no floor, cast shadows, labels, borders or text.\nLEFT CELL: neutral scale calibration. Reproduce the reference's leftmost guarded stance, knees bent, both fists near his chest. The complete figure establishes his native 128-pixel standing height.\nRIGHT CELL: a forceful REAR-HAND CROSS, clearly different from a lead-hand jab. Rotate his hips and shoulders strongly clockwise into a punch toward SCREEN RIGHT, bringing the FAR/REAR shoulder across his torso. Show a three-quarter BACK view of his turned shoulder and the torn back of his white shirt. His head stays turned toward the target on the right. The striking rear arm extends straight horizontally to the RIGHT at his own chin height, with a closed fist as the furthest right point. The nearer lead arm bends tightly back with its fist protecting his jaw. This is a physical straight punch, with two coherent arms and no energy effect. Drive from his rear foot, heel slightly lifted but toe planted; forward knee bent under the shoulder, torso leaning forward modestly. Keep the same total head height and body scale as the neutral stance, a grounded boxing cross rather than a leap. The extended punch and turning torso must read clearly at 128 pixels tall. No exaggerated extra reach or long stretched arm.\nStyle: detailed painted arcade realism, the same restrained colours and material rendering as the reference, clean readable silhouette. Neutral white light; runtime supplies arena rim lighting. No glow or colour halo beyond the silhouette. Preserve real transparency, not a checkerboard texture.",
+      "generated": "/home/komsky/.codex/generated_images/01a1d746-a571-7732-9a9e-3311690b7898/exec-9b6db50a-5968-4ce4-a389-22fe976f7344.png"
+    }
+  ],
+  "selected": "excel/cross-grid-v1.png",
+  "review": "Selected cross turns the rear shoulder and torn shirt into a distinct straight punch, with the other fist guarding and rear heel driving. The two equal transparent cells compile directly at 128-pixel standing scale. Native frame 126 x 127, anchor 58,126, hit [24,-105,67,-90], hurt [-30,-121,26,0]. The old cross hit ended at 53. Startup/recovery change from 2/8 to 4/10 ticks; damage 55 and active 5 remain. Unchanged 48-colour palette; all other frame slots exact."
+}

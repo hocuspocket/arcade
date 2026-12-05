@@ -1,0 +1,23 @@
+{
+ "source": "tools/fighter_art.py patch from art/source/final-demand/nondom/victory-grid-v2.png",
+ "basePalette": "nondom.png",
+ "stanceHeight": 128,
+ "frames": {
+  "win1": {
+   "x": 0,
+   "y": 0,
+   "w": 83,
+   "h": 131,
+   "ax": 40,
+   "ay": 130
+  },
+  "win2": {
+   "x": 84,
+   "y": 0,
+   "w": 83,
+   "h": 131,
+   "ax": 43,
+   "ay": 130
+  }
+ }
+}

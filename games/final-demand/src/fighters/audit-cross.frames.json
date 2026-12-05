@@ -1,0 +1,15 @@
+{
+ "source": "tools/fighter_art.py patch from art/source/final-demand/audit/cross-grid-v1.png",
+ "basePalette": "audit.png",
+ "stanceHeight": 128,
+ "frames": {
+  "cross": {
+   "x": 0,
+   "y": 0,
+   "w": 118,
+   "h": 129,
+   "ax": 53,
+   "ay": 128
+  }
+ }
+}

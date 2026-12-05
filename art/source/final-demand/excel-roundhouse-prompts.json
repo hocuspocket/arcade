@@ -1,0 +1,22 @@
+{
+  "tool": "image_gen.imagegen",
+  "date": "2026-11-15",
+  "purpose": "A distinct turning heavy kick for Excel Marlow, replacing the front-facing raised-kick silhouette.",
+  "passes": [
+    {
+      "source": "excel/roundhouse-grid-v1.png",
+      "transparent_background": true,
+      "referenced_image_paths": [
+        "art/source/final-demand/excel/intro-grid-v1.png"
+      ],
+      "prompt": "Use case: stylized-concept.\nAsset type: supplemental combat sprite sheet for FINAL DEMAND, an original 320 x 240 fighting game.\nInput image role: identity, costume, anatomy, anatomical scale and painted rendering reference only. Create a NEW two-pose combat sheet.\nSubject: Excel Marlow, the same muscular ledger warrior with short dark hair, red headband and two trailing ties, clean-shaven stern face, torn white sleeveless shirt open over green ledger-grid tattoos, loose red necktie, dark blue work trousers, black belt, round grey knee pads, heavy dark boots and dark wrist wraps. Preserve his exact costume, face, proportions and colours. No new props or weapons.\nComposition: exactly TWO separate full-body figures side by side in TWO EQUAL CELLS, ONE ROW, on a genuinely transparent background. Both figures look and attack toward SCREEN RIGHT. Same anatomical scale, head size and foot baseline. Generous empty margins around each figure, especially beyond the extended boot; no overlap between cells and no cropped feet. Wide landscape canvas. No floor, cast shadows, particles, labels, borders, text or watermark.\nLEFT CELL: neutral calibration stance matching the reference's leftmost figure, knees softly bent, both fists guarding his chest. This complete figure sets a native standing height of 128 pixels.\nRIGHT CELL: a powerful turning high ROUNDHOUSE kick toward SCREEN RIGHT, clearly distinct from a simple forward front kick. Rotate the hips and shoulders through the strike so the camera sees the THREE-QUARTER BACK of his torso and the torn white back of his shirt. His head turns over the shoulder to watch the target on the right. The rear kicking leg is fully extended almost horizontally toward the RIGHT at upper-chest height, its dark boot the farthest-right point. Show a coherent hip, thigh, bent-to-straight knee and lower leg, realistic proportions, with the boot heel and outer edge leading the impact. The supporting leg stays planted under his centre of mass, slightly bent, with its foot pivoted away from the target. His torso leans moderately away from the extended leg, giving the kick weight, but his head remains around normal standing height. Both arms remain close to the torso in a protective counterbalance, one fist guarding his cheek; neither arm reaches toward the target. Exactly two arms and two legs. Red headband tails and tie follow the rotation subtly. Grounded martial-arts contact pose, no flying split, no jump, no extreme contortion, no oversized leg or boot. Readable whole-body rotation and a clean kicking silhouette at 128 pixels tall.\nStyle: detailed painted arcade realism matching the reference, crisp readable edges, restrained material colours, neutral white light. Runtime supplies arena lighting. No coloured glow or halo beyond the figure. Preserve actual transparent alpha, never paint a checkerboard.",
+      "generated": "/home/komsky/.codex/generated_images/01a1d746-a571-7732-9a9e-3311690b7898/exec-73f8ed90-d42c-42ad-b4db-1c67538c0974.png"
+    }
+  ],
+  "selected": "excel/roundhouse-grid-v1.png",
+  "review": "Selected turning kick shows the back of the shirt, rotated hips, guarded hands and a planted supporting foot. The native patch uses the existing 48-colour palette at 128-pixel standing calibration: frame 135 x 131, anchor 47,130, hit [41,-108,87,-79], hurt [-26,-125,48,0]. The former hit ended at 62. Startup/active/recovery becomes 10/6/16 from 6/6/10; damage 110 and knockdown remain. Other 665 fighter frame slots and all palettes are exact.",
+  "nativeRecipe": [
+    "python3 -s tools/fighter_art.py patch excel excel-roundhouse art/source/final-demand/excel/roundhouse-grid-v1.png",
+    "node tools/build-final-demand.js"
+  ]
+}

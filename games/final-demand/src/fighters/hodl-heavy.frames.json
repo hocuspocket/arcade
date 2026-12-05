@@ -1,0 +1,23 @@
+{
+ "source": "tools/fighter_art.py patch from art/source/final-demand/hodl/heavy-grid-v1.png",
+ "basePalette": "hodl.png",
+ "stanceHeight": 128,
+ "frames": {
+  "heavywind": {
+   "x": 117,
+   "y": 0,
+   "w": 91,
+   "h": 124,
+   "ax": 42,
+   "ay": 123
+  },
+  "heavy": {
+   "x": 0,
+   "y": 0,
+   "w": 116,
+   "h": 127,
+   "ax": 56,
+   "ay": 126
+  }
+ }
+}

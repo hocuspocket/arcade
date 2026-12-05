@@ -1,0 +1,36 @@
+{
+  "date": "2026-11-14",
+  "tool": "built-in image_gen",
+  "useCase": "stylized-concept",
+  "transparentBackground": true,
+  "prompts": [
+    {
+      "id": "vat",
+      "prompt": "Use case: stylized-concept. Asset type: transparent fighting-game sprite source sheet. Reference image: VAT existing character identity and rendering style only. Create a NEW three-column, one-row sprite sheet on actual transparent alpha, exactly three full-body poses, all facing screen right in the same three-quarter side view. Equal cells, generous empty gutters, no text or labels. Maintain exactly the reference character: huge wet olive-green ogre, yellow eyes, ragged green chin drips, broad belly emerging from a cracked iron cauldron with bronze rim and side rings, bare heavy three-toed feet. Painterly 1990s digitized arcade realism, detailed materials, neutral lighting, no colored rim, no effects, no floor or shadows. Pose 1 at left: the upright fighting stance from the leftmost reference, both feet flat and fists up, used for scale calibration. Pose 2 center: distinct halfway crouch entry, knees bent outward, cauldron visibly lower, torso leaning slightly forward, fists still guarding chest; total height about 82 percent of the upright stance. Pose 3 right: deep weight-bearing squat for jump anticipation and hard landing, both feet firmly planted well apart, cauldron low between bent knees, torso pitched forward, heavy fists held beside the front of the pot, elbows wide, head looking forward; height about 68 percent of stance. Same head size, anatomy, costume, and anatomical scale in all three cells; do not shrink the character to achieve a squat. Keep the bottom of both soles on one shared baseline in all cells. Make the silhouette difference between halfway crouch and deep compression obvious at 140px native upright height. No airborne poses, no duplicate standing poses, no crawling, no added props.",
+      "reference": "art/source/final-demand/vat/airborne-grid-v1.png"
+    },
+    {
+      "id": "algorithm",
+      "prompt": "Use case: stylized-concept. Asset type: transparent fighting-game sprite source sheet. Reference image: the Algorithm existing character identity and rendering style only. Create a NEW three-column, one-row sprite sheet on actual transparent alpha, exactly three full-body poses all facing screen right in the same three-quarter side view. Equal cells, generous empty gutters, no labels. Preserve the reference identity exactly: tall armored humanoid with angular faceted emerald-green crown/head, narrow bright eyes, glowing diamond green chest core, charcoal metallic armor with aged bronze edges, articulated greaves, long split armored skirt panels, green circuits on forearms. Painterly 1990s digitized arcade realism, detailed material, neutral lighting, no added colored rim or bloom, no floor, no shadow, no effects. Pose 1 left: upright reference fighting stance, fists up, feet planted, used for scale calibration. Pose 2 center: deliberate halfway crouch entry, knees bent and hips lowered, chest leaning slightly forward, both armored fists raised in guard; head is about 82 percent of upright height. Pose 3 right: deep symmetrical mechanical compression for jump anticipation and landing, both feet flat wide apart, knees bent deeply, pelvis low, torso pitched forward, both forearms angled down for balance with clenched fists beside the knees, crown looking toward the opponent; top of crown about 68 percent of upright height. Skirt plates articulate around knees, chest diamond stays visible. Keep the same head size, body proportions and anatomical scale in every cell; achieve reduced height by real bending, never by making a smaller character. All soles sit on the same shared horizontal baseline. These must be distinctive compressed poses readable when reduced to 146px upright height. No airborne pose, no kneeling on one knee, no copies of the standing pose, no added props.",
+      "reference": "art/source/final-demand/algorithm/airborne-grid-v1.png"
+    }
+  ],
+  "outputs": {
+    "vat": "exec-1fafdce9-ec1c-45fb-88fb-c8ed87c0e86b.png",
+    "algorithm": "exec-2e7a31e2-51df-41ad-b33b-917d1a876fab.png"
+  },
+  "commands": [
+    "python3 -I tools/fighter_art.py patch vat vat-compression art/source/final-demand/vat/compression-grid-v1.png",
+    "python3 -I tools/fighter_art.py patch algorithm algorithm-compression art/source/final-demand/algorithm/compression-grid-v1.png"
+  ],
+  "sources": {
+    "vat": {
+      "path": "art/source/final-demand/vat/compression-grid-v1.png",
+      "sha256": "d0b6716e7bf0a9a8e81f254f746cff7951b1b70e2dd45224aa465ae9a6e45f84"
+    },
+    "algorithm": {
+      "path": "art/source/final-demand/algorithm/compression-grid-v1.png",
+      "sha256": "73da07963ce743b600db8477c89e6b62734259bace507bbe7d814c648e8b44b7"
+    }
+  }
+}

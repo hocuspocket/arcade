@@ -1,0 +1,13 @@
+{
+  "id": "mileage",
+  "title": "MILEAGE ALLOWANCE",
+  "tagline": "Top-down racing against the tax fleet",
+  "by": [
+    "komsky"
+  ],
+  "made_with": [
+    "Claude (Anthropic), in Claude Code"
+  ],
+  "license": "CC-BY-NC-4.0",
+  "console_spec": 1
+}

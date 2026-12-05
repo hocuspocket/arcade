@@ -1,0 +1,38 @@
+{
+ "source": "tools/fighter_art.py fxgrid from art/source/final-demand/bonus/sealed-files-v1.png",
+ "colours": [],
+ "frames": {
+  "0sealed": {
+   "x": 0,
+   "y": 0,
+   "w": 96,
+   "h": 89,
+   "ax": 48,
+   "ay": 88
+  },
+  "1opened": {
+   "x": 97,
+   "y": 0,
+   "w": 96,
+   "h": 67,
+   "ax": 48,
+   "ay": 66
+  },
+  "2opened": {
+   "x": 0,
+   "y": 90,
+   "w": 96,
+   "h": 48,
+   "ax": 48,
+   "ay": 47
+  },
+  "3opened": {
+   "x": 97,
+   "y": 90,
+   "w": 96,
+   "h": 45,
+   "ax": 48,
+   "ay": 44
+  }
+ }
+}

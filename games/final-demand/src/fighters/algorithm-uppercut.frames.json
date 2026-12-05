@@ -1,0 +1,15 @@
+{
+ "source": "tools/fighter_art.py patch from art/source/final-demand/algorithm/uppercut-grid-v1.png",
+ "basePalette": "algorithm.png",
+ "stanceHeight": 146,
+ "frames": {
+  "uppertop": {
+   "x": 0,
+   "y": 0,
+   "w": 100,
+   "h": 143,
+   "ax": 45,
+   "ay": 142
+  }
+ }
+}

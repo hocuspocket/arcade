@@ -1,0 +1,15 @@
+{
+ "source": "tools/fighter_art.py patch from art/source/final-demand/excel/cross-grid-v1.png",
+ "basePalette": "excel.png",
+ "stanceHeight": 128,
+ "frames": {
+  "cross": {
+   "x": 0,
+   "y": 0,
+   "w": 126,
+   "h": 127,
+   "ax": 58,
+   "ay": 126
+  }
+ }
+}

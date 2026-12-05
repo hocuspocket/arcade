@@ -1,0 +1,20 @@
+{
+  "id": "shoebox",
+  "title": "SHOEBOX",
+  "tagline": "Self Assessment, one receipt at a time",
+  "by": [
+    "socreative",
+    "komsky"
+  ],
+  "made_with": [
+    "Claude (Anthropic), in Claude Code"
+  ],
+  "license": "CC-BY-NC-4.0",
+  "console_spec": 1,
+  "music": "Made with Suno, CC BY-NC 4.0.",
+  "files": {
+    "media": [
+      "audio/theme.mp3"
+    ]
+  }
+}

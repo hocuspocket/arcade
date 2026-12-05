@@ -1,0 +1,23 @@
+{
+ "source": "tools/fighter_art.py patch from art/source/final-demand/hodl/victory-grid-v1.png",
+ "basePalette": "hodl.png",
+ "stanceHeight": 128,
+ "frames": {
+  "win1": {
+   "x": 82,
+   "y": 0,
+   "w": 81,
+   "h": 130,
+   "ax": 42,
+   "ay": 129
+  },
+  "win2": {
+   "x": 0,
+   "y": 0,
+   "w": 81,
+   "h": 131,
+   "ax": 44,
+   "ay": 130
+  }
+ }
+}

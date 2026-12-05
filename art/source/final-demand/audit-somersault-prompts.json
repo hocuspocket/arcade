@@ -1,0 +1,26 @@
+{
+  "tool": "image_gen.imagegen",
+  "date": "2026-11-15",
+  "purpose": "Complete Audit's directional somersault with the two missing quarter-turn poses.",
+  "passes": [
+    {
+      "source": "audit/somersault-grid-v1.png",
+      "transparent_background": true,
+      "referenced_image_paths": [
+        "art/source/final-demand/audit/intro-grid-v1.png"
+      ],
+      "prompt": "Use case: stylized-concept.\nAsset type: supplemental airborne animation paintings for FINAL DEMAND, an original 320 x 240 fighting game.\nInput image: reference for Audit's exact character identity, costume, anatomy, standing scale and painted material rendering. Make a NEW three-pose sheet.\nSubject: the same masked female assassin, black hair tied into a compact bun with two red hair sticks, dark face mask, small bronze eyepiece at her temple, fitted charcoal tactical armour with rounded shoulder plates, forearm guards, segmented chest and thigh plates, knee guards, heavy black boots, a small green identification card on the belt and one sheathed weapon with a red handle strapped diagonally behind her shoulders. Preserve exactly these details, proportions and restrained charcoal/grey palette. No new props, loose papers, glow, trails or effects.\nLayout: THREE COMPLETE isolated figures in THREE EQUAL CELLS in ONE ROW on a wide landscape canvas, genuinely transparent alpha everywhere outside the silhouettes. Keep the SAME anatomical size and head size in all cells, even though the tumbling poses occupy less height. Never enlarge a tucked pose to fill its cell. Leave generous transparent margins around every complete figure. No floor, shadows, labels, writing, borders or grid.\nLEFT CELL: neutral scale calibration. Reproduce the reference's leftmost fighting stance, facing SCREEN RIGHT, feet apart, both hands in a close guard. The full standing height sets the scale for the other poses.\nMIDDLE CELL: the FIRST QUARTER of a forward somersault, a compact tucked figure rotating clockwise. Her spine is approximately HORIZONTAL. Her HEAD is at the RIGHT end and her folded KNEES and BOOTS are toward the LEFT and slightly above her head. Knees drawn tightly toward the chest; elbows tucked, both hands close to the shins. Her face looks inward/down toward the rotation, with the eyes and mask readable. Show the same side/three-quarter body view as a side-scrolling fighting game. This is a tightly curled airborne rotation, not a flying kick, dive, swim or standing crouch. Keep both legs bent, no limb stretched sideways. The sheathed red handle rotates rigidly with the torso.\nRIGHT CELL: the THIRD QUARTER of the SAME forward somersault, 180 degrees farther around than the middle pose. Her spine is approximately HORIZONTAL again, but her HEAD is at the LEFT end and her folded KNEES and BOOTS are toward the RIGHT and slightly below the head. Keep the same compact tuck, anatomical scale and orientation of armour around her body. This pose is naturally rolled over, not a left-facing standing fighter. The arms remain tucked near the shins; the knees are preparing to open toward landing. Head left, boots right. The entire outfit and sheathed weapon turn together as one coherent body. Do not simply repeat the middle pose.\nRendering: detailed painted arcade realism matching the reference, clean silhouette, clear joints and compact body masses that survive reduction to 128-pixel standing scale. Neutral white lighting, no coloured halo. Real alpha transparency around and between all body parts. No cropped hands, feet, hair or weapon handles.",
+      "generated": "/home/komsky/.codex/generated_images/01a1d746-a571-7732-9a9e-3311690b7898/exec-e2d6eb3c-0689-4534-bdca-198b5833d4b4.png"
+    }
+  ],
+  "selected": "audit/somersault-grid-v1.png",
+  "native": {
+    "grid": "games/final-demand/src/fighters/audit-somersault.grid.json",
+    "atlas": "games/final-demand/src/fighters/audit-somersault.png",
+    "frames": "games/final-demand/src/fighters/audit-somersault.frames.json",
+    "commands": [
+      "python3 -I tools/fighter_art.py patch audit audit-somersault art/source/final-demand/audit/somersault-grid-v1.png",
+      "npm run build-final-demand"
+    ]
+  }
+}

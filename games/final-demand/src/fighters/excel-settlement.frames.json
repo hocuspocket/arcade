@@ -1,0 +1,23 @@
+{
+ "source": "tools/fighter_art.py patch from art/source/final-demand/excel/settlement-grid-v1.png",
+ "basePalette": "excel.png",
+ "stanceHeight": 128,
+ "frames": {
+  "settle1": {
+   "x": 105,
+   "y": 0,
+   "w": 82,
+   "h": 129,
+   "ax": 39,
+   "ay": 128
+  },
+  "settle2": {
+   "x": 0,
+   "y": 0,
+   "w": 104,
+   "h": 130,
+   "ax": 36,
+   "ay": 129
+  }
+ }
+}

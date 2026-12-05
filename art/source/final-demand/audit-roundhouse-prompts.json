@@ -1,0 +1,22 @@
+{
+  "tool": "image_gen.imagegen",
+  "date": "2026-11-15",
+  "purpose": "Audit turns her hips and armoured back through a guarded rear-leg roundhouse.",
+  "passes": [
+    {
+      "source": "audit/roundhouse-grid-v1.png",
+      "transparent_background": true,
+      "referenced_image_paths": [
+        "art/source/final-demand/audit/intro-grid-v1.png"
+      ],
+      "prompt": "Use case: stylized-concept.\nAsset type: supplemental combat sprite sheet for FINAL DEMAND, an original 320 x 240 fighting game.\nInput image role: identity, costume, anatomy, scale and painted rendering reference only. Create a NEW two-pose combat sheet.\nSubject: Audit, the same adult female masked martial artist in charcoal segmented tactical armour, grey cloth lower-face mask, dark hair in a compact bun held with two red pins, gold monocle around one eye, green credential clipped at the belt, dark armoured gloves and boots, and a red-wrapped sheathed blade strapped diagonally across her back. Keep the exact face, costume, dark grey palette, lean athletic proportions and restrained red details. The blade stays strapped away. No new props.\nComposition: exactly TWO separate full-body figures side by side in TWO EQUAL CELLS, ONE ROW, on a genuinely transparent background. Both figures look and attack toward SCREEN RIGHT. Identical anatomical scale, head size and planted-foot baseline. Generous empty margins around both figures, especially beyond the extended boot; no cropped feet, overlapping cells, floor, cast shadows, particles, labels, borders, text or watermark. Wide landscape canvas.\nLEFT CELL: neutral calibration stance matching the reference's leftmost figure, knees softly bent, fists guarding her chest. This complete figure calibrates to 128 native pixels of standing height.\nRIGHT CELL: a precise, powerful rear-leg high ROUNDHOUSE kick toward SCREEN RIGHT. Turn her hips and shoulders so the camera sees the THREE-QUARTER BACK of her armoured torso and the sheathed red blade across it. Turn her masked face over the shoulder to watch the opponent on the right, with the bun and pins readable. The kicking leg extends nearly horizontally to the RIGHT at upper-chest height; its heel and outer boot edge lead the strike and are the farthest-right silhouette. Show a coherent athletic hip, thigh, knee, shin and normal-sized boot. Her supporting leg stays planted under her centre of mass, knee slightly bent, boot pivoted away from the target. Keep her head near normal standing height and her torso in a modest counter-lean. Both arms stay close, one fist shielding the jaw and the other elbow guarding the ribs; neither hand reaches toward the target. Exactly two arms and two legs. Grounded martial-arts contact pose with a clear whole-body turn, distinct from a straight front kick or flying side kick. No jump, split, exposed skin, extreme contortion, oversized limb, extra weapon or motion smear.\nStyle: detailed painted arcade realism matching the reference, crisp readable edges and silhouette at 128 pixels tall, neutral white light and restrained material colours. Runtime supplies arena lighting. No coloured aura or halo. Preserve genuine transparent alpha; never paint a checkerboard.",
+      "generated": "/home/komsky/.codex/generated_images/01a1d746-a571-7732-9a9e-3311690b7898/exec-f4eef273-c99e-44fb-abc8-9facafe8122d.png"
+    }
+  ],
+  "selected": "audit/roundhouse-grid-v1.png",
+  "nativeRecipe": [
+    "python3 -s tools/fighter_art.py patch audit audit-roundhouse art/source/final-demand/audit/roundhouse-grid-v1.png",
+    "node tools/build-final-demand.js"
+  ],
+  "review": "Selected pose turns the armour, hips and strapped blade through the kick while the masked face watches the target. Native standing calibration 128 yields a 117 x 131 frame, anchor 36,130, hit [41,-102,80,-81] and hurt [-24,-125,40,0]. The former hit ended at 76. Startup/active/recovery becomes 8/6/14 from 6/6/10; damage 110 and knockdown remain. The existing palette and all other fighter slots are preserved."
+}

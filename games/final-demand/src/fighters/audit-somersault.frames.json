@@ -1,0 +1,23 @@
+{
+ "source": "tools/fighter_art.py patch from art/source/final-demand/audit/somersault-grid-v1.png",
+ "basePalette": "audit.png",
+ "stanceHeight": 128,
+ "frames": {
+  "flip1": {
+   "x": 72,
+   "y": 0,
+   "w": 78,
+   "h": 61,
+   "ax": 42,
+   "ay": 76
+  },
+  "flip3": {
+   "x": 0,
+   "y": 0,
+   "w": 71,
+   "h": 70,
+   "ax": 39,
+   "ay": 80
+  }
+ }
+}

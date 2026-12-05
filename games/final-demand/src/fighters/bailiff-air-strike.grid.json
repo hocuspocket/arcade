@@ -1,0 +1,16 @@
+{
+  "height": 128,
+  "rows": 1,
+  "columns": 2,
+  "cells": [
+    "stance",
+    "jumppunch"
+  ],
+  "xCuts": {
+    "0": [
+      0,
+      887,
+      1774
+    ]
+  }
+}

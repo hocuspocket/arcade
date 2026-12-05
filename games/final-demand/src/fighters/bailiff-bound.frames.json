@@ -1,0 +1,23 @@
+{
+ "source": "tools/fighter_art.py patch from art/source/final-demand/bailiff/bound-grid-v1.png",
+ "basePalette": "bailiff.png",
+ "stanceHeight": 128,
+ "frames": {
+  "flip1": {
+   "x": 80,
+   "y": 0,
+   "w": 77,
+   "h": 99,
+   "ax": 38,
+   "ay": 121
+  },
+  "flip2": {
+   "x": 0,
+   "y": 0,
+   "w": 79,
+   "h": 122,
+   "ax": 37,
+   "ay": 121
+  }
+ }
+}

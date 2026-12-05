@@ -1,0 +1,77 @@
+@name THE SPREADSHEET
+@date 31 JAN
+@event ONLINE DEADLINE
+@laps 3
+@surface CELL GRID
+@legend
+  f  cellFill     a filled cell. This is the track
+  e  cellEmpty    an empty cell. Off the print path
+  H  cellHeader   the column letters and the row numbers
+  _  void         past the print area edge
+  R  refErr       a broken cell. Hard stop
+  O  circular     a circular reference. It spins you
+  ^  rampS        a merged cell standing proud
+  -  hiddenRow    a hidden row. Nothing under it
+  g  cellFlag     a conditional format on the emissions cell
+  o  cellSpawn    where a pickup may appear
+  C  check        a checkpoint band. Path order numbers it
+@map
+  ________________________________________________________________
+  ________________________________________________________________
+  __HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH__
+  __HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH__
+  __HH___________eeeeeeeeeeeefffffffffffffffffeeeeeeeeee__________
+  __HH_________eeeeeeeeeffffffffffffffffffffffffffeeeeeee_________
+  __HH_______eeeeeeeCCCffffffffffffffffffffffffffffffeeeeee_______
+  __HH______eeeeeeffCCCCffffffffffffffffffooffffffffffeCeeee______
+  __HH_____eeeeeffffCCCCffOOOOffffffffffffooffffffffffCCCeeee_____
+  __HH____eeeeeffffffCCCffOOOOfffffffffffffffffffffffCCCCCeeee____
+  __HH___eeeeefffffffCCCffOOOOffffffffffffffffffffffCCCCCfeeee____
+  __HH__eeeeeffffffffCCCCfOOOOffeeeeeeeeeeeefffffffCCCCCfffeeee___
+  __HH_eeeeefffffffffCCCCffeeeeeeeeeeeeeeeeeeeefffCCCCCfffffeeee__
+  __HHeeeeefffffffffffCCCeeeeeeeeeeeeeeeeeeeeeeeeCCCCCffffffeeee__
+  __HHeeeefffffffffffeCCCeeeeeeee__________eeeeeeeCCCffffffffeee__
+  __HHeeeffffffffffeeeeeeeee__________________eeeeeCefffffffffee__
+  __HHeeffffffffffeeeeeeee_______________________eeeeefffoofffee__
+  __HHeefffffffffeeeee____________________________eeeefffoofffee__
+  __HHefffffffffeeeee______________________________eeeeffffffffe__
+  __HHeffffffffeeeee________________________________eeeffffffffe__
+  __HHeffffffffeeee_________________________________eeeffffffffe__
+  __HHefffffffeeee_______________________________RRRReeefffffffe__
+  __HHefffgggfeee________________________________RRRReeeffffffff__
+  __HHefffgggfeee________________________________RRRReeeffffffff__
+  __HHefffgggfeee________________________________RRRReeeefffffff__
+  __HHefffgggfeee________________________________RRRReeeffffffff__
+  __HHefffffffeee____________________________________eeeffffffff__
+  __HHefffffffeee____________________________________eeeffffffff__
+  __HHefffffffeee____________________________________eeefffffffe__
+  __HHefffffffeee___________________________________eeeefffffffe__
+  __HHefffffffeeee_________________________________eeeeefffffffe__
+  __HHeffffffffeee________________________________eeeeeffffffffe__
+  __HHeffffffffeeee____________________________eeeeeeefffffffffe__
+  __HHefffooffffeeee______________________RRRReeeeeeeffffffffffe__
+  __HHeeffooffffeeeeeeee______________eeeeRRRReeCCCeffffffffffee__
+  __HHeeffffffffCCCeeeeeeeeeeeeeeeeeeeeeeeRRRReeCCCffffffffffeee__
+  __HHeeefffffffCCCeeeeeeeeeeee^^^^^----eeRRRRffCCCCffffffffeeee__
+  __HHeeeefffffCCCCffffeeeeeeee^^^^^----ffffffffCCCCffffffffeeee__
+  __HHeeeefffffCCCCffffffffffff^^^^^----fffffffffCCCfffffffeeee___
+  __HH_eeeeffffCCCfffffffffffffffffffffffffffffffCCCCfffffeeee____
+  __HH__eeeeffCCCCoofffffffffffffffffffffffffffffCCCCfffeeeeee____
+  __HH__eeeeefCCCCooffffffffffffffffffffffffffffffCCCffeeeeee_____
+  __HH___eeeeeCCCfffffffffffffffffffffffffffffffffCCCeeeeee_______
+  __HH____eeeeCCCfffffffffffffffffffffffffffffffeeeeeeeeee________
+  __HH_____eeeeeeeeeefffffffffffffffffffffeeeeeeeeeeeeee__________
+  __HH_______eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee______________
+  ________________________________________________________________
+  ________________________________________________________________
+@path
+  14,39 17,40 20,41 24,41 28,41 32,41 36,41 39,40
+  43,40 46,39 50,38 53,36 55,33 57,29 58,25 57,22
+  56,18 55,15 53,12 50,10 47,9 43,8 40,7 36,7
+  32,7 29,7 25,8 22,9 18,10 14,12 11,15 9,18
+  8,21 8,25 8,29 9,33 11,36
+@props
+  camera 36,41 speed 568
+  camera 53,12 speed 592
+  camera 11,36 speed 620
+  gantry 32,7

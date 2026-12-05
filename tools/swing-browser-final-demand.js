@@ -1,0 +1,29 @@
+// Physical keyboard input, public audio calls and the production WebAudio path.
+"use strict";
+const assert=require("assert"),fs=require("fs"),path=require("path"),{pathToFileURL}=require("url"),{chromium}=require("playwright"),SIM=require("./sim-final-demand"),A=require("../games/final-demand/assets");
+const rel="games/final-demand/game.js",src=fs.readFileSync(path.join(__dirname,"..",rel),"utf8").replace("update: update, draw: draw,","update: update, draw: draw, __sounds:SFX,"),it=SIM.boot({start:"practice"},{sources:{[rel]:src}}),sounds=JSON.parse(JSON.stringify(it.game.__sounds));it.game.destroy();
+const actions=[["jab","KeyJ",[],"swingPunch"],["frontkick","KeyK",[],"swingKick"],["heavy","KeyV",[],"swingHeavy"],["uppercut","KeyV",["ArrowDown"],"swingRise"],["jumpkick","KeyK",[],"swingAir"]];
+const heavyNames={audit:"swingPalm",bailiff:"swingClamp",shell:"swingPincer",hodl:"swingBackfist",nondom:"swingChop"};
+(async()=>{const browser=await chromium.launch({args:["--autoplay-policy=no-user-gesture-required"]});let casts=0,maxPending=0;
+ try{for(const id of A.fighters.map(f=>f.id)){
+  const def=A.fighters.find(f=>f.id===id),page=await browser.newPage({viewport:{width:1200,height:950}}),errors=[];page.on("pageerror",e=>errors.push(e.message));
+  await page.addInitScript(()=>{let api;window.__swingCalls=[];window.__swingPending=0;window.__swingMasters=[];
+   const connect=AudioNode.prototype.connect;AudioNode.prototype.connect=function(...args){if(this instanceof GainNode&&args[0] instanceof AudioDestinationNode)window.__swingMasters.push(this);return connect.apply(this,args);};
+   Object.defineProperty(window,"HOCUS",{configurable:true,get:()=>api,set:original=>{const wrapped=function(arg){const con=original(arg),seq=con.snd.seq;con.snd.seq=rows=>{const d=new Int32Array(256);if(window.__swingDigest)window.__swingDigest(d);window.__swingCalls.push({tick:con.tick,rows:rows.map(r=>r.slice()),state:Array.from(d),muted:wrapped.emu.audio().muted});seq(rows);window.__swingPending=Math.max(window.__swingPending,wrapped.emu.audio().pending);};return con;};Object.assign(wrapped,original);wrapped.run=(game,digest,stats)=>{window.__swingDigest=digest;window.__swingStats=stats;return original.run(game,digest,stats);};api=wrapped;}});
+  });
+  await page.goto(pathToFileURL(path.resolve(__dirname,"../index.html")).href+"?dev&start=practice&p1="+id+"&p2=audit&stage=temple");await page.locator('.cart[data-slot="4"]').click();await page.waitForFunction(()=>window.__swingStats&&window.__swingStats().mode===4&&window.__swingStats().kind===2,null,{timeout:15000});
+  const ticks=async n=>{const target=await page.evaluate(n=>window.__HOCUS_TICK+n,n);await page.waitForFunction(t=>window.__HOCUS_TICK>=t,target);};
+  const cast=async action=>{const [move,key,held,className]=action,name=move==="heavy"?(heavyNames[id]||className):className;await page.keyboard.press("Backspace");await ticks(3);await page.evaluate(()=>{window.__swingCalls=[];});
+   if(move==="jumpkick"){await page.keyboard.down("ArrowUp");await ticks(1);await page.keyboard.up("ArrowUp");await ticks(7);}
+   for(const k of held)await page.keyboard.down(k);await page.keyboard.down(key);const want=JSON.stringify(sounds[name]);await page.waitForFunction(w=>window.__swingCalls.some(c=>JSON.stringify(c.rows)===w),want,{timeout:5000});await page.keyboard.up(key);for(const k of held)await page.keyboard.up(k);
+   const calls=await page.evaluate(()=>window.__swingCalls),matches=calls.filter(c=>JSON.stringify(c.rows)===want);assert.equal(matches.length,1);const seq=def.moves[move].seq,active=seq.findIndex((v,i)=>i%3===2&&v===1),d=matches[0].state;assert.equal(d[18],seq[active-2],id+" "+move+" first active artwork");assert.equal(d[15],(active-2)/3);assert.equal(d[16],0);assert(!calls.some(c=>JSON.stringify(c.rows)===JSON.stringify(sounds.whoosh)),"no old startup whoosh");return matches;
+  };
+  for(const action of actions){const calls=await cast(action),audio=await page.evaluate(()=>HOCUS.emu.audio());assert.equal(audio.context,"running");assert(!audio.muted);assert(calls.every(c=>!c.muted));assert(audio.voices.some(Boolean));casts++;console.log("browser "+id+" "+action[0]+": physical input and first active pose agree");}
+  if(id==="audit"){
+   await page.keyboard.press("KeyM");await page.waitForFunction(()=>HOCUS.emu.audio().muted);assert((await cast(actions[0])).every(c=>c.muted));assert.equal(await page.evaluate(()=>window.__swingMasters.at(-1).gain.value),0);await page.keyboard.press("KeyM");await page.waitForFunction(()=>!HOCUS.emu.audio().muted);await cast(actions[2]);assert.equal(await page.evaluate(()=>window.__swingMasters.at(-1).gain.value),1);
+   await page.keyboard.press("Enter");await page.waitForFunction(()=>window.__swingStats().paused);const n=await page.evaluate(()=>window.__swingCalls.length);await ticks(30);assert.equal(await page.evaluate(()=>window.__swingCalls.length),n);await page.keyboard.press("Enter");await ticks(40);assert.equal((await page.evaluate(()=>window.__swingCalls)).filter(c=>JSON.stringify(c.rows)===JSON.stringify(sounds.swingPalm)).length,1);
+  }
+  maxPending=Math.max(maxPending,await page.evaluate(()=>window.__swingPending));await page.keyboard.press("Escape");await page.waitForFunction(()=>!HOCUS.emu.audio().src&&HOCUS.emu.audio().voices.every(v=>!v));assert.deepEqual(errors,[]);await page.close();
+ }}finally{await browser.close();}
+ assert.equal(casts,45);assert(maxPending<64);const out=path.join(__dirname,"final-demand-preview/heavy-sound");fs.mkdirSync(out,{recursive:true});fs.writeFileSync(path.join(out,"browser-validation.json"),JSON.stringify({casts,fighters:A.fighters.length,maxPending,muteUnmute:true,pauseResume:true,teardown:true},null,2)+"\n");console.log("swing-browser-final-demand: 45 physical-input casts, mute/unmute, pause/resume and teardown passed; peak pending rows "+maxPending);
+})().catch(e=>{console.error(e.stack||e);process.exit(1);});

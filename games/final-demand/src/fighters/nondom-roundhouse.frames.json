@@ -1,0 +1,15 @@
+{
+ "source": "tools/fighter_art.py patch from art/source/final-demand/nondom/roundhouse-grid-v1.png",
+ "basePalette": "nondom.png",
+ "stanceHeight": 128,
+ "frames": {
+  "roundhouse": {
+   "x": 0,
+   "y": 0,
+   "w": 142,
+   "h": 130,
+   "ax": 45,
+   "ay": 129
+  }
+ }
+}

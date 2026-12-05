@@ -1,0 +1,152 @@
+{
+  "version": 1,
+  "mode": "built-in image_gen",
+  "purpose": "A raised-pincer chamber and planted descending closed-claw heavy strike for Shell.",
+  "baseline": "8ab5c4fe65ee8cabbe7c9ea4fb722ecccada5de8",
+  "status": "Native art, paired contact and replay differences reviewed; full combined regression, AI matches, browser controls and replay checks passed.",
+  "reference": "art/source/final-demand/shell/cross-grid-v1.png",
+  "plannedOutput": "art/source/final-demand/shell/heavy-grid-v1.png",
+  "prompt": "Use case: stylized-concept.\nAsset type: a transparent THREE-cell full-body fighter pose sheet for FINAL DEMAND, a painted 1990s arcade fighting game.\nInput image 1 is an identity and rendering reference ONLY. This same character is SHELL, a stout red crustacean sorcerer in a teal gold-trimmed robe, with a huge tan spiral shell on his back, a red angular face, two long red eyestalks with dark tips, pearl shoulder studs, two red pincer claws and two broad red clawed feet. Keep his exact identity, build, proportions, equipment and rich painted sprite style. No human hands, human feet, extra limbs, new props or weapons.\nLayout: exactly THREE equal-width cells in one horizontal row, on a genuine transparent background. Every figure faces RIGHT. Cell 1 standing scale calibration, cell 2 raised-pincer heavy windup, cell 3 committed descending heavy strike. Consistent standing body scale and floor baseline. Leave broad clear transparent gutters between cells and generous clearance on every outer edge. The entire shell, robe, claws, eyestalks and both feet must stay fully inside each figure's own cell. No labels, numbers, borders, scenery, shadows, ground or UI.\nCell 1: the reference character in a neutral ready stance, both pincers near the torso, both feet flat and fully visible. This standing figure will calibrate to 128 native pixels.\nCell 2: a visibly LOADED heavy-pincer windup. Flex both knees under the robe and coil the heavy shell back away from the target. Lift the striking red pincer beside the forward shoulder and temple, elbow bent tightly, with its jaws slightly open. Keep the raised claw below the shell's highest point so he remains compact. The other pincer stays folded close across the lower chest in guard. Eyestalks and face look toward the opponent on the right. Clearly separate the lifted pincer silhouette from the shell and head; do not extend the arm forward yet.\nCell 3: a planted descending pincer CLUB strike toward the RIGHT at an opponent's upper-chest height. The raised pincer is now firmly CLOSED and travels forward and slightly down, its broad armoured outer curve leading. A bent elbow and lowered shoulder sell the hammering action, distinct from a straight jab or the reference cross. Drive body weight over the bent lead leg, keep the rear foot planted and swing the whole spiral shell with the hips. The guard claw stays at the ribs. The striking claw stays above the waist and below the face, clearly forward of the guard claw, robe and shell. Both red feet remain fully visible and grounded.\nRendering: match the reference's painted arcade fighter, crisply shaded red shell armour, patterned teal cloth, gold edges, pearly studs and tan spiral textures. Readable silhouette at small native resolution, restrained highlights, solid opaque figure interiors and clean transparent surroundings. No glow, motion trails, impact flashes, dust or floating pieces. Exactly one complete figure per cell, anatomically consistent two arms and two legs. The neutral calibration figure must have the same body scale as both action poses.",
+  "notes": [
+    "Existing two heavy slots are distinct; the new source improves coiling, weight and the difference from the straight cross.",
+    "Native original windup and active frames inspected.",
+    "Compile with the existing palette and compiler, verify actual reach and the tight largest-fight art budget; no hand pixel or anchor edits.",
+    "Integrate released Bailiff and Hodl work before shared replay/test modifications."
+  ],
+  "selected": "art/source/final-demand/shell/heavy-grid-v1.png",
+  "selectedSha256": "0b47d3088bde4086f8a1a0ddade608091d14304fa930590b7920ff98ca8dbc55",
+  "originalOutput": "/home/komsky/.codex/generated_images/01a1d746-a571-7732-9a9e-3311690b7898/exec-0f41c5bd-13fd-4bc4-bc77-3d3352d08a7c.png",
+  "compilerCommand": "python3 -s tools/fighter_art.py patch shell shell-heavy art/source/final-demand/shell/heavy-grid-v1.png",
+  "contactReview": {
+    "defaultHit": [
+      15,
+      -100,
+      59,
+      -1
+    ],
+    "problem": "Leading-third row occupancy joins the striking claw to face, robe and front foot.",
+    "study": "tools/final-demand-preview/heavy-roster/earlier/shell/span-study.json",
+    "selectedForwardHitSpan": 34,
+    "expectedHit": [
+      26,
+      -73,
+      59,
+      -48
+    ],
+    "reason": "The widest measured span covering the exposed pincer before the cuff and upper body join its rows. The existing per-frame search setting derives the box from opaque pixels; the compiler is unchanged.",
+    "defaultDraftProbeAndFocusedStopped": true,
+    "pixelsAndAnchorsUnedited": true
+  },
+  "integrationBaseline": "4c1e86adeadd33c561fa0ede4ac208e0acbd5133",
+  "unchangedFrameGeometrySlots": 658,
+  "review": {
+    "baseline": "4c1e86adeadd33c561fa0ede4ac208e0acbd5133",
+    "allPalettesExact": true,
+    "geometry": [
+      {
+        "id": "shell",
+        "index": 39,
+        "name": "heavywind",
+        "before": {
+          "w": 91,
+          "h": 118,
+          "ax": 45,
+          "ay": 117,
+          "hit": [
+            15,
+            -110,
+            45,
+            -4
+          ],
+          "hurt": [
+            -32,
+            -113,
+            27,
+            0
+          ]
+        },
+        "after": {
+          "w": 104,
+          "h": 112,
+          "ax": 51,
+          "ay": 111,
+          "hit": [
+            17,
+            -105,
+            52,
+            -1
+          ],
+          "hurt": [
+            -35,
+            -107,
+            34,
+            0
+          ]
+        }
+      },
+      {
+        "id": "shell",
+        "index": 40,
+        "name": "heavy",
+        "before": {
+          "w": 118,
+          "h": 113,
+          "ax": 51,
+          "ay": 112,
+          "hit": [
+            26,
+            -91,
+            66,
+            -52
+          ],
+          "hurt": [
+            -37,
+            -108,
+            25,
+            0
+          ]
+        },
+        "after": {
+          "w": 131,
+          "h": 120,
+          "ax": 71,
+          "ay": 119,
+          "hit": [
+            26,
+            -73,
+            59,
+            -48
+          ],
+          "hurt": [
+            -42,
+            -115,
+            24,
+            0
+          ]
+        }
+      }
+    ],
+    "nativeSheetViewed": true,
+    "nativeComparisonViewed": true,
+    "bankSha256": "372c1e1fd08e87a328c44e25140ea7c8bdfbb801d7cd78f8e1a1688fd38c88f4",
+    "manualPixelOrAnchorEdits": false,
+    "contactBounds": "Derived from opaque pixels using the existing per-frame forwardHitSpan source setting."
+  },
+  "validation": {
+    "focusedChecks": 90,
+    "contacts": 342,
+    "pureScreens": 126,
+    "jumpClearances": 8,
+    "pairedFalseContactCases": 8,
+    "replays": 80,
+    "ticks": 74560,
+    "sampledFrames": 9350,
+    "browserScenarios": 73,
+    "browserLaunches": 219,
+    "oldWholeGoldensExact": 70,
+    "oldStateRoutesExact": 75,
+    "unitChecks": 3351,
+    "playableMatches": 252,
+    "bossMatches": 72
+  }
+}

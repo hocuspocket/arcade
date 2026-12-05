@@ -1,0 +1,26 @@
+{
+  "tool": "image_gen.imagegen",
+  "date": "2026-11-15",
+  "purpose": "Give the Bailiff a distinct heavy rear-hand steel-fist cross while his single clamp guards his chest.",
+  "passes": [
+    {
+      "source": "bailiff/cross-grid-v1.png",
+      "transparent_background": true,
+      "referenced_image_paths": [
+        "art/source/final-demand/bailiff/intro-grid-v2.png"
+      ],
+      "prompt": "Use case: stylized-concept. Create a NEW transparent TWO-CELL supplemental fighting-pose sheet for FINAL DEMAND using the attached reference for EXACT character identity, costume, proportions and painted arcade realism. Character: THE BAILIFF, a huge bald scarred muscular cyborg enforcer with a steel barred jaw mask, one amber cybernetic eye, battered yellow-and-black hazard-striped chest and shoulder armour, thick chain across his torso, bare muscular upper arms, blue-grey trousers, heavy steel knee/shin plates and boots. ONE arm has a large yellow C-shaped wheel-clamp mechanism around its metal gauntlet; the OTHER arm has an ordinary closed steel-armoured fist, no clamp. Never duplicate or swap the clamp, add hands, or remove it. Preserve the anatomy and equipment shown in the LEFTMOST reference pose.\nLayout: TWO EQUAL cells in ONE horizontal row, fully transparent around and between two COMPLETE full-body figures. LEFT CELL is a neutral stance for scale calibration, RIGHT CELL is a new strong rear-hand steel-fist CROSS aimed SCREEN RIGHT. Both figures face SCREEN RIGHT. Equal anatomical scale, equal head size, feet on same baseline. Leave generous clear transparent margins on all sides including above the head, in front of fists, below boots and between cells; no clipping.\nLEFT CELL: faithfully reproduce the reference's leftmost guarded stance, clamp held low near abdomen and normal steel fist guarding near face.\nRIGHT CELL: the NORMAL STEEL FIST, which has NO clamp, drives straight SCREEN RIGHT at an opponent's jaw/upper-chest height, fully extended far beyond his face. The rear shoulder and hips turn firmly into it. Show a three-quarter rear/side view of his turned torso and shoulder plates; his head looks screen right over the striking shoulder. Meanwhile the CLAMP ARM is withdrawn and bent tightly across his upper abdomen/chest in guard, its big yellow C mechanism clearly visible close to his ribs and entirely BEHIND the striking fist. Only the ordinary steel fist is the forward striking object. One clamp total, two arms total. Keep his huge broad build, not a slender boxer. Front knee bent, front steel boot planted, rear heel pivots with toes on the ground; a heavy grounded weight transfer rather than a long airborne lunge. Readable body rotation and separation of the forward fist from the guarded clamp. Chains and armour follow the turning body naturally. Preserve mask, face, straps, armour colours and proportions.\nDetailed hand-painted arcade fighter style matching reference; crisp silhouette legible at 128-pixel native standing height, neutral white lighting with no added coloured rim because runtime supplies stage lighting. Transparent background, no ground shadow, floor, motion blur, trails, energy, sparks, text, labels or border. Keep both complete figures and every piece of equipment fully inside their own cell.",
+      "generated": "/home/komsky/.codex/generated_images/01a1d746-a571-7732-9a9e-3311690b7898/exec-42c2c851-4223-44a8-9ab5-fe1fd3768d6d.png"
+    }
+  ],
+  "selected": "bailiff/cross-grid-v1.png",
+  "native": {
+    "grid": "games/final-demand/src/fighters/bailiff-cross.grid.json",
+    "atlas": "games/final-demand/src/fighters/bailiff-cross.png",
+    "frames": "games/final-demand/src/fighters/bailiff-cross.frames.json",
+    "commands": [
+      "python3 -I tools/fighter_art.py patch bailiff bailiff-cross art/source/final-demand/bailiff/cross-grid-v1.png",
+      "npm run build-final-demand"
+    ]
+  }
+}

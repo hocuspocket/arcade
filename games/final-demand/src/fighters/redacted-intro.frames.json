@@ -1,0 +1,23 @@
+{
+ "source": "tools/fighter_art.py patch from art/source/final-demand/redacted/intro-grid-v1.png",
+ "basePalette": "redacted.png",
+ "stanceHeight": 128,
+ "frames": {
+  "intro1": {
+   "x": 0,
+   "y": 0,
+   "w": 83,
+   "h": 130,
+   "ax": 37,
+   "ay": 129
+  },
+  "intro2": {
+   "x": 84,
+   "y": 0,
+   "w": 83,
+   "h": 130,
+   "ax": 34,
+   "ay": 129
+  }
+ }
+}

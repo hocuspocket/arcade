@@ -1,0 +1,101 @@
+{
+  "columns": 4,
+  "rows": 4,
+  "height": 140,
+  "cells": [
+    "stance",
+    "walk1",
+    "walk2",
+    "crouch",
+    "block",
+    "hithigh",
+    "knockback",
+    "floor",
+    "pchamber",
+    "jab",
+    "frontkick",
+    "uppercut",
+    "sp1a",
+    "sp2b",
+    "grab",
+    "win2"
+  ],
+  "aliases": {
+    "walk3": "walk1",
+    "walk4": "stance",
+    "walk5": "walk2",
+    "walk6": "stance",
+    "crouchdown": "crouch",
+    "jumpcrouch": "crouch",
+    "flip1": "jumpup",
+    "flip2": "fall",
+    "hitbody": "hithigh",
+    "dizzy2": "stance",
+    "cross": "jab",
+    "kchamber": "pchamber",
+    "roundhouse": "frontkick",
+    "uppertop": "uppercut",
+    "heave": "uppercut",
+    "sp1b": "jab",
+    "sp2a": "pchamber",
+    "sp3a": "grab",
+    "sp3b": "jab",
+    "win1": "stance",
+    "beaten": "floor",
+    "thrown1": "knockback",
+    "thrown2": "fall",
+    "fin1": "grab",
+    "fin2": "jab",
+    "toss": "jab"
+  },
+  "xCuts": {
+    "3": [
+      0,
+      285,
+      627,
+      940,
+      1254
+    ]
+  },
+  "extraSheets": [
+    {
+      "file": "pose-grid-actions.png",
+      "columns": 4,
+      "rows": 4,
+      "cells": [
+        "stance",
+        "lowpunch",
+        "lowkick",
+        "sweep",
+        "crouchblock",
+        "hitcrouch",
+        "getup1",
+        "getup2",
+        "jumpup",
+        "jumppunch",
+        "jumpkick",
+        "heavywind",
+        "heavy",
+        "coil",
+        "fall",
+        "dizzy1"
+      ],
+      "xCuts": {
+        "0": [
+          0,
+          313,
+          627,
+          916,
+          1254
+        ],
+        "3": [
+          0,
+          333,
+          627,
+          940,
+          1254
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "height": 140,
+  "columns": 3,
+  "rows": 2,
+  "xCuts": {"1": [0, 560, 960, 1536]},
+  "cells": ["stance", "sp1b", "sp2a", "sp2b", "kchamber", "roundhouse"]
+}

@@ -1,0 +1,23 @@
+{
+ "source": "tools/fighter_art.py patch from art/source/final-demand/algorithm/intro-grid-v2.png",
+ "basePalette": "algorithm.png",
+ "stanceHeight": 146,
+ "frames": {
+  "intro1": {
+   "x": 0,
+   "y": 0,
+   "w": 86,
+   "h": 148,
+   "ax": 36,
+   "ay": 147
+  },
+  "intro2": {
+   "x": 87,
+   "y": 0,
+   "w": 90,
+   "h": 148,
+   "ax": 35,
+   "ay": 147
+  }
+ }
+}

@@ -1,0 +1,71 @@
+{
+ "source": "tools/fighter_art.py patch from art/source/final-demand/algorithm/motion-grid-v2.png",
+ "basePalette": "algorithm.png",
+ "stanceHeight": 146,
+ "frames": {
+  "walk1": {
+   "x": 0,
+   "y": 314,
+   "w": 111,
+   "h": 146,
+   "ax": 54,
+   "ay": 145
+  },
+  "walk2": {
+   "x": 83,
+   "y": 461,
+   "w": 80,
+   "h": 142,
+   "ax": 44,
+   "ay": 141
+  },
+  "walk3": {
+   "x": 110,
+   "y": 161,
+   "w": 66,
+   "h": 150,
+   "ax": 32,
+   "ay": 149
+  },
+  "walk4": {
+   "x": 112,
+   "y": 314,
+   "w": 111,
+   "h": 146,
+   "ax": 57,
+   "ay": 145
+  },
+  "walk5": {
+   "x": 0,
+   "y": 461,
+   "w": 82,
+   "h": 145,
+   "ax": 47,
+   "ay": 144
+  },
+  "walk6": {
+   "x": 124,
+   "y": 0,
+   "w": 77,
+   "h": 153,
+   "ax": 42,
+   "ay": 152
+  },
+  "heave": {
+   "x": 0,
+   "y": 161,
+   "w": 109,
+   "h": 152,
+   "ax": 56,
+   "ay": 151
+  },
+  "toss": {
+   "x": 0,
+   "y": 0,
+   "w": 123,
+   "h": 160,
+   "ax": 79,
+   "ay": 159
+  }
+ }
+}

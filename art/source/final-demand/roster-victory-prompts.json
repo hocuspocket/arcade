@@ -1,0 +1,163 @@
+{
+  "tool": "image_gen.imagegen",
+  "date": "2026-11-14",
+  "purpose": "Four remaining playable fighters gain consistent-scale, story-linked two-pose victories.",
+  "passes": [
+    {
+      "id": "bailiff",
+      "source": "bailiff/victory-grid-v1.png",
+      "transparent_background": true,
+      "referenced_image_paths": [
+        "art/source/final-demand/references/bailiff-stance.png",
+        "art/source/final-demand/portraits/bailiff.png"
+      ],
+      "prompt": "Use case: stylized-concept.\nAsset type: supplemental victory animation sprite sheet for FINAL DEMAND, an original 320 x 240 fighting game.\nInput images: image 1 is the current native full-body stance and is authoritative for costume, proportions, silhouette, limb placement and palette. Image 2 is the portrait and supplies facial identity and material detail only.\nLayout: exactly THREE complete full-body figures in ONE ROW of THREE EQUAL CELLS on a wide landscape canvas. Actual transparent alpha background. All three figures have the SAME anatomical scale, head size, shoulder breadth and limb thickness. Feet share one baseline. Each figure stays wholly within its own cell, with generous transparent gutters and margins around every boot, hand, prop and head. No labels, text, panels, floor, shadows, particles or background. Do not shrink the victory figures to fit raised props. Keep props and hands below the top of the head.\nRendering: painted 1990s digitized fighting-game realism with crisp opaque silhouettes, neutral white light and restrained texture. Clear forms must survive conversion to a 128-pixel stance and the existing 48-colour fighter palette. Preserve the costume colours. No glow spilling outside the silhouette.\nLEFT CELL: reproduce the reference fighting stance facing SCREEN RIGHT, including its bent knees. This is the scale calibration. MIDDLE and RIGHT are two closely related victory moments with exactly matching foot positions, torso proportions and camera, standing a little more upright than the fighting stance. They must look like the same full-sized fighter, never a miniature. No clipping or extra limbs.\nSubject: THE BAILIFF, the same bald, massively built adult enforcer. Preserve his battered yellow-and-black hazard-striped shoulder/chest plates, grey metal jaw guard, dark teal trousers, plated knees and heavy boots. His nearer forearm ends in the large YELLOW MECHANICAL WHEEL CLAMP shown in image 1, not a human hand; his other arm has the existing dark gauntlet. Keep the clamp on the same limb in all three figures. The portrait's rugged face and amber mechanical eye are secondary to the stance's costume.\nMIDDLE: compact planted victory stance, chest turned slightly toward the viewer and face still toward screen right. His human gauntleted hand holds a single folded CREAM WARRANT upright against the lower chest. The document has a bold dark rectangular seal but NO writing. His mechanical clamp rests across the front of his waist, broad jaws slightly open. He looks down at the warrant with serious resolve.\nRIGHT: exactly the same planted body and head scale. He lifts his chin to face screen right, holding the same warrant firmly against his chest in the same human hand. The mechanical clamp rotates a little outward and its two jaws close decisively at waist height. A small, forceful change, not a raised-arm celebration. The paper and yellow clamp should both be legible, with no new hands or armour. This is the man whose final warrant names the machine that stole his street."
+    },
+    {
+      "id": "shell",
+      "source": "shell/victory-grid-v1.png",
+      "transparent_background": true,
+      "referenced_image_paths": [
+        "art/source/final-demand/references/shell-stance.png",
+        "art/source/final-demand/portraits/shell.png"
+      ],
+      "prompt": "Use case: stylized-concept.\nAsset type: supplemental victory animation sprite sheet for FINAL DEMAND, an original 320 x 240 fighting game.\nInput images: image 1 is the current native full-body stance and is authoritative for costume, proportions, silhouette, limb placement and palette. Image 2 is the portrait and supplies facial identity and material detail only.\nLayout: exactly THREE complete full-body figures in ONE ROW of THREE EQUAL CELLS on a wide landscape canvas. Actual transparent alpha background. All three figures have the SAME anatomical scale, head size, shoulder breadth and limb thickness. Feet share one baseline. Each figure stays wholly within its own cell, with generous transparent gutters and margins around every boot, hand, prop and head. No labels, text, panels, floor, shadows, particles or background. Do not shrink the victory figures to fit raised props. Keep props and hands below the top of the head.\nRendering: painted 1990s digitized fighting-game realism with crisp opaque silhouettes, neutral white light and restrained texture. Clear forms must survive conversion to a 128-pixel stance and the existing 48-colour fighter palette. Preserve the costume colours. No glow spilling outside the silhouette.\nLEFT CELL: reproduce the reference fighting stance facing SCREEN RIGHT, including its bent knees. This is the scale calibration. MIDDLE and RIGHT are two closely related victory moments with exactly matching foot positions, torso proportions and camera, standing a little more upright than the fighting stance. They must look like the same full-sized fighter, never a miniature. No clipping or extra limbs.\nSubject: SHELL, the same red crustacean sea-sorcerer. Preserve the huge beige spiral conch behind the shoulders, red face and two eye stalks, TWO red pincer hands, turquoise/teal long robe with gold edging, pale necklace, and red clawed feet. Match the original shell-to-body proportions; no human fingers, human hair or added limbs. Both victory poses retain the same broad conch size and head scale as the stance.\nMIDDLE: feet planted, body slightly more upright, still three-quarter facing SCREEN RIGHT. Both red pincers carefully hold a compact CREAM ROLLED CONTRACT horizontally across the lower chest. It has rolled ends and one small plain red circular wax seal, with no writing. One pincer grips each end. Shell looks down at the recovered contract. The contract lies in front of the dark teal robe and does not conceal the face.\nRIGHT: precisely the same body scale, feet and shell silhouette. One pincer keeps the contract securely against the chest, while the other pincer opens outward beside the shoulder in a calm claiming gesture, remaining lower than the eye stalks. The face lifts toward screen right. The contract is the same size and stays visibly separate from the claw. This is the ancient sea spirit reclaiming its real name."
+    },
+    {
+      "id": "hodl",
+      "source": "hodl/victory-grid-v1.png",
+      "transparent_background": true,
+      "referenced_image_paths": [
+        "art/source/final-demand/references/hodl-stance.png",
+        "art/source/final-demand/portraits/hodl.png"
+      ],
+      "prompt": "Use case: stylized-concept.\nAsset type: supplemental victory animation sprite sheet for FINAL DEMAND, an original 320 x 240 fighting game.\nInput images: image 1 is the current native full-body stance and is authoritative for costume, proportions, silhouette, limb placement and palette. Image 2 is the portrait and supplies facial identity and material detail only.\nLayout: exactly THREE complete full-body figures in ONE ROW of THREE EQUAL CELLS on a wide landscape canvas. Actual transparent alpha background. All three figures have the SAME anatomical scale, head size, shoulder breadth and limb thickness. Feet share one baseline. Each figure stays wholly within its own cell, with generous transparent gutters and margins around every boot, hand, prop and head. No labels, text, panels, floor, shadows, particles or background. Do not shrink the victory figures to fit raised props. Keep props and hands below the top of the head.\nRendering: painted 1990s digitized fighting-game realism with crisp opaque silhouettes, neutral white light and restrained texture. Clear forms must survive conversion to a 128-pixel stance and the existing 48-colour fighter palette. Preserve the costume colours. No glow spilling outside the silhouette.\nLEFT CELL: reproduce the reference fighting stance facing SCREEN RIGHT, including its bent knees. This is the scale calibration. MIDDLE and RIGHT are two closely related victory moments with exactly matching foot positions, torso proportions and camera, standing a little more upright than the fighting stance. They must look like the same full-sized fighter, never a miniature. No clipping or extra limbs.\nSubject: HODL, the exact same adult cyber-ninja miner. Keep his dark charcoal hood, lime-green hood piping and zigzag rising chart marks, red falling zigzag marks, red horizontal visor, dark fitted armour, knee pads, heavy black boots and BLUE CRYSTAL MINING PICK. No new helmet, cape, currency symbols or costume. The pick is the same compact dark-shafted mining tool with a blue crystalline head seen in the references.\nMIDDLE: feet planted at shoulder width, knees slightly relaxed, three-quarter facing SCREEN RIGHT. He holds the mining pick horizontally across his waist with both hands, the blue head to the viewer's right. His shoulders remain broad and his head stays the same size as the stance. He looks down briefly at the pick, relieved and exhausted. Keep the entire tool inside the cell and well below his face.\nRIGHT: exactly the same feet, hips, head scale and camera. His left hand holds the pick in the same horizontal position at waist height, while his free right hand closes into a small fist against the centre of his chest. He lifts his chin toward screen right, quietly determined. The pick does not rise above the hood; the figure must not shrink. This is the miner who refused to abandon the people in the chain. No floating charts, coins, sparks or separate effects."
+    },
+    {
+      "id": "nondom",
+      "source": "nondom/victory-grid-v1.png",
+      "transparent_background": true,
+      "referenced_image_paths": [
+        "art/source/final-demand/references/nondom-stance.png",
+        "art/source/final-demand/portraits/nondom.png"
+      ],
+      "prompt": "Use case: stylized-concept.\nAsset type: supplemental victory animation sprite sheet for FINAL DEMAND, an original 320 x 240 fighting game.\nInput images: image 1 is the current native full-body stance and is authoritative for costume, proportions, silhouette, limb placement and palette. Image 2 is the portrait and supplies facial identity and material detail only.\nLayout: exactly THREE complete full-body figures in ONE ROW of THREE EQUAL CELLS on a wide landscape canvas. Actual transparent alpha background. All three figures have the SAME anatomical scale, head size, shoulder breadth and limb thickness. Feet share one baseline. Each figure stays wholly within its own cell, with generous transparent gutters and margins around every boot, hand, prop and head. No labels, text, panels, floor, shadows, particles or background. Do not shrink the victory figures to fit raised props. Keep props and hands below the top of the head.\nRendering: painted 1990s digitized fighting-game realism with crisp opaque silhouettes, neutral white light and restrained texture. Clear forms must survive conversion to a 128-pixel stance and the existing 48-colour fighter palette. Preserve the costume colours. No glow spilling outside the silhouette.\nLEFT CELL: reproduce the reference fighting stance facing SCREEN RIGHT, including its bent knees. This is the scale calibration. MIDDLE and RIGHT are two closely related victory moments with exactly matching foot positions, torso proportions and camera, standing a little more upright than the fighting stance. They must look like the same full-sized fighter, never a miniature. No clipping or extra limbs.\nSubject: LADY NON-DOM, the same adult vampire countess. Preserve her pale face, silver-white hair in the tall swept bun, burgundy bodice and skirt panels over fitted charcoal/black clothing, high-collared black cloak with wine-red lining, black gloves and black heeled boots. Match the original practical fighting costume and proportions; no new gown, crown or exposed skin. The cloak should rest in a compact silhouette behind her rather than fan across a neighbouring cell.\nMIDDLE: composed planted victory stance, three-quarter toward SCREEN RIGHT, one hand resting at her hip. Her other black-gloved hand holds a single bold SILVER CASTLE KEY horizontally just below her collarbone. The key is roughly one head-length long, with a clear round bow, straight shaft and two rectangular teeth, no gems or text. She looks down at it with a restrained smile. Leave dark burgundy cloth behind the key for contrast.\nRIGHT: exactly the same feet, body scale, cloak and head size. She lifts that same key vertically beside her right cheek in a calm possessive salute; its top remains BELOW the top of her bun, with a clear transparent gap between key and face. Her other hand stays at her hip. Her chin lifts toward screen right. This gesture belongs to the countess who finally gave her castle a fixed address. No bats, mist, glow or floating keys."
+    },
+    {
+      "id": "nondom-repair",
+      "source": "nondom/victory-grid-v2.png",
+      "prompt": "Edit this exact transparent three-character pose sheet for FINAL DEMAND. Preserve the entire canvas size, real alpha transparency, all three characters' exact scale, positions, foot baselines, costume, colours, detailed painted style and anatomy. Preserve the LEFT and RIGHT characters completely unchanged. Make ONE continuity correction to the MIDDLE character only: she must hold the large silver castle key horizontally at lower-chest level in her hand on the VIEWER'S LEFT side, matching the key-holding hand of the RIGHT character. The MIDDLE character's hand on the VIEWER'S RIGHT must rest on her hip, matching the RIGHT character's other hand. Her key is horizontal with a round bow at viewer's left held by the viewer-left hand, a shaft extending toward viewer's right across the burgundy chest, and two simple teeth near the far end. Head still looks down at the key. Keep her feet, cloak, head, torso and silhouette otherwise exactly as they are. This is two moments of one gesture: the same viewer-left hand holds the key horizontally in the middle cell and then raises it vertically in the right cell. Never swap which hand holds the key. No background, no ground shadow, no new labels or ornament. Actual transparent alpha.",
+      "transparent_background": true,
+      "referenced_image_paths": [
+        "art/source/final-demand/nondom/victory-grid-v1.png"
+      ]
+    }
+  ],
+  "selected": {
+    "bailiff": {
+      "generated": "/home/komsky/.codex/generated_images/01a1d746-a571-7732-9a9e-3311690b7898/exec-c9778591-0405-4084-8cc8-2827ceedb5a0.png",
+      "source": "art/source/final-demand/bailiff/victory-grid-v1.png",
+      "patch": "bailiff-victory",
+      "review": "Accepted native palette conversion, complete transparent gutters, stable character scale, both outcome slots and poses. Prop stays below the head so body scale remains stable.",
+      "sha256": "c24b7399a0f75fc93aeff40848565a11072de833843529554898230f5975549c",
+      "nativeFrames": {
+        "win1": {
+          "x": 83,
+          "y": 0,
+          "w": 82,
+          "h": 134,
+          "ax": 38,
+          "ay": 133
+        },
+        "win2": {
+          "x": 0,
+          "y": 0,
+          "w": 82,
+          "h": 136,
+          "ax": 38,
+          "ay": 135
+        }
+      },
+      "command": "python3 -I tools/fighter_art.py patch bailiff bailiff-victory art/source/final-demand/bailiff/victory-grid-v1.png"
+    },
+    "shell": {
+      "generated": "/home/komsky/.codex/generated_images/01a1d746-a571-7732-9a9e-3311690b7898/exec-260ebec6-fd39-4c8f-8e15-19b4e016ed40.png",
+      "source": "art/source/final-demand/shell/victory-grid-v1.png",
+      "patch": "shell-victory",
+      "review": "Accepted native palette conversion, complete transparent gutters, stable character scale, both outcome slots and poses. Prop stays below the head so body scale remains stable.",
+      "sha256": "a0fcac6fd69e1304432265e4b327275512ce6e04a45afbdf957abfaa3774f1ed",
+      "nativeFrames": {
+        "win1": {
+          "x": 0,
+          "y": 0,
+          "w": 95,
+          "h": 130,
+          "ax": 48,
+          "ay": 129
+        },
+        "win2": {
+          "x": 96,
+          "y": 0,
+          "w": 104,
+          "h": 130,
+          "ax": 48,
+          "ay": 129
+        }
+      },
+      "command": "python3 -I tools/fighter_art.py patch shell shell-victory art/source/final-demand/shell/victory-grid-v1.png"
+    },
+    "hodl": {
+      "generated": "/home/komsky/.codex/generated_images/01a1d746-a571-7732-9a9e-3311690b7898/exec-adff01b1-9bd3-4dfb-a90b-eeb55f45fdad.png",
+      "source": "art/source/final-demand/hodl/victory-grid-v1.png",
+      "patch": "hodl-victory",
+      "review": "Accepted native palette conversion, complete transparent gutters, stable character scale, both outcome slots and poses. Prop stays below the head so body scale remains stable.",
+      "sha256": "5e8d116e21df2c4df479727ea27e4d241b94d746ca3203fa91e9c4a835c33fef",
+      "nativeFrames": {
+        "win1": {
+          "x": 82,
+          "y": 0,
+          "w": 81,
+          "h": 130,
+          "ax": 42,
+          "ay": 129
+        },
+        "win2": {
+          "x": 0,
+          "y": 0,
+          "w": 81,
+          "h": 131,
+          "ax": 44,
+          "ay": 130
+        }
+      },
+      "command": "python3 -I tools/fighter_art.py patch hodl hodl-victory art/source/final-demand/hodl/victory-grid-v1.png"
+    },
+    "nondom": {
+      "generated": "/home/komsky/.codex/generated_images/01a1d746-a571-7732-9a9e-3311690b7898/exec-bbf1b583-4aeb-4d70-962c-9f2d787bcf2a.png",
+      "source": "art/source/final-demand/nondom/victory-grid-v2.png",
+      "patch": "nondom-victory",
+      "review": "Accepted native palette conversion, complete transparent gutters, stable character scale, both outcome slots and poses. Second pass preserves the key-holding hand between poses.",
+      "sha256": "afddf0cd8eb113cfc5a2d5276d7be4460005b06b0ba0be8526ef2dce0e240b41",
+      "nativeFrames": {
+        "win1": {
+          "x": 0,
+          "y": 0,
+          "w": 83,
+          "h": 131,
+          "ax": 40,
+          "ay": 130
+        },
+        "win2": {
+          "x": 84,
+          "y": 0,
+          "w": 83,
+          "h": 131,
+          "ax": 43,
+          "ay": 130
+        }
+      },
+      "command": "python3 -I tools/fighter_art.py patch nondom nondom-victory art/source/final-demand/nondom/victory-grid-v2.png"
+    }
+  },
+  "build": "node tools/build-final-demand.js"
+}

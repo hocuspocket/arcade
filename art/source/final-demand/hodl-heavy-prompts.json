@@ -1,0 +1,172 @@
+{
+  "version": 1,
+  "purpose": "A visibly coiled windup and planted turning backfist for Hodl heavy strike.",
+  "status": "Native art, paired contact and replay differences reviewed; full combined regression, AI matches, browser controls and replay checks passed.",
+  "mode": "built-in image_gen",
+  "reference": "art/source/final-demand/hodl/cross-grid-v1.png",
+  "plannedOutput": "art/source/final-demand/hodl/heavy-grid-v1.png",
+  "prompt": "Use case: stylized-concept.\nAsset type: transparent three-cell full-body fighter pose sheet for FINAL DEMAND, a painted 1990s arcade fighting game.\nInput image 1 is an identity and rendering-style reference only: Hodl, the hooded cyber-ninja miner. Generate new poses, keeping this same person, body proportions, charcoal quilted hooded jacket with lime green and red price-chart zigzags, red horizontal visor, exposed tan hands, grey knee armour and heavy black boots. The blue crystalline mining pick stays strapped diagonally to his BACK in every pose and is never swung or held.\nComposition: exactly THREE equal-width cells in one horizontal row on a truly transparent background. Cell 1 standing fight-ready calibration pose, cell 2 compressed heavy windup, cell 3 committed heavy impact. Every figure faces RIGHT. Same body scale in all cells, consistent floor baseline, generous clear gutters. Keep each complete figure including all boots, clothing and pick strictly inside its own cell, with clear transparent space around every outer edge. Do not draw cell lines, letters, numbers, captions, shadows, scenery, ground or UI.\nCell 1: compact upright fighting stance, fists ready, both boots fully visible, same height and build as the reference stance. Standing figure will calibrate to 128 native pixels.\nCell 2: grounded ninja preparation for a forceful horizontal backfist. Knees flex, hips coil away from the target, the striking arm folds firmly ACROSS HIS CHEST with the closed fist near the opposite shoulder. Keep the striking hand close to his body, clearly behind its coming impact position. His other fist guards his jaw, hood and visor stay turned toward the target. Readable loaded shoulders, no fully extended punch in the windup.\nCell 3: planted turning backfist toward the RIGHT at upper-chest height. His hips and shoulders unwind, his weight drives over a bent lead knee, rear boot stays planted. The leading closed fist strikes with the BACK OF THE HAND, with knuckles turned upward and a slightly bent elbow. Show a deliberate sweeping backfist silhouette, not a straight palm-forward jab; turn enough to show the jacket's back and the safely strapped pick. The other fist stays near the ribs in guard. Keep both legs and both arms anatomically clear, exactly two hands and two feet. Compact powerful follow-through, no airborne spin, no weapons in the hands.\nStyle: closely match the reference's carefully shaded painted sprite rendering, crisp silhouette, restrained highlights, readable at small arcade resolution. Solid opaque character interiors with genuine transparent exterior. Maintain the established palette and details, no new accessories, effects, speed trails, glows or floating fragments. Entire body visible in all three cells.",
+  "baseline": "8ab5c4fe65ee8cabbe7c9ea4fb722ecccada5de8",
+  "notes": [
+    "The existing heavy has dedicated slots, but its windup already extends the fist almost to contact. Native before frames inspected.",
+    "Preserve the strapped pick and empty-handed attack. Compile with the existing palette and art tool, then measure actual reach before accepting.",
+    "Bailiff heavy is independently validating. Integrate its published branch before extending shared tests and replay fixtures."
+  ],
+  "selected": "art/source/final-demand/hodl/heavy-grid-v1.png",
+  "selectedSha256": "bbf8793d1ce61d012fc0f7e008d0593b2f9a827ecdd2f342364220695891d8eb",
+  "originalOutput": "/home/komsky/.codex/generated_images/01a1d746-a571-7732-9a9e-3311690b7898/exec-9e5a125e-a595-4a29-95c9-d3fce160e321.png",
+  "compilerCommand": "python3 -s tools/fighter_art.py patch hodl hodl-heavy art/source/final-demand/hodl/heavy-grid-v1.png",
+  "review": {
+    "baseline": "4c1e86adeadd33c561fa0ede4ac208e0acbd5133",
+    "allPalettesExact": true,
+    "geometry": [
+      {
+        "id": "hodl",
+        "index": 39,
+        "name": "heavywind",
+        "before": {
+          "w": 91,
+          "h": 125,
+          "ax": 36,
+          "ay": 124,
+          "hit": [
+            24,
+            -100,
+            54,
+            -88
+          ],
+          "hurt": [
+            -21,
+            -119,
+            28,
+            0
+          ]
+        },
+        "after": {
+          "w": 91,
+          "h": 124,
+          "ax": 42,
+          "ay": 123,
+          "hit": [
+            18,
+            -62,
+            48,
+            -2
+          ],
+          "hurt": [
+            -27,
+            -119,
+            28,
+            0
+          ]
+        }
+      },
+      {
+        "id": "hodl",
+        "index": 40,
+        "name": "heavy",
+        "before": {
+          "w": 124,
+          "h": 125,
+          "ax": 55,
+          "ay": 124,
+          "hit": [
+            26,
+            -102,
+            68,
+            -89
+          ],
+          "hurt": [
+            -24,
+            -119,
+            31,
+            0
+          ]
+        },
+        "after": {
+          "w": 116,
+          "h": 127,
+          "ax": 56,
+          "ay": 126,
+          "hit": [
+            28,
+            -105,
+            59,
+            -83
+          ],
+          "hurt": [
+            -27,
+            -121,
+            32,
+            0
+          ]
+        }
+      }
+    ],
+    "nativeSheetViewed": true,
+    "nativeComparisonViewed": true,
+    "bankSha256": "4098c3ea00fe01cd42cc3e32552fe5b8585742050d32cf3ce4c1881e1f674ba6",
+    "manualPixelOrAnchorEdits": false,
+    "contactBounds": "Derived from opaque pixels using the existing per-frame forwardHitSpan source setting."
+  },
+  "preIntegrationValidation": {
+    "baseline": "8ab5c4fe65ee8cabbe7c9ea4fb722ecccada5de8",
+    "contactCases": 106,
+    "bodyContactsPerBuild": 36,
+    "focusedChecks": 15,
+    "contacts": 57,
+    "physicalKeyboard": true,
+    "nativePreview": true,
+    "fullReplayRegressionAndAI": false,
+    "supersededBy": "Combined roster validation; historical checks used the earlier wider contact search."
+  },
+  "integrationBaseline": "4c1e86adeadd33c561fa0ede4ac208e0acbd5133",
+  "contactReview": {
+    "selectedForwardHitSpan": 32,
+    "expectedHit": [
+      28,
+      -105,
+      59,
+      -83
+    ],
+    "reason": "Exclude the strapped blue pick above the forearm.",
+    "study": "tools/final-demand-preview/heavy-roster/earlier/hodl/span-study.json",
+    "compilerUnchanged": true,
+    "pixelsAndAnchorsUnedited": true
+  },
+  "bailiffContactCorrection": {
+    "forwardHitSpan": 40,
+    "hit": [
+      21,
+      -103,
+      60,
+      -65
+    ],
+    "unchanged": [
+      "pixels",
+      "anchor",
+      "hurt box",
+      "forward reach",
+      "140 damage"
+    ],
+    "reason": "Exclude the forehead from the clamp strike."
+  },
+  "unchangedFrameGeometrySlots": 658,
+  "validation": {
+    "focusedChecks": 90,
+    "contacts": 342,
+    "pureScreens": 126,
+    "jumpClearances": 8,
+    "pairedFalseContactCases": 8,
+    "replays": 80,
+    "ticks": 74560,
+    "sampledFrames": 9350,
+    "browserScenarios": 73,
+    "browserLaunches": 219,
+    "oldWholeGoldensExact": 70,
+    "oldStateRoutesExact": 75,
+    "unitChecks": 3351,
+    "playableMatches": 252,
+    "bossMatches": 72
+  }
+}

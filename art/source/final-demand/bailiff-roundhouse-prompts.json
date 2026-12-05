@@ -1,0 +1,24 @@
+{
+  "tool": "image_gen.imagegen",
+  "date": "2026-11-15",
+  "purpose": "A distinct turning heavy boot for The Bailiff.",
+  "passes": [
+    {
+      "tool": "image_gen.imagegen",
+      "date": "2026-11-15",
+      "prompt": "Use case: stylized-concept.\nAsset type: supplemental combat sprite sheet for FINAL DEMAND, an original 320 x 240 fighting game.\nInput image role: identity, costume, anatomy, scale and painted rendering reference only. Create a NEW two-pose combat sheet.\nSubject: The Bailiff, the same broad, massively built adult bald enforcer with scarred head, steel slotted jaw guard, small amber eyepiece, weathered yellow-and-charcoal hazard-striped shoulder and chest armour, heavy chain over his shoulders, exposed muscular upper arms, blue-grey work trousers, steel knee and shin plates, thick steel-toed boots, a yellow wheel-clamp gauntlet replacing one hand, and a normal steel glove on his other hand. Keep his exact costume, mature face, broad barrel torso, short powerful neck and heavy proportions. No new props or weapons.\nComposition: exactly TWO separate full-body figures side by side in TWO EQUAL CELLS, ONE ROW, on a genuinely transparent background. Both figures look and attack toward SCREEN RIGHT. Identical anatomical scale and head size; grounded boots share one baseline. Generous empty margins around both figures and beyond the kicking boot. No cropped extremities, cell overlap, floor, cast shadows, particles, labels, borders, text or watermark. Wide landscape canvas.\nLEFT CELL: neutral calibration stance matching the reference's leftmost figure, knees bent, steel glove guarding his jaw, yellow clamp tucked at the waist. This complete figure calibrates to 128 native pixels of standing height.\nRIGHT CELL: a brutal, grounded rear-leg ROUNDHOUSE kick toward SCREEN RIGHT, distinct from a straight front kick. Rotate his heavy hips and shoulders so the camera sees the THREE-QUARTER BACK of the hazard-striped armour with the chain crossing his broad back. Turn his scarred head over the right shoulder to watch the opponent. The kicking thigh and plated shin extend almost horizontally to the RIGHT at upper-chest height; the heavy boot's outside edge leads the strike and is the furthest-right silhouette. The support boot stays planted beneath his centre of mass with its knee softly bent and foot pivoted away from the target. Keep his head near normal standing height with a moderate counter-lean, not a deep bend. Keep the clamp folded tightly against his lower ribs and his other steel fist near his jaw, so neither hand extends into the boot's striking span. Exactly two legs and two arms, coherent heavy anatomy, a readable bent supporting knee, no crossed or tangled legs. The pose should feel like a siege engine turning its mass, not a nimble gymnast. No jump, split, extra limbs, enlarged foot, weapon swing, motion smear, chains floating away from the body or additional jewellery.\nStyle: detailed painted arcade realism matching the reference, crisp readable silhouette at 128 pixels tall, neutral white light, restrained yellow steel and blue-grey cloth. Runtime supplies arena lighting. No coloured aura, halo or dramatic coloured light. Preserve genuine transparent alpha; never paint a checkerboard.",
+      "referenced_image_paths": [
+        "art/source/final-demand/bailiff/intro-grid-v2.png"
+      ],
+      "transparent_background": true,
+      "generated": "/home/komsky/.codex/generated_images/01a1d746-a571-7732-9a9e-3311690b7898/exec-62dc6245-dc1c-43a5-81cc-0a9bb2c4d3fd.png",
+      "source": "bailiff/roundhouse-grid-v1.png"
+    }
+  ],
+  "selected": "bailiff/roundhouse-grid-v1.png",
+  "nativeRecipe": [
+    "python3 -s tools/fighter_art.py patch bailiff bailiff-roundhouse art/source/final-demand/bailiff/roundhouse-grid-v1.png",
+    "node tools/build-final-demand.js"
+  ],
+  "review": "Selected pose turns the broad hazard-striped shoulders and chain across his back, with the clamp tucked against his ribs and a planted support boot. Native standing calibration 128 yields a 132 x 131 frame, anchor 50,130, hit [36,-100,81,-71] and hurt [-37,-125,44,0]. The former hit ended at 68. Startup/active/recovery becomes 12/6/18 from 6/6/10; damage 110 and knockdown remain. Existing palette and other frames are held unchanged by the audit. The independent old/new right-facing probe shows both hit96, old misses100/104/108 while new hits, both miss112/118."
+}

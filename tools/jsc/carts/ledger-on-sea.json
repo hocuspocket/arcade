@@ -1,0 +1,25 @@
+{
+  "id": "ledger-on-sea",
+  "source": "games/ledger-on-sea/game.js",
+  "assets": [
+    "games/ledger-on-sea/assets.js"
+  ],
+  "assetGlobals": {
+    "LEDGER_ON_SEA_ASSETS": "assets.c"
+  },
+  "prefix": "ga",
+  "out": "firmware/cartridges/ledger-on-sea",
+  "game": "ledger_on_sea.c",
+  "header": "ledger_on_sea.h",
+  "symbol": "LEDGER_ON_SEA_CART",
+  "manual": "MANUAL",
+  "capacity": {
+    "COVER_SRC": 24
+  },
+  "screenSurface": true,
+  "bigArray": 4096,
+  "verify": [
+    "node",
+    "tools/host-replay-ledger-on-sea.js"
+  ]
+}

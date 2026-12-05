@@ -1,0 +1,57 @@
+{
+  "id": "final-demand",
+  "source": "games/final-demand/game.js",
+  "assets": [
+    "games/final-demand/assets.js",
+    "games/final-demand/banks/*.js"
+  ],
+  "assetGlobals": {
+    "FINAL_DEMAND_ASSETS": "assets.c",
+    "FINAL_DEMAND_BANKS": "banks.c"
+  },
+  "card": {
+    "FINAL_DEMAND_BANKS": "final-demand/banks"
+  },
+  "prefix": "tk",
+  "out": "firmware/cartridges/final-demand",
+  "game": "final_demand.c",
+  "header": "final_demand.h",
+  "symbol": "FINAL_DEMAND_CART",
+  "manual": "MANUAL",
+  "screenSurface": false,
+  "bigArray": 4096,
+  "stats": false,
+  "dicts": [
+    "FINAL_DEMAND_ASSETS.anims",
+    "FINAL_DEMAND_ASSETS.music",
+    "FINAL_DEMAND_ASSETS.fighters[].moves",
+    "FINAL_DEMAND_ASSETS.story.fighters",
+    "FINAL_DEMAND_ASSETS.story.rivals",
+    "FINAL_DEMAND_BANKS",
+    "SFX",
+    "INTRO_SOUNDS",
+    "STEP_SOUNDS",
+    "HEAVY_SWING_SOUNDS",
+    "GUARD_SOUNDS",
+    "FIGHTER_CAST_SOUNDS",
+    "FINAL_DEMAND_ASSETS.story.fighters[].counters",
+    "FINAL_DEMAND_ASSETS.ui",
+    "FINAL_DEMAND_ASSETS.fx",
+    "BOSS_CAST_SOUNDS"
+  ],
+  "oneStruct": [
+    [
+      "FINAL_DEMAND_ASSETS.fighters[].finisher",
+      "FINAL_DEMAND_ASSETS.fighters[].settlement",
+      "FINAL_DEMAND_ASSETS.stages[].finisher"
+    ],
+    [
+      "FINAL_DEMAND_ASSETS.fighters[].specials[]",
+      "FINAL_DEMAND_ASSETS.fighters[].moves[]"
+    ]
+  ],
+  "verify": [
+    "node",
+    "tools/host-replay-final-demand.js"
+  ]
+}

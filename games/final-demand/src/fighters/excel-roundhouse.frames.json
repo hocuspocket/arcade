@@ -1,0 +1,15 @@
+{
+ "source": "tools/fighter_art.py patch from art/source/final-demand/excel/roundhouse-grid-v1.png",
+ "basePalette": "excel.png",
+ "stanceHeight": 128,
+ "frames": {
+  "roundhouse": {
+   "x": 0,
+   "y": 0,
+   "w": 135,
+   "h": 131,
+   "ax": 47,
+   "ay": 130
+  }
+ }
+}

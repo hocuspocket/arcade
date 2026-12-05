@@ -1,0 +1,7 @@
+{
+  "height": 140,
+  "columns": 2,
+  "rows": 1,
+  "xCuts": {"0": [0, 775, 1774]},
+  "cells": ["stance", "cross"]
+}

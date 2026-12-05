@@ -1,0 +1,26 @@
+{
+  "tool": "image_gen.imagegen",
+  "date": "2026-11-15",
+  "purpose": "Give Shell distinct head and body recoil silhouettes.",
+  "passes": [
+    {
+      "source": "shell/recoil-grid-v1.png",
+      "transparent_background": true,
+      "referenced_image_paths": [
+        "art/source/final-demand/shell/intro-grid-v1.png"
+      ],
+      "prompt": "Use case: stylized-concept.\nAsset type: supplemental hit-reaction paintings for FINAL DEMAND, an original 320 x 240 fighting game.\nInput image role: exact character identity, costume, material rendering, anatomical size and standing scale reference. Paint a NEW transparent three-pose sheet of the same Shell.\nSubject: stocky red crustacean sorcerer with stern humanoid crab face, two black-tipped red eye stalks, two large red pincer claws instead of hands, red clawed feet, teal robes with broad gold trim, high gold-edged collar and a necklace of large pale pearls. A huge worn beige spiral seashell is strapped to his back. Preserve the shell's spiral shape, size and position relative to his shoulders; preserve both claw limbs and two feet, clothing and colours. No human hands, new weapons or accessories.\nLayout: THREE COMPLETE isolated figures in THREE EQUAL CELLS in ONE ROW on a wide landscape canvas with genuinely transparent alpha everywhere outside and between body parts. SAME anatomical scale, head size and shell size in all three cells. Do not shrink the reactions or enlarge their heads. Every figure faces SCREEN RIGHT in the reference's side/three-quarter fighting-game view. All feet align to one common invisible floor; leave generous transparent margins. No shadows, floor, impact sparks, motion streaks, blood, lettering, labels, borders or grid.\nLEFT CELL: standing calibration. Reproduce the reference's leftmost guard stance, feet planted, one claw across the waist and the other upright near his face. This sets the scale and identity for both reactions.\nMIDDLE CELL: HEAD-HIT RECOIL from a blow coming from SCREEN RIGHT. Make a strong readable backward C-curve: chin thrown up and back toward SCREEN LEFT, eye stalks jolted backward, chest opening, torso leaning backward into the huge shell. The shell rocks with his upper body rather than remaining independently upright. The front pincer is knocked UP and slightly OUT to the right of the head, open in surprise; the other claw falls away from the belly toward screen left. Knees soften and the front foot slides forward slightly while both feet stay planted. Robe folds stretch diagonally with the recoil. Expression shows a dazed grimace; do not simply repeat a guarding or casting pose. Keep the entire silhouette compact enough for one sprite cell.\nRIGHT CELL: BODY-HIT RECOIL from a blow into the belly from SCREEN RIGHT. A distinctly DIFFERENT pose: Shell folds FORWARD at the waist toward SCREEN RIGHT, chin and eye stalks lowering into his high collar. Both pincer claws clamp protectively over his upper abdomen, elbows pulled inward. Knees bend visibly beneath the robe and the spiral shell tilts forward with his back. His weight compresses down between planted feet; the shell, red head and defensive claw cluster form a clear diagonal. Do not kneel, crouch all the way down, fall over, attack, or vanish into the shell. It is the instant of a painful body hit, with an unmistakably hunched silhouette and visible face.\nRendering: detailed painted arcade realism matching the reference, clear body masses and clean limb anatomy readable at 128-pixel standing height. Neutral white illumination, no coloured rim because the game adds stage lighting. Preserve real transparency and complete claws, eye stalks, shell tip and feet.",
+      "generated": "/home/komsky/.codex/generated_images/01a1d746-a571-7732-9a9e-3311690b7898/exec-9d0b4d51-05af-4fa0-911a-d2999baf58e3.png"
+    }
+  ],
+  "selected": "shell/recoil-grid-v1.png",
+  "native": {
+    "grid": "games/final-demand/src/fighters/shell-recoil.grid.json",
+    "atlas": "games/final-demand/src/fighters/shell-recoil.png",
+    "frames": "games/final-demand/src/fighters/shell-recoil.frames.json",
+    "commands": [
+      "python3 -I tools/fighter_art.py patch shell shell-recoil art/source/final-demand/shell/recoil-grid-v1.png",
+      "npm run build-final-demand"
+    ]
+  }
+}

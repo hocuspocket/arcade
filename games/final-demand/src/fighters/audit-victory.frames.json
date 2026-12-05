@@ -1,0 +1,23 @@
+{
+ "source": "tools/fighter_art.py patch from art/source/final-demand/audit/victory-grid-v1.png",
+ "basePalette": "audit.png",
+ "stanceHeight": 128,
+ "frames": {
+  "win1": {
+   "x": 62,
+   "y": 0,
+   "w": 61,
+   "h": 130,
+   "ax": 32,
+   "ay": 129
+  },
+  "win2": {
+   "x": 0,
+   "y": 0,
+   "w": 61,
+   "h": 131,
+   "ax": 33,
+   "ay": 130
+  }
+ }
+}

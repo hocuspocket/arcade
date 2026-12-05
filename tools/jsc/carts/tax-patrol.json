@@ -1,0 +1,30 @@
+{
+  "id": "tax-patrol",
+  "source": "games/tax-patrol/game.js",
+  "assets": [
+    "games/tax-patrol/assets.js",
+    "games/tax-patrol/banks/world.js",
+    "games/tax-patrol/banks/city.js",
+    "games/tax-patrol/banks/dorset.js"
+  ],
+  "assetGlobals": {
+    "TAX_PATROL_ASSETS": "assets.c",
+    "TAX_PATROL_WORLDS": "world.c"
+  },
+  "prefix": "tp",
+  "out": "firmware/cartridges/tax-patrol",
+  "game": "tax_patrol.c",
+  "header": "tax_patrol.h",
+  "symbol": "TAX_PATROL_CART",
+  "manual": "MANUAL",
+  "capacity": {
+    "COVER_SRC": 40
+  },
+  "screenSurface": true,
+  "bigArray": 512,
+  "verify": [
+    "node",
+    "tools/host-replay-tax-patrol.js",
+    "golden"
+  ]
+}

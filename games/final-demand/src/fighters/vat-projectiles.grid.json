@@ -1,0 +1,6 @@
+{
+  "rows": 2,
+  "groups": [
+    {"id": "sludge", "flightRow": 0, "burstRow": 1, "flightSize": [30, 18], "burstSize": [34, 30]}
+  ]
+}

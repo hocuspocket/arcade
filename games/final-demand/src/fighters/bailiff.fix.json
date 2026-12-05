@@ -1,0 +1,5 @@
+{
+  "_comment": "Mends for the Bailiff's sheets; tools/fighter_art.py FIX_HELP explains the keys. 06b's floor lies head to the right, the other way from its fall and its getting up; a pink scrap floats over the fall.",
+  "flip": { "06b": ["floor"] },
+  "onePiece": { "06b": ["fall"] }
+}

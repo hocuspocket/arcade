@@ -1,0 +1,23 @@
+{
+ "source": "tools/fighter_art.py patch from art/source/final-demand/shell/recoil-grid-v1.png",
+ "basePalette": "shell.png",
+ "stanceHeight": 128,
+ "frames": {
+  "hithigh": {
+   "x": 95,
+   "y": 0,
+   "w": 138,
+   "h": 126,
+   "ax": 60,
+   "ay": 125
+  },
+  "hitbody": {
+   "x": 0,
+   "y": 0,
+   "w": 94,
+   "h": 131,
+   "ax": 46,
+   "ay": 130
+  }
+ }
+}

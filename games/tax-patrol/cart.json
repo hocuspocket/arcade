@@ -1,0 +1,24 @@
+{
+  "id": "tax-patrol",
+  "title": "TAX PATROL",
+  "tagline": "Fly the lakes and collect the tax returns",
+  "by": [
+    "socreative"
+  ],
+  "made_with": [
+    "Claude (Anthropic), in Claude Code"
+  ],
+  "license": "CC-BY-NC-4.0",
+  "console_spec": 1,
+  "music": "Made with Suno, CC BY-NC 4.0.",
+  "files": {
+    "load": [
+      "banks/world.js",
+      "banks/city.js",
+      "banks/dorset.js"
+    ],
+    "media": [
+      "audio/day1.mp3"
+    ]
+  }
+}

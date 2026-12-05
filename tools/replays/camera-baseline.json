@@ -1,0 +1,80 @@
+{
+  "races": [
+    {
+      "seed": 4000,
+      "edgeTicks": 331,
+      "unfairRespawns": 0,
+      "respawns": 15,
+      "trailTicks": 1957
+    },
+    {
+      "seed": 4131,
+      "edgeTicks": 448,
+      "unfairRespawns": 0,
+      "respawns": 13,
+      "trailTicks": 2081
+    },
+    {
+      "seed": 4262,
+      "edgeTicks": 417,
+      "unfairRespawns": 0,
+      "respawns": 15,
+      "trailTicks": 2022
+    },
+    {
+      "seed": 4393,
+      "edgeTicks": 351,
+      "unfairRespawns": 0,
+      "respawns": 12,
+      "trailTicks": 2048
+    },
+    {
+      "seed": 4524,
+      "edgeTicks": 355,
+      "unfairRespawns": 1,
+      "respawns": 13,
+      "trailTicks": 2152
+    },
+    {
+      "seed": 4655,
+      "edgeTicks": 338,
+      "unfairRespawns": 1,
+      "respawns": 14,
+      "trailTicks": 2134
+    },
+    {
+      "seed": 4786,
+      "edgeTicks": 358,
+      "unfairRespawns": 1,
+      "respawns": 12,
+      "trailTicks": 2003
+    },
+    {
+      "seed": 4917,
+      "edgeTicks": 330,
+      "unfairRespawns": 0,
+      "respawns": 16,
+      "trailTicks": 1739
+    },
+    {
+      "seed": 5048,
+      "edgeTicks": 230,
+      "unfairRespawns": 0,
+      "respawns": 13,
+      "trailTicks": 1899
+    },
+    {
+      "seed": 5179,
+      "edgeTicks": 278,
+      "unfairRespawns": 1,
+      "respawns": 15,
+      "trailTicks": 1996
+    }
+  ],
+  "edgeTicks": 3436,
+  "unfairRespawns": 4,
+  "respawns": 138,
+  "trailTicks": 20031,
+  "total": 24000,
+  "missing": false
+}

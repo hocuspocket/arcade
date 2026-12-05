@@ -1,0 +1,35 @@
+{
+  "tool": "image_gen.imagegen",
+  "date": "2026-11-15",
+  "purpose": "Complete Hodl's directional somersault while preserving his strapped pick and airborne DUMP.",
+  "passes": [
+    {
+      "source": "hodl/somersault-grid-v1.png",
+      "transparent_background": true,
+      "referenced_image_paths": [
+        "art/source/final-demand/hodl/intro-grid-v1.png"
+      ],
+      "prompt": "Use case: stylized-concept.\nAsset type: supplemental airborne animation paintings for FINAL DEMAND, an original 320 x 240 fighting game.\nInput image role: identity, costume, anatomical scale and painting-style reference. Create a NEW transparent three-pose sheet of the same Hodl.\nSubject: athletic male cyber-ninja miner wearing a charcoal quilted hood with green trim, red horizontal visor, dark fitted jacket with green and red zigzag market-chart markings, dark trousers with red stripes, grey knee pads and black strapped boots. Preserve his tan skin, face, build and the blue crystalline mining pick strapped diagonally across his back. The pick stays strapped securely to the SAME side of his back and rotates with his whole body; it is not held in a hand or floating separately. Both fists remain free. No new accessories, weapons or extra limbs.\nLayout: THREE COMPLETE isolated figures in THREE EQUAL CELLS in ONE ROW on a wide landscape canvas, genuinely transparent around and between all body parts. Same anatomical scale and head size in every cell. Do not enlarge compact tumbling bodies to fill their cells. At least 6 percent transparent clearance above the tallest head, below the lowest boot and at every cell boundary. No clipping or detached stray pixels. No floor, shadow, trails, effects, text, labels, grid or background.\nLEFT CELL: standing scale calibration, reproducing the leftmost reference fighting stance, facing SCREEN RIGHT with boots apart and both fists raised. The standing figure defines scale for both other poses.\nMIDDLE CELL: FIRST QUARTER of a forward clockwise somersault. Compact curled airborne body, spine approximately HORIZONTAL. HEAD at the RIGHT end, both folded KNEES and BOOTS toward the LEFT and slightly above the head. Pull knees closely toward chest; elbows bent, both hands near the shins. The visor faces inward and down into the turn. Preserve clear separation between his two bent legs and readable hood, shoulders and forearms. The pick rotates naturally along his curled back, its blue crystal head behind his shoulders. This is a tight somersault, not a kick, plank, head-first dive or crouch on a floor.\nRIGHT CELL: THIRD QUARTER of the SAME somersault, 180 degrees farther around than the middle cell. Spine approximately HORIZONTAL again, HEAD at the LEFT end, folded KNEES and BOOTS toward the RIGHT and slightly below head level. The compact knees begin to open toward landing. Same anatomical scale, hood, visor, limb mass, market-chart costume and securely strapped pick. Both hands remain near shins. This figure is rotated bodily around, not simply a mirrored standing stance. Head left, boots right. Do not repeat the middle pose.\nRendering: detailed painted arcade realism matching the reference. Clean joint anatomy, coherent rotation and strong readable body masses at 128-pixel standing scale. Neutral white illumination without coloured rim lights; the game adds those. Preserve complete silhouettes and true transparency.",
+      "generated": "/home/komsky/.codex/generated_images/01a1d746-a571-7732-9a9e-3311690b7898/exec-7e7bc10e-ae50-490e-b011-2e29529ede0f.png"
+    },
+    {
+      "source": "hodl/somersault-grid-v2.png",
+      "transparent_background": true,
+      "referenced_image_paths": [
+        "art/source/final-demand/hodl/somersault-grid-v1.png"
+      ],
+      "prompt": "Use case: precise-object-edit.\nEdit target: the supplied transparent three-cell Hodl animation sheet.\nPreserve the LEFT standing figure and MIDDLE curled figure exactly, including size, position and all costume details. Change ONLY the RIGHTMOST figure to fix its rotation.\nThe rightmost figure must be the THIRD QUARTER of the same forward somersault, rotated 180 degrees farther around than the middle figure. Head stays at the LEFT end and boots at the RIGHT end, but the body's front/back orientation must also rotate: his HOODED FACE AND RED VISOR LOOK UP toward the upper edge of the canvas, the CHEST faces UPWARD, and his BACK AND STRAPPED BLUE PICK lie on the LOWER edge of the curled body. The pick must be BELOW the torso, not above it. Both bent knees are pulled across and above his chest toward SCREEN RIGHT, and both boot soles point generally to the RIGHT and DOWN as the knees start to open toward landing. Both hands remain close to his shins. Think of the middle figure rotated half a turn on the page, then slightly unfolding the knees; do not merely mirror it horizontally or make another seated crouch.\nKeep the same hood, visor, tan face, charcoal quilted suit, green/red chart markings, grey knee pads, boots and securely strapped pick. Exactly two arms and two legs with clear anatomy. Same anatomical scale as the other cells; the right figure must stay compact and complete within its original cell with generous transparent margins.\nMatch the original painted arcade realism, colours and neutral lighting. Preserve a genuinely transparent background and all empty gaps. No text, effects, shadows, floor or new accessories.",
+      "generated": "/home/komsky/.codex/generated_images/01a1d746-a571-7732-9a9e-3311690b7898/exec-0cf3699f-922c-46b7-b47a-3e53e51d14dd.png"
+    }
+  ],
+  "selected": "hodl/somersault-grid-v2.png",
+  "native": {
+    "grid": "games/final-demand/src/fighters/hodl-somersault.grid.json",
+    "atlas": "games/final-demand/src/fighters/hodl-somersault.png",
+    "frames": "games/final-demand/src/fighters/hodl-somersault.frames.json",
+    "commands": [
+      "python3 -I tools/fighter_art.py patch hodl hodl-somersault art/source/final-demand/hodl/somersault-grid-v2.png",
+      "npm run build-final-demand"
+    ]
+  }
+}

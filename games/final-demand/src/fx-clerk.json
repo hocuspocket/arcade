@@ -1,0 +1,46 @@
+{
+ "source": "tools/fighter_art.py fxgrid from art/source/final-demand/clerk/cameo-grid-v1.png",
+ "colours": [
+  "shadow",
+  "dustLo",
+  "dust",
+  "paperLine",
+  "paper",
+  "white",
+  "stamp",
+  "sparkRed",
+  "sparkHot",
+  "gold",
+  "spark",
+  "neonLo",
+  "neon",
+  "blockDeep",
+  "block"
+ ],
+ "frames": {
+  "0read": {
+   "x": 61,
+   "y": 0,
+   "w": 59,
+   "h": 62,
+   "ax": 30,
+   "ay": 61
+  },
+  "1notice": {
+   "x": 121,
+   "y": 0,
+   "w": 60,
+   "h": 62,
+   "ax": 30,
+   "ay": 61
+  },
+  "2stamp": {
+   "x": 0,
+   "y": 0,
+   "w": 60,
+   "h": 63,
+   "ax": 30,
+   "ay": 62
+  }
+ }
+}

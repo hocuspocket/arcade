@@ -1,0 +1,26 @@
+{
+  "tool": "image_gen.imagegen",
+  "date": "2026-11-15",
+  "purpose": "Replace Shell's repeated inverted jumps with a compact shell tuck and feet-down descent.",
+  "passes": [
+    {
+      "source": "shell/hop-grid-v1.png",
+      "transparent_background": true,
+      "referenced_image_paths": [
+        "art/source/final-demand/shell/intro-grid-v1.png"
+      ],
+      "prompt": "Use case: stylized-concept.\nAsset type: supplemental airborne animation sheet for FINAL DEMAND, an original 320 x 240 fighting game.\nReference role: character identity, anatomical scale and painted arcade style. Create a NEW transparent three-pose sheet of this same Shell character: red crustacean demon with two stalks above a scowling human-like face, massive red pincers, heavy cream/brown spiral shell on his back, teal sorcerer's robe with gold edging and pearl collar, short red clawed feet. Preserve all established anatomy, costume and colours. No new accessories.\nLayout: THREE COMPLETE isolated figures in THREE EQUAL CELLS in ONE ROW, wide landscape canvas with truly transparent background and gaps. Left is standing calibration, middle is a compact airborne tuck, right is feet-down airborne descent. Every figure faces SCREEN RIGHT in the reference three-quarter fighting view. SAME anatomical scale and same shell, head and claw sizes across all three; do not independently enlarge the compact pose. At least 5 percent transparent margin around every silhouette including the shell tip. No text, floor, shadow, dust, effects, labels or border.\nLEFT CELL: match reference leftmost neutral standing fighting guard, both feet on one level, front pincer raised and other pincer guarding belly. Complete shell and robe.\nMIDDLE CELL: UPRIGHT AIRBORNE SHELL TUCK. Shell leans slightly forward, retracts his neck and chin into the raised robe collar, head and eye stalks still visible. Both huge pincers fold closely over chest and belly. Both short legs draw up under the robe, knees tucked up and clawed toes gathered near the hips; the bottom robe bunches upward around the tucked legs with large readable fabric folds. The heavy spiral shell keeps its normal orientation on his back, upright tip and curved rounded mass behind. Compact sturdy silhouette about 75 percent standing height, with the same full-size shell and head. He is suspended in air, neither standing nor sitting, not upside down and not rolling.\nRIGHT CELL: FEET-DOWN DESCENT from the same hop. Head emerges from collar, torso remains upright, both red clawed feet extend down from the robe nearly to standing leg length, leading rightward foot a little lower than the rear foot. Knees remain softly bent, claws open into guard, robe hem follows slightly upward behind the legs. Same full-sized shell on his back, same face, pincers and robe. Visibly airborne and preparing to land; no grounded pose.\nRendering: detailed painted arcade realism matching the reference, neutral white lighting, clearly separated limbs, warm cream/brown shell, saturated red crustacean flesh, teal fabric, gold borders. Simple readable folds at 128-pixel standing height. Every shell tip, stalk, claw, robe hem and foot must be complete and contained inside its own cell.",
+      "generated": "/home/komsky/.codex/generated_images/01a1d746-a571-7732-9a9e-3311690b7898/exec-6f3122f3-25d1-4012-8409-67cd9388571a.png"
+    }
+  ],
+  "selected": "shell/hop-grid-v1.png",
+  "native": {
+    "grid": "games/final-demand/src/fighters/shell-hop.grid.json",
+    "atlas": "games/final-demand/src/fighters/shell-hop.png",
+    "frames": "games/final-demand/src/fighters/shell-hop.frames.json",
+    "commands": [
+      "python3 -I tools/fighter_art.py patch shell shell-hop art/source/final-demand/shell/hop-grid-v1.png",
+      "npm run build-final-demand"
+    ]
+  }
+}

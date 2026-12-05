@@ -1,0 +1,31 @@
+{
+ "source": "tools/fighter_art.py patch from art/source/final-demand/nondom/low-grid-v2.png",
+ "basePalette": "nondom.png",
+ "stanceHeight": 128,
+ "frames": {
+  "crouch": {
+   "x": 0,
+   "y": 97,
+   "w": 98,
+   "h": 94,
+   "ax": 50,
+   "ay": 93
+  },
+  "crouchblock": {
+   "x": 0,
+   "y": 0,
+   "w": 100,
+   "h": 96,
+   "ax": 50,
+   "ay": 95
+  },
+  "lowkick": {
+   "x": 101,
+   "y": 0,
+   "w": 120,
+   "h": 95,
+   "ax": 44,
+   "ay": 94
+  }
+ }
+}

@@ -1,0 +1,23 @@
+{
+ "source": "tools/fighter_art.py patch from art/source/final-demand/nondom/settlement-grid-v1.png",
+ "basePalette": "nondom.png",
+ "stanceHeight": 128,
+ "frames": {
+  "settle1": {
+   "x": 0,
+   "y": 0,
+   "w": 79,
+   "h": 129,
+   "ax": 37,
+   "ay": 128
+  },
+  "settle2": {
+   "x": 80,
+   "y": 0,
+   "w": 104,
+   "h": 104,
+   "ax": 52,
+   "ay": 103
+  }
+ }
+}
