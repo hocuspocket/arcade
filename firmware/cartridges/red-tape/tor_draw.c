@@ -80,7 +80,9 @@ static void drawBackground(void)
     /* the front layer's semi-transparent pixels (lamp light, the phone box's glow, the tube
        light) land on what is behind them as the drawImage composites them */
     clip_rect(0, 0, W, FLOOR_TOP);
-    for (int i = 0; i < glowN; i++) {
+    int lo = 0, hi = glowN;          /* the first glow that can reach the screen: GLOWS is by x0 */
+    while (lo < hi) { const int m = (lo + hi) / 2; if (GLOWS[m].x0 < nx - glowMaxW) lo = m + 1; else hi = m; }
+    for (int i = lo; i < glowN && GLOWS[i].x0 - nx < W; i++) {
         const tor_glow_t *g = &GLOWS[i];
         if (g->x1 - nx <= 0 || g->x0 - nx >= W) continue;
         tint(g->x0 - nx, g->y, g->x1 - g->x0, 1, g->tn);

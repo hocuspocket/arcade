@@ -760,6 +760,13 @@ static void spansBuild(tor_spans_t *sp, const tor_surf_t *g)
     sp->rowAt[g->h] = n;
 }
 
+static int glowMaxW;                 /* the widest glow, for drawBackground's search */
+static int glowCmp(const void *pa, const void *pb)
+{
+    const tor_glow_t *a = pa, *b = pb;
+    return a->x0 != b->x0 ? a->x0 - b->x0 : a->y - b->y;
+}
+
 static void buildLayers(void)
 {
     tor_surf_t *all[3] = { &farLayer, &midLayer, &frontLayer };
@@ -783,6 +790,11 @@ static void buildLayers(void)
             x = e;
         }
     }
+    /* by x, so drawBackground visits only the glows on screen; no two overlap (each is a run
+       of one row), so the order they are drawn in changes nothing */
+    qsort(GLOWS, (size_t)glowN, sizeof GLOWS[0], glowCmp);
+    glowMaxW = 0;
+    for (int i = 0; i < glowN; i++) if (GLOWS[i].x1 - GLOWS[i].x0 > glowMaxW) glowMaxW = GLOWS[i].x1 - GLOWS[i].x0;
     spansBuild(&midSpans, &midLayer);
     spansBuild(&frontSpans, &frontLayer);
     layersBuilt = 1;
