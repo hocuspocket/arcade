@@ -136,7 +136,10 @@ each second's worst draw fell from 7.8 ms to 6.7 and the 75th percentile from
 time. What -O2 cannot help is the push. On the rooftop the snow changes all
 15 strips every frame, as does any camera pan in any season, and 320 by 240
 at 16 bits over SPI at 40 MHz takes 31 ms, so those frames run at 26 to 32
-while the ticks hold at 60.
+while the ticks hold at 60. With the push moved to core 0 the same night (see
+the firmware README), those frames are no longer the draw plus the push but
+the longer of the two, which should put them at the push's own 32 frames a
+second (timed in Tax Patrol and Ledger-on-Sea, not yet in Red Tape's play).
 
 In slot 01 and running on the board, with the title, the key art, the High
 Street's three layers, the calendar and the agents. Like Shoebox it has no

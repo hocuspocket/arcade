@@ -1,6 +1,7 @@
 #include <string.h>
 #include "freertos/FreeRTOS.h"
 #include "freertos/semphr.h"
+#include "freertos/task.h"
 #include "driver/spi_master.h"
 #include "esp_lcd_panel_io.h"
 #include "esp_lcd_panel_vendor.h"
@@ -33,6 +34,22 @@ static uint64_t strip_sum[STRIPS];            /* a checksum of each strip as las
 static int have_sums;
 static uint32_t seq;                          /* every strip ever queued; the buffer is seq & 1 */
 static uint32_t last_us, last_strips;
+
+/* The push runs on core 0 while the game draws the next frame on core 1. The loop
+   copies the strips that changed into snap (PSRAM) and hands them over; the present
+   task converts and queues them. A frame then costs the longer of the draw and the
+   push, not the two added up: Tax Patrol drew in 16 to 23 ms and pushed a full screen
+   in 31, so it ran at 20 frames a second. Everything below is written by the loop only
+   while the task is idle (between taking job_done and giving job_ready), and read by
+   the task only while it holds the job. */
+static uint8_t *snap;                         /* the strips of the frame being pushed, CON_PIXELS bytes */
+static SemaphoreHandle_t job_ready, job_done;
+static uint32_t job_mask, job_ov_mask;        /* the strips to push, and those under the overlay */
+static const uint16_t *job_ov_px;
+static int job_ov_x, job_ov_y, job_ov_w, job_ov_h, job_ov_blank;
+static uint32_t loop_us;
+static volatile uint32_t strips_total;      /* every strip ever pushed, for the stats */
+static void present_async_init(void);
 static int lit;                               /* the backlight, once the first frame is on the glass */
 /* The overlay: an RGB565 picture drawn over the frame after the palette, so
    its colours are its own whatever the cartridge's palette holds, and with
@@ -266,11 +283,13 @@ void hal_video_init(void)
              HOCUS_LCD_ILI9341 ? "ILI9341" : "ST7789",
              hz / 1000000, PIN_LCD_SCL, PIN_LCD_SDA, PIN_LCD_CS, PIN_LCD_DC, PIN_LCD_RST, PIN_LCD_BL,
              STRIPS, STRIP_ROWS);
+    present_async_init();
 }
 
 void hal_video_sleep(void)
 {
     if (!panel) return;
+    if (snap) xSemaphoreTake(job_done, portMAX_DELAY);   /* and never given back: nothing is pushed after this */
     xSemaphoreTake(free_strips, portMAX_DELAY);
     xSemaphoreTake(free_strips, portMAX_DELAY);
     xSemaphoreGive(free_strips);
@@ -298,18 +317,13 @@ static inline uint64_t sum_strip(const uint8_t *p)
     return ((uint64_t)a << 32) | b;
 }
 
-void hal_video_present(const uint8_t *fb, const uint16_t *pal, int pal_changed)
+/* Which strips differ from the last frame pushed, and which lie under the overlay.
+   A full frame at 40 MHz is 30 ms; a menu with one moving thing is a strip or two,
+   well inside a 60 Hz frame. A palette change makes every strip different in colour
+   and none in index, so it pushes them all. */
+static void choose_strips(const uint8_t *fb, int pal_changed, uint32_t *mask, uint32_t *ov_mask)
 {
-    int64_t t0 = esp_timer_get_time();
-    /* The panel takes the high byte of each 565 word first; the S3 stores the
-       low byte first, so the palette is swapped once here and the pixel loop
-       is a plain lookup. */
-    for (int i = 0; i < 256; i++) pal_be[i] = (uint16_t)((pal[i] << 8) | (pal[i] >> 8));
-    /* Only strips that differ from the last pushed frame go over the wire.
-       A full frame at 40 MHz is 30 ms; a menu with one moving thing is a
-       strip or two, well inside a 60 Hz frame. A palette change makes every
-       strip different in colour and none in index, so it pushes them all. */
-    int pushed = 0;
+    *mask = *ov_mask = 0;
     for (int s = 0; s < STRIPS; s++) {
         const uint8_t *src = fb + s * STRIP_ROWS * CON_W;
         uint64_t sum = sum_strip(src);
@@ -318,6 +332,22 @@ void hal_video_present(const uint8_t *fb, const uint16_t *pal, int pal_changed)
         if (have_sums && !pal_changed && sum == strip_sum[s] && stamp == strip_stamp[s]) continue;
         strip_sum[s] = sum;
         strip_stamp[s] = stamp;
+        *mask |= 1u << s;
+        if (stamp) *ov_mask |= 1u << s;
+    }
+    have_sums = 1;
+}
+
+/* Converts and queues the strips in mask from src, a whole frame's indices, through
+   pal_be; returns once the last is queued. */
+static int push_strips(const uint8_t *src_frame, uint32_t mask, uint32_t ov_mask, const uint16_t *opx,
+                       int ox, int oy, int ow, int oh, int oblank)
+{
+    int pushed = 0;
+    for (int s = 0; s < STRIPS; s++) {
+        if (!(mask & (1u << s))) continue;
+        const uint8_t *src = src_frame + s * STRIP_ROWS * CON_W;
+        int y0 = s * STRIP_ROWS;
         /* The buffers alternate in the order strips are queued, across
            presents and not per present: the semaphore only bounds how many
            are in flight, and completions come back in order, so after the
@@ -326,19 +356,19 @@ void hal_video_present(const uint8_t *fb, const uint16_t *pal, int pal_changed)
            frame's first while it was still on the wire. */
         xSemaphoreTake(free_strips, portMAX_DELAY);
         uint16_t *dst = strip[seq++ & 1];
-        if (ov_blank) memset(dst, 0, STRIP_BYTES);
+        if (oblank) memset(dst, 0, STRIP_BYTES);
         else for (int i = 0; i < CON_W * STRIP_ROWS; i += 4) {
             dst[i] = pal_be[src[i]];
             dst[i + 1] = pal_be[src[i + 1]];
             dst[i + 2] = pal_be[src[i + 2]];
             dst[i + 3] = pal_be[src[i + 3]];
         }
-        if (stamp && ov_px) {
-            int r0 = ov_y > y0 ? ov_y : y0, r1 = ov_y + ov_h < y0 + STRIP_ROWS ? ov_y + ov_h : y0 + STRIP_ROWS;
+        if ((ov_mask & (1u << s)) && opx) {
+            int r0 = oy > y0 ? oy : y0, r1 = oy + oh < y0 + STRIP_ROWS ? oy + oh : y0 + STRIP_ROWS;
             for (int y = r0; y < r1; y++) {
-                const uint16_t *o = ov_px + (y - ov_y) * ov_w;
-                uint16_t *d = dst + (y - y0) * CON_W + ov_x;
-                for (int x = 0; x < ov_w; x++)
+                const uint16_t *o = opx + (y - oy) * ow;
+                uint16_t *d = dst + (y - y0) * CON_W + ox;
+                for (int x = 0; x < ow; x++)
                     if (o[x] != HAL_OV_CLEAR) d[x] = (uint16_t)((o[x] << 8) | (o[x] >> 8));
             }
         }
@@ -354,9 +384,66 @@ void hal_video_present(const uint8_t *fb, const uint16_t *pal, int pal_changed)
         gpio_set_level(PIN_LCD_BL, 1);
         lit = 1;
     }
-    have_sums = 1;
-    last_strips = (uint32_t)pushed;
-    last_us = (uint32_t)(esp_timer_get_time() - t0);
+    return pushed;
+}
+
+static void present_task(void *arg)
+{
+    for (;;) {
+        xSemaphoreTake(job_ready, portMAX_DELAY);
+        int64_t t0 = esp_timer_get_time();
+        last_strips = (uint32_t)push_strips(snap, job_mask, job_ov_mask, job_ov_px,
+                                            job_ov_x, job_ov_y, job_ov_w, job_ov_h, job_ov_blank);
+        strips_total += last_strips;
+        last_us = (uint32_t)(esp_timer_get_time() - t0);
+        xSemaphoreGive(job_done);
+    }
+}
+
+/* The other half of hal_video_init, once the panel is up: the snapshot and the task.
+   Without the PSRAM for it, present stays on the loop's core as it always was. */
+static void present_async_init(void)
+{
+    snap = heap_caps_malloc(CON_PIXELS, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
+    job_ready = xSemaphoreCreateBinary();
+    job_done = xSemaphoreCreateBinary();
+    if (!snap || !job_ready || !job_done ||
+        xTaskCreatePinnedToCore(present_task, "present", 3072, NULL, 5, NULL, 0) != pdPASS) {
+        ESP_LOGW(TAG, "no room for the present task; frames are pushed from the loop");
+        heap_caps_free(snap);
+        snap = NULL;
+        return;
+    }
+    xSemaphoreGive(job_done);
+}
+
+void hal_video_present(const uint8_t *fb, const uint16_t *pal, int pal_changed)
+{
+    int64_t t0 = esp_timer_get_time();
+    if (snap) xSemaphoreTake(job_done, portMAX_DELAY);   /* the last frame is all queued */
+    /* The panel takes the high byte of each 565 word first; the S3 stores the
+       low byte first, so the palette is swapped once here and the pixel loop
+       is a plain lookup. */
+    for (int i = 0; i < 256; i++) pal_be[i] = (uint16_t)((pal[i] << 8) | (pal[i] >> 8));
+    uint32_t mask, ov_mask;
+    choose_strips(fb, pal_changed, &mask, &ov_mask);
+    if (!snap) {
+        last_strips = (uint32_t)push_strips(fb, mask, ov_mask, ov_px, ov_x, ov_y, ov_w, ov_h, ov_blank);
+        strips_total += last_strips;
+        last_us = loop_us = (uint32_t)(esp_timer_get_time() - t0);
+        return;
+    }
+    if (!mask) {
+        xSemaphoreGive(job_done);
+        loop_us = (uint32_t)(esp_timer_get_time() - t0);
+        return;
+    }
+    for (int s = 0; s < STRIPS; s++)
+        if (mask & (1u << s)) memcpy(snap + s * STRIP_ROWS * CON_W, fb + s * STRIP_ROWS * CON_W, CON_W * STRIP_ROWS);
+    job_mask = mask; job_ov_mask = ov_mask;
+    job_ov_px = ov_px; job_ov_x = ov_x; job_ov_y = ov_y; job_ov_w = ov_w; job_ov_h = ov_h; job_ov_blank = ov_blank;
+    xSemaphoreGive(job_ready);
+    loop_us = (uint32_t)(esp_timer_get_time() - t0);
 }
 
 void hal_video_overlay(int x, int y, int w, int h, const uint16_t *px, int blank)
@@ -369,5 +456,14 @@ void hal_video_overlay(int x, int y, int w, int h, const uint16_t *px, int blank
 }
 
 uint32_t hal_video_last_us(void) { return last_us; }
-uint32_t hal_video_last_strips(void) { return last_strips; }
+uint32_t hal_video_loop_us(void) { return loop_us; }
+/* the strips pushed since the last call: with the push a frame behind, a count per
+   frame would lose or repeat one whenever a frame changed nothing */
+uint32_t hal_video_strips_since(void)
+{
+    static uint32_t seen;
+    const uint32_t t = strips_total, d = t - seen;
+    seen = t;
+    return d;
+}
 int hal_video_strips(void) { return STRIPS; }

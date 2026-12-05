@@ -158,7 +158,7 @@ static void on_tick(void *arg)
 static void console_loop(void *arg)
 {
     uint32_t ticks_done = 0, frames = 0, ticks_sec = 0, frames_sec = 0;
-    uint32_t push_max = 0, draw_max = 0, update_max = 0, strips_sec = 0;
+    uint32_t push_max = 0, present_max = 0, draw_max = 0, update_max = 0, strips_sec = 0;
     int64_t sec_start = esp_timer_get_time();
     int last_mode = -1, save_pending = 0, seconds = 0;
     int64_t last_save = 0;
@@ -301,10 +301,12 @@ static void console_loop(void *arg)
         uint32_t push_us = hal_video_last_us();
         if (push_us > push_max) push_max = push_us;
         if (draw_us > draw_max) draw_max = draw_us;
-        strips_sec += hal_video_last_strips();
+        const uint32_t strips_now = hal_video_strips_since();
+        strips_sec += strips_now;
+        if (hal_video_loop_us() > present_max) present_max = hal_video_loop_us();
         st.push_us = (int)push_us;
         st.draw_us = (int)draw_us;
-        st.strips = (int)hal_video_last_strips();
+        st.strips = (int)strips_now;
         st.strips_of = hal_video_strips();
 
         int64_t now = esp_timer_get_time();
@@ -317,10 +319,10 @@ static void console_loop(void *arg)
             st.free_kb = (int)(heap_caps_get_free_size(MALLOC_CAP_INTERNAL) / 1024);
             led_set(frames & 1);
             if (++seconds % 10 == 0) hal_kbd_report();
-            printf("tick %" PRIu32 " frame %" PRIu32 ": %d tps %d fps, update %" PRIu32 " us max, draw %" PRIu32 " us max, push %" PRIu32 " us max, %" PRIu32 " strips of %" PRIu32 ", held %03x, free %d KB internal, battery %d mV %d%%%s\n",
+            printf("tick %" PRIu32 " frame %" PRIu32 ": %d tps %d fps, update %" PRIu32 " us max, draw %" PRIu32 " us max, push %" PRIu32 " us max, %" PRIu32 " strips of %" PRIu32 ", held %03x, free %d KB internal, battery %d mV %d%%%s, present %" PRIu32 " us max\n",
                    con.tick, frames, st.tps, st.fps, update_max, draw_max, push_max, strips_sec, frames_sec * (uint32_t)hal_video_strips(), con.held, st.free_kb,
-                   hal_batt_mv(), hal_batt_pct(), hal_batt_plugged() ? (hal_batt_full() ? " full" : " plugged") : "");
-            ticks_sec = 0; frames_sec = 0; push_max = 0; draw_max = 0; update_max = 0; strips_sec = 0;
+                   hal_batt_mv(), hal_batt_pct(), hal_batt_plugged() ? (hal_batt_full() ? " full" : " plugged") : "", present_max);
+            ticks_sec = 0; frames_sec = 0; push_max = 0; present_max = 0; draw_max = 0; update_max = 0; strips_sec = 0;
             sec_start = now;
         }
         shell_set_stats(&st);

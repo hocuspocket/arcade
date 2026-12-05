@@ -1090,6 +1090,19 @@ Tape's draw is over its budget every frame: its mid and front layers are
 blitted as sprites from PSRAM with a transparency test on every pixel, and
 that is the thing to make cheaper (`docs/PORTS.md`, Open items).
 
+Since then, 5 December 2026 on the ES3N28P. Red Tape's draw is down to a
+median 6.7 ms (opaque runs for its see-through layers, then -O2; 01 in
+`docs/PORTS.md`). And the push no longer holds up the game: `hal_video_present`
+copies the strips that changed into a snapshot in PSRAM and returns, and a task
+on core 0 converts and pushes them while core 1 draws the next frame. A frame
+then costs the longer of the draw and the push, not both. The same launch of
+all eight slots, before and after: Tax Patrol in flight 20 to 23 frames a
+second, now 29 to 37; Ledger-on-Sea on the move 22 to 24, now 29 to 31; Paper
+Storm stays at 32, where the push alone is the limit, and the rest at 60. The
+stats line ends with `present`, how long the loop waited on the last frame and
+copied the new one; with no PSRAM for the snapshot the present is the old,
+blocking one, and says so at boot.
+
 Free internal RAM on the ES3N28P: the Bluetooth stack takes about 73 KB of
 it and the serial driver and the serial pad's task about 13 KB. With the
 shadow framebuffer and three cartridges linked it was down to 39 KB; the

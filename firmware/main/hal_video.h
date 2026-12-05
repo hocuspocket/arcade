@@ -7,16 +7,19 @@
 #include <stdint.h>
 
 void hal_video_init(void);
-/* Blocks until the whole frame is queued; the last strip may still be in
-   flight when it returns, which is fine because the next call waits for it
-   before reusing the buffer. */
+/* Waits until the last frame is all queued, copies the strips that changed and
+   returns: a task on core 0 converts and pushes them while the caller draws the
+   next frame. fb may be drawn into again as soon as it returns. Without PSRAM
+   for the copy it pushes the frame itself and returns once it is queued. */
 void hal_video_present(const uint8_t *fb, const uint16_t *pal, int pal_changed);
-/* Microseconds the last present took, convert and queue included, and how
-   many of the frame's strips it had to push. */
+/* Microseconds the last push took, convert and queue included; how long the last
+   call to present held up its caller, waiting and copying; and how many strips
+   have been pushed since the last call. */
 uint32_t hal_video_last_us(void);
-uint32_t hal_video_last_strips(void);
+uint32_t hal_video_loop_us(void);
+uint32_t hal_video_strips_since(void);
 int hal_video_strips(void);
-/* Before deep sleep: waits for the strips on the wire, puts the light out
+/* Before deep sleep: waits for the frame being pushed and the strips on the wire, puts the light out
    and the panel to sleep. Called from the loop's task, which owns present. */
 void hal_video_sleep(void);
 /* A picture over the frame from the next present on: w by h RGB565 pixels
