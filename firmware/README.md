@@ -278,7 +278,12 @@ cd firmware
 build directory and an sdkconfig of the board's own, `build-<board>/` and
 `sdkconfig.<board>`, made from `sdkconfig.defaults` plus
 `sdkconfig.defaults.<board>`. Switching boards is then not a full rebuild
-and never leaves a stale pin. Plain `idf.py build` (after `idf.py set-target
+and never leaves a stale pin. ESP-IDF fills in only the settings
+`sdkconfig.<board>` lacks, so when either defaults file is newer than it,
+`build.sh` deletes it and lets the build make it again; a setting changed in
+menuconfig and not copied into the defaults goes then. The defaults build at
+-O2 (`CONFIG_COMPILER_OPTIMIZATION_PERF`), as the laptop builds that check the
+goldens do; see 01 in `docs/PORTS.md` for what it gained. Plain `idf.py build` (after `idf.py set-target
 esp32s3` once) still works and builds the DevKitC into `build/`, because
 that is the board choice's default.
 

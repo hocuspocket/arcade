@@ -12,6 +12,11 @@ CONFIG_ESP_CONSOLE_UART=n
 # 240 MHz, the figure the roadmap's budgets are written at.
 CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ_240=y
 CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ=240
+# -O2, as the laptop builds that hold every game to its browser golden are compiled
+# (the per-file -ffp-contract=off and -fwrapv are in main/CMakeLists.txt). ESP-IDF's
+# default is -Og, for debugging. On the ES3N28P, 5 Dec 2026, the same Red Tape run
+# drew in a median 6.7 ms a frame against 7.8, and its worst seconds in 10.9 against 14.6.
+CONFIG_COMPILER_OPTIMIZATION_PERF=y
 # A 4 MB application partition; the default 1 MB does not hold the Bluetooth stack and the cartridges.
 CONFIG_PARTITION_TABLE_CUSTOM=y
 CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions.csv"

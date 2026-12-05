@@ -125,6 +125,19 @@ frames or more from 44 of 105 to 74 of 104. The output is the same, pixel
 for pixel: the ten tapes hold on every tick. The far layer (opaque, a PSRAM
 copy), the glows and the floor are what is left.
 
+Then two more. The glows are sorted by their left edge, so a frame finds the
+first that can reach the screen and stops past its right edge (the office's
+worst second 1.7 ms to 1.3). And the firmware is now built at -O2, as the
+laptop builds that hold the games to their goldens always were; ESP-IDF's
+default had been -Og, for debugging. On the same four seasons, the median of
+each second's worst draw fell from 7.8 ms to 6.7 and the 75th percentile from
+14.6 to 10.9; the glows and the floor gained most, by about a quarter. A
+32-bit-at-a-time tint was tried and dropped: on the board it doubled the floor's
+time. What -O2 cannot help is the push. On the rooftop the snow changes all
+15 strips every frame, as does any camera pan in any season, and 320 by 240
+at 16 bits over SPI at 40 MHz takes 31 ms, so those frames run at 26 to 32
+while the ticks hold at 60.
+
 In slot 01 and running on the board, with the title, the key art, the High
 Street's three layers, the calendar and the agents. Like Shoebox it has no
 golden, so `tools/host-replay-red-tape.js` runs `games/red-tape/game.js`

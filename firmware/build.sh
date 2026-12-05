@@ -13,5 +13,14 @@ if [ -z "$board" ] || [ ! -f "sdkconfig.defaults.$board" ]; then
     exit 2
 fi
 shift
+# ESP-IDF reads the defaults only for settings sdkconfig.<board> lacks, so a
+# changed default never reached a board that had been built before. The file is
+# made from the defaults, so when they are newer it is made again.
+for d in sdkconfig.defaults "sdkconfig.defaults.$board"; do
+    if [ -f "sdkconfig.$board" ] && [ "$d" -nt "sdkconfig.$board" ]; then
+        echo "build.sh: $d is newer than sdkconfig.$board, so that is made again from the defaults" >&2
+        rm -f "sdkconfig.$board"
+    fi
+done
 exec idf.py -B "build-$board" -D SDKCONFIG="sdkconfig.$board" \
     -D SDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.defaults.$board" "$@"

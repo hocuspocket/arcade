@@ -124,7 +124,7 @@ static void draw_boot(con_t *c)
     con_text_c(c, "QVGA HANDHELD RUNTIME", CON_W >> 1, 108, S_DIM, 1);
     con_rect(c, 100, 128, 120, 6, S_STRIP);
     con_rect(c, 101, 129, k, 4, S_NEON_LO);
-    char buf[40];
+    char buf[48];
     if (S.t > 40) con_text_c(c, "SCANNING SLOTS", CON_W >> 1, 146, S_DIM, 1);
     if (S.t > 70) {
         snprintf(buf, sizeof buf, "%d OF %d CARTRIDGES INSTALLED", installed(), nslots());
