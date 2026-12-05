@@ -717,15 +717,11 @@ Advice, so the JavaScript stays the source and the C is never edited. Measured t
 
 ## Open items
 
-- **Red Tape's story screens and celebration are not in the C.** See the
-  note at the top of 01. The port needs the story, card, celebration and
-  ending modes, the paintings (`games/red-tape/img/story/`, PNGs the
-  browser loads) in a form the console's 256 colours can show, the two rule
-  changes, and the harness's digest taught the new modes; then the battery
-  again.
-- **Red Tape's draw** is 11 to 12 ms on the ES3N28P against the 8 ms
-  budget. The mid and front layers are blitted as sprites from PSRAM with a
-  transparency test on every pixel; that is the thing to make cheaper.
+- **Red Tape's story screens and celebration: done**, 5 December 2026:
+  the story, card, celebration and ending modes are in the C, the paintings
+  are on the SD card, and the ten tapes hold (01, above).
+- **Red Tape's draw: done**, the same night: a median 6.7 ms on the
+  ES3N28P (01, above, the draw budget).
 - **Red Tape's screen shake draws from the generator.** `draw()` calls
   `rnd(-S.shake, S.shake)` while the screen shakes, so the generator moves
   with the number of frames drawn. A console that shows fewer frames than
