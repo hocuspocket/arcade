@@ -595,10 +595,10 @@ static void paintRoof(int k)
 static void paintSnow(int b)
 {
     const int d = bandDist(b);
-    /* JS reads 5 - fx.div(...) >> 8 as (5 - fx.div(...)) >> 8. Bands start at multiples
-       of 48 and 6312 is not one, so k runs -1 to -6 and the roof is drawn plain, with no
-       sign, vents, mast or edge, as it plays in the emulator */
-    if (d >= 6312 && d < 6600) { paintRoof((5 - fx_div(d - 6312, BAND_H)) >> 8); return; }
+    /* the roof's six bands, k 5 down to 0. Until 5 Dec 2026 this read (5 - fx_div(...)) >> 8,
+       as the JavaScript's 5 - fx.div(...) >> 8 parses, so k ran -1 to -6 and the roof never
+       drew its sign, vents, mast or edges; both sides were fixed together */
+    if (d >= 6312 && d < 6600) { paintRoof(5 - (fx_div(d - 6312, BAND_H) >> 8)); return; }
     if (d >= 6600) { paintRoof(0); fill(0, 0, BG_W, BAND_H, SC.ground3); speck(0, 0, BG_W, BAND_H, SC.snowShade, 60); return; }
     fill(0, 0, BG_W, BAND_H, SC.ground0); speck(0, 0, BG_W, BAND_H, SC.ground1, 50);
     for (int i = 0; i < 8; i++) { const int y = con_range(con, BAND_H), x = con_range(con, BG_W), l = 6 + con_range(con, 14); fill(x, y, l, 1, SC.snowShade); }

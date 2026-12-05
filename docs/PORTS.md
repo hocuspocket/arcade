@@ -244,10 +244,12 @@ and started again. Every mode is visited.
   them.
 - `paintSnow`: `paintRoof(5 - fx.div(d - 6312, BAND_H) >> 8)` parses as
   `(5 - fx.div(...)) >> 8`. Bands start at multiples of 48 and 6312 is not
-  one, so `k` runs from -1 to -6 and is never 0 to 5: the HMRC roof is
-  always the plain one, and its sign, vents, mast and edges never draw, in
-  the emulator or here. (The comment above that line in `te_scroll.c` says
-  k is 0 at 6312; the arithmetic says otherwise.)
+  one, so `k` ran from -1 to -6 and never 0 to 5: the HMRC roof was
+  always the plain one, and its sign, vents, mast and edges never drew, in
+  the emulator or here. Fixed on both sides on 5 December 2026,
+  `5 - (fx.div(...) >> 8)` in `tools/evaders-scenery/legacy.js` (which
+  paints quarter 4's bank) and in `te_scroll.c`; the golden's tape ends
+  before the roof, so it holds unchanged.
 - `crowd()`: `[...][(k >> 16) % 6]` is negative for half the hashes;
   JavaScript reads `undefined` and the typed array stores 0, so those
   people get colour 0. Kept.
@@ -315,9 +317,7 @@ list grows as it lands:
   ground targets, the arena, the assets filed, the bullets struck out and
   the distance).
 
-**For the owner.** The HMRC roof above: fixing it is
-`5 - (fx.div(...) >> 8)` in both and a re-minted golden, a change to the
-game rather than to the port. The blurb is longer than the menu shows (see
+**For the owner.** The HMRC roof above is fixed (5 December 2026). The blurb is longer than the menu shows (see
 Open items).
 
 ## 03 Mileage Allowance
@@ -769,6 +769,4 @@ Advice, so the JavaScript stays the source and the C is never edited. Measured t
 - **Menu blurbs longer than four lines are cut.** The menu wraps a blurb to
   48 columns and shows four lines. Paper Storm' wraps to five and Red
   Tape's to seven; Mileage Allowance, Shoebox and Goal Seek fit; Tax Patrol's wraps to five.
-- **Paper Storm' roof** never draws its sign, vents, mast or edges (02,
-  above), in the emulator or on the console.
 - **Shoebox's circling eyes** (06, above).

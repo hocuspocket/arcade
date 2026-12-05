@@ -286,7 +286,7 @@ module.exports = function legacyPainter(fx, rng, SC) {
   }
   function paintSnow(b) {
     const d = bandDist(b);
-    if (d >= 6312 && d < 6600) { paintRoof(5 - fx.div(d - 6312, BAND_H) >> 8); return; }
+    if (d >= 6312 && d < 6600) { paintRoof(5 - (fx.div(d - 6312, BAND_H) >> 8)); return; }
     if (d >= 6600) { paintRoof(0); fill(0, 0, BG_W, BAND_H, SC.ground3); speck(0, 0, BG_W, BAND_H, SC.snowShade, 60); return; }
     fill(0, 0, BG_W, BAND_H, SC.ground0); speck(0, 0, BG_W, BAND_H, SC.ground1, 50);
     for (let i = 0; i < 8; i++) { const y = rng.range(BAND_H), x = rng.range(BG_W), l = 6 + rng.range(14); fill(x, y, l, 1, SC.snowShade); }
