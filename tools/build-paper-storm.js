@@ -54,7 +54,7 @@ const SFLAG = { F: 1, V: 2, D: 4 };
 const OP = { END: 0, SPAWN: 1, MIDBOSS: 2, BOSS: 3, SPEED: 4, CHECK: 5, TEXT: 6, MUSIC: 7, PALETTE: 8, GROUND: 9 };
 const GROUND_POOL = 14, BAND_H = 48;
 const EV_STRIDE = 10;
-const EFLAG = { MIRROR: 1, BOTH: 2 };
+const EFLAG = { MIRROR: 1, BOTH: 2, Y2: 4 };
 const MUSIC_SLOTS = ["title", "q1", "q2", "q3", "q4", "boss"];
 // Each slot lists its files in order of preference; the first that exists is wired, else null and
 // the cartridge falls back to the title track. The quarters share audio/stage.mp3 until each has its own.
@@ -709,6 +709,7 @@ function buildStages(src, patterns, enemies, bosses, sceneryOrder, pal, grounds)
         let flags = 0;
         if (e.mirror) flags |= EFLAG.MIRROR;
         if (e.both) flags |= EFLAG.BOTH;
+        if (e.year2) flags |= EFLAG.Y2;
         row[1] = OP.SPAWN; row[2] = pat; row[3] = type; row[4] = e.count; row[5] = e.spacing; row[6] = e.ex; row[7] = isSide ? e.ey : -1; row[8] = spread; row[9] = flags;
         const each = e.both ? 2 : 1;
         const lifeT = Math.floor((patterns.life[pat] * ONE) / enemies[type].speed) + 8;

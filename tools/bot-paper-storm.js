@@ -15,12 +15,16 @@ const path = require("path");
 const sim = require("./sim-paper-storm.js");
 
 const GAME = path.resolve(__dirname, "..", "games", "paper-storm", "game.js");
-const HOOK = "globalThis.__W = { enemies, bullets, drone, boss, S, pickups, grounds, wing };\n      function stateDigest() {";
+const HOOK = "globalThis.__W = { enemies, bullets, drone, boss, S, pickups, grounds, wing, SAVE, beginDemo };\n      function stateDigest() {";
 
 function play(stage, opts) {
-  const src = fs.readFileSync(GAME, "utf8").replace("function stateDigest() {", HOOK);
-  const inst = sim.boot({ dev: "1", start: "stage", stage: String(stage), god: "0", loop: String(opts.loop || 0) }, { gameSrc: src });
+  const rec = opts.demo !== undefined;   // demo=K: fly attract tape K (quarter K & 3, year 2 from 4) and write its direction tape
+  let src = fs.readFileSync(GAME, "utf8").replace("function stateDigest() {", HOOK);
+  if (rec) src = src.replace("function demoQuit() {", "function demoQuit() { return false;").replace("function demoStep() {", "function demoStep() { S.demoT++; return;");   // the old baked tape must not mix into the new recording
+  const inst = sim.boot(rec ? { dev: "1", god: "0" } : { dev: "1", start: "stage", stage: String(stage), god: "0", loop: String(opts.loop || 0) }, { gameSrc: src });
   const W = inst.ctx.__W, S = W.S;
+  const tape = [];
+  if (rec) { if (opts.demo > 3) W.SAVE[31] |= 16; S.demoK = opts.demo; W.beginDemo(); stage = (opts.demo & 3) + 1; }
   const look = 10 - (opts.skill || 0) * 2;
   const bins = {};
   let lastEv = 0, lastKey = -1, gapMax = 0, gapAt = 0, gapDist = 0, lastDist = 0, gapFrom = 0, gaps = [];
@@ -31,7 +35,7 @@ function play(stage, opts) {
     const held = {};
     mode = S.mode;
     if (mode === 4 && S.hold <= 0 && t % 20 === 0) held.start = true;                 // appeal, or finish the run
-    if (mode === 3 || mode === 5) { endT = t; break; }
+    if (mode === 3 || mode === 5 || (rec && (mode === 4 || t >= 720))) { endT = t; break; }
     const dx = W.drone.x >> 8, dy = W.drone.y >> 8;
     const sp = [1, 2, 3][S.speedLvl] || 2;
     let best = null, bestScore = -1e9;
@@ -65,6 +69,7 @@ function play(stage, opts) {
     if (best[1] < 0) held.up = true; if (best[1] > 0) held.down = true;
     let word = 0;
     for (const k of Object.keys(held)) word |= 1 << sim.KEYS.indexOf(k);
+    if (rec) tape.push(word & 15);
     sim.feed(inst.input, word);
     inst.game.update(); inst.game.draw();
     if (S.invuln > prevInv && S.invuln < 100 && S.respawnT === 0 || (S.invuln > prevInv && S.invuln === 30)) { hits++; const b = Math.floor(S.dist / 400) * 400; (bins[b] = bins[b] || { hits: 0, ticks: 0 }).hits++; }
@@ -89,6 +94,14 @@ function play(stage, opts) {
     fs.writeFileSync(f, PNG.encodeRGB(640, 480, rgb)); console.log("  busiest frame " + busyN + " things at tick " + busyT + " -> " + f);
   }
   const st = inst.cap.stats();
+  if (rec) {   // run-length: (run << 4) | directions, runs of at most 255
+    const runs = [];
+    for (let i = 0; i < tape.length;) { let j = i; while (j < tape.length && tape[j] === tape[i] && j - i < 255) j++; runs.push(((j - i) << 4) | tape[i]); i = j; }
+    const file = path.resolve(__dirname, "demo-paper-storm.json");
+    const all = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : {};
+    all[opts.demo] = runs; fs.writeFileSync(file, JSON.stringify(all));
+    console.log("  demo tape " + opts.demo + ": " + tape.length + " ticks in " + runs.length + " runs, mode " + S.mode + ", score " + S.score);
+  }
   return { tipAt, rageAt, nb, stage, ticks: t, mode: S.mode, hits, gapMax, gapAt, gapDist, gapFrom, lost: st.clientsLost, appeals: st.appeals, score: st.score, filed: st.filed, bins };
 }
 

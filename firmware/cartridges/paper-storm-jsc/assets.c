@@ -690,27 +690,32 @@ static const struct ps_stages_cycles PAPER_STORM_ASSETS_a70[3] = {
     { .slot = 61, .every = 26, .n = 4, .rgb = PAPER_STORM_ASSETS_d72, .rgb_len = 12 },
     { .slot = 63, .every = 30, .n = 2, .rgb = PAPER_STORM_ASSETS_d73, .rgb_len = 6 }
 };
-static const int32_t PAPER_STORM_ASSETS_d74[620] = {
+static const int32_t PAPER_STORM_ASSETS_d74[790] = {
     0,5,0,0,0,0,0,0,0,0,0,6,0,0,0,0,0,0,0,0,0,7,1,0,0,0,0,0,0,0,16,1,
     5,3,2,0,120,-1,60,0,52,9,1,14,1,0,0,0,0,0,110,1,1,3,3,16,24,-1,0,2,190,9,2,300,
-    1,0,0,0,0,0,200,1,0,4,4,20,96,-1,0,0,300,9,0,238,3,16,0,0,0,0,350,1,0,4,4,20,
-    224,-1,0,0,400,6,1,0,0,0,0,0,0,0,440,1,1,3,2,16,24,-1,0,2,496,9,0,22,3,16,0,0,
-    0,0,600,1,7,4,5,18,160,-1,0,0,740,1,1,3,2,16,24,-1,0,2,800,1,0,4,4,16,64,-1,0,0,
-    850,1,1,2,3,16,32,-1,0,2,900,1,0,4,4,16,256,-1,0,0,960,6,2,0,0,0,0,0,0,0,966,9,
-    0,30,2,20,0,0,0,0,1000,1,1,3,4,16,24,-1,0,2,1200,1,5,3,3,0,120,-1,40,0,1330,1,1,3,
-    2,16,24,-1,0,2,1400,1,4,4,5,20,160,-1,0,0,1412,9,1,262,1,0,0,0,0,0,1440,6,3,0,0,0,
-    0,0,0,0,1590,9,2,84,1,0,0,0,0,0,1600,1,7,4,6,16,200,-1,0,0,1700,9,2,236,1,0,0,0,
-    0,0,1720,9,0,84,2,16,0,0,0,0,1880,6,4,0,0,0,0,0,0,0,1900,1,8,3,3,24,40,-1,0,2,
-    2100,1,2,2,3,24,160,-1,0,0,2300,1,5,3,3,0,200,-1,40,0,2400,2,0,0,0,0,0,0,0,0,2400,5,
-    0,0,0,0,0,0,0,0,2641,1,3,3,3,20,40,-1,0,2,2800,1,5,2,3,0,160,-1,40,0,2940,1,12,3,
-    4,24,100,-1,0,0,3100,1,7,4,6,14,120,-1,0,0,3300,1,10,6,2,40,80,-1,0,0,3360,6,5,0,0,0,
-    0,0,0,0,3440,9,0,60,3,18,0,0,0,0,3500,1,11,1,2,40,120,-1,0,0,3600,9,2,250,1,0,0,0,
-    0,0,3700,1,6,4,4,12,-16,72,0,2,3900,1,1,2,4,16,32,-1,0,2,3980,9,0,120,4,18,0,0,0,0,
+    1,0,0,0,0,0,200,1,0,4,4,20,96,-1,0,0,260,1,5,1,3,0,160,-1,40,4,300,9,0,238,3,16,
+    0,0,0,0,350,1,0,4,4,20,224,-1,0,0,400,6,1,0,0,0,0,0,0,0,440,1,1,3,2,16,24,-1,
+    0,2,496,9,0,22,3,16,0,0,0,0,520,1,5,1,4,0,100,-1,50,4,600,1,7,4,5,18,160,-1,0,0,
+    740,1,1,3,2,16,24,-1,0,2,800,1,0,4,4,16,64,-1,0,0,850,1,1,2,3,16,32,-1,0,2,900,1,
+    0,4,4,16,256,-1,0,0,900,1,5,1,4,0,200,-1,50,4,960,6,2,0,0,0,0,0,0,0,966,9,0,30,
+    2,20,0,0,0,0,1000,1,1,3,4,16,24,-1,0,2,1100,1,5,1,3,0,100,-1,40,4,1200,1,5,3,3,0,
+    120,-1,40,0,1330,1,1,3,2,16,24,-1,0,2,1400,1,4,4,5,20,160,-1,0,0,1400,1,5,1,3,0,80,-1,
+    40,4,1412,9,1,262,1,0,0,0,0,0,1440,6,3,0,0,0,0,0,0,0,1590,9,2,84,1,0,0,0,0,0,
+    1600,1,7,4,6,16,200,-1,0,0,1650,1,5,1,3,0,220,-1,40,4,1700,9,2,236,1,0,0,0,0,0,1720,9,
+    0,84,2,16,0,0,0,0,1800,1,5,1,4,0,120,-1,50,4,1880,6,4,0,0,0,0,0,0,0,1900,1,8,3,
+    3,24,40,-1,0,2,2050,1,5,1,3,0,160,-1,60,4,2100,1,2,2,3,24,160,-1,0,0,2190,1,1,3,3,16,
+    24,-1,0,2,2200,1,5,1,3,0,240,-1,40,4,2300,1,5,3,3,0,200,-1,40,0,2400,2,0,0,0,0,0,0,
+    0,0,2400,5,0,0,0,0,0,0,0,0,2641,1,3,3,3,20,40,-1,0,2,2800,1,5,2,3,0,160,-1,40,0,
+    2850,1,5,1,4,0,180,-1,50,4,2940,1,12,3,4,24,100,-1,0,0,3000,1,5,1,3,0,120,-1,40,4,3100,1,
+    7,4,6,14,120,-1,0,0,3230,1,1,3,2,16,24,-1,0,2,3300,1,10,6,2,40,80,-1,0,0,3360,6,5,0,
+    0,0,0,0,0,0,3440,9,0,60,3,18,0,0,0,0,3500,1,11,1,2,40,120,-1,0,0,3500,1,5,1,3,0,
+    160,-1,40,4,3600,9,2,250,1,0,0,0,0,0,3700,1,6,4,4,12,-16,72,0,2,3750,1,5,1,3,0,200,-1,
+    40,4,3900,1,1,2,4,16,32,-1,0,2,3900,1,5,1,4,0,100,-1,50,4,3980,9,0,120,4,18,0,0,0,0,
     4100,1,5,0,3,0,160,-1,40,0,4180,1,1,3,3,16,24,-1,0,2,4262,9,1,104,1,0,0,0,0,0,4262,9,
-    1,216,1,0,0,0,0,0,4300,1,2,2,4,20,200,-1,0,0,4320,6,6,0,0,0,0,0,0,0,4370,9,3,144,
-    4,0,22,0,0,0,4430,9,3,176,4,0,22,0,0,0,4500,1,11,1,3,30,200,-1,0,0,4600,6,7,0,0,0,
-    0,0,0,0,4672,9,1,96,1,0,0,0,0,0,4672,9,1,224,1,0,0,0,0,0,4800,3,1,0,0,0,0,0,
-    0,0,0,0,0,0,0,0,0,0,0,0,
+    1,216,1,0,0,0,0,0,4300,1,2,2,4,20,200,-1,0,0,4300,1,5,1,3,0,160,-1,60,4,4320,6,6,0,
+    0,0,0,0,0,0,4370,9,3,144,4,0,22,0,0,0,4430,9,3,176,4,0,22,0,0,0,4500,1,11,1,3,30,
+    200,-1,0,0,4600,6,7,0,0,0,0,0,0,0,4672,9,1,96,1,0,0,0,0,0,4672,9,1,224,1,0,0,0,
+    0,0,4800,3,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 };
 static const int32_t PAPER_STORM_ASSETS_d75[6] = {
     0,7,2400,7,4800,8,
@@ -721,32 +726,33 @@ static const uint8_t PAPER_STORM_ASSETS_d77[12] = {
 static const struct ps_stages_cycles PAPER_STORM_ASSETS_a76[1] = {
     { .slot = 62, .every = 8, .n = 4, .rgb = PAPER_STORM_ASSETS_d77, .rgb_len = 12 }
 };
-static const int32_t PAPER_STORM_ASSETS_d78[770] = {
+static const int32_t PAPER_STORM_ASSETS_d78[820] = {
     0,5,0,0,0,0,0,0,0,0,0,6,8,0,0,0,0,0,0,0,0,7,2,0,0,0,0,0,0,0,150,1,
     4,2,5,20,160,-1,0,0,160,9,2,62,1,0,0,0,0,0,200,6,9,0,0,0,0,0,0,0,350,1,3,1,
-    3,20,40,-1,0,2,430,9,1,287,1,0,0,0,0,0,520,9,0,40,3,15,0,0,0,0,550,1,0,4,6,12,
-    80,-1,0,0,650,1,0,4,6,12,240,-1,0,0,800,1,8,3,3,24,40,-1,0,2,1000,1,10,6,3,40,160,-1,
-    0,0,1200,1,13,0,2,30,-16,40,0,2,1250,6,10,0,0,0,0,0,0,0,1270,9,1,30,1,0,0,0,0,0,
-    1380,9,1,64,1,0,0,0,0,0,1400,1,2,7,2,40,160,-1,0,0,1440,9,2,112,1,0,0,0,0,0,1520,1,
-    7,4,4,14,220,-1,0,0,1580,9,0,14,3,16,0,0,0,0,1600,6,11,0,0,0,0,0,0,0,1600,1,9,5,
-    1,0,160,-1,0,0,1750,9,1,283,1,0,0,0,0,0,1800,1,7,4,6,14,120,-1,0,0,2000,1,5,2,3,0,
-    120,-1,40,0,2030,9,1,40,1,0,0,0,0,0,2030,9,1,80,1,0,0,0,0,0,2100,6,12,0,0,0,0,0,
-    0,0,2200,1,11,1,2,40,200,-1,0,0,2230,6,13,0,0,0,0,0,0,0,2280,9,4,212,1,0,0,0,0,0,
-    2430,6,14,0,0,0,0,0,0,0,2440,9,2,30,1,0,0,0,0,0,2450,1,3,3,4,16,48,-1,0,2,2500,9,
-    1,54,1,0,0,0,0,0,2688,2,2,0,0,0,0,0,0,0,2688,5,0,0,0,0,0,0,0,0,2950,1,6,1,
-    3,14,-16,72,0,2,3080,1,11,1,3,30,120,-1,0,0,3170,6,15,0,0,0,0,0,0,0,3200,1,5,2,3,0,
-    80,-1,40,0,3200,1,5,2,3,0,240,-1,40,0,3450,1,12,0,4,24,160,-1,0,0,3560,1,1,3,2,16,24,-1,
-    0,2,3640,9,4,213,1,0,0,0,0,0,3650,1,3,3,3,20,40,-1,0,2,3740,1,7,4,4,14,90,-1,0,0,
-    3760,9,4,127,1,0,0,0,0,0,3850,6,16,0,0,0,0,0,0,0,3900,1,1,3,2,16,24,-1,0,2,3900,1,
-    10,6,4,30,200,-1,0,0,3990,9,2,40,1,0,0,0,0,0,4100,1,9,5,1,0,100,-1,0,0,4100,1,2,7,
-    2,40,220,-1,0,0,4260,9,0,104,2,0,30,0,0,0,4300,4,320,0,0,0,0,0,0,0,4300,6,17,0,0,0,
-    0,0,0,0,4330,9,5,146,3,0,34,0,0,0,4350,1,0,4,6,12,120,-1,0,0,4400,9,5,188,3,0,34,0,
-    0,0,4560,9,5,166,3,0,30,0,0,0,4580,9,4,206,1,0,0,0,0,0,4640,1,1,2,3,14,24,-1,0,2,
-    4700,9,5,140,2,0,40,0,0,0,4750,1,0,4,8,10,200,-1,0,0,4820,9,4,126,1,0,0,0,0,0,4900,4,
-    256,0,0,0,0,0,0,0,4996,9,2,90,1,0,0,0,0,0,5000,1,4,2,5,16,160,-1,0,0,5000,9,4,206,
-    1,0,0,0,0,0,5040,9,1,50,1,0,0,0,0,0,5200,6,18,0,0,0,0,0,0,0,5280,9,1,50,1,0,
-    0,0,0,0,5300,9,1,272,1,0,0,0,0,0,5400,3,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-    0,0,
+    3,20,40,-1,0,2,430,9,1,287,1,0,0,0,0,0,500,1,1,3,3,16,24,-1,0,2,520,9,0,40,3,15,
+    0,0,0,0,550,1,0,4,6,12,80,-1,0,0,650,1,0,4,6,12,240,-1,0,0,800,1,8,3,3,24,40,-1,
+    0,2,1000,1,10,6,3,40,160,-1,0,0,1200,1,13,0,2,30,-16,40,0,2,1250,6,10,0,0,0,0,0,0,0,
+    1270,9,1,30,1,0,0,0,0,0,1380,9,1,64,1,0,0,0,0,0,1400,1,2,7,2,40,160,-1,0,0,1440,9,
+    2,112,1,0,0,0,0,0,1520,1,7,4,4,14,220,-1,0,0,1580,9,0,14,3,16,0,0,0,0,1600,6,11,0,
+    0,0,0,0,0,0,1600,1,9,5,1,0,160,-1,0,0,1750,9,1,283,1,0,0,0,0,0,1800,1,7,4,6,14,
+    120,-1,0,0,2000,1,5,2,3,0,120,-1,40,0,2030,9,1,40,1,0,0,0,0,0,2030,9,1,80,1,0,0,0,
+    0,0,2100,6,12,0,0,0,0,0,0,0,2200,1,11,1,2,40,200,-1,0,0,2230,6,13,0,0,0,0,0,0,0,
+    2280,9,4,212,1,0,0,0,0,0,2340,1,5,3,3,0,160,-1,40,0,2430,6,14,0,0,0,0,0,0,0,2440,9,
+    2,30,1,0,0,0,0,0,2450,1,3,3,4,16,48,-1,0,2,2500,9,1,54,1,0,0,0,0,0,2570,1,1,3,
+    3,16,24,-1,0,2,2688,2,2,0,0,0,0,0,0,0,2688,5,0,0,0,0,0,0,0,0,2950,1,6,1,3,14,
+    -16,72,0,2,3080,1,11,1,3,30,120,-1,0,0,3170,6,15,0,0,0,0,0,0,0,3200,1,5,2,3,0,80,-1,
+    40,0,3200,1,5,2,3,0,240,-1,40,0,3340,1,1,3,3,16,24,-1,0,2,3450,1,12,0,4,24,160,-1,0,0,
+    3560,1,1,3,2,16,24,-1,0,2,3640,9,4,213,1,0,0,0,0,0,3650,1,3,3,3,20,40,-1,0,2,3740,1,
+    7,4,4,14,90,-1,0,0,3760,9,4,127,1,0,0,0,0,0,3850,6,16,0,0,0,0,0,0,0,3900,1,1,3,
+    2,16,24,-1,0,2,3900,1,10,6,4,30,200,-1,0,0,3990,9,2,40,1,0,0,0,0,0,4100,1,9,5,1,0,
+    100,-1,0,0,4100,1,2,7,2,40,220,-1,0,0,4260,9,0,104,2,0,30,0,0,0,4300,4,320,0,0,0,0,0,
+    0,0,4300,6,17,0,0,0,0,0,0,0,4330,9,5,146,3,0,34,0,0,0,4350,1,0,4,6,12,120,-1,0,0,
+    4400,9,5,188,3,0,34,0,0,0,4560,9,5,166,3,0,30,0,0,0,4580,9,4,206,1,0,0,0,0,0,4640,1,
+    1,2,3,14,24,-1,0,2,4700,9,5,140,2,0,40,0,0,0,4750,1,0,4,8,10,200,-1,0,0,4820,9,4,126,
+    1,0,0,0,0,0,4900,4,256,0,0,0,0,0,0,0,4996,9,2,90,1,0,0,0,0,0,5000,1,4,2,5,16,
+    160,-1,0,0,5000,9,4,206,1,0,0,0,0,0,5040,9,1,50,1,0,0,0,0,0,5130,1,5,0,3,0,160,-1,
+    40,0,5200,6,18,0,0,0,0,0,0,0,5280,9,1,50,1,0,0,0,0,0,5300,9,1,272,1,0,0,0,0,0,
+    5400,3,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 };
 static const int32_t PAPER_STORM_ASSETS_d79[8] = {
     0,9,1300,9,2500,10,3500,11,
@@ -765,29 +771,31 @@ static const struct ps_stages_cycles PAPER_STORM_ASSETS_a80[3] = {
     { .slot = 63, .every = 5, .n = 8, .rgb = PAPER_STORM_ASSETS_d82, .rgb_len = 24 },
     { .slot = 61, .every = 7, .n = 7, .rgb = PAPER_STORM_ASSETS_d83, .rgb_len = 21 }
 };
-static const int32_t PAPER_STORM_ASSETS_d84[690] = {
+static const int32_t PAPER_STORM_ASSETS_d84[750] = {
     0,5,0,0,0,0,0,0,0,0,0,6,19,0,0,0,0,0,0,0,0,7,3,0,0,0,0,0,0,0,100,1,
     3,2,4,16,40,-1,0,2,150,6,20,0,0,0,0,0,0,0,300,9,0,104,3,16,0,0,0,0,300,1,13,0,
     2,30,-16,40,0,2,470,9,1,120,1,0,0,0,0,0,470,9,4,270,1,0,0,0,0,0,500,1,9,5,1,0,
-    160,-1,128,0,700,9,2,110,1,0,0,0,0,0,700,1,4,7,2,24,160,-1,0,0,740,9,1,210,1,0,0,0,
-    0,0,920,1,10,6,3,30,120,-1,0,0,1000,9,4,290,1,0,0,0,0,0,1100,1,7,4,8,12,160,-1,0,0,
-    1200,6,21,0,0,0,0,0,0,0,1300,1,8,0,3,24,40,-1,0,2,1450,9,1,123,1,0,0,0,0,0,1500,1,
-    11,1,3,30,120,-1,0,0,1500,1,2,7,2,40,220,-1,0,0,1540,9,4,44,1,0,0,0,0,0,1560,9,3,155,
-    3,0,22,0,0,0,1600,9,3,163,3,0,22,0,0,0,1750,1,5,0,3,0,80,-1,40,0,1750,1,5,0,3,0,
-    240,-1,40,0,1780,9,4,40,1,0,0,0,0,0,2000,1,12,3,6,18,160,-1,0,0,2050,6,22,0,0,0,0,0,
-    0,0,2075,9,2,195,1,0,0,0,0,0,2176,9,1,46,1,0,0,0,0,0,2180,1,6,4,3,12,-16,72,0,2,
-    2300,9,0,182,3,0,30,0,0,0,2340,9,1,150,1,0,0,0,0,0,2400,1,3,1,3,16,48,-1,0,2,2620,1,
-    10,6,3,30,200,-1,0,0,2700,9,1,170,1,0,0,0,0,0,2784,2,4,0,0,0,0,0,0,0,2784,5,0,0,
-    0,0,0,0,0,0,3040,1,8,0,3,24,40,-1,0,2,3100,1,3,1,4,16,40,-1,0,2,3100,1,3,7,2,16,
-    100,-1,0,2,3350,1,9,5,2,100,160,-1,96,0,3500,6,23,0,0,0,0,0,0,0,3600,1,10,6,4,28,160,-1,
-    0,0,3650,6,24,0,0,0,0,0,0,0,3720,9,1,46,1,0,0,0,0,0,3800,1,1,2,5,14,32,-1,0,2,
-    4000,1,5,0,3,0,160,-1,40,0,4100,9,0,182,3,0,26,0,0,0,4200,9,1,60,1,0,0,0,0,0,4200,1,
-    11,1,4,24,200,-1,0,0,4400,1,4,2,6,16,160,-1,0,0,4500,9,4,276,1,0,0,0,0,0,4600,1,12,3,
-    4,20,100,-1,0,0,4700,6,25,0,0,0,0,0,0,0,4800,1,5,0,3,0,80,-1,40,0,4800,1,5,0,3,0,
-    240,-1,40,0,4820,9,2,150,1,0,0,0,0,0,5050,1,2,7,3,30,160,-1,0,0,5250,1,0,4,10,8,120,-1,
-    0,0,5300,9,4,280,1,0,0,0,0,0,5400,1,7,4,8,12,200,-1,0,0,5500,9,1,30,1,0,0,0,0,0,
-    5600,1,3,2,4,16,48,-1,0,2,5800,6,26,0,0,0,0,0,0,0,5900,9,6,205,3,34,0,0,0,0,6000,3,
-    5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+    160,-1,128,0,600,1,1,3,3,16,24,-1,0,2,700,9,2,110,1,0,0,0,0,0,700,1,4,7,2,24,160,-1,
+    0,0,740,9,1,210,1,0,0,0,0,0,900,1,5,0,3,0,120,-1,40,4,920,1,10,6,3,30,120,-1,0,0,
+    1000,9,4,290,1,0,0,0,0,0,1100,1,7,4,8,12,160,-1,0,0,1200,6,21,0,0,0,0,0,0,0,1300,1,
+    8,0,3,24,40,-1,0,2,1450,9,1,123,1,0,0,0,0,0,1500,1,11,1,3,30,120,-1,0,0,1500,1,2,7,
+    2,40,220,-1,0,0,1540,9,4,44,1,0,0,0,0,0,1560,9,3,155,3,0,22,0,0,0,1600,9,3,163,3,0,
+    22,0,0,0,1750,1,5,0,3,0,80,-1,40,0,1750,1,5,0,3,0,240,-1,40,0,1780,9,4,40,1,0,0,0,
+    0,0,1800,1,5,0,3,0,200,-1,40,4,2000,1,12,3,6,18,160,-1,0,0,2050,6,22,0,0,0,0,0,0,0,
+    2075,9,2,195,1,0,0,0,0,0,2176,9,1,46,1,0,0,0,0,0,2180,1,6,4,3,12,-16,72,0,2,2300,9,
+    0,182,3,0,30,0,0,0,2340,9,1,150,1,0,0,0,0,0,2400,1,3,1,3,16,48,-1,0,2,2620,1,10,6,
+    3,30,200,-1,0,0,2700,9,1,170,1,0,0,0,0,0,2784,2,4,0,0,0,0,0,0,0,2784,5,0,0,0,0,
+    0,0,0,0,3040,1,8,0,3,24,40,-1,0,2,3100,1,3,1,4,16,40,-1,0,2,3100,1,3,7,2,16,100,-1,
+    0,2,3350,1,9,5,2,100,160,-1,96,0,3500,6,23,0,0,0,0,0,0,0,3600,1,10,6,4,28,160,-1,0,0,
+    3600,1,5,0,3,0,160,-1,40,4,3650,6,24,0,0,0,0,0,0,0,3720,9,1,46,1,0,0,0,0,0,3800,1,
+    1,2,5,14,32,-1,0,2,4000,1,5,0,3,0,160,-1,40,0,4100,9,0,182,3,0,26,0,0,0,4200,9,1,60,
+    1,0,0,0,0,0,4200,1,11,1,4,24,200,-1,0,0,4300,1,5,0,3,0,100,-1,40,4,4400,1,4,2,6,16,
+    160,-1,0,0,4500,9,4,276,1,0,0,0,0,0,4600,1,12,3,4,20,100,-1,0,0,4700,6,25,0,0,0,0,0,
+    0,0,4800,1,5,0,3,0,80,-1,40,0,4800,1,5,0,3,0,240,-1,40,0,4820,9,2,150,1,0,0,0,0,0,
+    4960,1,1,3,3,16,24,-1,0,2,5050,1,2,7,3,30,160,-1,0,0,5250,1,0,4,10,8,120,-1,0,0,5300,9,
+    4,280,1,0,0,0,0,0,5400,1,7,4,8,12,200,-1,0,0,5500,9,1,30,1,0,0,0,0,0,5600,1,3,2,
+    4,16,48,-1,0,2,5800,6,26,0,0,0,0,0,0,0,5900,9,6,205,3,34,0,0,0,0,6000,3,5,0,0,0,
+    0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 };
 static const int32_t PAPER_STORM_ASSETS_d85[1] = {
     0,
@@ -795,7 +803,7 @@ static const int32_t PAPER_STORM_ASSETS_d85[1] = {
 static const struct ps_stages_cycles PAPER_STORM_ASSETS_a86[1] = {
     {0}
 };
-static const int32_t PAPER_STORM_ASSETS_d87[470] = {
+static const int32_t PAPER_STORM_ASSETS_d87[500] = {
     0,5,0,0,0,0,0,0,0,0,0,6,27,0,0,0,0,0,0,0,0,7,4,0,0,0,0,0,0,0,100,1,
     3,0,4,16,40,-1,0,2,300,1,13,7,2,30,-16,40,0,2,500,1,9,5,2,0,160,-1,128,0,700,1,11,1,
     3,24,160,-1,0,0,920,1,10,6,5,24,120,-1,0,0,1100,1,5,2,3,0,80,-1,40,0,1100,1,5,2,3,0,
@@ -806,17 +814,18 @@ static const int32_t PAPER_STORM_ASSETS_d87[470] = {
     0,0,0,0,0,0,3000,1,3,7,3,20,48,-1,0,2,3200,1,8,0,3,24,40,-1,0,2,3400,1,9,5,4,60,
     160,-1,64,0,3600,1,12,0,6,18,160,-1,0,0,3800,1,4,2,8,14,160,-1,0,0,3950,1,7,4,4,12,100,-1,
     0,0,4000,1,11,1,4,24,120,-1,0,0,4200,1,7,4,10,10,200,-1,0,0,4400,1,3,1,4,16,40,-1,0,2,
-    4600,1,5,0,3,0,160,-1,40,0,4800,1,10,6,8,20,160,-1,0,0,5000,1,2,7,3,30,160,-1,0,0,5200,1,
-    13,0,2,30,-16,40,0,2,5400,6,29,0,0,0,0,0,0,0,5500,1,5,0,3,0,80,-1,40,0,5500,1,5,0,
-    3,0,240,-1,40,0,5620,1,7,4,5,12,200,-1,0,0,5750,1,10,6,6,20,160,-1,0,0,5950,1,3,1,3,16,
-    48,-1,0,2,6150,1,12,0,6,16,160,-1,0,0,6350,1,0,4,10,8,160,-1,0,0,6450,6,30,0,0,0,0,0,
-    0,0,6600,3,8,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+    4600,1,5,0,3,0,160,-1,40,0,4800,1,10,6,8,20,160,-1,0,0,5000,1,2,7,3,30,160,-1,0,0,5130,1,
+    5,0,2,0,160,-1,40,0,5200,1,13,0,2,30,-16,40,0,2,5300,1,1,2,3,16,32,-1,0,2,5400,6,29,0,
+    0,0,0,0,0,0,5500,1,5,0,3,0,80,-1,40,0,5500,1,5,0,3,0,240,-1,40,0,5620,1,7,4,5,12,
+    200,-1,0,0,5690,1,1,3,2,16,24,-1,0,2,5750,1,10,6,6,20,160,-1,0,0,5950,1,3,1,3,16,48,-1,
+    0,2,6150,1,12,0,6,16,160,-1,0,0,6350,1,0,4,10,8,160,-1,0,0,6450,6,30,0,0,0,0,0,0,0,
+    6600,3,8,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 };
 static const struct ps_stages PAPER_STORM_ASSETS_a68[4] = {
-    { .name = "CENTRAL LONDON", .quarter = "APR TO JUN", .lengthPx = 4800, .baseSpeed = 224, .scenery = 5, .theme = 0, .evCount = 61, .ramps = 1, .shadowOn = 1, .shadowDx = -13, .shadowDy = 6, .light = PAPER_STORM_ASSETS_d69, .light_len = 6, .cycles = PAPER_STORM_ASSETS_a70, .cycles_len = 3, .events = PAPER_STORM_ASSETS_d74, .events_len = 620 },
-    { .name = "RICHMOND RIVERSIDE", .quarter = "JUL TO SEP", .lengthPx = 5400, .baseSpeed = 256, .scenery = 7, .theme = 1, .evCount = 76, .ramps = 1, .shadowOn = 1, .shadowDx = -7, .shadowDy = 9, .light = PAPER_STORM_ASSETS_d75, .light_len = 6, .cycles = PAPER_STORM_ASSETS_a76, .cycles_len = 1, .events = PAPER_STORM_ASSETS_d78, .events_len = 770 },
-    { .name = "POOLE BAY", .quarter = "OCT TO DEC", .lengthPx = 6000, .baseSpeed = 288, .scenery = 9, .theme = 2, .evCount = 68, .ramps = 1, .shadowOn = 0, .shadowDx = 0, .shadowDy = 0, .light = PAPER_STORM_ASSETS_d79, .light_len = 8, .cycles = PAPER_STORM_ASSETS_a80, .cycles_len = 3, .events = PAPER_STORM_ASSETS_d84, .events_len = 690 },
-    { .name = "THE DEADLINE", .quarter = "JANUARY", .lengthPx = 6600, .baseSpeed = 320, .scenery = 4, .theme = 3, .evCount = 46, .ramps = 0, .shadowOn = 0, .shadowDx = 0, .shadowDy = 0, .light = PAPER_STORM_ASSETS_d85, .light_len = 0, .cycles = PAPER_STORM_ASSETS_a86, .cycles_len = 0, .events = PAPER_STORM_ASSETS_d87, .events_len = 470 }
+    { .name = "CENTRAL LONDON", .quarter = "APR TO JUN", .lengthPx = 4800, .baseSpeed = 224, .scenery = 5, .theme = 0, .evCount = 78, .ramps = 1, .shadowOn = 1, .shadowDx = -13, .shadowDy = 6, .light = PAPER_STORM_ASSETS_d69, .light_len = 6, .cycles = PAPER_STORM_ASSETS_a70, .cycles_len = 3, .events = PAPER_STORM_ASSETS_d74, .events_len = 790 },
+    { .name = "RICHMOND RIVERSIDE", .quarter = "JUL TO SEP", .lengthPx = 5400, .baseSpeed = 256, .scenery = 7, .theme = 1, .evCount = 81, .ramps = 1, .shadowOn = 1, .shadowDx = -7, .shadowDy = 9, .light = PAPER_STORM_ASSETS_d75, .light_len = 6, .cycles = PAPER_STORM_ASSETS_a76, .cycles_len = 1, .events = PAPER_STORM_ASSETS_d78, .events_len = 820 },
+    { .name = "POOLE BAY", .quarter = "OCT TO DEC", .lengthPx = 6000, .baseSpeed = 288, .scenery = 9, .theme = 2, .evCount = 74, .ramps = 1, .shadowOn = 0, .shadowDx = 0, .shadowDy = 0, .light = PAPER_STORM_ASSETS_d79, .light_len = 8, .cycles = PAPER_STORM_ASSETS_a80, .cycles_len = 3, .events = PAPER_STORM_ASSETS_d84, .events_len = 750 },
+    { .name = "THE DEADLINE", .quarter = "JANUARY", .lengthPx = 6600, .baseSpeed = 320, .scenery = 4, .theme = 3, .evCount = 49, .ramps = 0, .shadowOn = 0, .shadowDx = 0, .shadowDy = 0, .light = PAPER_STORM_ASSETS_d85, .light_len = 0, .cycles = PAPER_STORM_ASSETS_a86, .cycles_len = 0, .events = PAPER_STORM_ASSETS_d87, .events_len = 500 }
 };
 static const char * const PAPER_STORM_ASSETS_a88[31] = {
     "Q1  APRIL TO JUNE",
@@ -3402,4 +3411,4 @@ static const char * const PAPER_STORM_ASSETS_a192[6] = {
     0
 };
 
-const struct ps_root PAPER_STORM_ASSETS = { .ONE = 256, .load = PAPER_STORM_ASSETS_a0, .load_len = 4, .backdrop = { .w = 320, .bandH = 48 }, .SEG = { .LINE = 1, .ARC = 2, .WAVE = 3, .HOLD = 4, .HOME = 5, .LEAVE = 6 }, .SEG_STRIDE = 8, .SFLAG = { .F = 1, .V = 2, .D = 4 }, .OP = { .END = 0, .SPAWN = 1, .MIDBOSS = 2, .BOSS = 3, .SPEED = 4, .CHECK = 5, .TEXT = 6, .MUSIC = 7, .PALETTE = 8, .GROUND = 9 }, .EV_STRIDE = 10, .EFLAG = { .MIRROR = 1, .BOTH = 2 }, .palette = PAPER_STORM_ASSETS_d1, .palette_len = 768, .ui = { .ink = 1, .white = 2, .mint = 3, .amber = 4, .dim = 5, .bg = 6, .red = 7, .green = 8, .greyL = 9, .greyM = 10, .greyD = 11, .blue = 12, .orange = 13, .shadow = 14, .panel = 15 }, .player = { .body = 128, .bodyHi = 129, .bodyDark = 130, .glass = 131, .glassHi = 132, .thrust1 = 133, .thrust2 = 134, .rotor = 135, .wingBody = 136, .wingHi = 137, .wingDark = 138, .wingGlass = 139, .aura1 = 140, .aura2 = 141, .aura3 = 142 }, .boss = { .heliBody = 144, .heliHi = 145, .heliDark = 146, .heliGlass = 147, .heliGlassHi = 148, .heliRotor = 149, .heliLogo = 150, .heliRed = 151, .heliSkid = 152, .jetBody = 153, .jetHi = 154, .jetShade = 155, .jetDark = 156, .jetWindow = 157, .jetStripe = 158, .jetFlame = 159, .jetFlameHi = 160, .jetWeak = 161, .gliderWing = 162, .gliderStripe = 163, .gliderShade = 164, .zepBody = 165, .zepHi = 166, .zepLo = 167, .zepGold = 168, .zepGondola = 169, .seaBody = 170, .seaHi = 171, .seaLo = 172, .seaFloat = 173, .rocBody = 174, .rocHi = 175, .rocLo = 176, .rocFin = 177, .rocBell = 178, .phxBody = 179, .phxHi = 180, .phxLo = 181, .phxFlame = 182, .phxAsh = 183, .balA = 184, .balB = 185, .balC = 186, .balBasket = 187, .balBasketLo = 188 }, .hero = { .flame = 205, .flameHot = 206 }, .fx = { .shot = 208, .shotHi = 209, .shotLo = 210, .notice = 211, .noticePaper = 212, .noticeInk = 213, .letter = 214, .letterInk = 215, .letterSeal = 216, .pellet = 217, .pelletHi = 218, .boom1 = 219, .boom2 = 220, .boom3 = 221, .boom4 = 222, .boom5 = 223, .beam = 224, .beamLo = 225, .beamCore = 226, .coin = 227, .coinDark = 228, .freeze = 229, .freezeLo = 230, .smallShell = 231, .smallShellLo = 232, .pickBg = 233, .pickS = 234, .pickV = 235, .pickE = 236, .pickH = 237, .pickHi = 238, .hpGreen = 239, .hpAmber = 240, .hpRed = 241, .hpBack = 242 }, .sc = { .ground0 = 16, .ground1 = 17, .ground2 = 18, .ground3 = 19, .lane = 20, .laneLo = 21, .laneLine = 22, .kerb = 23, .blockA = 24, .blockAHi = 25, .blockALo = 26, .blockB = 27, .blockBHi = 28, .blockBLo = 29, .blockC = 30, .blockCHi = 31, .blockCLo = 32, .detail0 = 33, .detail1 = 34, .detail2 = 35, .detail3 = 36, .glass = 37, .glassLit = 38, .glassLitWarm = 39, .tree = 40, .treeHi = 41, .treeLo = 42, .treeShadow = 43, .water0 = 44, .water1 = 45, .water2 = 46, .water3 = 47, .edge = 48, .edgeHi = 49, .light = 50, .lightWarm = 51, .lightRed = 52, .shadow = 53, .accent0 = 54, .accent1 = 55, .accent2 = 56, .accent3 = 57, .snow = 58, .snowLo = 59, .snowShade = 60, .special0 = 61, .special1 = 62, .special2 = 63 }, .rs = { .grass0 = 16, .grass1 = 17, .grass2 = 18, .grass3 = 19, .tree0 = 20, .tree1 = 21, .tree2 = 22, .tree3 = 23, .road0 = 24, .road1 = 25, .road2 = 26, .road3 = 27, .pave0 = 28, .pave1 = 29, .pave2 = 30, .pave3 = 31, .stone0 = 32, .stone1 = 33, .stone2 = 34, .stone3 = 35, .brick0 = 36, .brick1 = 37, .brick2 = 38, .brick3 = 39, .slate0 = 40, .slate1 = 41, .slate2 = 42, .slate3 = 43, .water0 = 44, .water1 = 45, .water2 = 46, .water3 = 47, .earth0 = 48, .earth1 = 49, .earth2 = 50, .red = 51, .blue = 52, .yellow = 53, .white = 54, .dark = 55, .glass = 56, .lit = 57, .lamp = 58, .glowPave = 59, .glowRoad = 60, .neon = 61, .spark = 62, .beacon = 63 }, .shade = { .dark = PAPER_STORM_ASSETS_a2, .dark_len = 4, .lite = PAPER_STORM_ASSETS_a7, .lite_len = 4, .ovals = PAPER_STORM_ASSETS_a12, .ovals_len = 7, .glows = PAPER_STORM_ASSETS_a20, .glows_len = 2 }, .scenery = { .names = PAPER_STORM_ASSETS_a23, .names_len = 12, .base = 16, .count = 48, .blocks = PAPER_STORM_ASSETS_a24, .blocks_len = 12 }, .evaderBase = PAPER_STORM_ASSETS_d37, .evaderBase_len = 8, .bossBand = { .base = 144, .count = 48 }, .art = { .blocks = PAPER_STORM_ASSETS_a38, .blocks_len = 8, .lens = PAPER_STORM_ASSETS_d47, .lens_len = 8, .of = { .glider = 0, .zeppelin = 1, .seaplane = 2, .heli = 3, .rocket = 4, .phoenix = 5, .phoenix2 = 6, .logo = 7 } }, .enemies = PAPER_STORM_ASSETS_a48, .enemies_len = 8, .patterns = { .count = 14, .names = PAPER_STORM_ASSETS_a57, .names_len = 14, .off = PAPER_STORM_ASSETS_d58, .off_len = 14, .len = PAPER_STORM_ASSETS_d59, .len_len = 14, .life = PAPER_STORM_ASSETS_d60, .life_len = 14, .side = PAPER_STORM_ASSETS_d61, .side_len = 14, .homes = PAPER_STORM_ASSETS_d62, .homes_len = 14, .bounds = PAPER_STORM_ASSETS_d63, .bounds_len = 56, .segs = PAPER_STORM_ASSETS_d64, .segs_len = 376 }, .grounds = PAPER_STORM_ASSETS_a65, .grounds_len = 7, .groundPool = 14, .groundSprites = PAPER_STORM_ASSETS_a66, .groundSprites_len = 8, .bosses = PAPER_STORM_ASSETS_a67, .bosses_len = 9, .stages = PAPER_STORM_ASSETS_a68, .stages_len = 4, .texts = PAPER_STORM_ASSETS_a88, .texts_len = 31, .ranks = PAPER_STORM_ASSETS_a89, .ranks_len = 4, .sprites = { .kiosk = PAPER_STORM_ASSETS_a90, .kiosk_len = 1, .safe = PAPER_STORM_ASSETS_a92, .safe_len = 1, .desk = PAPER_STORM_ASSETS_a94, .desk_len = 1, .cashvan = PAPER_STORM_ASSETS_a96, .cashvan_len = 1, .superyacht = PAPER_STORM_ASSETS_a98, .superyacht_len = 1, .speedboat = PAPER_STORM_ASSETS_a100, .speedboat_len = 1, .launcher = PAPER_STORM_ASSETS_a102, .launcher_len = 1, .stamp = PAPER_STORM_ASSETS_a104, .stamp_len = 1, .smoke = PAPER_STORM_ASSETS_a106, .smoke_len = 3, .life = PAPER_STORM_ASSETS_a110, .life_len = 1, .wing = PAPER_STORM_ASSETS_a112, .wing_len = 2, .jet = PAPER_STORM_ASSETS_a115, .jet_len = 2, .smallShell = PAPER_STORM_ASSETS_a118, .smallShell_len = 1, .shot = PAPER_STORM_ASSETS_a120, .shot_len = 1, .notice = PAPER_STORM_ASSETS_a122, .notice_len = 1, .boom = PAPER_STORM_ASSETS_a124, .boom_len = 3, .coin = PAPER_STORM_ASSETS_a128, .coin_len = 1, .balloon = PAPER_STORM_ASSETS_a130, .balloon_len = 2, .pickup = PAPER_STORM_ASSETS_a133, .pickup_len = 4, .letter = PAPER_STORM_ASSETS_a138, .letter_len = 1, .pellet = PAPER_STORM_ASSETS_a140, .pellet_len = 1, .aura = PAPER_STORM_ASSETS_a142, .aura_len = 2, .glider = PAPER_STORM_ASSETS_a145, .glider_len = 1, .zeppelin = PAPER_STORM_ASSETS_a147, .zeppelin_len = 1, .seaplane = PAPER_STORM_ASSETS_a149, .seaplane_len = 1, .heli = PAPER_STORM_ASSETS_a151, .heli_len = 1, .rocket = PAPER_STORM_ASSETS_a153, .rocket_len = 1, .phoenix = PAPER_STORM_ASSETS_a155, .phoenix_len = 1, .phoenix2 = PAPER_STORM_ASSETS_a157, .phoenix2_len = 1, .logo = PAPER_STORM_ASSETS_a159, .logo_len = 1, .drone = PAPER_STORM_ASSETS_a161, .drone_len = 4, .evaders = PAPER_STORM_ASSETS_a166, .evaders_len = 8 }, .music = { .slots = PAPER_STORM_ASSETS_a191, .slots_len = 6, .files = PAPER_STORM_ASSETS_a192, .files_len = 6 }, .meta = { .name = "PAPER STORM", .stages = 4, .enemies = 8, .bosses = 9, .patterns = 14 } };
+const struct ps_root PAPER_STORM_ASSETS = { .ONE = 256, .load = PAPER_STORM_ASSETS_a0, .load_len = 4, .backdrop = { .w = 320, .bandH = 48 }, .SEG = { .LINE = 1, .ARC = 2, .WAVE = 3, .HOLD = 4, .HOME = 5, .LEAVE = 6 }, .SEG_STRIDE = 8, .SFLAG = { .F = 1, .V = 2, .D = 4 }, .OP = { .END = 0, .SPAWN = 1, .MIDBOSS = 2, .BOSS = 3, .SPEED = 4, .CHECK = 5, .TEXT = 6, .MUSIC = 7, .PALETTE = 8, .GROUND = 9 }, .EV_STRIDE = 10, .EFLAG = { .MIRROR = 1, .BOTH = 2, .Y2 = 4 }, .palette = PAPER_STORM_ASSETS_d1, .palette_len = 768, .ui = { .ink = 1, .white = 2, .mint = 3, .amber = 4, .dim = 5, .bg = 6, .red = 7, .green = 8, .greyL = 9, .greyM = 10, .greyD = 11, .blue = 12, .orange = 13, .shadow = 14, .panel = 15 }, .player = { .body = 128, .bodyHi = 129, .bodyDark = 130, .glass = 131, .glassHi = 132, .thrust1 = 133, .thrust2 = 134, .rotor = 135, .wingBody = 136, .wingHi = 137, .wingDark = 138, .wingGlass = 139, .aura1 = 140, .aura2 = 141, .aura3 = 142 }, .boss = { .heliBody = 144, .heliHi = 145, .heliDark = 146, .heliGlass = 147, .heliGlassHi = 148, .heliRotor = 149, .heliLogo = 150, .heliRed = 151, .heliSkid = 152, .jetBody = 153, .jetHi = 154, .jetShade = 155, .jetDark = 156, .jetWindow = 157, .jetStripe = 158, .jetFlame = 159, .jetFlameHi = 160, .jetWeak = 161, .gliderWing = 162, .gliderStripe = 163, .gliderShade = 164, .zepBody = 165, .zepHi = 166, .zepLo = 167, .zepGold = 168, .zepGondola = 169, .seaBody = 170, .seaHi = 171, .seaLo = 172, .seaFloat = 173, .rocBody = 174, .rocHi = 175, .rocLo = 176, .rocFin = 177, .rocBell = 178, .phxBody = 179, .phxHi = 180, .phxLo = 181, .phxFlame = 182, .phxAsh = 183, .balA = 184, .balB = 185, .balC = 186, .balBasket = 187, .balBasketLo = 188 }, .hero = { .flame = 205, .flameHot = 206 }, .fx = { .shot = 208, .shotHi = 209, .shotLo = 210, .notice = 211, .noticePaper = 212, .noticeInk = 213, .letter = 214, .letterInk = 215, .letterSeal = 216, .pellet = 217, .pelletHi = 218, .boom1 = 219, .boom2 = 220, .boom3 = 221, .boom4 = 222, .boom5 = 223, .beam = 224, .beamLo = 225, .beamCore = 226, .coin = 227, .coinDark = 228, .freeze = 229, .freezeLo = 230, .smallShell = 231, .smallShellLo = 232, .pickBg = 233, .pickS = 234, .pickV = 235, .pickE = 236, .pickH = 237, .pickHi = 238, .hpGreen = 239, .hpAmber = 240, .hpRed = 241, .hpBack = 242 }, .sc = { .ground0 = 16, .ground1 = 17, .ground2 = 18, .ground3 = 19, .lane = 20, .laneLo = 21, .laneLine = 22, .kerb = 23, .blockA = 24, .blockAHi = 25, .blockALo = 26, .blockB = 27, .blockBHi = 28, .blockBLo = 29, .blockC = 30, .blockCHi = 31, .blockCLo = 32, .detail0 = 33, .detail1 = 34, .detail2 = 35, .detail3 = 36, .glass = 37, .glassLit = 38, .glassLitWarm = 39, .tree = 40, .treeHi = 41, .treeLo = 42, .treeShadow = 43, .water0 = 44, .water1 = 45, .water2 = 46, .water3 = 47, .edge = 48, .edgeHi = 49, .light = 50, .lightWarm = 51, .lightRed = 52, .shadow = 53, .accent0 = 54, .accent1 = 55, .accent2 = 56, .accent3 = 57, .snow = 58, .snowLo = 59, .snowShade = 60, .special0 = 61, .special1 = 62, .special2 = 63 }, .rs = { .grass0 = 16, .grass1 = 17, .grass2 = 18, .grass3 = 19, .tree0 = 20, .tree1 = 21, .tree2 = 22, .tree3 = 23, .road0 = 24, .road1 = 25, .road2 = 26, .road3 = 27, .pave0 = 28, .pave1 = 29, .pave2 = 30, .pave3 = 31, .stone0 = 32, .stone1 = 33, .stone2 = 34, .stone3 = 35, .brick0 = 36, .brick1 = 37, .brick2 = 38, .brick3 = 39, .slate0 = 40, .slate1 = 41, .slate2 = 42, .slate3 = 43, .water0 = 44, .water1 = 45, .water2 = 46, .water3 = 47, .earth0 = 48, .earth1 = 49, .earth2 = 50, .red = 51, .blue = 52, .yellow = 53, .white = 54, .dark = 55, .glass = 56, .lit = 57, .lamp = 58, .glowPave = 59, .glowRoad = 60, .neon = 61, .spark = 62, .beacon = 63 }, .shade = { .dark = PAPER_STORM_ASSETS_a2, .dark_len = 4, .lite = PAPER_STORM_ASSETS_a7, .lite_len = 4, .ovals = PAPER_STORM_ASSETS_a12, .ovals_len = 7, .glows = PAPER_STORM_ASSETS_a20, .glows_len = 2 }, .scenery = { .names = PAPER_STORM_ASSETS_a23, .names_len = 12, .base = 16, .count = 48, .blocks = PAPER_STORM_ASSETS_a24, .blocks_len = 12 }, .evaderBase = PAPER_STORM_ASSETS_d37, .evaderBase_len = 8, .bossBand = { .base = 144, .count = 48 }, .art = { .blocks = PAPER_STORM_ASSETS_a38, .blocks_len = 8, .lens = PAPER_STORM_ASSETS_d47, .lens_len = 8, .of = { .glider = 0, .zeppelin = 1, .seaplane = 2, .heli = 3, .rocket = 4, .phoenix = 5, .phoenix2 = 6, .logo = 7 } }, .enemies = PAPER_STORM_ASSETS_a48, .enemies_len = 8, .patterns = { .count = 14, .names = PAPER_STORM_ASSETS_a57, .names_len = 14, .off = PAPER_STORM_ASSETS_d58, .off_len = 14, .len = PAPER_STORM_ASSETS_d59, .len_len = 14, .life = PAPER_STORM_ASSETS_d60, .life_len = 14, .side = PAPER_STORM_ASSETS_d61, .side_len = 14, .homes = PAPER_STORM_ASSETS_d62, .homes_len = 14, .bounds = PAPER_STORM_ASSETS_d63, .bounds_len = 56, .segs = PAPER_STORM_ASSETS_d64, .segs_len = 376 }, .grounds = PAPER_STORM_ASSETS_a65, .grounds_len = 7, .groundPool = 14, .groundSprites = PAPER_STORM_ASSETS_a66, .groundSprites_len = 8, .bosses = PAPER_STORM_ASSETS_a67, .bosses_len = 9, .stages = PAPER_STORM_ASSETS_a68, .stages_len = 4, .texts = PAPER_STORM_ASSETS_a88, .texts_len = 31, .ranks = PAPER_STORM_ASSETS_a89, .ranks_len = 4, .sprites = { .kiosk = PAPER_STORM_ASSETS_a90, .kiosk_len = 1, .safe = PAPER_STORM_ASSETS_a92, .safe_len = 1, .desk = PAPER_STORM_ASSETS_a94, .desk_len = 1, .cashvan = PAPER_STORM_ASSETS_a96, .cashvan_len = 1, .superyacht = PAPER_STORM_ASSETS_a98, .superyacht_len = 1, .speedboat = PAPER_STORM_ASSETS_a100, .speedboat_len = 1, .launcher = PAPER_STORM_ASSETS_a102, .launcher_len = 1, .stamp = PAPER_STORM_ASSETS_a104, .stamp_len = 1, .smoke = PAPER_STORM_ASSETS_a106, .smoke_len = 3, .life = PAPER_STORM_ASSETS_a110, .life_len = 1, .wing = PAPER_STORM_ASSETS_a112, .wing_len = 2, .jet = PAPER_STORM_ASSETS_a115, .jet_len = 2, .smallShell = PAPER_STORM_ASSETS_a118, .smallShell_len = 1, .shot = PAPER_STORM_ASSETS_a120, .shot_len = 1, .notice = PAPER_STORM_ASSETS_a122, .notice_len = 1, .boom = PAPER_STORM_ASSETS_a124, .boom_len = 3, .coin = PAPER_STORM_ASSETS_a128, .coin_len = 1, .balloon = PAPER_STORM_ASSETS_a130, .balloon_len = 2, .pickup = PAPER_STORM_ASSETS_a133, .pickup_len = 4, .letter = PAPER_STORM_ASSETS_a138, .letter_len = 1, .pellet = PAPER_STORM_ASSETS_a140, .pellet_len = 1, .aura = PAPER_STORM_ASSETS_a142, .aura_len = 2, .glider = PAPER_STORM_ASSETS_a145, .glider_len = 1, .zeppelin = PAPER_STORM_ASSETS_a147, .zeppelin_len = 1, .seaplane = PAPER_STORM_ASSETS_a149, .seaplane_len = 1, .heli = PAPER_STORM_ASSETS_a151, .heli_len = 1, .rocket = PAPER_STORM_ASSETS_a153, .rocket_len = 1, .phoenix = PAPER_STORM_ASSETS_a155, .phoenix_len = 1, .phoenix2 = PAPER_STORM_ASSETS_a157, .phoenix2_len = 1, .logo = PAPER_STORM_ASSETS_a159, .logo_len = 1, .drone = PAPER_STORM_ASSETS_a161, .drone_len = 4, .evaders = PAPER_STORM_ASSETS_a166, .evaders_len = 8 }, .music = { .slots = PAPER_STORM_ASSETS_a191, .slots_len = 6, .files = PAPER_STORM_ASSETS_a192, .files_len = 6 }, .meta = { .name = "PAPER STORM", .stages = 4, .enemies = 8, .bosses = 9, .patterns = 14 } };

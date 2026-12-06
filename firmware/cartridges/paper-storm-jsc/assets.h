@@ -45,6 +45,7 @@ struct ps_OP {
 struct ps_EFLAG {
     int32_t MIRROR;
     int32_t BOTH;
+    int32_t Y2;
 };
 struct ps_ui {
     int32_t ink;
@@ -713,6 +714,18 @@ struct ps_K_TIP_SEED_t {
     const int32_t *items;
     int32_t items_len;
 };
+struct ps_K_DEMO_PX_t {
+    const int32_t *items;
+    int32_t items_len;
+};
+struct ps_K_DEMO_AT_t {
+    const int32_t *items;
+    int32_t items_len;
+};
+struct ps_K_DEMO_RUNS_t {
+    const int32_t *items;
+    int32_t items_len;
+};
 extern const struct ps_root PAPER_STORM_ASSETS;
 extern jsc_bankset_t PAPER_STORM_BANKS_CARD;
 extern const struct ps_K_MANUAL_HEADS_t ps_K_MANUAL_HEADS;
@@ -733,5 +746,8 @@ extern const struct ps_K_CHAINUP_t ps_K_CHAINUP;
 extern const struct ps_K_BANK_KEY_t ps_K_BANK_KEY;
 extern const struct ps_K_VAN_AIM_t ps_K_VAN_AIM;
 extern const struct ps_K_TIP_SEED_t ps_K_TIP_SEED;
+extern const struct ps_K_DEMO_PX_t ps_K_DEMO_PX;
+extern const struct ps_K_DEMO_AT_t ps_K_DEMO_AT;
+extern const struct ps_K_DEMO_RUNS_t ps_K_DEMO_RUNS;
 
 #endif

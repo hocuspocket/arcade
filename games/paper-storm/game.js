@@ -126,7 +126,7 @@
   const SEG_LINE = 1, SEG_ARC = 2, SEG_WAVE = 3, SEG_HOLD = 4, SEG_HOME = 5, SEG_LEAVE = 6, SEG_STRIDE = 8;
   const SFLAG_F = 1, SFLAG_V = 2, SFLAG_D = 4;
   const OP_END = 0, OP_SPAWN = 1, OP_MIDBOSS = 2, OP_BOSS = 3, OP_SPEED = 4, OP_CHECK = 5, OP_TEXT = 6, OP_MUSIC = 7, OP_PALETTE = 8, OP_GROUND = 9, EV_STRIDE = 10;
-  const EFLAG_MIRROR = 1, EFLAG_BOTH = 2;
+  const EFLAG_MIRROR = 1, EFLAG_BOTH = 2, EFLAG_Y2 = 4;
   const CHAIN_MULT = [1, 1, 2, 2, 3, 4, 6, 8];
   const SHOT_COUNT = [1, 2, 3], SHOT_DX = [[0], [-6, 6], [-6, 0, 6]], SHOT_VX = [[0], [0, 0], [-96, 0, 96]], SHOT_VY = 1024;
   const DRONE_SPEEDS = [320, 416, 512];
@@ -354,6 +354,7 @@
         beamOn: false, beamT: 0, beamCd: 0,
         speed: 224, dist24: 0, dist: 0, cursor: 0, checkpoint: 0, bossPhase: 0, bossArriveT: 0, clean: true, nextExtend: EXTEND_FIRST,
         textT: 0, textIdx: -1, warnT: 0, introT: 0, introBig: 0, tallyT: 0, tallyTo: 0, tallyRank: 0, gift: 0, tallyMid: 0, tabbed: 0, tabPos: -1, rankNew: 0, loop: 0, nextLoop: 0, wasOpen: 0, yrT: 0, yrNew: 0, tipT: 0, tipId: 0, tipSeen: 0, tipGap: 0, sinceDrop: 0, hitT: -1, stopT: 0, bossBomb: 0, nbT: 0, rankSh: 0, nbJ: 0,
+        practice: 0, hintQ: 0, cpI: 0, cpSum: 0, pq: 0, demo: 0, demoT: 0, demoK: 0, afKeep: 0, dm: 0, dmRun: 0, dmPos: 0, dmEnd: 0,
         theme: 0, bgPix: 0, bgRow: 0, topBand: 0, topSlot: 0, bgLast: 0,
         arena: 0, arenaN: 0, arenaBase: 0, arenaRing: 0, arena24: 0, arenaPix: 0, bandOff: 0,
         charge: 0, blasts: 0, cancelled: 0, assets: 0,
@@ -373,7 +374,7 @@
       for (let i = 0; i < PICK_POOL; i++) pickups.push({ alive: false, kind: 0, x: 0, y: 0, t: 0 });
       const booms = [], pops = [];
       for (let i = 0; i < BOOM_POOL; i++) booms.push({ alive: false, x: 0, y: 0, t: 0 });
-      for (let i = 0; i < POP_POOL; i++) pops.push({ alive: false, x: 0, y: 0, text: "", col: 0, t: 0 });
+      for (let i = 0; i < POP_POOL; i++) pops.push({ alive: false, x: 0, y: 0, text: "", col: 0, t: 0, tag: 0 });
       const grounds = [];
       for (let i = 0; i < GROUND_POOL; i++) grounds.push({ alive: false, kind: 0, x: 0, d24: 0, hp: 1, flash: 0, fireT: 0 });
       const puffs = [];
@@ -520,14 +521,15 @@
         S.score += n; if (S.score > 9999999) S.score = 9999999;
         if (S.score >= S.nextExtend) { S.nextExtend += EXTEND_EVERY; if (S.clients < CLIENTS_MAX) { S.clients++; pop(drone.x, drone.y - 16 * ONE, "EXTEND", PAL.mint); play(SFX.extend); } }
       }
-      function oldestPop() { let k = 0; for (let i = 1; i < pops.length; i++) if (pops[i].t < pops[k].t) k = i; return pops[k]; }
+      function oldestPop() { let k = 0; for (let i = 1; i < pops.length; i++) if (pops[i].t < pops[k].t) k = i; return k; }
       function oldestBoom() { let k = 0; for (let i = 1; i < booms.length; i++) if (booms[i].t < booms[k].t) k = i; return booms[k]; }
       function pop(x, y, text, col) {
-        let p = null;
-        for (let i = 0; i < pops.length; i++) if (!pops[i].alive) { p = pops[i]; break; }
-        if (!p) p = oldestPop();
+        let pi = -1;
+        for (let i = 0; i < pops.length; i++) if (!pops[i].alive) { pi = i; break; }
+        if (pi < 0) pi = oldestPop();
+        const p = pops[pi];
         /* a pop that would land on top of a live one in the same spot climbs above it, so both stay readable */
-        for (let tries = 0; tries < 3; tries++) {
+        for (let tries = 0; tries < 6; tries++) {
           let hit = false;
           for (let i = 0; i < pops.length; i++) {
             const q = pops[i];
@@ -536,7 +538,8 @@
           if (!hit) break;
           y -= 9 * ONE;
         }
-        p.alive = true; p.x = x; p.y = y; p.text = text; p.col = col; p.t = POP_TICKS;
+        p.alive = true; p.x = x; p.y = y; p.text = text; p.col = col; p.t = POP_TICKS; p.tag = 0;
+        return pi;
       }
       function boom(x, y) {
         let b = null;
@@ -686,7 +689,7 @@
         for (let i = 0; i < spawners.length; i++) {
           const sp = spawners[i];
           if (sp.active) continue;
-          sp.active = true; sp.pat = E[ev + 2]; sp.type = (S.loop && S.stage === 0 && E[ev + 3] === 4) ? 3 : E[ev + 3];   /* year 2 Q1: the vans become umbrellas that shoot */ sp.count = E[ev + 4] + ((S.loop && E[ev + 8] === 0 && E[ev + 4] < (S.stage === 3 ? 8 : 5)) ? 1 : 0); sp.left = sp.count; sp.gap = E[ev + 5];
+          sp.active = true; sp.pat = E[ev + 2]; sp.type = E[ev + 3]; sp.count = E[ev + 4] + ((S.loop && E[ev + 8] === 0 && E[ev + 4] < (S.stage === 3 ? 8 : 5)) ? 1 : 0); sp.left = sp.count; sp.gap = E[ev + 5];
           sp.ex = E[ev + 6]; sp.ey = E[ev + 7]; sp.spread = E[ev + 8]; sp.flags = E[ev + 9] ^ (S.loop ? EFLAG_MIRROR : 0); sp.gapT = 1;   /* year 2 flies the waves from the other side */
           sp.group = newGroup(sp.count * ((sp.flags & EFLAG_BOTH) ? 2 : 1));
           return true;
@@ -702,7 +705,7 @@
           e.x = (mir ? W - ex : ex) * ONE; e.y = side ? ey * ONE : EN_ENTRY_Y;
           e.segX = e.x; e.segY = e.y;
           e.volley = (PATS.segs[PATS.off[pat] * SEG_STRIDE + 7] & SFLAG_V) ? 1 : 0;
-          e.hp = ENEMIES[type].hp + ((S.loop && S.stage === 0 && type === 3) ? 1 : 0); e.flash = 0; e.hold = 0; e.group = group; e.life = EN_LIFE; e.carry = 0;
+          e.hp = ENEMIES[type].hp; e.flash = 0; e.hold = 0; e.group = group; e.life = EN_LIFE; e.carry = 0;
           e.fireT = ENEMIES[type].shotEvery + (i & 3) * 8;
           if (group >= 0) groups[group].alive++;
           return e;
@@ -731,7 +734,7 @@
       }
       function fireEvent(ev) {
         const E = stage.events, op = E[ev + 1], a = E[ev + 2];
-        if (op === OP_SPAWN) return armSpawner(ev);
+        if (op === OP_SPAWN) { if ((E[ev + 9] & EFLAG_Y2) !== 0 && !S.loop) return true; return armSpawner(ev); }   /* year2 rows fly in tax year 2 only */
         if (op === OP_MIDBOSS) { startBoss(a, 1); S.introT = MID_INTRO_TICKS; S.stopT = MID_INTRO_TICKS; S.introBig = 0; if (BOSSES[a].arena > 0) arenaStart(BOSSES[a].arena, E[ev]); return true; }
         if (op === OP_BOSS) { flushEnemies(); startBoss(a, 2); S.mode = MODE_BOSS; S.introT = INTRO_TICKS; S.stopT = INTRO_TICKS; S.introBig = 1; return true; }
         if (op === OP_GROUND) { for (let i = 0; i < E[ev + 4]; i++) spawnGround(a, E[ev + 3] + i * E[ev + 5], E[ev] + i * E[ev + 6]); return true; }
@@ -824,7 +827,14 @@
         const pts = scoreFor(e.type, bonus, mult);
         addScore(pts);
         boom(e.x, e.y);
-        pop(e.x, e.y - 10 * ONE, (bonus ? "MID LOOP " : "") + pts + (mult > 1 ? " X" + mult : ""), mult > 1 ? PAL.amber : PAL.white);
+        /* chain kills a few ticks apart join one running line instead of stacking a pop each */
+        const cp = pops[S.cpI];
+        if (mult > 1 && cp.alive && cp.tag === 1 && POP_TICKS - cp.t < 24) {
+          S.cpSum += pts; cp.text = "CHAIN X" + mult + "  +" + S.cpSum; cp.x = e.x; cp.y = e.y - 10 * ONE; cp.t = POP_TICKS;
+        } else {
+          const k = pop(e.x, e.y - 10 * ONE, (bonus ? "MID LOOP " : "") + pts + (mult > 1 ? " X" + mult : ""), mult > 1 ? PAL.amber : PAL.white);
+          if (mult > 1) { S.cpI = k; S.cpSum = pts; pops[k].tag = 1; }
+        }
         if (byShot) S.shotsHit++;
         S.filed++;
         playHit(SFX.hit);
@@ -1078,6 +1088,7 @@
       /* First-play prompts: one line the first time a tool is useful, never again once it has been used. The save's last byte
          holds a bit per tool (1 beam, 2 excuse, 4 freeze, 8 charge); a tool is shown at most once a run, one at a time. */
       function tipDone(bit) {
+        if (S.demo !== 0) return;
         if (S.tipId === bit) S.tipT = 0;
         if ((SAVE[SV_TIPS] & bit) === 0) { SAVE[SV_TIPS] = SAVE[SV_TIPS] | bit; con.save.write(SAVE); }
       }
@@ -1086,10 +1097,11 @@
         S.tipId = bit; S.tipT = TIP_TICKS; S.tipSeen = S.tipSeen | bit;
       }
       // two scripted tips per quarter (bit, dist); learnt tips are skipped by tipShow
-      const VAN_AIM = [60, 100, 0, 160];
+      const VAN_AIM = [60, 0, 200, 160];
       const TIP_SEED = [2, 500, 4, 1400, 1, 600, 2, 1800, 8, 600, 4, 1800, 2, 600, 4, 1800];
       function updateTips() {
         if (S.yrT > 0) S.yrT--;
+        if (S.demo !== 0) return;
         if (S.tipT > 0) { if (--S.tipT === 0) S.tipGap = 150; }
         else if (S.tipGap > 0) S.tipGap--;
         if (boss.alive || S.dist < 150) return;
@@ -1143,7 +1155,7 @@
         S.charge = 0;
         S.shotLvl = mx(0, S.shotLvl - 1);
         pop(drone.x, drone.y - 14 * ONE, "CLIENT LOST", PAL.red);
-        if (S.clients <= 0) { S.mode = MODE_LOST; S.hold = LOST_HOLD; saveRun(); play(SFX.lost); api.setStatus("Enquiry opened"); return; }
+        if (S.clients <= 0) { S.mode = MODE_LOST; S.hold = LOST_HOLD; if (S.practice === 0) saveRun(); play(SFX.lost); api.setStatus("Enquiry opened"); return; }
         S.respawnT = RESPAWN_TICKS;
       }
       function respawn() {
@@ -1154,10 +1166,10 @@
         if (S.respawnT > 0) { if (--S.respawnT === 0) respawn(); return; }
         const sp = speedFor(S.speedLvl);
         drone.bank = 0;
-        if (held.left) { drone.x -= sp; drone.bank = -1; }
-        if (held.right) { drone.x += sp; drone.bank = 1; }
-        if (held.up) drone.y -= sp;
-        if (held.down) drone.y += sp;
+        if (held.left || (S.dm & 4) !== 0) { drone.x -= sp; drone.bank = -1; }
+        if (held.right || (S.dm & 8) !== 0) { drone.x += sp; drone.bank = 1; }
+        if (held.up || (S.dm & 1) !== 0) drone.y -= sp;
+        if (held.down || (S.dm & 2) !== 0) drone.y += sp;
         drone.x = fx.clamp(drone.x, DRONE_MIN_X, DRONE_MAX_X);
         drone.y = fx.clamp(drone.y, DRONE_MIN_Y, DRONE_MAX_Y);
         if (S.fireT > 0) S.fireT--;
@@ -1430,14 +1442,14 @@
         }
         api.setStatus("Q" + (n + 1) + "  " + stage.name);
       }
-      function startGame(fromStage) {
+      function startGame(fromStage, fromPx) {
         S.loop = S.nextLoop; S.yrNew = 0;
         S.score = 0; S.chain = 0; S.chainType = -1; S.chainT = 0; S.bestChain = 0; S.clients = CLIENTS; S.lost = 0; S.appeals = 0;
         S.tipT = 0; S.tipGap = 0; S.tipSeen = 0; S.hp = HP_MAX; S.shotLvl = 0; S.speedLvl = 0; S.shieldHits = 0; S.shieldT = 0; S.nbJ = 0; S.nextExtend = EXTEND_FIRST; S.sinceDrop = PITY_FIRST;
         S.freezeStock = FREEZE_STOCK; S.gift = 0; S.tabbed = 0; S.tabPos = -1; S.shotsFired = 0; S.shotsHit = 0; S.freezesUsed = 0; S.captures = 0; S.pickups = 0; S.filed = 0; S.paused = false;
         S.blasts = 0; S.cancelled = 0; S.assets = 0;
         rng.seed(S.seedArg || 0x1E5A7A);
-        startStage(fromStage, 0);
+        startStage(fromStage, fromPx);
       }
       function stageDone() { return S.bossPhase === 2 && boss.alive && boss.state === BS_DONE && boss.t > BOSS_CLEAR_T; }
       function finishStage() {
@@ -1445,7 +1457,8 @@
         for (let i = 0; i < 5; i++) boom(boss.x + (i - 2) * 14 * ONE, boss.y + ((i * 5) & 7) * 2 * ONE - 6 * ONE);   // the wreck goes up in paper and the card has a clear floor
         boss.alive = false; S.bossPhase = 0;
         if (S.clean) { S.cleanBonus = CLEAN_BONUS * (S.stage + 1); addScore(S.cleanBonus); }
-        saveRank();
+        if (S.practice === 0) saveRank(); else S.rankNew = 0;
+        if (S.practice !== 0) { S.gift = 0; S.mode = MODE_CLEAR; play(SFX.clear); api.setStatus("Q" + (S.stage + 1) + " practice filed"); return; }
         if (S.stage + 1 >= STAGES.length) { S.mode = MODE_WON; S.hold = 0; if ((SAVE[SV_TIPS] & 16) === 0) { S.yrNew = 1; S.nextLoop = 1; } tipDone(16); saveRun(); play(SFX.won); api.setStatus("Tax year closed"); return; }
         S.gift = S.tallyRank;   // the rank is paid out at the start of the next quarter
         S.mode = MODE_CLEAR; play(SFX.clear); api.setStatus("Q" + (S.stage + 1) + " filed");
@@ -1457,17 +1470,67 @@
       }
       /* the title flies the first quarter from its start line, in its first light, with nothing in the air */
       function enterTitle() {
-        S.mode = MODE_TITLE; S.idle = 0; S.stage = 0; stage = STAGES[0];
+        S.mode = MODE_TITLE; S.idle = 0; S.stage = 0; stage = STAGES[0]; S.practice = 0; S.demo = 0; S.dm = 0; S.paused = false;
         clearField();
         S.theme = stage.theme; loadScenery(gfx, stage.scenery); loadBank(0); lightReset();
         S.dist24 = 0; S.dist = 0; bgInit(0);
         loadBossBand(A.art.of.logo);
         api.setStatus(TITLE);
       }
+      /* The attract demo: after DEMO_IDLE quiet ticks on the title the real game flies DEMO_LEN ticks of one quarter from
+         a recorded tape of directions (run lengths, tools/bot-paper-storm.js demo=K writes them), quarters in turn and
+         year 2 as well once it is unlocked. It is a practice run, so nothing reaches the save; any button ends it. */
+      const DEMO_IDLE = 1200, DEMO_LEN = 720;
+      const DEMO_PX = [700, 5000, 700, 6200, 700, 5000, 700, 6200];
+      /* DEMO-TAPES-BEGIN */
+      const DEMO_AT = [0, 206, 376, 404, 558, 912, 1085, 1169, 1350];
+      const DEMO_RUNS = [65, 848, 724, 24, 16, 120, 132, 88, 596, 24, 20, 24, 20, 24, 20, 24, 20, 24, 20, 24, 20, 24, 20, 24, 20, 24, 20, 24, 20, 24, 20, 24, 20, 24, 20, 80, 68, 25, 72, 20, 18, 80, 68, 25, 72, 20, 26, 20, 24, 20, 24, 20, 24, 20, 24, 20, 24, 20, 24, 20, 24, 20, 24, 20, 24, 20, 24, 20, 24, 20, 24, 20, 24, 20, 24, 20, 24, 20, 24, 20, 24, 20, 24, 20, 24, 20, 24, 20, 24, 20, 24, 20, 24, 20, 24, 20, 24, 20, 24, 20, 24, 20, 24, 20, 24, 20, 24, 20, 26, 21, 48, 84, 41, 72, 22, 18, 48, 84, 41, 72, 22, 18, 48, 84, 41, 72, 22, 26, 20, 24, 20, 24, 20, 24, 20, 24, 20, 24, 20, 24, 20, 24, 20, 24, 20, 24, 20, 24, 20, 24, 20, 24, 20, 24, 20, 24, 20, 24, 20, 24, 20, 24, 20, 24, 20, 24, 20, 24, 20, 24, 20, 24, 20, 24, 20, 24, 20, 24, 20, 24, 20, 24, 20, 24, 20, 24, 20, 24, 20, 24, 20, 24, 20, 24, 20, 88, 116, 1128, 116, 216, 1264, 40, 64, 1028, 752, 408, 49, 96, 376, 116, 40, 16, 88, 16, 36, 136, 20, 16, 132, 136, 452, 112, 456, 2224, 84, 640, 292, 1952, 24, 32, 24, 16, 24, 32, 24, 32, 24, 16, 24, 32, 24, 32, 24, 16, 24, 32, 24, 32, 24, 16, 24, 32, 24, 32, 24, 16, 24, 32, 24, 32, 24, 16, 24, 32, 24, 32, 24, 16, 24, 32, 24, 32, 24, 16, 24, 32, 24, 32, 24, 16, 24, 32, 24, 32, 24, 16, 24, 32, 24, 32, 24, 16, 24, 32, 24, 32, 24, 16, 24, 32, 24, 32, 24, 16, 24, 32, 24, 32, 24, 16, 24, 32, 24, 32, 24, 16, 24, 32, 24, 32, 24, 16, 24, 32, 24, 32, 24, 32, 20, 16, 20, 32, 20, 32, 20, 16, 20, 32, 20, 32, 20, 16, 20, 32, 20, 32, 20, 16, 20, 32, 20, 32, 20, 16, 20, 32, 20, 32, 20, 16, 20, 32, 20, 32, 20, 16, 20, 32, 20, 32, 20, 16, 20, 32, 20, 976, 49, 112, 392, 180, 200, 16, 772, 56, 1216, 264, 112, 36, 40, 416, 308, 720, 312, 976, 200, 20, 32, 24, 500, 1152, 232, 720, 20, 2544, 49, 4080, 3280, 680, 32, 20, 16, 20, 16, 36, 16, 36, 16, 20, 16, 36, 16, 36, 16, 20, 16, 36, 16, 36, 16, 20, 16, 36, 16, 20, 16, 22, 17, 38, 17, 22, 17, 38, 17, 38, 17, 22, 17, 21, 17, 37, 36, 18, 36, 16, 20, 16, 36, 16, 36, 16, 20, 16, 36, 16, 36, 48, 20, 32, 20, 32, 20, 32, 20, 32, 20, 48, 20, 32, 20, 32, 20, 32, 20, 32, 20, 48, 20, 32, 20, 32, 20, 32, 20, 32, 20, 48, 20, 32, 20, 32, 20, 32, 20, 32, 20, 48, 20, 32, 20, 32, 20, 32, 20, 32, 20, 48, 20, 32, 20, 32, 20, 16, 36, 16, 20, 16, 36, 16, 36, 16, 20, 16, 36, 16, 36, 16, 20, 16, 36, 16, 36, 16, 20, 16, 36, 16, 36, 16, 20, 16, 36, 16, 36, 16, 36, 40, 18, 24, 65, 848, 728, 16, 452, 264, 1392, 34, 16, 34, 16, 34, 16, 34, 16, 18, 16, 50, 32, 66, 32, 34, 192, 41, 20, 304, 24, 22, 24, 22, 24, 22, 24, 22, 24, 22, 24, 22, 24, 22, 24, 22, 24, 22, 41, 224, 18, 96, 22, 25, 22, 25, 22, 24, 112, 17, 22, 25, 240, 113, 21, 17, 21, 225, 18, 17, 18, 17, 18, 17, 18, 17, 18, 17, 18, 17, 18, 17, 18, 17, 18, 17, 18, 17, 18, 17, 18, 17, 18, 17, 26, 145, 21, 20, 42, 24, 74, 20, 16, 21, 36, 90, 25, 26, 25, 36, 26, 25, 26, 25, 26, 25, 26, 25, 18, 21, 22, 21, 22, 21, 22, 21, 20, 26, 25, 26, 25, 26, 25, 18, 17, 18, 17, 18, 17, 18, 17, 18, 17, 26, 25, 26, 25, 26, 25, 26, 25, 22, 21, 22, 21, 22, 21, 22, 85, 20, 26, 21, 26, 21, 26, 21, 26, 21, 240, 18, 16, 66, 17, 18, 17, 18, 17, 18, 17, 18, 17, 18, 17, 18, 17, 18, 17, 18, 17, 18, 17, 18, 17, 18, 17, 18, 17, 18, 17, 18, 17, 18, 17, 18, 17, 18, 17, 18, 17, 18, 17, 18, 17, 18, 17, 18, 17, 18, 17, 18, 17, 18, 17, 18, 17, 18, 17, 18, 17, 18, 17, 18, 17, 18, 17, 18, 17, 18, 17, 18, 17, 18, 17, 18, 17, 18, 17, 18, 17, 18, 17, 18, 17, 18, 17, 18, 17, 18, 17, 18, 17, 18, 17, 18, 17, 18, 17, 18, 17, 18, 17, 18, 17, 18, 17, 18, 17, 18, 17, 18, 17, 18, 17, 18, 17, 18, 17, 18, 17, 18, 17, 18, 17, 18, 17, 18, 17, 22, 21, 22, 21, 22, 21, 22, 21, 22, 21, 22, 21, 22, 21, 22, 21, 22, 21, 22, 21, 22, 21, 22, 21, 22, 21, 22, 21, 22, 21, 22, 21, 22, 21, 22, 21, 22, 21, 22, 21, 22, 21, 22, 17, 18, 17, 18, 17, 18, 17, 18, 17, 18, 17, 18, 17, 18, 17, 18, 17, 18, 49, 96, 372, 120, 36, 24, 100, 40, 116, 32, 56, 16, 20, 16, 52, 80, 24, 16, 456, 720, 120, 484, 2208, 312, 1920, 24, 16, 24, 32, 24, 32, 24, 16, 24, 32, 24, 32, 24, 16, 24, 32, 24, 32, 24, 16, 24, 32, 24, 32, 24, 16, 24, 32, 24, 32, 24, 16, 24, 32, 24, 32, 24, 16, 24, 32, 24, 32, 24, 16, 24, 32, 24, 32, 24, 16, 24, 32, 24, 32, 24, 16, 24, 32, 24, 32, 24, 16, 24, 32, 24, 32, 24, 16, 24, 32, 24, 32, 24, 16, 24, 32, 24, 32, 24, 16, 24, 32, 24, 32, 24, 16, 24, 32, 24, 32, 24, 16, 24, 32, 24, 32, 24, 16, 24, 80, 20, 32, 20, 16, 20, 32, 20, 32, 20, 16, 20, 32, 20, 32, 20, 16, 20, 32, 20, 32, 20, 16, 20, 32, 20, 32, 20, 16, 20, 32, 20, 32, 20, 16, 20, 32, 20, 32, 20, 16, 20, 32, 20, 32, 20, 16, 20, 960, 49, 112, 388, 184, 196, 792, 260, 262, 52, 22, 36, 54, 122, 73, 149, 97, 2288, 216, 176, 56, 288, 40, 16, 72, 272, 340, 16, 42, 18, 26, 56, 26, 40, 41, 49, 16, 85, 90, 168, 784, 164, 336, 18, 16, 34, 16, 18, 16, 18, 16, 18, 16, 34, 16, 18, 16, 18, 16, 34, 16, 18, 16, 18, 16, 18, 16, 20, 21, 26, 36, 21, 26, 20, 21, 26, 21, 176, 18, 16, 21, 145, 72, 81, 2032, 49, 3936, 50, 16, 66, 16, 18, 16, 50, 16, 66, 16, 18, 16, 50, 16, 20, 24, 20, 24, 84, 37, 273, 1520, 25, 88, 26, 928, 680, 32, 20, 16, 20, 16, 36, 16, 36, 16, 20, 16, 36, 16, 36, 16, 20, 16, 36, 16, 22, 17, 22, 17, 38, 17, 22, 17, 54, 18, 38, 18, 38, 18, 22, 20, 18, 20, 21, 18, 21, 17, 21, 17, 37, 17, 37, 17, 21, 17, 21, 20, 16, 36, 16, 20, 16, 36, 16, 36, 48, 20, 32, 20, 32, 20, 32, 20, 32, 20, 48, 20, 32, 20, 32, 20, 32, 20, 32, 20, 48, 20, 32, 20, 32, 20, 32, 20, 32, 20, 48, 20, 32, 20, 32, 20, 32, 20, 32, 20, 48, 20, 32, 20, 32, 20, 32, 20, 32, 20, 48, 20, 32, 20, 32, 20, 16, 36, 16, 20, 16, 36, 16, 36, 16, 20, 16, 36, 16, 36, 16, 20, 16, 36, 16, 36, 32, 38, 17, 22, 17, 54, 16, 22, 16, 54, 18, 22, 18, 16, 25, 16, 25];
+      /* DEMO-TAPES-END */
+      /* what a player arrives with at quarter q (0 to 3): practice and the demo start there, not bare */
+      function loadout(q) { S.shotLvl = q >= 2 ? 2 : (q === 1 ? 1 : 0); S.speedLvl = q >= 1 ? 1 : 0; }
+      function beginDemo() {
+        const k = S.demoK, q = k & 3, yr = ((SAVE[SV_TIPS] & 16) !== 0 && (k & 4) !== 0) ? 1 : 0;
+        S.demoK = (k + 1) & 7;
+        if ((SAVE[SV_TIPS] & 16) === 0 && S.demoK > 3) S.demoK = 0;
+        const keep = S.nextLoop;
+        S.demo = 1; S.practice = 1; S.nextLoop = yr;
+        S.afKeep = S.autofire ? 1 : 0; S.autofire = true; S.fireT = 0;
+        startGame(q, DEMO_PX[k & 7]); loadout(q);
+        S.nextLoop = keep;
+        S.tick = 0; S.demoT = 0; S.dm = 0; S.dmRun = 0;
+        S.dmPos = DEMO_AT[k & 7]; S.dmEnd = DEMO_AT[(k & 7) + 1];
+        api.setStatus("Demo Q" + (q + 1));
+      }
+      function demoQuit() {
+        const take = con.input.take;
+        let n = 0;
+        if (take("a")) n++;
+        if (take("b")) n++;
+        if (take("c")) n++;
+        if (take("d")) n++;
+        if (take("start")) n++;
+        if (take("select")) n++;
+        if (take("up")) n++;
+        if (take("down")) n++;
+        if (take("left")) n++;
+        if (take("right")) n++;
+        return n > 0;
+      }
+      function demoStep() {
+        if (S.dmRun <= 0) {
+          if (S.dmPos < S.dmEnd) { const v = DEMO_RUNS[S.dmPos]; S.dmPos = S.dmPos + 1; S.dm = v & 15; S.dmRun = v >> 4; }
+          else { S.dm = 0; S.dmRun = 1000000; }
+        }
+        S.dmRun--; S.demoT++;
+      }
+      function endDemo() {
+        S.autofire = S.afKeep !== 0;
+        enterTitle();
+      }
       function startPressed() {
-        if (S.mode === MODE_TITLE) { if ((SAVE[SV_TIPS] & 16) === 0 && !con.dev) S.nextLoop = 0; startGame(0); play(SFX.confirm); return; }
+        if (S.mode === MODE_TITLE) { if ((SAVE[SV_TIPS] & 16) === 0 && !con.dev) S.nextLoop = 0; S.practice = S.pq > 0 ? 1 : 0; S.hintQ = 0; startGame(S.pq > 0 ? S.pq - 1 : 0, 0); if (S.practice !== 0) loadout(S.pq - 1); play(SFX.confirm); return; }
         if (S.mode === MODE_CLEAR) { S.hold = 0; return; }
-        if (S.mode === MODE_LOST) { if (S.hold <= 0) { if (S.appeals < APPEALS) appeal(); else enterTitle(); } return; }
+        if (S.mode === MODE_LOST) { if (S.hold <= 0) { if (S.appeals < APPEALS) appeal(); else { const dq = (S.practice === 0 && S.stage >= 1 && S.stage + 1 <= SAVE[SV_STAGE]) ? S.stage + 1 : 0; enterTitle(); S.hintQ = dq; } } return; }
         if (S.mode === MODE_WON) { enterTitle(); return; }
         S.paused = !S.paused;
         if (S.paused) snd.musicPause(); else snd.musicResume();
@@ -1516,19 +1579,27 @@
       function update() {
         S.tick++;
         const take = con.input.take;
+        if (S.demo !== 0) {
+          if (demoQuit() || S.demoT >= DEMO_LEN || (S.mode !== MODE_PLAY && S.mode !== MODE_BOSS)) endDemo();
+          else demoStep();
+        }
         if (take("start")) startPressed();
         if (S.paused) { snd.tick(); return; }
         if (S.mode === MODE_TITLE) {
           S.idle++;
           if (take("a")) startPressed();
-          if (take("select") && (SAVE[SV_TIPS] & 16) !== 0) { S.nextLoop = 1 - S.nextLoop; play(SFX.confirm); }
-          if ((S.tick & 1) === 0) bgScroll(1);
-          wantMusic(MS_TITLE);
+          if (take("select") && (SAVE[SV_TIPS] & 16) !== 0) { S.nextLoop = 1 - S.nextLoop; S.idle = 0; play(SFX.confirm); }
+          if (SAVE[SV_STAGE] > 0) {   // practice: left and right pick a quarter already reached, 0 is the full year
+            if (take("left")) { S.pq = S.pq <= 0 ? SAVE[SV_STAGE] : S.pq - 1; S.hintQ = 0; S.idle = 0; play(SFX.confirm); }
+            if (take("right")) { S.pq = S.pq >= SAVE[SV_STAGE] ? 0 : S.pq + 1; S.hintQ = 0; S.idle = 0; play(SFX.confirm); }
+          }
+          if (S.mode === MODE_TITLE && S.idle >= DEMO_IDLE) beginDemo();
+          else { if ((S.tick & 1) === 0) bgScroll(1); wantMusic(MS_TITLE); }
         } else if ((S.mode === MODE_PLAY || S.mode === MODE_BOSS) && S.stopT > 0) { S.stopT--; decayFx(); }   // the hit stop: the world holds while the bursts play
         else if (S.mode === MODE_PLAY || S.mode === MODE_BOSS) updatePlay();
         else if (S.mode === MODE_CLEAR) {
           decayFx();
-          if (--S.hold <= 0) startStage(S.stage + 1, 0);
+          if (--S.hold <= 0) { if (S.practice !== 0) enterTitle(); else startStage(S.stage + 1, 0); }
         } else if (S.mode === MODE_LOST) { if (S.hold > 0) S.hold--; decayFx(); wantMusic(-1); if (S.nbJ > 0 && --S.nbJ === 0) play(SFX.newBest); }
         else if (S.mode === MODE_WON) { decayFx(); wantMusic(-1); if (S.nbJ > 0 && --S.nbJ === 0) play(SFX.newBest); }
         applyLight();
@@ -1797,6 +1868,15 @@
         gfx.textC("A AUTO   B DISCLOSE   C FREEZE   D CHARGE", 160, 170, PAL.greyL, 1);
         if ((S.tick >> 4) & 1) { gfx.rect(110, 180, 100, 14, PAL.panel); gfx.frame(110, 180, 100, 14, PAL.mint); gfx.textC("PRESS START", 160, 183, PAL.white, 1); }
         if ((SAVE[SV_TIPS] & 16) !== 0) { if (S.nextLoop) { gfx.rect(216, 180, 76, 14, PAL.panel); gfx.frame(216, 180, 76, 14, PAL.amber); gfx.textC("YEAR 2  X2", 254, 183, PAL.amber, 1); } else { gfx.rect(216, 180, 76, 14, PAL.panel); gfx.frame(216, 180, 76, 14, PAL.dim); gfx.textC("SEL YEAR 2", 254, 183, PAL.dim, 1); } }
+        if (SAVE[SV_STAGE] > 0) {
+          /* the font has no arrow glyphs, so LEFT and RIGHT are small triangles drawn at the box ends */
+          let pc = PAL.dim, pt = "PRACTICE";
+          if (S.pq > 0) { pc = PAL.mint; pt = "PRACTICE Q" + S.pq; }
+          else if (S.hintQ > 0 && ((S.tick >> 5) & 1)) { pc = PAL.amber; pt = "TRY Q" + S.hintQ; }
+          gfx.rect(12, 180, 92, 14, PAL.panel); gfx.frame(12, 180, 92, 14, pc); gfx.textC(pt, 58, 183, pc, 1);
+          gfx.rect(18, 186, 1, 1, pc); gfx.rect(19, 185, 1, 3, pc); gfx.rect(20, 184, 1, 5, pc);
+          gfx.rect(95, 184, 1, 5, pc); gfx.rect(96, 185, 1, 3, pc); gfx.rect(97, 186, 1, 1, pc);
+        }
         strip(224, 16);
         if (tabScore(0) > 0 || SAVE[SV_RANK] > 0) {
           let row = "";
@@ -1812,9 +1892,9 @@
         if (S.mode === MODE_CLEAR) {
           card(70, 104);
           banner("Q" + (S.stage + 1) + " FILED", PAL.mint, 86, 2);
-          const nx = STAGES[S.stage + 1];
-          gfx.textC("RANK " + RANKS[S.tallyRank] + (S.tallyRank === 2 ? "  EXCUSE AND BOMBS" : (S.tallyRank === 1 ? "  AN EXCUSE" : "")), 160, 106, S.tallyRank === 2 ? PAL.amber : (S.tallyRank === 1 ? PAL.mint : PAL.dim), 1);
-          gfx.textC("NEXT  Q" + (S.stage + 2) + "  " + nx.name, 160, 119, PAL.white, 1);
+gfx.textC("RANK " + RANKS[S.tallyRank] + (S.tallyRank === 2 ? "  EXCUSE AND BOMBS" : (S.tallyRank === 1 ? "  AN EXCUSE" : "")), 160, 106, S.tallyRank === 2 ? PAL.amber : (S.tallyRank === 1 ? PAL.mint : PAL.dim), 1);
+          if (S.practice !== 0) gfx.textC("PRACTICE  NOT ON THE TABLE", 160, 119, PAL.mint, 1);
+          else gfx.textC("NEXT  Q" + (S.stage + 2) + "  " + STAGES[S.stage + 1].name, 160, 119, PAL.white, 1);
           if (S.cleanBonus) gfx.textC("CLEAN QUARTER " + S.cleanBonus, 160, 132, PAL.amber, 1);
           gfx.textC("BEST CHAIN X" + chainMult(S.bestChain) + "   FILED " + S.filed, 160, 145, PAL.dim, 1);
           if (S.rankNew > 0 && ((S.tick >> 3) & 1)) gfx.textC("NEW BEST RANK  " + RANKS[S.tallyRank], 160, 158, PAL.amber, 1);
@@ -1849,6 +1929,12 @@
             if (tabScore(i) > 0) gfx.textC(tabText(i) + (S.tabPos === i ? "  NEW BEST" : ""), 160, 174 + i * 9, S.tabPos === i && ((S.tick >> 3) & 1) ? PAL.amber : PAL.greyL, 1);
           }
           if ((S.tick >> 4) & 1) gfx.textC("PRESS START", 160, 204, PAL.white, 1);
+        }
+        if (S.demo !== 0) {
+          if ((S.tick >> 5) & 1) banner("DEMO", PAL.amber, 44, 2);
+          gfx.rect(96, 226, 128, 11, PAL.panel); gfx.textC("PRESS ANY BUTTON", 160, 229, PAL.white, 1);
+        } else if (S.practice !== 0 && S.mode !== MODE_TITLE) {
+          gfx.rect(2, 228, 52, 11, PAL.panel); gfx.frame(2, 228, 52, 11, PAL.mint); gfx.text("PRACTICE", 6, 231, PAL.mint, 1);
         }
         if (S.paused) banner("PAUSED", PAL.white, 116, 1);
       }
@@ -1902,9 +1988,10 @@
       if (con.dev) {
         S.god = con.arg("god") === "1";
         if (con.arg("loop") === "1") S.nextLoop = 1;
+        S.pq = argInt("pq") || 0;
         if (con.arg("start") === "stage") {
           const n = argInt("stage"), from = argInt("from");
-          startGame(n && n >= 1 && n <= STAGES.length ? n - 1 : 0);
+          startGame(n && n >= 1 && n <= STAGES.length ? n - 1 : 0, 0);
           if (from && from < stage.lengthPx) startStage(S.stage, from);     // start the quarter part way up, as an appeal would
         }
       }

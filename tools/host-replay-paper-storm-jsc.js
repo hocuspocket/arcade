@@ -131,6 +131,19 @@ for (let n = 1; n <= 4; n++) {
   const query = "dev&start=stage&stage=" + n + "&from=" + (LEN[n - 1] - 900) + "&god=1", ticks = 2400, tape = wanderTape(20261206 + n, ticks);
   cases.push({ id: "boss-q" + n, ticksList: tape, golden: liveGolden(query, tape, ticks), query: query, draw: 1 });
 }
+/* Attract demo: the title left alone for 1200 ticks starts a recorded demo, a button press at 3200 ends it
+   and the title idles into the next one. The save checksum must stay zero throughout. */
+{
+  const query = "dev", ticks = 4200, tape = [];
+  for (let t = 0; t < ticks; t++) tape.push(t === 3200 ? (16 | (16 << 16)) >>> 0 : 0);
+  cases.push({ id: "attract", ticksList: tape, golden: liveGolden(query, tape, ticks), query: query, draw: 1 });
+}
+/* Quarter practice: start pressed on the title with the third quarter chosen, then a wander through it. */
+{
+  const query = "dev&god=1&pq=3&loop=1", ticks = 3000, tape = wanderTape(20261401, ticks);
+  tape[5] = (128 | (128 << 16)) >>> 0;
+  cases.push({ id: "practice-q3", ticksList: tape, golden: liveGolden(query, tape, ticks), query: query, draw: 1 });
+}
 function firstDiff(want, have, stride) {
   for (let i = 0; i < Math.max(want.length, have.length); i++) if (want[i] !== have[i]) return i * stride;
   return -1;
