@@ -115,17 +115,27 @@ async function openROM(browser, search, cfg, wrap) {
    the only honest way to assert from outside that the right slot started. */
 async function launchSlot(page, steps) {
   const n = steps === undefined ? SLOT : steps;
-  for (let i = 0; i < n; i++) { await page.keyboard.press("ArrowRight"); await page.waitForTimeout(80); }
+  /* two animation frames after each press, so the shell has ticked and taken
+     it before the next: input.take clears the count, so two presses inside one
+     tick were one, and on a loaded machine an 80 ms gap alone launched the
+     slot before the one asked for */
+  const frames = () => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+  for (let i = 0; i < n; i++) { await page.keyboard.press("ArrowRight"); await frames(); await page.waitForTimeout(30); }
+  await frames();
+  /* the replay wrapper puts a new object in __HOCUS_REPLAY_OUT on every update,
+     and the run left at home stops updating, so the run just launched is the
+     first object that is not the one there now. Waiting on the status alone let
+     a second run in one page compare the first run's hashes with themselves;
+     waiting for ticks under 128 missed the start on a loaded machine, where the
+     shell catches up several updates a frame */
+  await page.evaluate(() => { window.__HOCUS_PREV_OUT = window.__HOCUS_REPLAY_OUT; });
   await page.keyboard.press("Enter");
-  /* a fresh HOCUS.run resets done to false and ticks to zero; waiting on the
-     status alone let a second run in one page start before the first had
-     been left, and compare the first run's hashes with themselves */
   await page.waitForFunction(() => {
     const el = document.getElementById("padState");
     const o = window.__HOCUS_REPLAY_OUT;
     /* a cartridge with a `load` list shows "Loading ..." until its banks are in; it has not started yet */
-    return el && el.textContent !== "Select a cartridge" && el.textContent.indexOf("Loading ") !== 0 && (!o || (!o.done && o.ticks < 128));
-  }, null, { timeout: 10000 });
+    return el && el.textContent !== "Select a cartridge" && el.textContent.indexOf("Loading ") !== 0 && (!o || o !== window.__HOCUS_PREV_OUT);
+  }, null, { timeout: 30000 });
   return await page.evaluate(() => document.getElementById("padState").textContent);
 }
 
