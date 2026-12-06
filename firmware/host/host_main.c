@@ -29,6 +29,12 @@ void *con_alloc_big(size_t bytes)
     return p;
 }
 
+void con_parallel(void (*fn)(void *arg, int part), void *arg)
+{
+    fn(arg, 0);
+    fn(arg, 1);
+}
+
 static uint32_t fnv1a(const uint8_t *p, size_t n)
 {
     uint32_t h = 0x811C9DC5u;

@@ -65,6 +65,14 @@ void con_init(con_t *c, uint8_t *fb);
    Never freed: a cartridge takes what it needs at init and keeps it. */
 void *con_alloc_big(size_t bytes);
 
+/* Runs fn(arg, 0) and fn(arg, 1) and returns when both have finished. On the
+   device part 0 runs on the other core while part 1 runs on the caller's; the
+   host runs them one after the other. For one-off heavy work (painting a
+   prerendered surface), never inside a tick: the two parts must write disjoint
+   memory, read only what neither writes, and give the same bytes in any order.
+   Not reentrant. */
+void con_parallel(void (*fn)(void *arg, int part), void *arg);
+
 /* ---- palette ---- */
 void con_pal_defaults(con_t *c);                     /* the shim's: 16 UI colours, then a 3-3-2 cube; loaded at every launch */
 void con_pal_set(con_t *c, int idx, int r, int g, int b);

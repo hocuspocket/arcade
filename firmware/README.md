@@ -493,7 +493,11 @@ Memory: the framebuffer and the two DMA strips live in internal RAM, and
 the present keeps no second copy of the frame, only the sums.
 A cartridge's large surfaces come from `con_alloc_big`, which is PSRAM on the
 device and `calloc` on the host; the test cartridge's 640 by 240 layer is
-the first user. The Bluetooth stack takes its buffers from PSRAM and still
+the first user. `con_parallel(fn, arg)` runs `fn(arg, 0)` on a helper task
+on core 0 and `fn(arg, 1)` on the loop's core, and returns when both are
+done; the host runs the two one after the other. The helper is made on its
+first use, with a 2 KB stack from internal RAM, at priority 3, under the
+present task and the music reader. Goal Seek's pitch paint is the user. The Bluetooth stack takes its buffers from PSRAM and still
 costs about 73 KB of internal RAM; the USB serial driver's buffers (256
 bytes in, 8 KB out) and the serial pad's task cost about 13 KB more, and
 the SD card's host, FAT and two more tasks more again. The music's ring of
@@ -1086,7 +1090,8 @@ at a stage's start paints several background bands and takes 12 to 14 ms
 once; the loop catches the ticks up, so it costs a frame and not a tick.
 Goal Seek's first draw of a match paints the whole pitch and took 380 ms
 once, a one-frame hitch at kickoff (148 ms at -O2 with the line mask, 5
-December 2026; `docs/PORTS.md`, Goal Seek's kickoff). Red
+December 2026, and 105 ms on both cores with `con_parallel`, 6 December;
+`docs/PORTS.md`, Goal Seek's kickoff). Red
 Tape's draw is over its budget every frame: its mid and front layers are
 blitted as sprites from PSRAM with a transparency test on every pixel, and
 that is the thing to make cheaper (`docs/PORTS.md`, Open items).

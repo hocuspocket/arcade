@@ -258,7 +258,11 @@ of 44 palette entries of its own (16 to 235).
 ## Budgets per cartridge
 
 Code 256 KB. Static data 64 KB in internal RAM. Large surfaces through
-`con_alloc_big`, up to 1 MB, in PSRAM. Assets 2 MB of flash excluding music;
+`con_alloc_big`, up to 1 MB, in PSRAM. One-off heavy work, such as painting
+a prerendered surface, may split in two with `con_parallel(fn, arg)`: both
+halves must write disjoint memory and give the same bytes in any order, and
+it is never for the tick itself. The JavaScript runs the same work in one
+pass. Assets 2 MB of flash excluding music;
 music is on the SD card (D3), outside the flash budget. Per tick at 240 MHz:
 `update` under 4 ms, `draw` under 8 ms. The display link pushes only the 16
 row strips that changed, so a screen that moves everywhere every frame shows

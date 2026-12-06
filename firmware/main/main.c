@@ -8,6 +8,7 @@
 #include <inttypes.h>
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
+#include "freertos/semphr.h"
 #include "esp_chip_info.h"
 #include "esp_flash.h"
 #include "esp_heap_caps.h"
@@ -75,6 +76,44 @@ void *con_alloc_big(size_t bytes)
     void *p = heap_caps_malloc(bytes, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
     if (!p) { ESP_LOGE(TAG, "no PSRAM for a %u byte surface", (unsigned)bytes); abort(); }
     return p;
+}
+
+/* con_parallel: part 0 on a helper task on core 0, part 1 here on core 1.
+   Semaphores, not task notifications: the loop task's notifications are the
+   tick. Below the present task (5) and the music reader (4), so a paint never
+   holds up the screen or the stream; the helper is made on first use. */
+static void (*par_fn)(void *arg, int part);
+static void *par_arg;
+static SemaphoreHandle_t par_go, par_done;
+static volatile unsigned par_spare;
+static void par_task(void *unused)
+{
+    (void)unused;
+    for (;;) {
+        xSemaphoreTake(par_go, portMAX_DELAY);
+        par_fn(par_arg, 0);
+        par_spare = uxTaskGetStackHighWaterMark(NULL);
+        xSemaphoreGive(par_done);
+    }
+}
+void con_parallel(void (*fn)(void *arg, int part), void *arg)
+{
+    if (!par_go) {
+        par_go = xSemaphoreCreateBinary();
+        par_done = xSemaphoreCreateBinary();
+        if (!par_go || !par_done ||
+            xTaskCreatePinnedToCore(par_task, "parallel", 2048, NULL, 3, NULL, 0) != pdPASS) {
+            ESP_LOGE(TAG, "no helper task for con_parallel");
+            abort();
+        }
+    }
+    par_fn = fn;
+    par_arg = arg;
+    xSemaphoreGive(par_go);
+    fn(arg, 1);
+    xSemaphoreTake(par_done, portMAX_DELAY);
+    static int told;
+    if (!told) { told = 1; printf("parallel: %u bytes of the helper's stack never used\n", par_spare); }
 }
 
 static led_strip_handle_t led_init(int gpio)

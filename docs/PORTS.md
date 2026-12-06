@@ -753,8 +753,15 @@ Advice, so the JavaScript stays the source and the C is never edited. Measured t
   about 90 cycles a pixel for its hash and its colour. All 270 paints of
   every venue, weather and five seeds hash the same as before, and the
   goldens hold. Spreading the paint over several ticks would change the
-  frames and the goldens, so it is one pass; using the second core for half
-  of it is what is left.
+  frames and the goldens, so it is one pass. Since 6 December 2026 it uses
+  both cores: `con_parallel` runs every second row on a helper task on
+  core 0 while the loop paints the rest on core 1. On the board, 105 ms a
+  kickoff and 142 ms for the title's first frame (175 before). It is not
+  half, because core 0 also pushes the frames and mixes the sound. All 270
+  paints still hash the same, sequentially and with two real threads under
+  ThreadSanitizer, which found no race. The helper's stack is 2 KB, of
+  which it uses about 816 bytes. Done; the next cut would be the hash
+  itself.
 - **Music: done.** D3 was resolved on 2026-10-02 and the stream channel
   plays each cartridge's tracks from the SD card, full length, as IMA ADPCM
   WAV (`firmware/README.md`, The music). On the board the menu plays its

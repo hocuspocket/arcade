@@ -259,21 +259,21 @@ static void makePuddles(int32_t count, uint32_t seed)
         M.pud++;
     }
 }
-static void paintPitch(int vi, int wi, uint32_t seed)
+/* the stripe parity of every column on the pitch, (x - LEFT_X) * 256 / stripes as the
+   JavaScript divides, once a paint */
+enum { PX0 = LEFT_X - 6, PX1 = RIGHT_X + 6 };
+typedef struct { const gs_venue_t *V0; int32_t salt; uint8_t odd[PX1 - PX0 + 1]; } paint_job_t;
+static paint_job_t PJ;
+/* every second row, from part: rows read only the venue, the puddles and the line mask,
+   and write only their own bytes, so the two parts give the same picture in any order */
+static void paintRows(void *arg, int part)
 {
-    const gs_venue_t *V0 = &VENUES[vi];
-    const gs_weather_t *WE = &WEATHERS[wi];
+    const paint_job_t *J = (const paint_job_t *)arg;
+    const gs_venue_t *V0 = J->V0;
     const int kind = V0->surface;
+    const int32_t salt = J->salt;
     uint8_t *d = pitchData;
-    const int32_t salt = (int32_t)((seed & 0xFFFFu) ^ ((uint32_t)vi << 16));
-    makePuddles(WE->puddles, seed);
-    if (!lineMask) buildLineMask();
-    /* the stripe parity of every column on the pitch, (x - LEFT_X) * 256 / stripes as the
-       JavaScript divides, once a paint */
-    enum { PX0 = LEFT_X - 6, PX1 = RIGHT_X + 6 };
-    static uint8_t odd[PX1 - PX0 + 1];
-    for (int32_t x = PX0; x <= PX1; x++) odd[x - PX0] = V0->stripes && ((((x - LEFT_X) * 256 / V0->stripes) >> 8) & 1);
-    for (int v = 0; v < SURF_H; v++) {
+    for (int v = part; v < SURF_H; v += 2) {
         const int row = v * SURF_W;
         if (v < BACK_H) { for (int u = 0; u < SURF_W; u++) d[row + u] = (uint8_t)backPixel(V0->backdrop, u, v, salt); continue; }
         const int sh = v >> 2;
@@ -287,12 +287,22 @@ static void paintPitch(int vi, int wi, uint32_t seed)
             if (!rowOnPitch || x < PX0 || x > PX1) c = (h & 7) == 0 ? SC.apronD : SC.apron;
             else {
                 if (kind != SURF_GRASS && (x >> 2) != loAt) { loAt = x >> 2; lo = hash2(loAt, v >> 1, salt ^ 0x5A5A) & 15; }
-                c = groundPixel(odd[x - PX0], lo, kind, x, v, h);
+                c = groundPixel(J->odd[x - PX0], lo, kind, x, v, h);
             }
             if (rows && c != SC.line && c != SC.lineD) { const int pk = puddleAt(x, v, rows); if (pk) c = pk == 2 ? SC.puddleHi : SC.puddle; }
             d[row + u] = (uint8_t)c;
         }
     }
+}
+static void paintPitch(int vi, int wi, uint32_t seed)
+{
+    const gs_venue_t *V0 = &VENUES[vi];
+    makePuddles(WEATHERS[wi].puddles, seed);
+    if (!lineMask) buildLineMask();
+    PJ.V0 = V0;
+    PJ.salt = (int32_t)((seed & 0xFFFFu) ^ ((uint32_t)vi << 16));
+    for (int32_t x = PX0; x <= PX1; x++) PJ.odd[x - PX0] = V0->stripes && ((((x - LEFT_X) * 256 / V0->stripes) >> 8) & 1);
+    con_parallel(paintRows, &PJ);
     paintGoal(0);
     paintGoal(1);
 }

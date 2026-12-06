@@ -37,6 +37,12 @@ void *con_alloc_big(size_t bytes)
     return p;
 }
 
+void con_parallel(void (*fn)(void *arg, int part), void *arg)
+{
+    fn(arg, 0);
+    fn(arg, 1);
+}
+
 static uint32_t step(uint32_t h, uint32_t v)
 {
     for (int k = 0; k < 4; k++) { h ^= (v >> (8 * k)) & 255u; h *= 0x01000193u; }
