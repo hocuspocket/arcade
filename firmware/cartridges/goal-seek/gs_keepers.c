@@ -191,6 +191,7 @@ static void restartAt(int kind, int team, int32_t x, int32_t y)
     M.phase = PH_DEAD; M.t = DEAD_T;
     STATS.restarts[kind]++;
     B.owner = -1; B.passTo = -1; B.shot = -1;
+    if (kind == R_FREEKICK) return;
     play(SFX.pip);
     banner(kind == R_THROW ? "THROW IN" : (kind == R_CORNER ? "CORNER" : "GOAL KICK"), PAL.white, TEAMS[TM[team].ti].short_, 1);
     M.bannerT = 50;

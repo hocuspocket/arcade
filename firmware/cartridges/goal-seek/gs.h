@@ -83,7 +83,7 @@ enum {
     STA_BASE = 120, STA_STAT = 8, STA_DASH = 4, STA_REGEN = 16, STA_FOUL = 40, STA_CLEAN = 24, STA_ZAP = 32, STA_HALF = 128, STA_SLUMP = 32,
     DECIDE = 6, TACKLE_CD = 36, HOLD_T = 50, CARRY_MAX = 160,
     /* match */
-    WALKON_T = 50, KICKOFF_AI = 40, KICKOFF_AUTO = 240, DEAD_T = 40, SET_T = 40, SET_FORCE = 300, GOAL_T = 180, HALF_T = 180, FULL_T = 200, PEN_T = 50,
+    WALKON_T = 50, KICKOFF_AI = 40, KICKOFF_AUTO = 240, DEAD_T = 40, SET_T = 40, SET_FORCE = 300, GOAL_T = 180, HALF_T = 180, FULL_T = 200, PEN_T = 50, FK_RANGE = 190, FK_BEND = 22, FK_CURL = 16, FK_CURL_T = 30,
     BANNER_T = 90, POP_T = 50
 };
 /* screens and phases */
@@ -99,7 +99,7 @@ enum { K_FRIENDLY = 0, K_LEAGUE = 1, K_CUP = 2, K_PENALTIES = 3, K_DEMO = 4 };
 enum { CAPTAIN_SLOT = 4 };
 static const char *const SLOT_NAME[6] = { "GK", "DEF", "DEF", "MID", "FWD", "FWD" };
 static const int SO_ORDER[6] = { 4, 5, 3, 1, 2, 0 };
-enum { R_NONE = 0, R_THROW = 1, R_CORNER = 2, R_GOALKICK = 3, R_KICKOFF = 4, R_PENALTY = 5 };
+enum { R_NONE = 0, R_THROW = 1, R_CORNER = 2, R_GOALKICK = 3, R_KICKOFF = 4, R_PENALTY = 5, R_FREEKICK = 6 };
 enum {
     ST_NORMAL = 0, ST_KICK = 1, ST_JUMP = 2, ST_SLIDE = 3, ST_CHARGE = 4, ST_KNOCK = 5, ST_LIE = 6, ST_GETUP = 7, ST_DIVE = 8, ST_HOLD = 9,
     ST_THROW = 10, ST_CELEB = 11, ST_ZAP = 12, ST_OFF = 13
@@ -170,7 +170,7 @@ typedef struct {
 
 typedef struct {
     int32_t x, y, z, vx, vy, vz, owner, last, lastTeam, passTo, shot, shotTeam, power, flags;
-    int32_t relaunch, spin, inNet, hitMask, shooter, onTarget, deadT, shotDist, shotT, isShot;
+    int32_t relaunch, spin, inNet, hitMask, shooter, onTarget, deadT, shotDist, shotT, isShot, curl, curlT;
 } gs_ball_s;
 
 typedef struct { int32_t x, y; } gs_v_s;
@@ -181,7 +181,7 @@ typedef struct { int32_t team; const char *tag; int32_t month, half, own, super_
 
 typedef struct {
     int32_t shots, onTarget, goals, saves, parries, posts, passes, lobs, tackles, slides, charges, fouls, knockdowns;
-    int32_t penalties, penGoals, expiries, supers, superGoals, superByShot[GS_SHOT_COUNT], restarts[6];
+    int32_t penalties, penGoals, expiries, supers, superGoals, superByShot[GS_SHOT_COUNT], restarts[7];
     int32_t maxStall, signedOff, zaps, bolts, headers, volleys, blocks, interceptions, playTicks, possTicks[2];
     int32_t offScreen, outOfBounds, matches, popOverflow;
 } gs_stats_s;
@@ -369,6 +369,8 @@ static void setupKickoff(int team);
 static void setupSetPiece(void);
 static void takeSetPiece(gs_player_s *taker);
 static void takePenalty(gs_player_s *taker, int32_t aim);
+static int32_t fkSide(int32_t v);
+static void freeKickShot(gs_player_s *taker, int32_t aim);
 static void startShootout(void);
 static void soSetup(void);
 static void soResult(int scored, const char *word);
