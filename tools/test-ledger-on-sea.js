@@ -15,21 +15,29 @@ function ok(name, cond, detail) { if (cond) passed++; else { failed++; console.l
 function eq(name, got, want) { ok(name, got === want, "got " + got + ", expected " + want); }
 
 /* ---------- assets ---------- */
-const N = A.district.size, M = A.district;
+const M = A.district, N = M.w, NH = M.h;      // N is a row's length, the world being the districts side by side
 eq("palette: 256 colours", A.palette.length, 768);
 ok("palette: the cover's range 96 to 119 is left empty", (function () { for (let i = 96 * 3; i < 120 * 3; i++) if (A.palette[i]) return false; return true; })());
-eq("the map is 128 tiles a side", N, 128);
-["floor", "bh", "bt", "gt", "fd", "lane", "prop"].forEach(function (k) { eq("map layer " + k + " covers the map", M[k].length, N * N); });
+eq("the world is 256 x 128 tiles, a row 1 << 8 long", JSON.stringify([N, NH, M.shift]), JSON.stringify([256, 128, 8]));
+eq("two districts, the Old Quay then the placeholder beside it", JSON.stringify(M.districts.map(function (e) { return e.name + "@" + e.x0 + "+" + e.w; })), JSON.stringify(["THE OLD QUAY@0+128", "THE PROMENADE@128+128"]));
+eq("the Old Quay has its 25 junctions and the placeholder none", JSON.stringify(M.districts.map(function (e) { return e.nj; })), JSON.stringify([25, 0]));
+eq("the junction tables hold the open ones", JSON.stringify([M.jx.length, M.jy.length, M.jxn.length, M.jyn.length]), JSON.stringify([25, 25, 25, 25]));
+eq("junction 0 is the north west ring crossing and 24 the quay road on the east ring", JSON.stringify([M.jx[0], M.jy[0], M.jx[24], M.jy[24], M.jxn[24], M.jyn[24]]), JSON.stringify([10, 10, 118, 102, "EAST RING", "QUAY ROAD"]));
+ok("the placeholder is open sea with nothing built, laned or standing in it", (function () {
+  for (let y = 0; y < NH; y++) for (let x = 128; x < N; x++) { const i = y * N + x; if (M.floor[i] !== A.floorId.water || M.bh[i] || M.lane[i] || M.prop[i]) return false; }
+  return true;
+})());
+["floor", "bh", "bt", "gt", "fd", "lane", "prop"].forEach(function (k) { eq("map layer " + k + " covers the map", M[k].length, N * NH); });
 eq("ground textures: 16 x 16 each", A.floors.full.length, A.floors.count * 256);
 eq("ground textures: 4 x 4 each for the middle distance", A.floors.mid.length, A.floors.count * 16);
 eq("wall textures: 32 x 32 each", A.walls.full.length, A.walls.count * 1024);
 eq("wall textures: 8 x 8 each for the middle distance", A.walls.mid.length, A.walls.count * 64);
 ok("every tile's ground is a texture there is", Array.from(M.floor).every(function (f) { return f < A.floors.count; }));
 ok("every building wears a wall texture, and its blank wall follows it", (function () {
-  for (let i = 0; i < N * N; i++) if (M.bh[i] && (M.bt[i] < 1 || M.bt[i] + 1 >= A.walls.count || M.gt[i] >= A.walls.count)) return false;
+  for (let i = 0; i < N * NH; i++) if (M.bh[i] && (M.bt[i] < 1 || M.bt[i] + 1 >= A.walls.count || M.gt[i] >= A.walls.count)) return false;
   return true;
 })());
-ok("no building is lower than the camera can see over (two storeys at least)", (function () { for (let i = 0; i < N * N; i++) if (M.bh[i] === 1) return false; return true; })());
+ok("no building is lower than the camera can see over (two storeys at least)", (function () { for (let i = 0; i < N * NH; i++) if (M.bh[i] === 1) return false; return true; })());
 eq("the sine: 1024 steps", A.sin.length, 1024);
 eq("the sine: a quarter turn is one", A.sin[256], 16384);
 eq("six vehicles", A.vehicles.length, 6);
@@ -113,18 +121,18 @@ eq("street furniture is counted", A.propCount, A.props.length);
 
 /* ---------- the town ---------- */
 const lanes = [];
-for (let i = 0; i < N * N; i++) if (M.lane[i]) lanes.push(i);
+for (let i = 0; i < N * NH; i++) if (M.lane[i]) lanes.push(i);
 ok("there are roads", lanes.length > 1500, lanes.length + " lane tiles");
 ok("no lane runs under a building", lanes.every(function (i) { return M.bh[i] === 0; }));
 ok("every lane can be reached from the start by road", (function () {
-  const start = D.start[1] * N + D.start[0], seen = new Uint8Array(N * N), q = [start];
+  const start = D.start[1] * N + D.start[0], seen = new Uint8Array(N * NH), q = [start];
   if (!M.lane[start]) return false;
   seen[start] = 1;
   for (let h = 0; h < q.length; h++) {
     const i = q[h], x = i % N, y = (i / N) | 0;
     [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function (d) {
       const xx = x + d[0], yy = y + d[1];
-      if (xx < 0 || yy < 0 || xx >= N || yy >= N) return;
+      if (xx < 0 || yy < 0 || xx >= N || yy >= NH) return;
       const j = yy * N + xx;
       if (M.lane[j] && !seen[j]) { seen[j] = 1; q.push(j); }
     });
@@ -146,7 +154,7 @@ ok("the sea lies to the south and the pier runs into it", M.floor[120 * N + 10] 
   const F = A.floorId, toStreet = {}, id = function (n) { return A.props.findIndex(function (p) { return p.name === n; }) + 1; };
   toStreet[F.kerb0] = 0; toStreet[F.kerb1] = 1; toStreet[F.kerb2] = 2; toStreet[F.kerb3] = 3;
   let lampsOff = 0, benchWrong = 0, binWrong = 0, onLane = 0, kerbBenches = 0;
-  for (let i = 0; i < N * N; i++) {
+  for (let i = 0; i < N * NH; i++) {
     const v = M.prop[i], k = v & 63, face = v >> 6, st = toStreet[M.floor[i]];
     if (k && M.lane[i]) onLane++;
     if (k && M.bh[i]) onLane++;
@@ -335,7 +343,7 @@ function drive(cfg, ticks, bot) {
 {
   const r = drive({}, 1800, true);
   ok("the bot drives the town for half a minute and gets somewhere", r.far > 20, "furthest " + r.far + " tiles from the start");
-  ok("and is still on the map and not in a wall", r.stats.x >= 0 && r.stats.x < N && r.stats.y >= 0 && r.stats.y < N && M.bh[r.stats.y * N + r.stats.x] === 0);
+  ok("and is still on the map and not in a wall", r.stats.x >= 0 && r.stats.x < N && r.stats.y >= 0 && r.stats.y < NH && M.bh[r.stats.y * N + r.stats.x] === 0);
   /* what the console's draw scales with: the pixels of wall, the samples of ground, the grid steps, the sprite pixels */
   ok("a frame's walls stay inside the screen above the ground", r.wall <= 320 * 240, "worst " + r.wall);
   ok("a frame's ground is at most the 160 columns under the horizon", r.floor <= 160 * 140, "worst " + r.floor);
@@ -551,6 +559,7 @@ function drive(cfg, ticks, bot) {
   let t = inst.cap.stats();
   eq("start moves on to year two, a fresh day zero", t.yr + "," + t.end + "," + t.day + "," + t.cash, "2,0,0,0");
   eq("which asks for more", t.debt, 11000);
+  ok("and a YEAR banner runs for three seconds", t.yrT > 170 && t.yrT <= 180, String(t.yrT));
   eq("and is saved as the furthest year", t.bestYr, 2);
   inst.game.bank(2750);
   for (let n = 0; n < 5; n++) inst.game.update();
@@ -576,6 +585,16 @@ function drive(cfg, ticks, bot) {
     const d0 = Math.abs(hm.x - B.car.x) + Math.abs(hm.y - B.car.y);
     ok("he starts a good way off", d0 > 0);
   }
+  ok("year three is the wet one: a squall inside twenty seconds", q.wet > 0, String(q.wet));
+  /* year four: a second collector drives straight at you while the first follows the trail */
+  inst.game.bank(inst.cap.stats().debt);
+  for (let n = 0; n < 5; n++) inst.game.update();
+  SG.feed(inst.input, (1 << SG.KEY.start) << 16); inst.game.update();
+  eq("year four", inst.cap.stats().yr, 4);
+  for (let n = 0; n < 20 && inst.cap.stats().hm < 0; n++) reach();
+  const q4 = inst.cap.stats(), B4 = inst.game.__bot();
+  const h2 = q4.hm >= 0 ? B4.cars.findIndex(function (c) { return c.on && c.hm === 2; }) : -1;
+  ok("the year four collector job sets two on you", q4.hm >= 0 && h2 >= 0 && B4.cars[q4.hm].hm === 1, JSON.stringify([q4.hm, h2]));
 }
 console.log("test-ledger-on-sea: " + passed + " passed, " + failed + " failed");
 process.exit(failed ? 1 : 0);

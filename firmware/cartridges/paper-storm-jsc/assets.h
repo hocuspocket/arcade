@@ -654,6 +654,8 @@ struct ps_root_2 {
     int32_t pickup_len;
     const int32_t * const *levelUp;
     int32_t levelUp_len;
+    const int32_t * const *newBest;
+    int32_t newBest_len;
     const int32_t * const *shieldUp;
     int32_t shieldUp_len;
     const int32_t * const *shieldHit;

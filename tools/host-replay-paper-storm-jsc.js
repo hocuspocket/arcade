@@ -74,6 +74,7 @@ function liveGolden(query, tape, ticks) {
     for (let k = 0; k < n; k++) h = SG.fnvStep(h, buf[k] | 0);
     h = SG.fnvStep(h, inst.emu.rngState() >>> 0) >>> 0;
     out.stateRoll = SG.fnvStep(out.stateRoll, h); out.state.push(h);
+    out.saveSum = buf[38] >> 16;   // the save table's checksum rides in the digest
   }
   out.stateRoll >>>= 0; out.pixRoll >>>= 0;
   return out;
@@ -89,6 +90,25 @@ function wanderTape(seed, ticks) {
     prev = v;
   }
   return tape;
+}
+/* The save table: a quarter flown with the stick held up loses its clients, appeals three times and
+   drops to the title (the first run is saved at every loss, moving its own slot up), then a second run
+   with the stick held left loses and takes the second slot. The digest carries a checksum of the save
+   bytes, so the C is held to the JavaScript on the table and its place, and the case fails if the run
+   never wrote one. */
+function saveTape(ticks) {
+  const tape = [], ST = 128;
+  let prev = 0;
+  for (let t = 0; t < ticks; t++) {
+    const v = (t < 22300 ? 1 : 8) | 16 | ((t % 300 === 299) ? ST : 0);
+    tape.push((v | (((v & ~prev) & 0x3ff) << 16)) >>> 0);
+    prev = v;
+  }
+  return tape;
+}
+{
+  const query = "dev&start=stage&stage=3&from=1500&god=0", tape = saveTape(30000);
+  cases.push({ id: "save-table", ticksList: tape, golden: liveGolden(query, tape, 30000), query: query, draw: 1, needSave: true });
 }
 const LEN = [4800, 5400, 6000, 6600];
 for (let n = 1; n <= 4; n++) {
@@ -115,6 +135,7 @@ for (const c of cases) {
   let got;
   try { got = JSON.parse(r.out); } catch (e) { console.error("host-replay-paper-storm-jsc " + c.id + ": no JSON\n" + r.out.slice(0, 1500)); failed++; continue; }
   const st = firstDiff(g.state, got.state, g.sample), px = firstDiff(g.pix, got.pix, g.sample);
+  if (c.needSave && !(c.golden.saveSum > 0)) { console.error("host-replay-paper-storm-jsc " + c.id + ": the run never wrote the save table"); failed++; }
   const ok = st < 0 && px < 0 && got.stateRoll === g.stateRoll && got.pixRoll === g.pixRoll;
   if (!ok) failed++;
   console.log("host-replay-paper-storm-jsc " + c.id + (CHECK ? " (JSC_CHECK)" : "") + ": " + got.ticks + " ticks in " + (Date.now() - t0) + " ms, " + (ok ? "ok" : "FAILED") +

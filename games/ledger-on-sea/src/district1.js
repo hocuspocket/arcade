@@ -15,6 +15,8 @@ module.exports = {
     h: [[8, 2, "NORTH RING"], [30, 2, "LEDGER LANE"], [52, 4, "HIGH STREET"], [78, 2, "FISCAL ROW"], [100, 2, "QUAY ROAD"]],
     v: [[8, 2, "WEST RING"], [30, 2, "ACCRUAL AVENUE"], [58, 4, "RECEIPTS ROW"], [88, 2, "NIL RETURN ROAD"], [116, 2, "EAST RING"]]
   },
+  /* the errands' junctions are where these streets cross; this is how the game names each */
+  junctionNames: { h: ["NORTH RING", "LEDGER LANE", "HIGH STREET", "FISCAL ROW", "QUAY ROAD"], v: ["WEST RING", "ACCRUAL AVE", "RECEIPTS ROW", "NIL RETURN RD", "EAST RING"] },
   /* the sea: planks from quay, open water from coast. The pier runs out from the quay. */
   quay: 104, coast: 108,
   pier: { x: 66, w: 6, to: 124 },

@@ -64,9 +64,11 @@ static void startCharge(gs_player_s *p)
     p->vx = p->face * CHARGE_V; p->vy = p->wy >> 1;
     STATS.charges++; play(SFX.charge);
 }
-static void foul(gs_player_s *p, gs_player_s *q)
+static void foul(gs_player_s *p, gs_player_s *q, const char *why)
 {
     gs_team_s *t = &TM[p->team];
+    if (!why) why = "FOUL";
+    M.cardT = 100; M.cardX = p->x >> 8; M.cardY = p->y >> 8; M.cardCol = PAL.gold;
     const int32_t add = inOwnBox(p->team, q->x, q->y) ? SEASON.box : SEASON.foul;
     char text[TEXT_N];
     t->fouls++; t->cleanT = 0; STATS.fouls++;
@@ -74,7 +76,8 @@ static void foul(gs_player_s *p, gs_player_s *q)
     if (after < 0) {
         t->points = 0;
         play(SFX.penalty);
-        snprintf(text, sizeof text, "%s REACHED %d POINTS", TEAMS[t->ti].short_, (int)SEASON.threshold);
+        M.cardCol = PAL.red;
+        snprintf(text, sizeof text, "%s: %s REACHED %d POINTS", why, TEAMS[t->ti].short_, (int)SEASON.threshold);
         banner("\302\243" "200 PENALTY", PAL.red, text, 0);
         awardPenalty(q->team);
     } else {
@@ -82,6 +85,8 @@ static void foul(gs_player_s *p, gs_player_s *q)
         play(SFX.foul);
         snprintf(text, sizeof text, "FOUL +%d", (int)add);
         pop(q->x >> 8, q->y >> 8, text, PAL.red);
+        snprintf(text, sizeof text, "%s FOUL", TEAMS[t->ti].short_);
+        banner(why, PAL.red, text, 1);
     }
 }
 static void slideHits(gs_player_s *p)
@@ -103,9 +108,9 @@ static void slideHits(gs_player_s *p)
         if (q->off || isDown(q) || (p->hitMask & (1 << i))) continue;
         if (fx_abs(q->x - fxp) >= 9 * ONE || fx_abs(q->y - p->y) >= 7 * ONE || q->z >= 12 * ONE) continue;
         p->hitMask |= (1 << i);
-        if (q->state == ST_HOLD) { foul(p, q); continue; }
+        if (q->state == ST_HOLD) { foul(p, q, "CHARGED THE KEEPER"); continue; }
         const int isFoul = !p->hitBall || fromBehind(p, q);
-        if (knockDown(q, p->face, isFoul ? STA_FOUL : STA_CLEAN) && isFoul) foul(p, q);
+        if (knockDown(q, p->face, isFoul ? STA_FOUL : STA_CLEAN) && isFoul) foul(p, q, !p->hitBall ? "SLIDE MISSED THE BALL" : "TACKLE FROM BEHIND");
     }
 }
 static void chargeHits(gs_player_s *p)
@@ -117,10 +122,10 @@ static void chargeHits(gs_player_s *p)
         if (q->off || isDown(q) || (p->hitMask & (1 << i))) continue;
         if (fx_abs(q->x - cx) >= 8 * ONE || fx_abs(q->y - p->y) >= 6 * ONE || fx_abs(q->z - p->z) >= 14 * ONE) continue;
         p->hitMask |= (1 << i);
-        if (q->state == ST_HOLD) { foul(p, q); if (p->st > 4) p->st = 4; continue; }
+        if (q->state == ST_HOLD) { foul(p, q, "CHARGED THE KEEPER"); if (p->st > 4) p->st = 4; continue; }
         const int isFoul = B.owner != q->i || fromBehind(p, q) || (q->pos == POS_GK && inOwnBox(q->team, q->x, q->y));
         if (B.owner == q->i) STATS.tackles++;
-        if (knockDown(q, p->face, isFoul ? STA_FOUL : STA_CLEAN) && isFoul) foul(p, q);
+        if (knockDown(q, p->face, isFoul ? STA_FOUL : STA_CLEAN) && isFoul) foul(p, q, B.owner != q->i ? "CHARGE OFF THE BALL" : (fromBehind(p, q) ? "TACKLE FROM BEHIND" : "CHARGED THE KEEPER"));
         if (p->st > 4) p->st = 4;
     }
 }

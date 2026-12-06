@@ -204,6 +204,31 @@ ok("wrapDelta takes the short way round", R.wrapDelta(10 << 8) === 10 << 8 && R.
 ok("more daylight left is never a worse grade", (function () { let prev = 9; for (let l = 0; l <= 6000; l += 100) { const g = R.gradeOf(l, 6000, fx); if (g > prev) return false; prev = g; } return true; })());
 ok("medals: none below bronze, gold needs the most daylight left, and more is never worse", (function () { let prev = 0; for (let l = 0; l <= 6000; l += 50) { const m = R.medalOf(l, 6000, 0); if (m < prev) return false; prev = m; } return R.medalOf(0, 6000, 0) === 0 && R.medalOf(6000, 6000, 0) === 3 && R.medalOf(R.parOf(6000, 0, 0), 6000, 0) === 1 && R.medalOf(R.parOf(6000, 1, 0), 6000, 0) === 2 && R.medalOf(R.parOf(6000, 2, 0), 6000, 0) === 3; })());
 ok("medals: the windy day asks for less daylight than a calm one, and the others are unchanged", R.medalAt(3, 0) < R.medalAt(0, 0) && R.medalAt(3, 2) < R.medalAt(0, 2) && R.medalAt(1, 1) === R.medalAt(0, 1));
+ok("hard medals: each target asks for more daylight than the normal one, on a calm and a windy day", [0, 3, 4].every(function (d) { return [0, 1, 2].every(function (m) { return R.medalAt(d, m, 1) > R.medalAt(d, m, 0) && R.parOf(6000, m, d, 1) > R.parOf(6000, m, d, 0); }); }) && R.medalOf(R.parOf(6000, 2, 0, 0), 6000, 0, 1) < 3);
+/* the slip cue: one falling two-note as daylight left crosses a target, never for a medal already banked */
+(function () {
+  function slips(hard, save, m) {
+    const inst = SIM.boot({ start: "day", day: "1", fly: "1" });
+    const con = inst.cap.con, S = inst.game.__bot().S;
+    if (save) con.save.write(save);
+    let n = 0; const real = con.snd.seq;
+    con.snd.seq = function (rows) { if (rows && rows[0] && rows[0][2] === 392 && rows.length === 2) n++; return real.apply(con.snd, arguments); };
+    S.hard = hard;
+    S.elapsed = DAYS[0].ticks - R.parOf(DAYS[0].ticks, m, 0, hard) - 2;
+    for (let i = 0; i < 6; i++) { SG.feed(inst.input, 0); inst.game.update(); }
+    con.snd.seq = real;
+    return S.mode === 2 ? n : -1;
+  }
+  const banked = new Uint8Array(256); banked[0] = 0xA7; banked[23] = 0xD3; banked[18] = 3;
+  const hbanked = new Uint8Array(256); hbanked[0] = 0xA7; hbanked[29] = 0xE1; hbanked[24] = 3;
+  for (let m = 0; m < 3; m++) {
+    eq("slip cue fires once crossing target " + m, slips(0, null, m), 1);
+    eq("slip cue is silent for a banked medal, target " + m, slips(0, banked, m), 0);
+    eq("hard: slip cue fires once crossing target " + m, slips(1, banked, m), 1);
+    eq("hard: slip cue is silent for a banked hard medal, target " + m, slips(1, hbanked, m), 0);
+  }
+})();
+ok("wind: calm days none, day 4 steady from the east, day 5 turns round at midday", R.windDir(0, 100, 4500) === 0 && R.windDir(3, 100, 6000) === -256 && R.windDir(4, 0, 5700) < 0 && R.windDir(4, 5700, 5700) > 0 && R.windDir(4, 2850, 5700) === 0);
 ok("all the daylight left is an S, none a C", R.gradeOf(6000, 6000, fx) === 0 && R.gradeOf(0, 6000, fx) === 3);
 ok("the light starts at the first hour and ends on the last", R.lightAt(0, 6000, 4, fx) === 0 && R.lightAt(6000, 6000, 4, fx) === ((2 << 9) | 256));
 
@@ -230,6 +255,22 @@ function flyDay(d, pilot, drawEvery) {
   ok("day " + d + ": the voxel walk stays inside its table", r.worstSamples <= A.proj.count * A.proj.cols, r.worstSamples);
   ok("day " + d + ": sprite pixels a frame stay under 60000", r.worstSprite < 60000, r.worstSprite);
 });
+/* a day filed with under a second of daylight left is a dusk filing; one with more is an ordinary filing.
+   The returns refund daylight as they are collected, so the clock is set back by what the first probe saw refunded. */
+(function () {
+  function file(elapsed) {
+    const inst = SIM.boot({ start: "day", day: "1", fly: "1" }), g = inst.game;
+    for (let i = 0; i < 5; i++) { SG.feed(inst.input, 0); g.update(); }
+    const S = g.__bot().S; S.elapsed = elapsed;
+    g.key({ key: "e" });
+    return S;
+  }
+  const T = DAYS[0].ticks, refund = file(T).result - 0;
+  [[30, true], [59, true], [60, false], [300, false]].forEach(function (c) {
+    const S = file(T + refund - c[0]);
+    ok("filing with " + c[0] + " ticks left " + (c[1] ? "is" : "is not") + " a dusk filing", S.mode === 3 && S.result === c[0] && (S.result < 60) === c[1], S.mode + " " + S.result);
+  });
+})();
 (function () {
   const r = flyDay(1, false, 0);
   ok("an untouched day ends at sunset", r.st.mode === 4 && r.st.elapsed === DAYS[0].ticks, JSON.stringify(r.st));

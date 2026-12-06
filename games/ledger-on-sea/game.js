@@ -95,7 +95,10 @@
     "A FASTER COLLECTOR, AND A MOPED THAT TAKES THE",
     "CORNERS YOUR CAR CANNOT. BEAT IT WITH A HANDBRAKE",
     "TURN OR THE GOODS YARD. A FAST FIRST YEAR",
-    "EARNS A MEDAL ON THE TITLE SCREEN."
+    "EARNS A MEDAL ON THE TITLE SCREEN.",
+    "YEAR THREE IS THE WET YEAR: LONG SQUALLS AND ONLY",
+    "MOPEDS. FROM YEAR FOUR A SECOND COLLECTOR DRIVES",
+    "STRAIGHT AT YOU, THE FIRST FOLLOWS YOUR TRAIL.",
   ];
   const PRE_STYLE = 'margin:0 0 4px;font-family:"IBM Plex Mono",monospace;font-size:12.5px;' +
     "line-height:1.55;color:var(--muted);white-space:pre-wrap;";
@@ -118,7 +121,9 @@
      ===================================================================== */
   const A = LEDGER_ON_SEA_ASSETS;
   const IX = A.idx, SIN = A.sin, DM = A.district, FID = A.floorId;
-  const MAP = DM.size, MAPM = MAP - 1;
+  /* the world is districts side by side, a row 1 << MSH tiles long. The bounds are masks: the open
+     width is a power of two (the Old Quay's 128 until a later round opens the next district) and the height too. */
+  const MSH = DM.shift, HMASK = DM.h - 1, wMask = DM.districts[0].w - 1;
   const M_FLOOR = DM.floor, M_BH = DM.bh, M_BT = DM.bt, M_GT = DM.gt, M_FD = DM.fd, M_PROP = DM.prop, M_LANE = DM.lane;
   function loadPalette(g, p) {
     for (let i = 0; i < 256; i++) g.palSet(i, p[i * 3], p[i * 3 + 1], p[i * 3 + 2]);
@@ -138,8 +143,8 @@
   /* what a car cannot drive through: a building, the sea, the edge of the map */
   function solidAt(x, y) {
     const tx = x >> TS, ty = y >> TS;
-    if (((tx | ty) & ~MAPM) !== 0) return true;
-    const i = (ty << 7) | tx;
+    if (((tx & ~wMask) | (ty & ~HMASK)) !== 0) return true;
+    const i = (ty << MSH) | tx;
     return M_BH[i] !== 0 || M_FLOOR[i] === FID.water;
   }
   function boxHits(x, y, r) {
@@ -196,7 +201,7 @@
   /* --- the roads' rules. A lane tile says which way it runs: 1 north, 2 east, 3 south, 4 west;
      5 is a junction, where lanes cross. Traffic keeps left. --- */
   const DX = [0, 0, 1, 0, -1], DY = [0, -1, 0, 1, 0], DIR_A = [0, 49152, 0, 16384, 32768];
-  function laneAt(tx, ty) { return ((tx | ty) & ~MAPM) !== 0 ? 0 : M_LANE[(ty << 7) | tx]; }
+  function laneAt(tx, ty) { return ((tx & ~wMask) | (ty & ~HMASK)) !== 0 ? 0 : M_LANE[(ty << MSH) | tx]; }
   function leftOf(d) { return d === 1 ? 4 : d - 1; }
   function rightOf(d) { return d === 4 ? 1 : d + 1; }
   /* from a junction tile, does turning to face d lead out onto a lane that runs that way */
@@ -209,8 +214,8 @@
   }
   /* where people walk: pavements and the park's paths */
   function paveAt(tx, ty) {
-    if (((tx | ty) & ~MAPM) !== 0) return false;
-    const f = M_FLOOR[(ty << 7) | tx];
+    if (((tx & ~wMask) | (ty & ~HMASK)) !== 0) return false;
+    const f = M_FLOOR[(ty << MSH) | tx];
     return (f >= FID.kerb0 && f <= FID.paving) || f === FID.path;
   }
   /* is (px, py) in the path of something at (x, y) heading h: within `far` ahead and `wide` to either side */
@@ -294,13 +299,12 @@
   const MSGS = ["", "COMMANDEERED FOR TAX PURPOSES", "WRITTEN OFF", "YOUR OWN CAR. HOW NOVEL"];
   /* errands: the junctions of the Old Quay's streets (a tile each), the cargo and the clients' names.
      A job is a delivery to one of them against the clock, paid in cash, paid more with a clean car. */
-  const JX = [10, 32, 61, 90, 118], JY = [10, 32, 55, 80, 102];
-  const JXN = ["WEST RING", "ACCRUAL AVE", "RECEIPTS ROW", "NIL RETURN RD", "EAST RING"];
-  const JYN = ["NORTH RING", "LEDGER LANE", "HIGH STREET", "FISCAL ROW", "QUAY ROAD"];
+  const JX = DM.jx, JY = DM.jy, JXN = DM.jxn, JYN = DM.jyn;
+  const NJ = DM.districts[0].nj;                // the junctions of the districts that are open
   const FARES = ["A NERVOUS DIRECTOR", "AN AUDITOR IN DISGUISE", "A BRIDE, RUNNING LATE", "A VICAR WITH CASH"];
   const CARGO = ["A SUSPICIOUS PARCEL", "SHREDDED RECEIPTS", "CASH IN A BISCUIT TIN", "THE OFFSHORE DEEDS", "A DAMP ENVELOPE", "FORGED P45S"];
   const HM_PAINT = 1, HM_PACE = 214, HM_FAR = 18, HM_CLAMP = 2600, HM_CATCH = 150, HM_BONUS = 60, YD_X0 = 36, YD_X1 = 56, YD_Y0 = 88, YD_Y1 = 93, YD_BONUS = 40;      // the collector's paint, pace out of 256, tiles to lose it, closeness, ticks to be caught, reward
-  const RAIN_LEN = 1200, RAIN_GAP = 4200, RAIN_WET = 30;
+  const RAIN_LEN = 1200, RAIN_GAP = 4200, RAIN_WET = 30, WET_LEN = 2400, WET_GAP = 900;   // year three is the wet one
   const J_NONE = 0, J_PAID = 1, J_LATE = 2, J_SHAVE = 3, J_GOT = 4, J_BAIL = 5, J_BUST = 6, J_SHOOK = 7, J_SPIN = 8, J_YARD = 9, J_FLOOD = 10;
   /* the tax year: clear the debt before day 365 (a day is 200 ticks, so a year is about twenty minutes) */
   const DEBT = 8000, DAY_T = 200, YEAR_DAYS = 365, DEBT_STEP = 3000, BIKE_VEH = 5;      // what the banner says
@@ -332,7 +336,7 @@
          you left, and the traffic (ai). People are another. Everything is made here once.
          ================================================================= */
       const S = { mode: MODE_TITLE, tick: 0, t: 0, paused: 0, over: 0, car: 0, msg: 0, msgT: 0, near: -1, dives: 0, taken: 0, wrecks: 0,
-        cash: 0, jx: 0, jy: 0, jt: 0, jt0: 0, jn: 0, jd: 0, jdmg: 0, ji: 0, di: 0, seq: 0, jph: 0, jk: 0, pat: 0, fast: 0, best: 0, bestStreak: 0, streak: 0, done: 0, jmsg: 0, jmsgT: 0, pay: 0, shake: 0, shave: 0, hm: -1, hmI: 0, trailN: 0, hmC: 0, hmF: 0, hmD: 0, hmS: 0, hmK: 0, wet: 0, rainT: 0, rainIn: 0, rainMsgT: 0, hmG: 0, hmY: 0, yc: 0, yd: 0, end: 0, mile: 0, mileT: 0, flX: 0, flY: 0, yr: 1, hmB: 0, hmN: 0 };
+        cash: 0, jx: 0, jy: 0, jt: 0, jt0: 0, jn: 0, jd: 0, jdmg: 0, ji: 0, di: 0, seq: 0, jph: 0, jk: 0, pat: 0, fast: 0, best: 0, bestStreak: 0, streak: 0, done: 0, jmsg: 0, jmsgT: 0, pay: 0, shake: 0, shave: 0, hm: -1, hmI: 0, trailN: 0, hmC: 0, hmF: 0, hmD: 0, hmS: 0, hmK: 0, wet: 0, rainT: 0, rainIn: 0, rainMsgT: 0, hmG: 0, hmY: 0, yc: 0, yd: 0, end: 0, mile: 0, mileT: 0, flX: 0, flY: 0, yr: 1, hmB: 0, hmN: 0, yrT: 0, h2: -1 };
       const me = { x: 0, y: 0, h: 0, step: 0, moving: 0 };
       const cam = { x: 0, y: 0, yaw: 0, h: CAM_H };
       const VEHS = A.vehicles, NPAINT = A.paints;
@@ -669,9 +673,9 @@
       /* the next junction in the fixed sequence that lies between lo and hi tiles from (ox, oy) */
       function pickJ(ox, oy, lo, hi, not) {
         let ix = S.seq, d = 0;
-        for (let n = 0; n < 25; n++) {
-          ix = (ix * 11 + 7) % 25;
-          d = fx.abs(JX[ix % 5] - ox) + fx.abs(JY[(ix * 13) >> 6] - oy);
+        for (let n = 0; n < NJ; n++) {
+          ix = (ix * 11 + 7) % NJ;
+          d = fx.abs(JX[ix] - ox) + fx.abs(JY[ix] - oy);
           if (d >= lo && d <= hi && ix !== not) break;
         }
         S.seq = ix;
@@ -680,10 +684,10 @@
       function nextJob() {
         const fx0 = focusX() >> TS, fy0 = focusY() >> TS;
         const pi = pickJ(fx0, fy0, 6, 30, -1);
-        const d1 = fx.abs(JX[pi % 5] - fx0) + fx.abs(JY[(pi * 13) >> 6] - fy0);
-        const di = pickJ(JX[pi % 5], JY[(pi * 13) >> 6], 16, 64, pi);
-        const d2 = fx.abs(JX[di % 5] - JX[pi % 5]) + fx.abs(JY[(di * 13) >> 6] - JY[pi * 13 >> 6]);
-        S.di = di; S.ji = pi; S.jx = JX[pi % 5]; S.jy = JY[(pi * 13) >> 6]; S.jd = d2; S.jph = 0;
+        const d1 = fx.abs(JX[pi] - fx0) + fx.abs(JY[pi] - fy0);
+        const di = pickJ(JX[pi], JY[pi], 16, 64, pi);
+        const d2 = fx.abs(JX[di] - JX[pi]) + fx.abs(JY[di] - JY[pi]);
+        S.di = di; S.ji = pi; S.jx = JX[pi]; S.jy = JY[pi]; S.jd = d2; S.jph = 0;
         const sk = S.streak > 6 ? 6 : S.streak, dd = d1 + d2;
         S.jt = 600 + dd * 34 - ((sk * dd * 3) >> 1);
         if (S.mile >= 1) S.jt += S.jt >> 3;
@@ -699,10 +703,10 @@
         if (S.rainMsgT > 0) S.rainMsgT--;
         if (S.rainT > 0) {
           S.rainT--;
-          if (S.rainT === 0) { S.wet = 0; S.rainIn = RAIN_GAP; S.flX = 0; S.flY = 0; }
+          if (S.rainT === 0) { S.wet = 0; S.rainIn = S.yr === 3 ? WET_GAP : RAIN_GAP; S.flX = 0; S.flY = 0; }
         } else if (S.rainIn > 0) {
           S.rainIn--;
-          if (S.rainIn === 0) { S.rainT = RAIN_LEN; S.wet = RAIN_WET; S.rainMsgT = 120; snd.note(3, 200, 30, 30, 1); floodRoute(); }
+          if (S.rainIn === 0) { S.rainT = S.yr === 3 ? WET_LEN : RAIN_LEN; S.wet = RAIN_WET; S.rainMsgT = 120; snd.note(3, 200, 30, 30, 1); floodRoute(); }
         }
       }
       /* the run's arc: a day goes by every DAY_T ticks. A quarter, a half and three quarters of the debt cleared
@@ -726,6 +730,7 @@
         S.yc++;
         if (S.yc >= DAY_T) { S.yc = 0; S.yd++; }
         if (S.mileT > 0) S.mileT--;
+        if (S.yrT > 0) S.yrT--;
         const q = debtNow() >> 2;
         if (S.mile < 3 && S.cash >= q * (S.mile + 1)) { S.mile++; S.mileT = 200; if (S.mile === 2) giftCar(); snd.note(1, 523, 6, 50, 0); snd.note(2, 784, 14, 50, 0); }
         if (S.cash >= debtNow()) { S.end = 1; saveBest(); snd.note(1, 659, 10, 50, 0); snd.note(2, 988, 20, 50, 0); }
@@ -737,8 +742,8 @@
         if (S.jt <= 0 || S.jk === 2) return;
         S.flX = S.jx; S.flY = S.jy;
         const ix = pickJ(S.jx, S.jy, 8, 40, S.jph === 0 ? S.ji : S.di);
-        S.jx = JX[ix % 5]; S.jy = JY[(ix * 13) >> 6];
-        if (S.jph === 0) { S.ji = ix; S.jd = fx.abs(JX[S.di % 5] - S.jx) + fx.abs(JY[(S.di * 13) >> 6] - S.jy); } else S.di = ix;
+        S.jx = JX[ix]; S.jy = JY[ix];
+        if (S.jph === 0) { S.ji = ix; S.jd = fx.abs(JX[S.di] - S.jx) + fx.abs(JY[S.di] - S.jy); } else S.di = ix;
         S.jt += 600; S.jt0 += 600;
         jobMsg(J_FLOOD, 0); S.rainMsgT = 0;
       }
@@ -748,8 +753,10 @@
          two and a half and you are caught. No random numbers: where it starts is a fixed scan. */
       function dropHm() {
         if (S.hm >= 0) cars[S.hm].on = 0;
+        dropH2();
         S.hm = -1; S.hmC = 0; S.hmF = 0; S.hmD = 0;
       }
+      function dropH2() { if (S.h2 >= 0) cars[S.h2].on = 0; S.h2 = -1; }
       /* the collector follows your trail: a crumb of where you were every fourth tick, thirty-two of
          them, and he steers for the oldest he has not reached. So he takes the roads you took, and
          a corner you cut at speed is one he may not make. */
@@ -786,15 +793,29 @@
         const nx = trailX[(S.hmI + 1) & 31] - c.x, ny = trailY[(S.hmI + 1) & 31] - c.y;
         if (fx.abs(nx) >= fx.abs(ny)) c.h = nx < 0 ? 32768 : 0; else c.h = ny < 0 ? 49152 : 16384;
         S.hm = free; S.hmC = 0; S.hmF = 0; S.hmG = 0;
+        /* from year four a second one drives straight at you, a few crumbs behind the first */
+        S.h2 = -1;
+        if (S.yr >= 4 && S.hmI + 3 < S.trailN - 2) {
+          let f2 = -1;
+          for (let k = 0; k < CAR_MAX; k++) if (k !== S.car && k !== free && !cars[k].on) { f2 = k; break; }
+          if (f2 >= 0) {
+            placeCar(f2, trailX[(S.hmI + 3) & 31] >> TS, trailY[(S.hmI + 3) & 31] >> TS, 0);
+            const d = cars[f2];
+            d.x = trailX[(S.hmI + 3) & 31]; d.y = trailY[(S.hmI + 3) & 31]; d.h = c.h;
+            d.veh = S.hmB === 1 ? 1 : BIKE_VEH; d.paint = HM_PAINT; d.keep = 1; d.hm = 2;
+            S.h2 = f2;
+          }
+        }
       }
       function hmStep(c) {
         const pc = cars[S.car], V = VEHS[c.veh];
         if (c.dmg >= WRECK) { carStep(c, 0, V, fx, S.wet); return; }
         if (S.hmS > 0) { carStep(c, K_BRAKE | K_HAND | K_LEFT, V, fx, S.wet); return; }   // spun out: he slews round and stops
         let ax = pc.x, ay = pc.y;
+        const flank = c.hm === 2;
         /* the moped reads the trail further on and takes each corner early, aiming two crumbs ahead */
         const bike = c.veh === BIKE_VEH;
-        if (fx.abs(c.x - pc.x) + fx.abs(c.y - pc.y) > (bike ? 4 : 6) * TILE) {
+        if (!flank && fx.abs(c.x - pc.x) + fx.abs(c.y - pc.y) > (bike ? 4 : 6) * TILE) {
           const reach = bike ? 4 * TILE : 2 * TILE;
           while (S.hmI < S.trailN - 2 && fx.abs(c.x - trailX[S.hmI & 31]) + fx.abs(c.y - trailY[S.hmI & 31]) < reach) S.hmI++;
           if (S.hmI < S.trailN - 31) S.hmI = S.trailN - 31;
@@ -813,7 +834,7 @@
         /* the goods yard is closed to him: the gate stops his saloon at the mouth, and he remembers it */
         const gx = c.x >> TS, gy = c.y >> TS;
         if (gx >= YD_X0 && gx <= YD_X1 && gy >= YD_Y0 && gy <= YD_Y1) { c.x = ox; c.y = oy; c.vx = 0; c.vy = 0; c.speed = 0; S.hmG = 300; }
-        const cap = (VEHS[pc.veh].top * (c.veh === BIKE_VEH ? HM_PACE + 30 : HM_PACE + hmEdge())) >> 8;
+        const cap = (VEHS[pc.veh].top * (flank ? HM_PACE - 10 : (c.veh === BIKE_VEH ? HM_PACE + 30 : HM_PACE + hmEdge()))) >> 8;
         if (c.speed > cap) { const f = fx.div(cap, c.speed); c.vx = scale(c.vx, f); c.vy = scale(c.vy, f); c.speed = cap; }
       }
       /* the chase for a tick: caught, shaken, or still on you */
@@ -829,6 +850,10 @@
         if (out) S.hmC = 0;
         else if (d < HM_CLAMP) S.hmC++; else if (S.hmC > 0) S.hmC -= 2;
         if (S.hmC < 0) S.hmC = 0;
+        if (S.h2 >= 0) {                                              // the second one squeezes too, while it is on you
+          const e = cars[S.h2];
+          if (!e.on) S.h2 = -1; else if (e.dmg < WRECK && S.hmS === 0 && fx.dist(e.x - pc.x, e.y - pc.y) < HM_CLAMP) S.hmC++;
+        }
         /* a handbrake turn with him close behind: he overshoots and spins, and the grip he had on you slackens */
         if (S.hmG > 0) S.hmG--;
         if (S.hmS > 0) { S.hmS--; S.hmC -= 3; if (S.hmC < 0) S.hmC = 0; }
@@ -843,6 +868,7 @@
             snd.note(1, 784, 6, 50, 0); snd.note(2, 1175, 14, 50, 0);
           } else { S.cash += HM_BONUS; jobMsg(J_SHOOK, HM_BONUS); snd.note(1, 659, 6, 50, 0); snd.note(2, 988, 12, 50, 0); }
           if (c.dmg < WRECK && c.hm !== 0) c.on = 0;
+          dropH2();
           S.hm = -1; S.hmC = 0; S.hmF = 0;
           return;
         }
@@ -867,7 +893,7 @@
         } else if (dx > -JOB_R && dx < JOB_R && dy > -JOB_R && dy < JOB_R) {
           if (S.jph === 0) {
             /* collected: on to the drop */
-            S.jph = 1; S.ji = S.di; S.jx = JX[S.di % 5]; S.jy = JY[(S.di * 13) >> 6];
+            S.jph = 1; S.ji = S.di; S.jx = JX[S.di]; S.jy = JY[S.di];
             S.jdmg = S.car >= 0 ? cars[S.car].dmg : 0;
             jobMsg(J_GOT, 0);
             if (S.jk === 2 && S.car >= 0) spawnHm();
@@ -1011,7 +1037,7 @@
       const WFD = A.walls.fullDark, WMIDD = A.walls.midDark, WFLATD = A.walls.flatDark;
       const zcol = new Int32Array(W), colK = new Int32Array(W);
       const rowD = new Int32Array(H), rowS = new Int32Array(H), rowLv = new Uint8Array(H), skyRow = new Uint8Array(H);
-      const seen = new Uint16Array(MAP * MAP);
+      const seen = new Uint16Array(16384);                          // the prop dedupe, a 128 x 128 window (a view is 72 tiles out; widen if a later district opens)
       let frameId = 0, cxq = 0, cyq = 0, fxq = 0, fyq = 0, rxq = 0, ryq = 0;
       let cWall = 0, cFloor = 0, cSteps = 0, cSprite = 0, cFlood = 0, cFloodRows = 0;
       let hmSx = -1, hmSy = 0, hmSp = 0;                              // where the collector's roof is on screen this frame
@@ -1099,14 +1125,15 @@
           while (n++ < 220) {
             let t = 0, side = 0;
             if (sideX < sideY) { t = sideX; sideX += ddx; mapX += stepX; } else { t = sideY; sideY += ddy; mapY += stepY; side = 1; }
-            if (t > VIEW || ((mapX | mapY) & ~MAPM) !== 0) break;
-            const mi = (mapY << 7) | mapX;
+            if (t > VIEW || ((mapX & ~wMask) | (mapY & ~HMASK)) !== 0) break;
+            const mi = (mapY << MSH) | mapX;
             cSteps++;
-            if (M_PROP[mi] !== 0 && seen[mi] !== frameId) {
+            const si = ((mapY & 127) << 7) | (mapX & 127);
+            if (M_PROP[mi] !== 0 && seen[si] !== frameId) {
               /* street furniture: what it is in the low six bits, the way it faces in the top two;
                  it stands off the middle of its tile, toward its front or its back */
               const pv = M_PROP[mi], pk = (pv & 63) - 1, pf = (pv >> 6) + 1;
-              seen[mi] = frameId;
+              seen[si] = frameId;
               addSprite(SK_PROP, pv, (mapX << TS) + HALF_T + DX[pf] * PROP_OFF[pk], (mapY << TS) + HALF_T + DY[pf] * PROP_OFF[pk], PROP_FAR[pk]);
             }
             const hgt = M_BH[mi];
@@ -1152,19 +1179,19 @@
           if (lv === 0) {
             for (let i = 0; i < COLS; i++, px += sx, py += sy, o += 2) {
               const tx = px >> 16, ty = py >> 16;
-              const c = ((tx | ty) & ~MAPM) === 0 ? FF[(M_FLOOR[(ty << 7) | tx] << 8) | ((py >> 8) & 240) | ((px >> 12) & 15)] : VOID;
+              const c = ((tx & ~wMask) | (ty & ~HMASK)) === 0 ? FF[(M_FLOOR[(ty << MSH) | tx] << 8) | ((py >> 8) & 240) | ((px >> 12) & 15)] : VOID;
               F[o] = c; F[o + 1] = c;
             }
           } else if (lv === 1) {
             for (let i = 0; i < COLS; i++, px += sx, py += sy, o += 2) {
               const tx = px >> 16, ty = py >> 16;
-              const c = ((tx | ty) & ~MAPM) === 0 ? FMID[(M_FLOOR[(ty << 7) | tx] << 4) | ((py >> 12) & 12) | ((px >> 14) & 3)] : VOID;
+              const c = ((tx & ~wMask) | (ty & ~HMASK)) === 0 ? FMID[(M_FLOOR[(ty << MSH) | tx] << 4) | ((py >> 12) & 12) | ((px >> 14) & 3)] : VOID;
               F[o] = c; F[o + 1] = c;
             }
           } else {
             for (let i = 0; i < COLS; i++, px += sx, py += sy, o += 2) {
               const tx = px >> 16, ty = py >> 16;
-              const c = ((tx | ty) & ~MAPM) === 0 ? FFLAT[M_FLOOR[(ty << 7) | tx]] : VOID;
+              const c = ((tx & ~wMask) | (ty & ~HMASK)) === 0 ? FFLAT[M_FLOOR[(ty << MSH) | tx]] : VOID;
               F[o] = c; F[o + 1] = c;
             }
           }
@@ -1374,6 +1401,7 @@
          HUD
          ================================================================= */
       /* a dark backing under a banner so it reads over buildings */
+      function nextTag(n) { return n === 2 ? ", ON A FASTER COLLECTOR" : (n === 3 ? ", AND A WET YEAR" : ", AND TWO COLLECTORS"); }
       function strip(s, y, sc) { const w = gfx.textW(s, sc) + 10; gfx.rect(160 - (w >> 1), y - 2, w, 7 * sc + 4, IX.panel); }
       function banner(s, c, sc) { strip(s, 54, sc); textCS(s, 160, 54, c, sc); }
       function textCS(s, x, y, c, sc) { gfx.textC(s, x + 1, y + 1, IX.shadow, sc); gfx.textC(s, x, y, c, sc); }
@@ -1388,8 +1416,8 @@
             const wx = bx + ((co * ay - s * ax) >> 14), wy = by + ((s * ay + co * ax) >> 14);
             const tx = wx >> TS, ty = wy >> TS;
             let c = IX.water;
-            if (((tx | ty) & ~MAPM) === 0) {
-              const mi = (ty << 7) | tx, f = M_FLOOR[mi];
+            if (((tx & ~wMask) | (ty & ~HMASK)) === 0) {
+              const mi = (ty << MSH) | tx, f = M_FLOOR[mi];
               c = M_BH[mi] !== 0 ? IX.panelHi : (f === FID.water ? IX.water + 1 : (f === FID.grass ? IX.nature : (f <= FID.centre3 && f >= FID.asphalt ? IX.grey : IX.dim)));
             }
             if (tx >= YD_X0 - 1 && tx <= YD_X1 + 1 && ty >= YD_Y0 && ty <= YD_Y1 && c === IX.dim) c = S.jk === 2 && S.jph === 1 && (S.tick & 16) === 0 ? IX.gold : IX.amber;
@@ -1460,7 +1488,7 @@
           gfx.rect(64, 14, 192, bar ? 34 : 22, IX.panel);
           gfx.frame(64, 14, 192, bar ? 34 : 22, IX.panelHi);
           gfx.textC(S.jk === 2 ? (S.jph === 0 ? "COLLECT THE UNFILED BOOKS" : "RUN THE BOOKS OUT") : (S.jph === 0 ? "COLLECT " + (S.jk === 1 ? FARES[S.jn & 3] : CARGO[S.jn]) : (S.jk === 1 ? "DRIVE " + FARES[S.jn & 3] : "TAKE " + CARGO[S.jn])), 160, 17, IX.cream, 1);
-          gfx.textC(JYN[(S.ji * 13) >> 6] + " + " + JXN[S.ji % 5], 160, 26, IX.gold, 1);
+          gfx.textC(JYN[S.ji] + " + " + JXN[S.ji], 160, 26, IX.gold, 1);
           gfx.textR(sec + "S", 252, 17, S.jt < 900 && (S.tick & 8) === 0 ? IX.red : IX.white, 1);
           if (S.jk === 1 && S.jph === 1) {
             gfx.text("PATIENCE", 68, 37, IX.dim, 1);
@@ -1491,21 +1519,28 @@
           else banner("CLOSE SHAVE  \u00a3" + S.pay, IX.amber, 1);
         } else if (S.msgT > 0) banner(MSGS[S.msg], S.msg === MSG_WRECK ? IX.red : IX.gold, S.msg === MSG_WRECK ? 2 : 1);
         else if (S.rainMsgT > 0 && S.rainT > 0) banner("RAIN. THE ROADS ARE SLICK", IX.cream, 1);
+        if (S.yrT > 0 && S.end === 0) { const m = "YEAR " + S.yr + ". OWE \u00a3" + debtNow() + (S.yr === 2 ? ", COLLECTOR ON YOUR TAIL" : (S.yr === 3 ? ". THE WET YEAR" : ". TWO COLLECTORS")); strip(m, 72, 1); textCS(m, 160, 72, (S.yrT & 16) === 0 ? IX.amber : IX.cream, 1); }
         if (S.mileT > 0 && S.end === 0) { const m = S.mile === 1 ? "QUARTER CLEARED. CLOCKS RUN LONGER" : (S.mile === 2 ? "HALF CLEARED. A SPORTS CAR WAITS AHEAD" : "THREE QUARTERS. CLIENTS TIP \u00a315"); strip(m, 72, 1); textCS(m, 160, 72, IX.gold, 1); }
         radar();
       }
       function screens() {
         if (S.mode === MODE_TITLE) {
           textCS("LEDGER-ON-SEA", 160, 44, IX.cream, 3);
+          strip("NOTHING TO DECLARE", 76, 1);
           textCS("NOTHING TO DECLARE", 160, 76, IX.cream, 1);
+          if (bestCash() > 0) { const b = "BEST \u00a3" + bestCash() + "  STREAK " + SAVE[5]; strip(b, 110, 1); }
           if (bestCash() > 0) textCS("BEST \u00a3" + bestCash() + "  STREAK " + SAVE[5], 160, 110, IX.gold, 1);
           if (bestDays() > 0) {
             const bdy = bestDays() - 1, mc = bdy < 120 ? IX.gold : (bdy < 200 ? IX.white : IX.amber);
+            strip("YEAR ONE CLEARED IN " + bdy + " DAYS", 124, 1);
             textCS("YEAR ONE CLEARED IN " + bdy + " DAYS", 160, 124, IX.green, 1);
+            gfx.rect(104, 136, 100, 11, IX.panel);
             gfx.rect(110, 138, 7, 7, mc); gfx.frame(110, 138, 7, 7, IX.shadow);
             textCS((bdy < 120 ? "GOLD" : (bdy < 200 ? "SILVER" : "BRONZE")) + " MEDAL", 164, 138, mc, 1);
           }
+          if (SAVE[4] > 1) strip("FURTHEST: YEAR " + SAVE[4], 152, 1);
           if (SAVE[4] > 1) textCS("FURTHEST: YEAR " + SAVE[4], 160, 152, IX.amber, 1);
+          strip("PRESS START", 196, 2);
           if ((S.t & 32) === 0) textCS("PRESS START", 160, 196, IX.white, 2);
         }
         if (S.end !== 0) {
@@ -1515,9 +1550,9 @@
           gfx.textC("DAYS USED " + S.yd + " OF " + YEAR_DAYS, 160, 92, IX.cream, 1);
           gfx.textC("ERRANDS " + S.done + "  BEST STREAK " + S.bestStreak, 160, 104, IX.cream, 1);
           gfx.textC("EARNED \u00a3" + S.cash + " OF \u00a3" + debtNow(), 160, 116, IX.gold, 1);
-          if (S.end === 1 && S.yr > 1) gfx.textC("YEAR " + (S.yr + 1) + " OWES \u00a3" + (debtNow() + (S.yr > 3 ? 0 : DEBT_STEP)) + ", ON A FASTER COLLECTOR", 160, 134, IX.white, 1);
+          if (S.end === 1 && S.yr > 1) gfx.textC("YEAR " + (S.yr + 1) + " OWES \u00a3" + (debtNow() + (S.yr > 3 ? 0 : DEBT_STEP)) + nextTag(S.yr + 1), 160, 134, IX.white, 1);
           else if (S.end === 1) gfx.textC((S.yd + 1 <= bestDays() ? "A NEW BEST YEAR. " : "BEST YEAR " + (bestDays() - 1) + " DAYS. ") + (S.yd < 200 ? "CLEAN BOOKS" : "NO QUESTIONS"), 160, 134, IX.white, 1);
-          if (S.end === 1 && S.yr === 1) gfx.textC("YEAR 2 OWES \u00a3" + (DEBT + DEBT_STEP) + ", ON A FASTER COLLECTOR", 160, 146, IX.amber, 1);
+          if (S.end === 1 && S.yr === 1) gfx.textC("YEAR 2 OWES \u00a3" + (DEBT + DEBT_STEP) + nextTag(2), 160, 146, IX.amber, 1);
           if (S.end === 2) {
             const left = debtNow() - S.cash;
             gfx.textC((fx.div(S.cash * 100, debtNow()) >> 8) + " PERCENT PAID", 160, 134, IX.white, 1);
@@ -1587,7 +1622,7 @@
         c.h = DM.start[2]; c.veh = 0; c.paint = 0; c.keep = 1;
         S.car = 0; S.msg = MSG_NONE; S.msgT = 0; S.near = -1; S.dives = 0; S.taken = 0; S.wrecks = 0;
         S.cash = 0; S.streak = 0; S.done = 0; S.seq = 4; S.jph = 0; S.jk = 0; S.fast = 0; S.jmsg = 0; S.jmsgT = 0; S.shake = 0; S.shave = 0; S.jt = 0;
-        S.hm = -1; S.hmC = 0; S.hmF = 0; S.hmD = 0; S.hmS = 0; S.hmK = 0; S.trailN = 0; S.wet = 0; S.rainT = 0; S.rainIn = 3000; S.rainMsgT = 0; S.hmG = 0; S.hmY = 0; S.yc = 0; S.yd = 0; S.end = 0; S.mile = 0; S.mileT = 0; S.flX = 0; S.flY = 0; S.flX = 0; S.flY = 0;
+        S.hm = -1; S.h2 = -1; S.hmC = 0; S.hmF = 0; S.hmD = 0; S.hmS = 0; S.hmK = 0; S.trailN = 0; S.wet = 0; S.rainT = 0; S.rainIn = S.yr === 3 ? 600 : 3000; S.rainMsgT = 0; S.hmG = 0; S.hmY = 0; S.yc = 0; S.yd = 0; S.end = 0; S.mile = 0; S.mileT = 0; S.flX = 0; S.flY = 0; S.flX = 0; S.flY = 0;
         setCamHeight(CAM_H);
         cam.yaw = c.h; camPlace();
         /* the town is already about its business when you arrive */
@@ -1597,7 +1632,7 @@
         S.mode = MODE_DRIVE; S.t = 0;
         startTown();
         if (S.yr > SAVE[4]) { SAVE[4] = S.yr; con.save.write(SAVE); }   // the furthest year reached, kept
-        S.hmN = 0;
+        S.hmN = 0; S.yrT = S.yr > 1 ? 180 : 0;
         nextJob(); S.jt += 900; S.jt0 += 900;                        // the first errand is a short one, with time to look about
         api.setStatus(TITLE + " - " + DM.name);
       }
@@ -1698,7 +1733,7 @@
         for (let k = 0; k < PED_MAX; k++) if (peds[k].on) np++;
         const c = cars[S.car >= 0 ? S.car : 0];
         return { mode: S.mode, x: focusX() >> TS, y: focusY() >> TS, h: S.car >= 0 ? c.h : me.h, speed: S.car >= 0 ? c.speed : 0, mph: S.car >= 0 ? mphOf(c.speed) : 0,
-          onFoot: S.car < 0 ? 1 : 0, cars: nc, people: np, dives: S.dives, taken: S.taken, wrecks: S.wrecks, cash: S.cash, jobs: S.done, phase: S.jph, kind: S.jk, tx: S.jx, ty: S.jy, streak: S.streak, hm: S.hm, hmD: S.hmD, hmC: S.hmC, hmS: S.hmS, wet: S.wet, rainT: S.rainT, day: S.yd, yr: S.yr, hmB: S.hmB, debt: debtNow(), bestYr: SAVE[4], bestDays: bestDays(), flX: S.flX, flY: S.flY, end: S.end, mile: S.mile, hmG: S.hmG, hmY: S.hmY, jt: S.jt, damage: S.car >= 0 ? c.dmg : 0,
+          onFoot: S.car < 0 ? 1 : 0, cars: nc, people: np, dives: S.dives, taken: S.taken, wrecks: S.wrecks, cash: S.cash, jobs: S.done, phase: S.jph, kind: S.jk, tx: S.jx, ty: S.jy, streak: S.streak, hm: S.hm, hmD: S.hmD, hmC: S.hmC, hmS: S.hmS, wet: S.wet, rainT: S.rainT, day: S.yd, yr: S.yr, yrT: S.yrT, hmB: S.hmB, debt: debtNow(), bestYr: SAVE[4], bestDays: bestDays(), flX: S.flX, flY: S.flY, end: S.end, mile: S.mile, hmG: S.hmG, hmY: S.hmY, jt: S.jt, damage: S.car >= 0 ? c.dmg : 0,
           wallPx: cWall, steps: cSteps, floor: cFloor, spritePx: cSprite, floodPx: cFlood, floodRows: cFloodRows, sprites: nSp, ticks: S.tick };
       }
 

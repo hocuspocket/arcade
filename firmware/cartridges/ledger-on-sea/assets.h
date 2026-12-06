@@ -57,9 +57,21 @@ struct ga_district_marks {
 };
 struct ga_district {
     const char *name;
-    int32_t size;
+    int32_t w;
+    int32_t h;
+    int32_t shift;
     const int32_t *start;
     int32_t start_len;
+    const struct ga_district_districts *districts;
+    int32_t districts_len;
+    const int32_t *jx;
+    int32_t jx_len;
+    const int32_t *jy;
+    int32_t jy_len;
+    const char * const *jxn;
+    int32_t jxn_len;
+    const char * const *jyn;
+    int32_t jyn_len;
     const uint8_t *floor;
     int32_t floor_len;
     const uint8_t *bh;
@@ -165,6 +177,12 @@ struct ga_root {
     const struct ga_props *props;
     int32_t props_len;
 };
+struct ga_district_districts {
+    const char *name;
+    int32_t x0;
+    int32_t w;
+    int32_t nj;
+};
 struct ga_vehicles {
     const char *name;
     int32_t top;
@@ -218,22 +236,6 @@ struct ga_K_MSGS_t {
     const char * const *items;
     int32_t items_len;
 };
-struct ga_K_JX_t {
-    const int32_t *items;
-    int32_t items_len;
-};
-struct ga_K_JY_t {
-    const int32_t *items;
-    int32_t items_len;
-};
-struct ga_K_JXN_t {
-    const char * const *items;
-    int32_t items_len;
-};
-struct ga_K_JYN_t {
-    const char * const *items;
-    int32_t items_len;
-};
 struct ga_K_FARES_t {
     const char * const *items;
     int32_t items_len;
@@ -249,10 +251,6 @@ extern const struct ga_K_DX_t ga_K_DX;
 extern const struct ga_K_DY_t ga_K_DY;
 extern const struct ga_K_DIR_A_t ga_K_DIR_A;
 extern const struct ga_K_MSGS_t ga_K_MSGS;
-extern const struct ga_K_JX_t ga_K_JX;
-extern const struct ga_K_JY_t ga_K_JY;
-extern const struct ga_K_JXN_t ga_K_JXN;
-extern const struct ga_K_JYN_t ga_K_JYN;
 extern const struct ga_K_FARES_t ga_K_FARES;
 extern const struct ga_K_CARGO_t ga_K_CARGO;
 

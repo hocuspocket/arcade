@@ -131,8 +131,8 @@
   const ONE = 256;
   const HU = PJ.hu, UH = PJ.uh;             // texels to height units and back, out of 256: FOCAL over VS
   const SPD_CRUISE = 140, SPD_BURN = 260, SPD_ACCEL = 3;
-  const AUTO_BANK = 2400, BANK_MAX = 10240, BANK_RATE = 400, TURN = 430;
-  const PITCH_MAX = 4600, PITCH_RATE = 220;
+  const AUTO_BANK = 2400, BANK_MAX = 10240, BANK_RATE = 480, TURN = 430;
+  const PITCH_MAX = 4600, PITCH_RATE = 280;
   const CLEAR = 16, FLOOR = 8, PULL = 640, CEIL = 300 << 8;
   const ROLL_TICKS = 40, ROLL_STEP = 1638;
   const K_UP = 1, K_DOWN = 2, K_LEFT = 4, K_RIGHT = 8, K_BURN = 16;
@@ -201,12 +201,24 @@
   }
   const GRADES = ["S", "A", "B", "C"];
   /* medals: the daylight left, out of 256, that earns bronze, silver and gold; bronze is the old S par */
-  const MEDAL_AT = [90, 150, 205], MEDALS = ["", "BRONZE", "SILVER", "GOLD"];
+  const MEDAL_AT = [90, 150, 205], HARD_AT = [110, 170, 222], MEDALS = ["", "BRONZE", "SILVER", "GOLD"];
   /* a windy day asks for less daylight left, out of 256 */
-  const WIND_DAY = [0, 0, 0, 1, 0], WIND_EASE = 18, WIND_PUSH = 28, WIND_GUST = 16;
-  function medalAt(day, m) { return MEDAL_AT[m] - (WIND_DAY[day] ? WIND_EASE : 0); }
-  function parOf(total, m, day) { return (total * medalAt(day, m)) >> 8; }
-  function medalOf(left, total, day) { return left >= parOf(total, 2, day) ? 3 : (left >= parOf(total, 1, day) ? 2 : (left >= parOf(total, 0, day) ? 1 : 0)); }
+  const WIND_DAY = [0, 0, 0, 1, 2], WIND_EASE = 18, WIND_PUSH = 28, WIND_GUST = 16;
+  /* which way and how hard the wind blows, -256 (from the east, pushing west) to 256 (from the west);
+     a type 2 day turns it round at midday over six seconds */
+  function windDir(day, e, total) {
+    const k = WIND_DAY[day];
+    if (k === 0) return 0;
+    if (k === 1) return -256;
+    let t = e - (total >> 1);
+    if (t < -90) t = -90;
+    if (t > 90) t = 90;
+    return (t * 728) >> 8;
+  }
+  /* hard mode (hard = 1) asks for more daylight left on every medal */
+  function medalAt(day, m, hard) { return (hard ? HARD_AT[m] : MEDAL_AT[m]) - (WIND_DAY[day] ? WIND_EASE : 0); }
+  function parOf(total, m, day, hard) { return (total * medalAt(day, m, hard)) >> 8; }
+  function medalOf(left, total, day, hard) { return left >= parOf(total, 2, day, hard) ? 3 : (left >= parOf(total, 1, day, hard) ? 2 : (left >= parOf(total, 0, day, hard) ? 1 : 0)); }
   /* where the day's light is: which two hours and how far between them, out of 256 */
   function lightAt(elapsed, total, keys, fx) {
     let e = elapsed < 0 ? 0 : (elapsed > total ? total : elapsed);
@@ -284,7 +296,7 @@
   const MODE_TITLE = 0, MODE_CARD = 1, MODE_FLY = 2, MODE_CLEAR = 3, MODE_SUNSET = 4, MODE_END = 5;
   const VIEW_CHASE = 0, VIEW_TOP = 1;
   const PT_SMOKE = 1, PT_SPARK = 2, PT_SPRAY = 3;
-  const SAVE_MARK = 0xA7, SV_MARK = 0, SV_UNLOCK = 1, SV_INVERT = 2, SV_DONE = 3, SV_BEST = 4, SV_HAZE = 14, SV_CLOUDS = 15, SV_CHAIN = 16, SV_CSIG = 17, CHAIN_SIG = 0xC5, SV_MEDAL = 18, SV_MSIG = 23, MEDAL_SIG = 0xD3;
+  const SAVE_MARK = 0xA7, SV_MARK = 0, SV_UNLOCK = 1, SV_INVERT = 2, SV_DONE = 3, SV_BEST = 4, SV_HAZE = 14, SV_CLOUDS = 15, SV_CHAIN = 16, SV_CSIG = 17, CHAIN_SIG = 0xC5, SV_MEDAL = 18, SV_MSIG = 23, MEDAL_SIG = 0xD3, SV_HARD = 24, SV_HSIG = 29, HARD_SIG = 0xE1;
   const RET_MAX = 20, PUFF_MAX = 160, HI_MAX = 24;
   /* the clouds setting: which layers are drawn. The low cumulus are placed either way, so the returns that hide
      in them land where they always did; a save from before the setting reads 0, the high layer alone */
@@ -302,7 +314,7 @@
     cover: HOCUS.cover(drawCover),
     manual: manualHTML,
     pure: { sinA: sinA, cosA: cosA, wrapDelta: wrapDelta, groundAt: groundAt, clearanceAt: clearanceAt, flightStep: flightStep,
-      grabbed: grabbed, homingStep: homingStep, gradeOf: gradeOf, parOf: parOf, medalOf: medalOf, medalAt: medalAt, lightAt: lightAt,
+      grabbed: grabbed, homingStep: homingStep, gradeOf: gradeOf, parOf: parOf, medalOf: medalOf, medalAt: medalAt, windDir: windDir, lightAt: lightAt,
       K: { UP: K_UP, DOWN: K_DOWN, LEFT: K_LEFT, RIGHT: K_RIGHT, BURN: K_BURN }, FLOOR: FLOOR, CEIL: CEIL, CLEAR: CLEAR },
 
     create: function (api) {
@@ -337,7 +349,7 @@
          STATE
          ================================================================= */
       const S = {
-        mode: MODE_TITLE, view: VIEW_CHASE, nextView: VIEW_CHASE, viewT: 0, tick: 0, t: 0, day: 0, pickDay: 0,
+        mode: MODE_TITLE, hard: 0, view: VIEW_CHASE, nextView: VIEW_CHASE, viewT: 0, tick: 0, t: 0, day: 0, pickDay: 0,
         elapsed: 0, got: 0, need: 0, missiles: RAILS, armT: 0, autopilot: 1, invert: 0, clouds: 0, setOpen: 0, setRow: 0, paused: 0, god: 0, over: 0,
         fired: 0, fetched: 0, flown: 0, result: 0, grade: 0, best: 0, unlocked: 1, allDone: 0, lightKey: -1, flash: 0,
         chain: 0, chainT: 0, chainBest: 0, popT: 0, popN: 0, popB: 0, pop2T: 0, pop2K: 0, pop2B: 0, pop2N: 0, rstreak: 0, rstreakT: 0, rstreakBest: 0, sweep: 0, medal: 0, newMedal: 0, mixK: 0, mixT: 0, mix3T: 0, newBest: 0, newChain: 0, prevBest: 0, skims: 0, ringGot: 0, nRings: 0, heat: 0, cool: 0, savedChain: 0,
@@ -374,13 +386,18 @@
         if (b[SV_CSIG] === CHAIN_SIG) S.savedChain = b[SV_CHAIN];
       }
       function medalSaved(d) { const b = con.save.read(); return b[SV_MSIG] === MEDAL_SIG ? b[SV_MEDAL + d] : 0; }
+      function hardSaved(d) { const b = con.save.read(); return b[SV_HSIG] === HARD_SIG ? b[SV_HARD + d] : 0; }
+      /* the five days all at gold opens hard mode */
+      function hardOpen() { for (let d = 0; d < DAYS.length; d++) if (medalSaved(d) < 3) return 0; return 1; }
+      function weekLeft() { let t = 0; for (let d = 0; d < DAYS.length; d++) { const v = bestOf(d); if (v <= 0) return 0; t += v; } return t; }
       function bestOf(d) { const b = con.save.read(); return b[SV_MARK] === SAVE_MARK ? (b[SV_BEST + d * 2] | (b[SV_BEST + d * 2 + 1] << 8)) : 0; }
       function writeSave(bestDay, bestLeft, medalDay, medal) {
         const b = con.save.read();
         b[SV_MARK] = SAVE_MARK; b[SV_UNLOCK] = S.unlocked; b[SV_INVERT] = S.invert; b[SV_DONE] = S.allDone; b[SV_HAZE] = S.haze; b[SV_CLOUDS] = S.clouds;
         if (S.savedChain > 0) { b[SV_CHAIN] = S.savedChain; b[SV_CSIG] = CHAIN_SIG; }
-        if (medalDay >= 0 && medal > (b[SV_MSIG] === MEDAL_SIG ? b[SV_MEDAL + medalDay] : 0)) { b[SV_MSIG] = MEDAL_SIG; b[SV_MEDAL + medalDay] = medal; }
-        if (bestDay >= 0) { b[SV_BEST + bestDay * 2] = bestLeft & 255; b[SV_BEST + bestDay * 2 + 1] = (bestLeft >> 8) & 255; }
+        if (medalDay >= 0 && S.hard) { if (medal > (b[SV_HSIG] === HARD_SIG ? b[SV_HARD + medalDay] : 0)) { b[SV_HSIG] = HARD_SIG; b[SV_HARD + medalDay] = medal; } }
+        else if (medalDay >= 0 && medal > (b[SV_MSIG] === MEDAL_SIG ? b[SV_MEDAL + medalDay] : 0)) { b[SV_MSIG] = MEDAL_SIG; b[SV_MEDAL + medalDay] = medal; }
+        if (bestDay >= 0 && !S.hard) { b[SV_BEST + bestDay * 2] = bestLeft & 255; b[SV_BEST + bestDay * 2 + 1] = (bestLeft >> 8) & 255; }
         con.save.write(b);
       }
 
@@ -413,8 +430,10 @@
       const SFX_CLEAR = [[0, 1, 784, 8, 140, 2], [8, 1, 988, 8, 140, 2], [8, 1, 1175, 8, 140, 2], [8, 1, 1568, 24, 150, 1],
         [0, 2, 392, 24, 120, 1], [24, 2, 523, 30, 120, 1]];
       const SFX_SWEEP = [[0, 1, 1319, 5, 130, 1], [5, 1, 1568, 5, 130, 1], [5, 1, 1976, 5, 130, 1], [5, 1, 2637, 20, 140, 1], [0, 2, 659, 20, 110, 1]];
+      const LATE_TICKS = 60;                    // a day filed with under a second of daylight left is a dusk filing
       const SFX_BEST = [[50, 1, 1568, 6, 130, 1], [6, 1, 1976, 6, 130, 1], [6, 1, 2349, 6, 130, 1], [6, 1, 3136, 30, 140, 1]];
       const SFX_SUNSET = [[0, 1, 784, 14, 120, 1], [14, 1, 659, 14, 120, 1], [14, 1, 523, 14, 120, 1], [14, 1, 392, 40, 120, 1], [0, 2, 196, 40, 100, 1]];
+      const SFX_SLIP = [[0, 1, 392, 5, 60, 1], [5, 1, 330, 9, 50, 1]];
       const SFX_DAY = [[0, 1, 659, 6, 110, 2], [8, 1, 880, 6, 110, 2], [8, 1, 1319, 14, 120, 1]];
       /* the day's track on the stream channel; the title plays the first day's. A track already
          playing carries on, so a retry or the next day on the same track does not restart it. */
@@ -725,15 +744,15 @@
         S.mode = MODE_CLEAR; S.t = 0; S.result = left; S.grade = gradeOf(left, D.ticks, fx);
         const best = bestOf(S.day);
         S.best = left > best ? left : best;
-        S.prevBest = best; S.newBest = best > 0 && left > best ? 1 : 0;
+        S.prevBest = best; S.newBest = best > 0 && left > best && !S.hard ? 1 : 0;
         S.newChain = S.savedChain > 1 && S.chainBest > S.savedChain ? 1 : 0;
         if (S.day + 1 < DAYS.length && S.unlocked < S.day + 2) S.unlocked = S.day + 2;
         if (S.day + 1 >= DAYS.length) S.allDone = 1;
         if (S.chainBest > S.savedChain) S.savedChain = S.chainBest > 255 ? 255 : S.chainBest;
-        S.medal = medalOf(left, D.ticks, S.day); S.newMedal = S.medal > medalSaved(S.day) ? 1 : 0;
+        S.medal = medalOf(left, D.ticks, S.day, S.hard); S.newMedal = S.medal > (S.hard ? hardSaved(S.day) : medalSaved(S.day)) ? 1 : 0;
         if (left > best) writeSave(S.day, left, S.day, S.medal); else writeSave(-1, 0, S.day, S.medal);
         snd.seq(SFX_CLEAR);
-        if (S.newBest || S.newChain) snd.seq(SFX_BEST);
+        if (S.newBest || S.newChain || left < LATE_TICKS) snd.seq(SFX_BEST);
       }
       function sunset() {
         S.mode = MODE_SUNSET; S.t = 0;
@@ -763,6 +782,7 @@
           if (inp.take("left") && S.pickDay > 0) S.pickDay--;
           if (inp.take("right") && S.pickDay + 1 < S.unlocked) S.pickDay++;
           if (inp.take("select")) { S.setOpen = 1; S.setRow = 0; }
+          if ((inp.take("up") || inp.take("down")) && hardOpen()) S.hard ^= 1;
           if (inp.take("start") || inp.take("a")) startDay(S.pickDay);
         } else if (S.mode === MODE_CARD) {
           if (S.t >= CARD_TICKS || inp.take("start") || inp.take("a")) { S.mode = MODE_FLY; S.t = 0; S.autopilot = 1; }
@@ -794,9 +814,9 @@
         }
         flightStep(jet, keys, HM);
         if (S.mode === MODE_FLY && WIND_DAY[S.day]) {
-          /* a cross-wind from the east, in gusts: it pushes the jet west, the way the cirrus lies */
-          const g = WIND_PUSH + ((sinA(S.tick * 37) * WIND_GUST) >> 14);
-          jet.x = wrapQ(jet.x - g); jet.y = wrapQ(jet.y + ((sinA(S.tick * 23) * (WIND_GUST >> 1)) >> 14));
+          /* a cross-wind in gusts: from the east it pushes the jet west, the way the cirrus lies; day 5 turns it round at midday */
+          const g = ((WIND_PUSH + ((sinA(S.tick * 37) * WIND_GUST) >> 14)) * windDir(S.day, S.elapsed, DAYS[S.day].ticks)) >> 8;
+          jet.x = wrapQ(jet.x + g); jet.y = wrapQ(jet.y + ((sinA(S.tick * 23) * (WIND_GUST >> 1)) >> 14));
         }
         camStep();
         stepParts();
@@ -841,6 +861,7 @@
             S.elapsed++;
             const left = DAYS[S.day].ticks - S.elapsed;
             if (left <= LOW_TIME && left > 0 && (left % 60) === 0) { if (left > 600) snd.note(1, 880, 3, 50, 1); else snd.note(1, 1760, 4, 90, 1); }
+            for (let m = 0; m < 3; m++) if (left === parOf(DAYS[S.day].ticks, m, S.day, S.hard) && (S.hard ? hardSaved(S.day) : medalSaved(S.day)) < m + 1) snd.seq(SFX_SLIP);
             if (left <= 0) sunset();
           }
         }
@@ -969,6 +990,8 @@
       function terrain() {
         fxq = cosA(cam.yaw); fyq = sinA(cam.yaw); rxq = -fyq; ryq = fxq;
         horizon = HORIZON + ((sinA(cam.pitch) * 160) >> 14);
+        /* in a dive the horizon sits a little higher still, so the jet reads against the ground */
+        if (cam.pitch < 0) horizon += (sinA(cam.pitch) * 80) >> 14;
         tanQ8 = sinA(cam.bank) >> 6;
         const yawC = cam.yaw >> 6;
         for (let i = 0; i < COLS; i++) {
@@ -1208,13 +1231,15 @@
         trails();
         jetChase();
         cloudFog();
-        if (jet.speed > SPD_CRUISE + 60) speedLines();
+        if (jet.speed > SPD_CRUISE + 20) speedLines();
       }
       /* the burner: streaks fly out past the edges of the picture, in the sides so the jet stays clear */
-      const SL_ANG = [-30, -12, 12, 30, 150, 168, 192, 210];
+      const SL_ANG = [-30, -12, 12, 30, 150, 168, 192, 210, -48, 48, 132, 228];
       function speedLines() {
-        for (let i = 0; i < 8; i++) {
-          const a = SL_ANG[i] * 182, r0 = 110 + (((S.tick * 9 + i * 41) & 63) << 1), ln = 6 + ((jet.speed - SPD_CRUISE) >> 5);
+        /* streaks start as the burner bites and lengthen with the speed; the outer four join past the half way mark */
+        const f = jet.speed - SPD_CRUISE, n = f > 60 ? 12 : 8, ln = 4 + (f >> 3);
+        for (let i = 0; i < n; i++) {
+          const a = SL_ANG[i] * 182, r0 = 100 + (((S.tick * 11 + i * 41) & 63) << 1);
           const cx = cosA(a), sy = sinA(a);
           const x0 = 160 + ((cx * r0) >> 14), y0 = 120 - ((sy * r0) >> 14);
           line(x0, y0, 160 + ((cx * (r0 + ln)) >> 14), 120 - ((sy * (r0 + ln)) >> 14), IX.cloud + 4);
@@ -1453,8 +1478,8 @@
         const left = D.ticks - S.elapsed, bw = 70, fill = (fx.div(left < 0 ? 0 : left, D.ticks) * bw) >> 8;
         gfx.rect(W - bw - 6, 3, bw + 2, 7, IX.ink);
         gfx.rect(W - bw - 5, 4, fill, 5, left <= LOW_TIME ? ((S.tick & 16) ? IX.red : IX.radar) : IX.gold);
-        for (let m = 0; m < 3; m++) {
-          const tx = W - bw - 5 + ((medalAt(S.day, m) * bw) >> 8);
+        for (let m = 0; m < 3 && !S.hard; m++) {
+          const tx = W - bw - 5 + ((medalAt(S.day, m, 0) * bw) >> 8);
           gfx.rect(tx, 2, 1, 9, fill >= tx - (W - bw - 5) ? (m === 0 ? IX.red : (m === 1 ? IX.white : IX.cream)) : IX.dim);
         }
         gfx.textR(clockText(left < 0 ? 0 : left), W - bw - 10, 3, left <= LOW_TIME ? IX.red : IX.white, 1);
@@ -1486,8 +1511,10 @@
         else textRS("TOP", W - 6, 226, IX.dim, 1);
         if (WIND_DAY[S.day] && S.mode === MODE_FLY) {
           /* the wind sock: a streamer from a post, pointing where the wind blows (west), turned by the jet's heading */
-          const wa = (32768 - jet.yaw) & 65535, ax = 24 + ((sinA(wa) * 16) >> 14), ay = 40 - ((cosA(wa) * 16) >> 14);
+          const wd = windDir(S.day, S.elapsed, D.ticks), wl = 3 + (((wd < 0 ? -wd : wd) * 13) >> 8), wa = ((wd < 0 ? 32768 : 0) - jet.yaw) & 65535;
+          const ax = 24 + ((sinA(wa) * wl) >> 14), ay = 40 - ((cosA(wa) * wl) >> 14);
           textS("WIND", 4, 16, IX.cream, 1);
+          if (WIND_DAY[S.day] === 2 && fx.abs(S.elapsed - (D.ticks >> 1)) < 180 && (S.tick & 16)) textS("SHIFTING", 4, 48, IX.radar, 1);
           gfx.rect(22, 38, 5, 5, IX.panelHi); for (let k = 1; k < 8; k++) gfx.rect(24 + (((ax - 24) * k) >> 3), 40 + (((ay - 40) * k) >> 3), 2, 2, IX.cream); gfx.rect(ax - 1, ay - 1, 4, 4, IX.gold);
         }
         if (jet.pulling && (S.tick & 8)) textCS("PULL UP", 160, 30, IX.radar, 1);
@@ -1534,15 +1561,19 @@
         if (S.mode === MODE_TITLE) {
           if (S.t > BADGE_AT) textCS("EVERY RETURN IN BEFORE THE SUN GOES DOWN", 160, 98, IX.white, 1);
           const d = DAYS[S.pickDay];
-          const dt = "DAY " + (S.pickDay + 1) + "  " + d.name, dw = gfx.textW(dt, 1);
+          const dt = "DAY " + (S.pickDay + 1) + "  " + d.name + (S.hard ? "  HARD" : ""), dw = gfx.textW(dt, 1);
           textCS(dt, 160, 168, IX.gold, 1);
           if (S.pickDay > 0) tri(160 - (dw >> 1) - 10, 168, -1, IX.gold);
           if (S.pickDay + 1 < S.unlocked) tri(160 + (dw >> 1) + 10, 168, 1, IX.gold);
-          const best = bestOf(S.pickDay), mw = medalSaved(S.pickDay);
-          if (S.savedChain > 1 || best) textCS((best ? "BEST " + clockText(best) + (mw > 0 ? " " + MEDALS[mw] : "") : "") + (S.savedChain > 1 && best ? "   " : "") + (S.savedChain > 1 ? "BEST CHAIN " + S.savedChain : ""), 160, 206, IX.dim, 1);
-          textCS("B " + clockText(parOf(d.ticks, 0, S.pickDay)) + "   S " + clockText(parOf(d.ticks, 1, S.pickDay)) + "   G " + clockText(parOf(d.ticks, 2, S.pickDay)), 160, 178, mw > 0 ? IX.gold : IX.dim, 1);
+          const best = bestOf(S.pickDay), mw = S.hard ? hardSaved(S.pickDay) : medalSaved(S.pickDay);
+          if (S.savedChain > 1 || best) textCS((best ? "BEST " + clockText(best) + (mw > 0 ? " " + MEDALS[mw] : "") : "") + (S.savedChain > 1 && best ? "   " : "") + (S.savedChain > 1 ? "BEST CHAIN " + S.savedChain : ""), 160, 212, IX.dim, 1);
+          textCS((S.hard ? "HARD  " : "") + "B " + clockText(parOf(d.ticks, 0, S.pickDay, S.hard)) + "   S " + clockText(parOf(d.ticks, 1, S.pickDay, S.hard)) + "   G " + clockText(parOf(d.ticks, 2, S.pickDay, S.hard)), 160, 178, mw > 0 ? IX.gold : IX.dim, 1);
           if ((S.t & 32) === 0) textCS("PRESS START", 160, 194, IX.white, 2);
-          textCS("SELECT: SETTINGS", 160, 218, IX.dim, 1);
+          textCS((hardOpen() ? (S.hard ? "UP: NORMAL MODE   " : "UP: HARD MODE   ") : "") + "SELECT: SETTINGS", 160, 224, hardOpen() && (S.t & 64) ? IX.gold : IX.dim, 1);
+          let golds = 0, hg = 0;
+          for (let k = 0; k < DAYS.length; k++) { if (medalSaved(k) === 3) golds++; if (hardSaved(k) === 3) hg++; }
+          const wk = weekLeft();
+          if (golds > 0 || wk > 0) textCS("GOLD " + golds + "/" + DAYS.length + (wk > 0 ? "   WEEK " + clockText(wk) + " LEFT" : "") + (hg > 0 ? "   HARD " + hg + "/" + DAYS.length : ""), 160, 108, IX.cream, 1);
           if (S.setOpen) settingsPanel();
         } else if (S.mode === MODE_CARD) {
           panel(70, WIND_DAY[S.day] ? 104 : 92);
@@ -1551,18 +1582,19 @@
           gfx.textC(S.need + " RETURNS BEFORE SUNSET", 160, 116, IX.white, 1);
           gfx.textC(clockText(D.ticks) + " OF DAYLIGHT", 160, 128, IX.dim, 1);
           if (S.nRings > 0) gfx.textC(S.nRings + " RINGS: THREAD THEM LOW FOR DAYLIGHT", 160, 138, IX.gold, 1);
-          if (WIND_DAY[S.day]) gfx.textC("CROSS-WIND FROM THE EAST: MEDALS EASED", 160, S.nRings > 0 ? 158 : 150, IX.radar, 1);
-          gfx.textC("MEDALS  B " + clockText(parOf(D.ticks, 0, S.day)) + "  S " + clockText(parOf(D.ticks, 1, S.day)) + "  G " + clockText(parOf(D.ticks, 2, S.day)), 160, S.nRings > 0 ? 148 : 140, IX.cream, 1);
+          if (WIND_DAY[S.day]) gfx.textC(WIND_DAY[S.day] === 2 ? "CROSS-WIND TURNS AT MIDDAY: MEDALS EASED" : "CROSS-WIND FROM THE EAST: MEDALS EASED", 160, S.nRings > 0 ? 158 : 150, IX.radar, 1);
+          gfx.textC((S.hard ? "HARD MEDALS  B " : "MEDALS  B ") + clockText(parOf(D.ticks, 0, S.day, S.hard)) + "  S " + clockText(parOf(D.ticks, 1, S.day, S.hard)) + "  G " + clockText(parOf(D.ticks, 2, S.day, S.hard)), 160, S.nRings > 0 ? 148 : 140, IX.cream, 1);
         } else if (S.mode === MODE_CLEAR) {
           panel(56, 118);
-          gfx.textC("DAY FILED", 160, 66, IX.gold, 3);
+          if (S.result < LATE_TICKS) gfx.textC("DUSK FILING", 160, 66, (S.t & 16) ? IX.white : IX.gold, 3);
+          else gfx.textC("DAY FILED", 160, 66, IX.gold, 3);
           gfx.textC(S.need + " RETURNS IN", 160, 96, IX.white, 1);
-          gfx.textC(S.medal > 0 ? clockText(S.result) + " LEFT  " + (S.newMedal ? "NEW " : "") + MEDALS[S.medal] + " MEDAL" : clockText(S.result) + " OF DAYLIGHT LEFT  (BRONZE " + clockText(parOf(D.ticks, 0, S.day)) + ")", 160, 108, S.medal > 0 ? ((S.newMedal && (S.t & 8)) ? IX.white : IX.gold) : IX.white, 1);
+          gfx.textC(S.medal > 0 ? clockText(S.result) + " LEFT  " + (S.newMedal ? "NEW " : "") + MEDALS[S.medal] + " MEDAL" : clockText(S.result) + " OF DAYLIGHT LEFT  (BRONZE " + clockText(parOf(D.ticks, 0, S.day, S.hard)) + ")", 160, 108, S.medal > 0 ? ((S.newMedal && (S.t & 8)) ? IX.white : IX.gold) : IX.white, 1);
           gfx.textC(S.fetched + " FETCHED BY MISSILE OF " + S.fired + " FIRED", 160, 120, IX.dim, 1);
           const fl = (S.t & 8) ? IX.gold : IX.white;
           gfx.textC((S.newChain ? "NEW BEST CHAIN " : "CHAIN ") + S.chainBest + (!S.newChain && S.savedChain > 1 ? " (BEST " + S.savedChain + ")" : "") + (S.nRings > 0 ? "   " + (S.sweep ? "SWEEP " : "RINGS ") + S.ringGot + "/" + S.nRings + (S.rstreakBest > 1 ? " X" + S.rstreakBest : "") : "") + (S.skims > 0 ? "   SKIMS " + S.skims : ""), 160, 146, S.newChain || S.sweep ? fl : IX.dim, 1);
           gfx.textC("GRADE " + GRADES[S.grade] + (S.newBest ? "   NEW BEST " : "   BEST ") + clockText(S.best), 160, 132, S.newBest ? fl : IX.cream, 1);
-          if (S.newBest || S.newChain || S.sweep) {
+          if (S.newBest || S.newChain || S.sweep || S.result < LATE_TICKS) {
             for (let k = 0; k < 8; k++) {
               const sxp = k < 4 ? 28 + k * 6 : 292 - (k - 4) * 6, syp = 62 + ((k * 37) & 15) * 6;
               if (((S.t + k * 5) & 15) < 8) { gfx.rect(sxp - 2, syp, 5, 1, IX.gold); gfx.rect(sxp, syp - 2, 1, 5, IX.gold); }
@@ -1577,12 +1609,21 @@
           gfx.textC("THEY WILL BE LATE. THE PENALTY IS YOURS.", 160, 110, IX.dim, 1);
           if (S.t > 60 && (S.t & 32) === 0) gfx.textC("START: FLY THE DAY AGAIN   SELECT: TITLE", 160, 132, IX.white, 1);
         } else if (S.mode === MODE_END) {
-          panel(50, 120);
-          gfx.textC("31 JANUARY", 160, 62, IX.gold, 3);
-          gfx.textC("EVERY RETURN FILED ON TIME", 160, 92, IX.white, 1);
-          gfx.textC("THE LAKES ARE CLEAR. HMRC STANDS THE", 160, 110, IX.dim, 1);
-          gfx.textC("PATROL DOWN UNTIL NEXT JANUARY.", 160, 120, IX.dim, 1);
-          if (S.t > 60 && (S.t & 32) === 0) gfx.textC("START", 160, 150, IX.white, 1);
+          panel(30, 170);
+          gfx.textC(S.hard ? "HARD WEEK" : "31 JANUARY", 160, 38, IX.gold, 3);
+          gfx.textC("EVERY RETURN FILED ON TIME", 160, 66, IX.white, 1);
+          let golds = 0;
+          for (let d = 0; d < DAYS.length; d++) {
+            const md = S.hard ? hardSaved(d) : medalSaved(d), bd = bestOf(d);
+            if (md === 3) golds++;
+            gfx.text(DAYS[d].name, 70, 82 + d * 10, IX.cream, 1);
+            gfx.text(md > 0 ? MEDALS[md] : "NO MEDAL", 150, 82 + d * 10, md === 3 ? IX.gold : (md > 0 ? IX.white : IX.dim), 1);
+            gfx.textR(bd > 0 ? clockText(bd) : "-", 250, 82 + d * 10, IX.dim, 1);
+          }
+          gfx.textC(golds + " OF " + DAYS.length + " GOLD   BEST CHAIN " + (S.savedChain > 1 ? S.savedChain : 0), 160, 136, golds === DAYS.length ? ((S.t & 16) ? IX.gold : IX.white) : IX.cream, 1);
+          gfx.textC("THE LAKES ARE CLEAR. HMRC STANDS THE", 160, 152, IX.dim, 1);
+          gfx.textC("PATROL DOWN UNTIL NEXT JANUARY.", 160, 162, IX.dim, 1);
+          if (S.t > 60 && (S.t & 32) === 0) gfx.textC("START", 160, 182, IX.white, 1);
         }
         if (S.paused && S.setOpen) settingsPanel();
         else if (S.paused) { panel(96, 40); gfx.textC("PAUSED", 160, 104, IX.white, 2); gfx.textC("SELECT: SETTINGS", 160, 124, IX.dim, 1); }

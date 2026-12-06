@@ -34,6 +34,7 @@ const GAME = path.join(ROOT, "games", "ledger-on-sea");
 const SRC = path.join(GAME, "src");
 const PAL = require(path.join(SRC, "palette.js"));
 const D = require(path.join(SRC, "district1.js"));
+const D2 = require(path.join(SRC, "district2.js"));
 const VEH = require(path.join(SRC, "vehicles.js"));
 const STK = require(path.join(SRC, "stacks.js"));
 
@@ -784,8 +785,11 @@ function emitAssets(o) {
   L.push("    idx: " + JSON.stringify(IDX).replace(/"(\w+)":/g, "$1:") + ",");
   L.push("    shade: U8(\"" + hexOf(o.shade) + "\"),");
   L.push("    sin: I16([" + o.sin.join(",") + "]),");
-  L.push("    district: { name: " + JSON.stringify(D.name) + ", size: " + N + ", start: [" + D.start.join(",") + "],");
-  ["floor", "bh", "bt", "gt", "fd", "lane", "prop"].forEach(function (k) { L.push("      " + k + ": U8(\"" + hexOf(o.map[k]) + "\"),"); });
+  L.push("    district: { name: " + JSON.stringify(D.name) + ", w: " + WORLD_W + ", h: " + WORLD_H + ", shift: " + WORLD_SHIFT + ", start: [" + D.start.join(",") + "],");
+  L.push("      districts: [" + o.map.districts.map(function (e) { return "{ name: " + JSON.stringify(e.name) + ", x0: " + e.x0 + ", w: " + e.w + ", nj: " + e.nj + " }"; }).join(", ") + "],");
+  L.push("      jx: [" + o.map.jx.join(",") + "], jy: [" + o.map.jy.join(",") + "],");
+  L.push("      jxn: " + JSON.stringify(o.map.jxn) + ", jyn: " + JSON.stringify(o.map.jyn) + ",");
+  LAYERS.forEach(function (k) { L.push("      " + k + ": U8(\"" + hexOf(o.map[k]) + "\"),"); });
   L.push("      marks: " + JSON.stringify(o.map.marks).replace(/"(\w+)":/g, "$1:") + " },");
   L.push("    floorId: " + JSON.stringify(FLOOR_ID).replace(/"(\w+)":/g, "$1:") + ",");
   L.push("    floors: { count: " + FLOORS.length + ", full: U8(\"" + hexOf(o.floorFull) + "\"), mid: U8(\"" + hexOf(o.floorMid) + "\"), flat: U8(\"" + hexOf(o.floorFlat) + "\") },");
@@ -845,9 +849,9 @@ function preview(o) {
   const put = function (rgb, W, x, y, v) { const i = (y * W + x) * 3; rgb[i] = P[v * 3]; rgb[i + 1] = P[v * 3 + 1]; rgb[i + 2] = P[v * 3 + 2]; };
   /* the map, a tile as 4 x 4 of its ground's middle texture, a roof in its wall's one colour, lighter the taller */
   {
-    const Z = 4, W = N * Z, rgb = new Uint8Array(W * W * 3);
-    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
-      const i = y * N + x;
+    const Z = 4, W = WORLD_W * Z, HH = WORLD_H * Z, rgb = new Uint8Array(W * HH * 3);
+    for (let y = 0; y < WORLD_H; y++) for (let x = 0; x < WORLD_W; x++) {
+      const i = y * WORLD_W + x;
       for (let j = 0; j < Z; j++) for (let k = 0; k < Z; k++) {
         let v = o.floorMid[o.map.floor[i] * 16 + j * 4 + k];
         if (o.map.bh[i]) v = j === 0 || k === 0 ? IDX.ink : o.wallFlat[o.map.bt[i]];
@@ -855,7 +859,7 @@ function preview(o) {
         put(rgb, W, x * Z + k, y * Z + j, v);
       }
     }
-    writePNG(path.join(dir, "map.png"), W, W, rgb);
+    writePNG(path.join(dir, "map.png"), W, HH, rgb);
   }
   /* every wall texture, 2x, twelve to a row */
   {
@@ -961,11 +965,48 @@ function preview(o) {
   console.log("preview: " + path.relative(ROOT, dir) + "/");
 }
 
+/* ===================================================================== THE WORLD */
+/* The districts side by side in one map, each a power of two wide, a row WORLD_W tiles long
+   (the game indexes a tile as (y << WORLD_SHIFT) | x). The second is open sea until it is built. */
+const WORLD_SHIFT = 8, WORLD_W = 1 << WORLD_SHIFT, WORLD_H = 128;
+const LAYERS = ["floor", "bh", "bt", "gt", "fd", "lane", "prop"];
+/* the errands' junctions of a district, row by row: where each street crosses each, and what the game calls the crossing */
+function junctionsOf(d, x0) {
+  const J = { x: [], y: [], xn: [], yn: [] };
+  if (!d.streets) return J;
+  d.streets.h.forEach(function (h, r) {
+    d.streets.v.forEach(function (v, c) {
+      J.x.push(x0 + v[0] + ((v[1] + 2) >> 1)); J.y.push(h[0] + ((h[1] + 2) >> 1));
+      J.xn.push(d.junctionNames.v[c]); J.yn.push(d.junctionNames.h[r]);
+    });
+  });
+  return J;
+}
+function composeWorld(m1) {
+  const districts = [{ d: D, x0: 0 }, { d: D2, x0: D.size }];
+  const last = districts[districts.length - 1];
+  if (last.x0 + last.d.size > WORLD_W) fail("the districts do not fit in a world " + WORLD_W + " tiles wide");
+  districts.forEach(function (e) {
+    if ((e.d.size & (e.d.size - 1)) !== 0) fail(e.d.name + " is not a power of two wide");
+    if (e.d.size > WORLD_H) fail(e.d.name + " is taller than the world");
+  });
+  const w = { lots: m1.lots, yards: m1.yards, signs: m1.signs, marks: m1.marks, districts: [], jx: [], jy: [], jxn: [], jyn: [] };
+  LAYERS.forEach(function (k) { w[k] = new Uint8Array(WORLD_W * WORLD_H); });
+  for (let y = 0; y < WORLD_H; y++) for (let x = 0; x < WORLD_W; x++) w.floor[y * WORLD_W + x] = FLOOR_ID.water;
+  for (let y = 0; y < D.size; y++) for (let x = 0; x < D.size; x++) LAYERS.forEach(function (k) { w[k][y * WORLD_W + x] = m1[k][y * D.size + x]; });
+  districts.forEach(function (e) {
+    const J = junctionsOf(e.d, e.x0);
+    w.districts.push({ name: e.d.name, x0: e.x0, w: e.d.size, nj: J.x.length });
+    J.x.forEach(function (x, i) { w.jx.push(x); w.jy.push(J.y[i]); w.jxn.push(J.xn[i]); w.jyn.push(J.yn[i]); });
+  });
+  return w;
+}
+
 /* ===================================================================== MAIN */
 function main() {
   const base = basePalette();
   makeFloors();
-  const map = buildDistrict();
+  const map = composeWorld(buildDistrict());
   const floorFull = cat(FLOORS.map(function (f) { return f.d; }));
   const floorMid = cat(FLOORS.map(function (f) { return halve(f.d, 16, 4); }));
   const floorFlat = Uint8Array.from(FLOORS.map(function (f) { return meanColour(base, f.d); }));
@@ -987,9 +1028,9 @@ function main() {
   Object.keys(WALL_ID).forEach(function (k) { if (/\.win$/.test(k) && WALL_ID[k.replace(/\.win$/, ".blank")] !== WALL_ID[k] + 1) fail(k + " is not followed by its blank wall"); });
   let spriteBytes = 0;
   o.vehicles.concat(o.props, [o.people, o.smoke]).forEach(function (l) { l.forEach(function (s) { spriteBytes += s.w * s.h; }); });
-  const flash = N * N * 7 + floorFull.length + floorMid.length + (wallFull.length + wallMid.length) * 2 + spriteBytes + 768 + 256 + 2048 + 1024 + 1024 + 514;
+  const flash = WORLD_W * WORLD_H * 7 + floorFull.length + floorMid.length + (wallFull.length + wallMid.length) * 2 + spriteBytes + 768 + 256 + 2048 + 1024 + 1024 + 514;
   let built = 0;
-  for (let i = 0; i < N * N; i++) if (map.bh[i]) built++;
+  for (let i = 0; i < WORLD_W * WORLD_H; i++) if (map.bh[i]) built++;
   console.log(D.name + " " + N + "x" + N + ": " + map.lots + " buildings, " + map.yards + " yards, " + Math.round(built * 100 / (N * N)) + "% built on, " + map.signs.length + " shop names up (" + (D.signs.length - map.signs.length) + " unused)");
   console.log("textures: " + FLOORS.length + " ground, " + (WALLS.length - 1) + " wall (" + wallFull.length + " bytes)");
   console.log("sprites: " + spriteBytes + " bytes; the first car astern at its largest " + o.vehicles[0][VEH.sizes.length - 1].w + "x" + o.vehicles[0][VEH.sizes.length - 1].h);

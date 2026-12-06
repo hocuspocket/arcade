@@ -353,7 +353,7 @@
         freezeStock: FREEZE_STOCK, freezeT: 0, fireT: 0, autofire: true,
         beamOn: false, beamT: 0, beamCd: 0,
         speed: 224, dist24: 0, dist: 0, cursor: 0, checkpoint: 0, bossPhase: 0, bossArriveT: 0, clean: true, nextExtend: EXTEND_FIRST,
-        textT: 0, textIdx: -1, warnT: 0, introT: 0, introBig: 0, tallyT: 0, tallyTo: 0, tallyRank: 0, gift: 0, tabbed: 0, tabPos: -1, sinceDrop: 0, hitT: -1, stopT: 0, bossBomb: 0, nbT: 0,
+        textT: 0, textIdx: -1, warnT: 0, introT: 0, introBig: 0, tallyT: 0, tallyTo: 0, tallyRank: 0, gift: 0, tallyMid: 0, tabbed: 0, tabPos: -1, sinceDrop: 0, hitT: -1, stopT: 0, bossBomb: 0, nbT: 0, rankSh: 0, nbJ: 0,
         theme: 0, bgPix: 0, bgRow: 0, topBand: 0, topSlot: 0, bgLast: 0,
         arena: 0, arenaN: 0, arenaBase: 0, arenaRing: 0, arena24: 0, arenaPix: 0, bandOff: 0,
         charge: 0, blasts: 0, cancelled: 0, assets: 0,
@@ -419,6 +419,7 @@
         }
         return changed;
       }
+      function tabText(i) { return (i + 1) + " " + pad(tabScore(i), 7) + " " + ((SAVE[SV_TAB + i * 5 + 4] & 128) ? "WON" : "Q" + (SAVE[SV_TAB + i * 5 + 4] & 127)); }
       function saveRun() {
         let changed = tabRun();
         if (S.score > hiScore()) { write32(SV_HI, S.score); changed = true; }
@@ -426,6 +427,7 @@
         if (S.stage + 1 > SAVE[SV_STAGE]) { SAVE[SV_STAGE] = S.stage + 1; changed = true; }
         if (S.bestChain > SAVE[SV_CHAIN]) { SAVE[SV_CHAIN] = S.bestChain; changed = true; }
         if (S.mode === MODE_WON && S.appeals === 0 && !SAVE[SV_CLEAN]) { SAVE[SV_CLEAN] = 1; changed = true; }
+        if (S.tabPos >= 0) S.nbJ = 36;   // the table jingle follows the lost or won sting
         if (changed) con.save.write(SAVE);
       }
 
@@ -457,6 +459,7 @@
         confirm:    [[0, 1, 880, 3, 100, 1], [4, 1, 1320, 5, 110, 1]],
         pickup:     [[0, 2, 1047, 3, 110, 1], [3, 2, 1568, 5, 120, 1]],
         levelUp:    [[0, 2, 784, 3, 110, 1], [3, 2, 1047, 3, 110, 1], [3, 2, 1568, 8, 130, 1]],
+        newBest:    [[0, 2, 784, 3, 120, 1], [3, 2, 988, 3, 120, 1], [3, 2, 1175, 3, 120, 1], [3, 2, 1568, 16, 130, 1]],
         shieldUp:   [[0, 2, 392, 4, 100, 0], [4, 2, 523, 4, 100, 0], [4, 2, 784, 10, 110, 0]],
         shieldHit:  [[0, 3, 400, 3, 110, 1], [0, 2, 1200, 4, 90, 2]],
         pellet:     [[0, 1, 440, 2, 60, 2]],
@@ -1041,7 +1044,7 @@
         S.pickups++;
         if (p.kind === PK_SHOT) { if (S.shotLvl < 2) { S.shotLvl++; pop(p.x, p.y - 10 * ONE, "SHOT UP", FX.pickS); play(SFX.levelUp); } else { addScore(MAX_LEVEL_BONUS); pop(p.x, p.y - 10 * ONE, "" + MAX_LEVEL_BONUS, FX.pickS); play(SFX.pickup); } }
         else if (p.kind === PK_SPEED) { if (S.speedLvl < 2) { S.speedLvl++; pop(p.x, p.y - 10 * ONE, "SPEED UP", FX.pickV); play(SFX.levelUp); } else { addScore(MAX_LEVEL_BONUS); pop(p.x, p.y - 10 * ONE, "" + MAX_LEVEL_BONUS, FX.pickV); play(SFX.pickup); } }
-        else if (p.kind === PK_SHIELD) { S.shieldHits = SHIELD_HITS; S.shieldT = SHIELD_TICKS; pop(p.x, p.y - 10 * ONE, "REASONABLE EXCUSE", FX.pickE); play(SFX.shieldUp); }
+        else if (p.kind === PK_SHIELD) { S.shieldHits = SHIELD_HITS; S.shieldT = SHIELD_TICKS; S.rankSh = 0; pop(p.x, p.y - 10 * ONE, "REASONABLE EXCUSE", FX.pickE); play(SFX.shieldUp); }
         else { S.hp = mn(HP_MAX, S.hp + HEAL); pop(p.x, p.y - 10 * ONE, "HEALTH", FX.pickH); play(SFX.pickup); }
       }
       function updatePickups() {
@@ -1189,6 +1192,12 @@
         if (quick && bs.points > 0) { addScore(QUICK_BONUS); pop(boss.x, boss.y - 32 * ONE, "QUICK SERVE " + QUICK_BONUS, PAL.amber); }
         S.tallyTo = S.score - before;
         S.tallyRank = (S.bossBomb === 0 ? 1 : 0) + (quick ? 1 : 0);
+        S.tallyMid = S.bossPhase === 1 ? 1 : 0;
+        if (S.tallyMid === 1 && S.tallyRank > 0 && bs.points > 0) {   // a midboss pays at once: A two hit points, S four and an excuse
+          S.hp += S.tallyRank * 2; if (S.hp > HP_MAX) S.hp = HP_MAX;
+          if (S.tallyRank === 2) { S.shieldHits = 1; S.shieldT = SHIELD_TICKS; S.rankSh = 1; }
+          play(SFX.shieldUp);
+        }
       }
       function reform() {
         const bs = BOSSES[boss.kind], next = BOSSES[bs.phase2];
@@ -1277,7 +1286,7 @@
           /* rocket: rise, hang, fall, wait */
           boss.allOpen = false;
           if (boss.state === BS_SPECIAL) {
-            if (boss.sub === 0) { boss.y -= fx.div((bs.lowY - bs.y) * ONE, 48) >> 8; if (boss.t >= 48) { boss.y = bs.y * ONE; boss.state = BS_OPEN; boss.timer = bs.openFor; } }
+            if (boss.sub === 0) { boss.y -= fx.div((bs.lowY - bs.y) * ONE, 48) >> 8; if (boss.t >= 48) { boss.y = bs.y * ONE; boss.state = BS_OPEN; boss.timer = bs.openFor; boss.fireT = bs.fireEvery + 16; pop(boss.x, boss.y - 18 * ONE, "LOCKING ON", PAL.amber); } }   // it says so, then waits a beat before the first volley
             else if (boss.sub === 1) { boss.allOpen = true; boss.y += bs.speed; if ((boss.y >> 8) > H + bs.vh + 4) { boss.sub = 2; boss.t = 0; } }
             else if (boss.t >= bs.openEvery) { boss.sub = 0; boss.t = 0; boss.lane = bs.sweepMin + rng.range(5) * ((bs.sweepMax - bs.sweepMin) >> 2); boss.x = boss.lane * ONE; boss.y = bs.lowY * ONE; play(SFX.dive); }
           } else if (boss.state === BS_OPEN) {
@@ -1348,7 +1357,7 @@
         drone.x = DRONE_HOME_X; drone.y = DRONE_HOME_Y; S.respawnT = 0; S.invuln = INVULN_SPAWN; wing.state = 0;
         S.mode = MODE_PLAY;
         if (S.gift > 0) {   // S rank: a full excuse and a full bomb stock; A rank: one hit of excuse
-          S.shieldHits = S.gift === 2 ? SHIELD_HITS : 1; S.shieldT = SHIELD_TICKS;
+          S.shieldHits = S.gift === 2 ? SHIELD_HITS : 1; S.shieldT = SHIELD_TICKS; S.rankSh = 1;
           if (S.gift === 2) S.freezeStock = FREEZE_STOCK;
           pop(drone.x, drone.y - 14 * ONE, S.gift === 2 ? "S RANK  FULL EXCUSE" : "A RANK  EXCUSE", PAL.mint); play(SFX.shieldUp);
           S.gift = 0;
@@ -1357,7 +1366,7 @@
       }
       function startGame(fromStage) {
         S.score = 0; S.chain = 0; S.chainType = -1; S.chainT = 0; S.bestChain = 0; S.clients = CLIENTS; S.lost = 0; S.appeals = 0;
-        S.hp = HP_MAX; S.shotLvl = 0; S.speedLvl = 0; S.shieldHits = 0; S.shieldT = 0; S.nextExtend = EXTEND_FIRST; S.sinceDrop = PITY_FIRST;
+        S.hp = HP_MAX; S.shotLvl = 0; S.speedLvl = 0; S.shieldHits = 0; S.shieldT = 0; S.nbJ = 0; S.nextExtend = EXTEND_FIRST; S.sinceDrop = PITY_FIRST;
         S.freezeStock = FREEZE_STOCK; S.gift = 0; S.tabbed = 0; S.tabPos = -1; S.shotsFired = 0; S.shotsHit = 0; S.freezesUsed = 0; S.captures = 0; S.pickups = 0; S.filed = 0; S.paused = false;
         S.blasts = 0; S.cancelled = 0; S.assets = 0;
         rng.seed(S.seedArg || 0x1E5A7A);
@@ -1366,13 +1375,15 @@
       function stageDone() { return S.bossPhase === 2 && boss.alive && boss.state === BS_DONE && boss.t > BOSS_CLEAR_T; }
       function finishStage() {
         S.hold = CLEAR_HOLD; S.cleanBonus = 0;
+        for (let i = 0; i < 5; i++) boom(boss.x + (i - 2) * 14 * ONE, boss.y + ((i * 5) & 7) * 2 * ONE - 6 * ONE);   // the wreck goes up in paper and the card has a clear floor
+        boss.alive = false; S.bossPhase = 0;
         if (S.clean) { S.cleanBonus = CLEAN_BONUS * (S.stage + 1); addScore(S.cleanBonus); }
         if (S.stage + 1 >= STAGES.length) { S.mode = MODE_WON; S.hold = 0; saveRun(); play(SFX.won); api.setStatus("Tax year closed"); return; }
         S.gift = S.tallyRank;   // the rank is paid out at the start of the next quarter
         S.mode = MODE_CLEAR; play(SFX.clear); api.setStatus("Q" + (S.stage + 1) + " filed");
       }
       function appeal() {
-        S.appeals++; S.clients = CLIENTS; S.hp = HP_MAX; S.shotLvl = 0; S.shieldHits = 0; S.shieldT = 0; S.freezeStock = FREEZE_STOCK; S.chain = 0; S.chainType = -1;
+        S.appeals++; S.clients = CLIENTS; S.hp = HP_MAX; S.shotLvl = 0; S.shieldHits = 0; S.shieldT = 0; S.nbJ = 0; S.freezeStock = FREEZE_STOCK; S.chain = 0; S.chainType = -1;
         startStage(S.stage, S.checkpoint);
         play(SFX.confirm);
       }
@@ -1447,8 +1458,8 @@
         else if (S.mode === MODE_CLEAR) {
           decayFx();
           if (--S.hold <= 0) startStage(S.stage + 1, 0);
-        } else if (S.mode === MODE_LOST) { if (S.hold > 0) S.hold--; decayFx(); wantMusic(-1); }
-        else if (S.mode === MODE_WON) { decayFx(); wantMusic(-1); }
+        } else if (S.mode === MODE_LOST) { if (S.hold > 0) S.hold--; decayFx(); wantMusic(-1); if (S.nbJ > 0 && --S.nbJ === 0) play(SFX.newBest); }
+        else if (S.mode === MODE_WON) { decayFx(); wantMusic(-1); if (S.nbJ > 0 && --S.nbJ === 0) play(SFX.newBest); }
         applyLight();
         if (!S.beamOn) snd.silence(2);
         snd.tick();
@@ -1633,6 +1644,8 @@
         gfx.text("Q" + (S.stage + 1), 126, 4, PAL.dim, 1);
         for (let i = 0; i < S.clients; i++) gfx.blit(SPR.life[0], 150 + i * 12, 8, false, null);
         for (let i = 0; i < S.freezeStock; i++) gfx.blit(SPR.coin[0], 214 + i * 10, 8, false, null);
+        /* a carried excuse: EX and the hits left, amber while it is a rank reward, blinking in its last two seconds */
+        if (S.shieldHits > 0 && !(S.shieldT < 120 && (S.tick & 4))) gfx.text("EX" + S.shieldHits, 188, 4, S.rankSh ? PAL.amber : FX.pickE, 1);
         gfx.text("S" + (S.shotLvl + 1), 244, 4, FX.pickS, 1); gfx.text("V" + (S.speedLvl + 1), 262, 4, FX.pickV, 1);
         if (S.beamCd > 0) { gfx.rect(284, 6, 32, 4, PAL.greyD); gfx.rect(284, 6, fx.div(32 * (BEAM_CD - S.beamCd), BEAM_CD) >> 8, 4, PAL.mint); }
         else if (wing.state !== 2) gfx.text("BEAM", 286, 4, PAL.mint, 1);
@@ -1667,7 +1680,8 @@
         else if (S.tallyT > 0) {
           const e = TALLY_TICKS - S.tallyT, k = e > 40 ? 40 : e;
           banner("FILED  +" + (fx.div(S.tallyTo * k, 40) >> 8) + (e > 44 ? "   RANK " + RANKS[S.tallyRank] : ""), PAL.mint, 112, 2);
-          if (e > 52 && S.tallyRank > 0 && S.bossPhase === 2 && S.stage + 1 < STAGES.length) banner(S.tallyRank === 2 ? "NEXT QUARTER  FULL EXCUSE AND BOMBS" : "NEXT QUARTER  AN EXCUSE", PAL.amber, 140, 1);
+          if (e > 52 && S.tallyRank > 0 && S.tallyMid === 1) banner(S.tallyRank === 2 ? "RANK S  FOUR HIT POINTS AND AN EXCUSE" : "RANK A  TWO HIT POINTS", PAL.amber, 140, 1);
+          else if (e > 52 && S.tallyRank > 0 && S.stage + 1 < STAGES.length) banner(S.tallyRank === 2 ? "NEXT QUARTER  FULL EXCUSE AND BOMBS" : "NEXT QUARTER  AN EXCUSE", PAL.amber, 140, 1);
         }
         if (S.introT === 0 && S.warnT > 0 && boss.alive && ((S.tick >> 3) & 1)) banner("WARNING  " + BOSSES[boss.kind].name, PAL.red, 60, 1);
       }
@@ -1694,7 +1708,7 @@
         strip(224, 16);
         if (tabScore(0) > 0) {
           let row = "";
-          for (let i = 0; i < TAB_N; i++) if (tabScore(i) > 0) row += (i > 0 ? "  " : "") + (i + 1) + " " + pad(tabScore(i), 7) + " " + ((SAVE[SV_TAB + i * 5 + 4] & 128) ? "WON" : "Q" + (SAVE[SV_TAB + i * 5 + 4] & 127));
+          for (let i = 0; i < TAB_N; i++) if (tabScore(i) > 0) row += (i > 0 ? "  " : "") + tabText(i);
           strip(207, 15); gfx.textC(row, 160, 211, PAL.greyL, 1);
         }
         gfx.textC("HI SCORE " + pad(hiScore(), 7) + (SAVE[SV_STAGE] > 0 ? "   BEST Q" + SAVE[SV_STAGE] : ""), 160, 228, PAL.dim, 1);
@@ -1705,15 +1719,16 @@
           card(70, 90);
           banner("Q" + (S.stage + 1) + " FILED", PAL.mint, 86, 2);
           const nx = STAGES[S.stage + 1];
-          gfx.textC("NEXT  Q" + (S.stage + 2) + "  " + nx.name, 160, 116, PAL.white, 1);
-          if (S.cleanBonus) gfx.textC("CLEAN QUARTER " + S.cleanBonus, 160, 130, PAL.amber, 1);
-          gfx.textC("BEST CHAIN X" + chainMult(S.bestChain) + "   FILED " + S.filed, 160, 144, PAL.dim, 1);
+          gfx.textC("RANK " + RANKS[S.tallyRank] + (S.tallyRank === 2 ? "  EXCUSE AND BOMBS" : (S.tallyRank === 1 ? "  AN EXCUSE" : "")), 160, 106, S.tallyRank === 2 ? PAL.amber : (S.tallyRank === 1 ? PAL.mint : PAL.dim), 1);
+          gfx.textC("NEXT  Q" + (S.stage + 2) + "  " + nx.name, 160, 119, PAL.white, 1);
+          if (S.cleanBonus) gfx.textC("CLEAN QUARTER " + S.cleanBonus, 160, 132, PAL.amber, 1);
+          gfx.textC("BEST CHAIN X" + chainMult(S.bestChain) + "   FILED " + S.filed, 160, 145, PAL.dim, 1);
         } else if (S.mode === MODE_LOST) {
           card(70, 104);
           banner("ENQUIRY OPENED", PAL.red, 86, 2);
           gfx.textC("SCORE " + pad(S.score, 7), 160, 116, PAL.white, 1);
           gfx.textC("Q" + (S.stage + 1) + "  " + stage.quarter + "   AT " + S.dist + " OF " + stage.lengthPx, 160, 128, PAL.dim, 1);
-          if (S.tabPos >= 0) gfx.textC("NO. " + (S.tabPos + 1) + " ON THE TABLE", 160, 142, PAL.amber, 1);
+          if (S.tabPos >= 0) gfx.textC("NEW BEST  NO. " + (S.tabPos + 1) + " ON THE TABLE", 160, 142, ((S.tick >> 3) & 1) ? PAL.amber : PAL.white, 1);
           else if (tabScore(TAB_N - 1) > 0) gfx.textC("NO. " + TAB_N + " TO BEAT  " + pad(tabScore(TAB_N - 1), 7), 160, 142, PAL.dim, 1);
           if (S.hold <= 0 && ((S.tick >> 4) & 1)) gfx.textC(S.appeals < APPEALS ? "PRESS START TO APPEAL  " + (APPEALS - S.appeals) + " LEFT" : "NO APPEALS LEFT  PRESS START", 160, 156, PAL.white, 1);
         } else if (S.mode === MODE_WON) {
@@ -1725,9 +1740,12 @@
           gfx.textC("CAPTURES " + S.captures + "   PICKUPS " + S.pickups + "   APPEALS " + S.appeals, 160, 118, PAL.dim, 1);
           let r = rankOf(S.score); if (S.appeals > 0 && r < 1) r = 1;
           gfx.textC(A.ranks[r].name, 160, 140, PAL.mint, 2);
-          if (S.appeals > 0 && rankOf(S.score) === 0) gfx.textC("PARTNER MATERIAL NEEDS A CLEAN RUN", 160, 160, PAL.dim, 1);
-          if (S.score >= hiScore() && ((S.tick >> 3) & 1)) gfx.textC("NEW HIGH SCORE", 160, 176, PAL.amber, 1);
-          if ((S.tick >> 4) & 1) gfx.textC("PRESS START", 160, 200, PAL.white, 1);
+          if (S.appeals > 0 && rankOf(S.score) === 0) gfx.textC("PARTNER MATERIAL NEEDS A CLEAN RUN", 160, 158, PAL.dim, 1);
+          if (S.score >= hiScore() && ((S.tick >> 3) & 1)) gfx.textC("NEW HIGH SCORE", 160, 128, PAL.amber, 1);
+          for (let i = 0; i < TAB_N; i++) {
+            if (tabScore(i) > 0) gfx.textC(tabText(i) + (S.tabPos === i ? "  NEW BEST" : ""), 160, 170 + i * 10, S.tabPos === i && ((S.tick >> 3) & 1) ? PAL.amber : PAL.greyL, 1);
+          }
+          if ((S.tick >> 4) & 1) gfx.textC("PRESS START", 160, 204, PAL.white, 1);
         }
         if (S.paused) banner("PAUSED", PAL.white, 116, 1);
       }
@@ -1802,9 +1820,11 @@
         DIGEST[17] = live; DIGEST[18] = sm; DIGEST[19] = pm; DIGEST[20] = S.freezeT; DIGEST[21] = S.beamT; DIGEST[22] = S.invuln; DIGEST[23] = S.shotLvl;
         DIGEST[24] = S.speedLvl; DIGEST[25] = S.shieldT; DIGEST[26] = S.freezeStock; DIGEST[27] = S.bossPhase; DIGEST[28] = S.checkpoint; DIGEST[29] = S.appeals;
         DIGEST[30] = sp; DIGEST[31] = S.respawnT;
+        let tb = 0;   // the save's table, so the C is held to the JavaScript on it; zero until a run is saved
+        for (let i = 1; i < 27; i++) tb = (tb * 31 + SAVE[i]) & 0x7FFF;
         let gm = 0;
         for (let i = 0; i < grounds.length; i++) if (grounds[i].alive) gm |= (1 << i);
-        DIGEST[32] = S.charge; DIGEST[33] = blast.alive ? blast.y : 0; DIGEST[34] = gm; DIGEST[35] = S.arena; DIGEST[36] = S.bandOff; DIGEST[37] = S.assets; DIGEST[38] = S.cancelled; DIGEST[39] = S.dist;
+        DIGEST[32] = S.charge; DIGEST[33] = blast.alive ? blast.y : 0; DIGEST[34] = gm; DIGEST[35] = S.arena; DIGEST[36] = S.bandOff; DIGEST[37] = S.assets; DIGEST[38] = S.cancelled + (tb << 16); DIGEST[39] = S.dist;
         return DIGEST;
       }
       function stats() {

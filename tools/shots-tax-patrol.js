@@ -25,6 +25,71 @@ function place(dist, view) {
 }
 step(5);
 const b = g.__bot();
+if (process.env.R11) {
+  /* the clear card filed at dusk (30 ticks of daylight) and an ordinary filing; the clock is set past the end first to allow for the refunds */
+  [["dusk", 30], ["normal", 1500]].forEach(function (c) {
+    const i2 = sim.boot({ start: "day", day: "1", fly: "1" }), g2 = i2.game;
+    for (let k = 0; k < 5; k++) { SG.feed(i2.input, 0); g2.update(); }
+    const S = g2.__bot().S; S.elapsed = 4500; g2.key({ key: "e" }); const refund = S.result;
+    const j = sim.boot({ start: "day", day: "1", fly: "1" }), g3 = j.game;
+    for (let k = 0; k < 5; k++) { SG.feed(j.input, 0); g3.update(); }
+    g3.__bot().S.elapsed = 4500 + refund - c[1]; g3.key({ key: "e" });
+    for (let k = 0; k < 20; k++) { SG.feed(j.input, 0); g3.update(); }
+    g3.draw(); SG.snapshot(j, path.join(out, PFX + "-clear-" + c[0] + ".png"), 2);
+  });
+  process.exit(0);
+}
+if (process.env.R10 === "feel") {
+  /* the jet under the stick: level, a held turn each way, a climb and a dive, chase view, with the numbers */
+  const i2 = sim.boot({ start: "day", day: "1", fly: "1" }); const g2 = i2.game, K = SG.KEY;
+  function hold(key, n, name) { const j = g2.__bot().jet; for (let i = 0; i < n; i++) { SG.feed(i2.input, key ? 1 << K[key] : 0); g2.update(); } g2.draw(); SG.snapshot(i2, path.join(out, PFX + "-" + name + ".png"), 2); console.log(name, "bank", j.bank, "pitch", j.pitch, "z", j.z >> 8, "cam", g2.__bot().S && 0); }
+  hold("up", 1, "x"); hold(null, 60, "level"); hold("left", 40, "turn-left"); hold("right", 60, "turn-right"); hold(null, 40, "x"); hold("up", 40, "climb"); hold(null, 40, "x"); hold("down", 40, "dive");
+  process.exit(0);
+}
+if (process.env.R10 === "title") {
+  /* every title state: a fresh save, some medals, a gold week, then hard mode open and on */
+  function mk(unlock, golds, hardGold) { const sv = new Uint8Array(256); sv[0] = 0xA7; sv[1] = unlock; sv[16] = 18; sv[17] = 0xC5; sv[23] = 0xD3; sv[29] = 0xE1;
+    for (let d = 0; d < unlock; d++) { sv[18 + d] = d < golds ? 3 : 1 + (d & 1); const l = 3000 + d * 100; sv[4 + d * 2] = l & 255; sv[5 + d * 2] = l >> 8; if (d < hardGold) sv[24 + d] = 3; } return sv; }
+  function title(name, sv, up) {
+    const i = sim.boot({}, sv ? { save: sv } : {}); const gg = i.game;
+    for (let k = 0; k < 400; k++) { SG.feed(i.input, 0); gg.update(); }
+    if (up) { SG.feed(i.input, 1 << (16 + SG.KEY.up)); gg.update(); }
+    for (let k = 0; k < 10; k++) { SG.feed(i.input, 0); gg.update(); }
+    gg.draw(); SG.snapshot(i, path.join(out, PFX + "-title-" + name + ".png"), 2);
+  }
+  title("fresh", null, 0); title("medals", mk(3, 1, 0), 0); title("allgold", mk(5, 5, 0), 0); title("hardopen", mk(5, 5, 2), 0); title("hardon", mk(5, 5, 2), 1);
+  process.exit(0);
+}
+if (process.env.R9) {
+  /* the SHIFTING tag inside its window, and the title with a full gold week and hard mode open then on */
+  const i2 = sim.boot({ start: "day", day: "5", fly: "1" }); const g2 = i2.game;
+  function s2(n, name) { for (let i = 0; i < n; i++) { SG.feed(i2.input, 0); g2.update(); } g2.draw(); SG.snapshot(i2, path.join(out, PFX + "-" + name + ".png"), 2); }
+  s2(10, "x"); g2.__bot().S.elapsed = 2800;
+  for (let k = 0; k < 40 && !(g2.__bot().S.tick & 16); k++) s2(1, "x");
+  s2(0, "shifting"); console.log("tick", g2.__bot().S.tick, "elapsed", g2.__bot().S.elapsed);
+  const sv = new Uint8Array(256); sv[0] = 0xA7; sv[1] = 5; sv[16] = 18; sv[17] = 0xC5; sv[23] = 0xD3; sv[29] = 0xE1;
+  for (let d = 0; d < 5; d++) { sv[18 + d] = 3; const l = 3000 + d * 100; sv[4 + d * 2] = l & 255; sv[5 + d * 2] = l >> 8; if (d < 2) sv[24 + d] = 3; }
+  const i3 = sim.boot({}, { save: sv }); const g3 = i3.game;
+  function s3(n, name) { for (let i = 0; i < n; i++) { SG.feed(i3.input, 0); g3.update(); } g3.draw(); SG.snapshot(i3, path.join(out, PFX + "-" + name + ".png"), 2); }
+  s3(400, "title-open");
+  SG.feed(i3.input, 1 << (16 + SG.KEY.up)); g3.update(); s3(40, "title-hard"); console.log("hard", g3.__bot().S.hard);
+  process.exit(0);
+}
+if (process.env.R8) {
+  /* the end-of-week tally with saved medals, and day 5's wind before and after the midday turn */
+  const i2 = sim.boot({ start: "day", day: "5", fly: "1" }); const g2 = i2.game;
+  function s2(n, name) { for (let i = 0; i < n; i++) { SG.feed(i2.input, 0); g2.update(); } g2.draw(); SG.snapshot(i2, path.join(out, PFX + "-" + name + ".png"), 2); }
+  s2(10, "wind5-early"); g2.__bot().S.elapsed = 2800; s2(3, "wind5-turning"); g2.__bot().S.elapsed = 3400; s2(3, "wind5-late");
+  const i3 = sim.boot({ start: "day", day: "1", fly: "1" }); const g3 = i3.game;
+  function s3(n, name) { for (let i = 0; i < n; i++) { SG.feed(i3.input, 0); g3.update(); } g3.draw(); SG.snapshot(i3, path.join(out, PFX + "-" + name + ".png"), 2); }
+  for (let d = 1; d <= 5; d++) { /* clear each day with the dev key at a different daylight left */
+    g3.__bot().S.elapsed = [3600, 3000, 2000, 1500, 600][d - 1]; g3.key({ key: "e" }); s3(70, "x");
+    if (d < 5) { SG.feed(i3.input, 1 << (16 + SG.KEY.start)); g3.update(); s3(2, "x"); for (let k = 0; k < 400 && g3.__bot().S.mode !== 2; k++) s3(1, "x"); }
+  }
+  SG.feed(i3.input, 1 << (16 + SG.KEY.start)); g3.update(); s3(80, "end-tally");
+  console.log("mode", g3.__bot().S.mode);
+  process.exit(0);
+}
 if (process.env.R7) {
   /* medal ticks on the daylight bar early and late on day 1, then day 4's cross-wind card and flight */
   const i2 = sim.boot({ start: "day", day: "1", fly: "1" }); const g2 = i2.game;

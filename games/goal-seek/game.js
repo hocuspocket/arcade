@@ -449,7 +449,7 @@
         home: 0, away: 1, kickFirst: 0, kick: 0, restart: R_NONE, rteam: 0, rx: 0, ry: 0, taker: -1,
         banner: "", bannerT: 0, bannerCol: 0, sub: "", subT: 0,
         wx: 0, wy: 0, windStr: 0, windAng: 0, gustT: 0, gustOn: 0, boltT: 0, flashT: 0, warn: 0, pud: 0,
-        camX: 0, camY: 0, freeze: 0, shake: 0, goalFlash: 0, easy: false, intro: false, lastTouch: 0, penAim: 0, penKeeper: 0, penLive: 0, friendly: true, final: false, seed: 0, done: false,
+        camX: 0, camY: 0, freeze: 0, shake: 0, goalFlash: 0, cardT: 0, cardX: 0, cardY: 0, cardCol: 0, teach: 0, ease: 0, sharp: 0, intro: false, lastTouch: 0, penAim: 0, penKeeper: 0, penLive: 0, friendly: true, final: false, seed: 0, done: false,
         kind: K_FRIENDLY, aiCap: false, fixture: -1, cupStage: 0,
         so: { on: false, turn: 0, first: 0, goals: new Int8Array(2), kicks: new Int8Array(2), marks: new Int8Array(64), winner: -1, kicker: -1, keeper: -1, scored: false }
       };
@@ -1102,20 +1102,24 @@
         p.vx = p.face * CHARGE_V; p.vy = p.wy >> 1;
         STATS.charges++; play(SFX.charge);
       }
-      function foul(p, q) {
+      function foul(p, q, why) {
         const t = TM[p.team];
+        if (!why) why = "FOUL";
+        M.cardT = 100; M.cardX = p.x >> 8; M.cardY = p.y >> 8; M.cardCol = PAL.gold;
         const add = inOwnBox(p.team, q.x, q.y) ? SEASON.box : SEASON.foul;
         t.fouls++; t.cleanT = 0; STATS.fouls++;
         const after = regimeFoul(t.points, add, SEASON.threshold);
         if (after < 0) {
           t.points = 0;
           play(SFX.penalty);
-          banner("\u00a3200 PENALTY", PAL.red, TEAMS[t.ti].short + " REACHED " + SEASON.threshold + " POINTS");
+          M.cardCol = PAL.red;
+          banner("\u00a3200 PENALTY", PAL.red, why + ": " + TEAMS[t.ti].short + " REACHED " + SEASON.threshold + " POINTS");
           awardPenalty(q.team);
         } else {
           t.points = after;
           play(SFX.foul);
           pop(q.x >> 8, q.y >> 8, "FOUL +" + add, PAL.red);
+          banner(why, PAL.red, TEAMS[t.ti].short + " FOUL", true);
         }
       }
       function slideHits(p) {
@@ -1136,9 +1140,9 @@
           if (q.off || isDown(q) || (p.hitMask & (1 << i))) continue;
           if (fx.abs(q.x - fxp) >= 9 * ONE || fx.abs(q.y - p.y) >= 7 * ONE || q.z >= 12 * ONE) continue;
           p.hitMask |= (1 << i);
-          if (q.state === ST_HOLD) { foul(p, q); continue; }
+          if (q.state === ST_HOLD) { foul(p, q, "CHARGED THE KEEPER"); continue; }
           const isFoul = !p.hitBall || fromBehind(p, q);
-          if (knockDown(q, p.face, isFoul ? STA_FOUL : STA_CLEAN) && isFoul) foul(p, q);
+          if (knockDown(q, p.face, isFoul ? STA_FOUL : STA_CLEAN) && isFoul) foul(p, q, !p.hitBall ? "SLIDE MISSED THE BALL" : "TACKLE FROM BEHIND");
         }
       }
       function chargeHits(p) {
@@ -1148,10 +1152,10 @@
           if (q.off || isDown(q) || (p.hitMask & (1 << i))) continue;
           if (fx.abs(q.x - cx) >= 8 * ONE || fx.abs(q.y - p.y) >= 6 * ONE || fx.abs(q.z - p.z) >= 14 * ONE) continue;
           p.hitMask |= (1 << i);
-          if (q.state === ST_HOLD) { foul(p, q); if (p.st > 4) p.st = 4; continue; }
+          if (q.state === ST_HOLD) { foul(p, q, "CHARGED THE KEEPER"); if (p.st > 4) p.st = 4; continue; }
           const isFoul = B.owner !== q.i || fromBehind(p, q) || (q.pos === POS_GK && inOwnBox(q.team, q.x, q.y));
           if (B.owner === q.i) STATS.tackles++;
-          if (knockDown(q, p.face, isFoul ? STA_FOUL : STA_CLEAN) && isFoul) foul(p, q);
+          if (knockDown(q, p.face, isFoul ? STA_FOUL : STA_CLEAN) && isFoul) foul(p, q, B.owner !== q.i ? "CHARGE OFF THE BALL" : (fromBehind(p, q) ? "TACKLE FROM BEHIND" : "CHARGED THE KEEPER"));
           if (p.st > 4) p.st = 4;
         }
       }
@@ -1874,15 +1878,19 @@
       /* =================================================================
          MATCH
          ================================================================= */
+      const EASE_PACE = [0, 1, 1, 2], EASE_PASS = [8, 6, 5, 4], EASE_SHOOT = [8, 7, 7, 6], EASE_CLEAN = [8, 5, 3, 0], SH_PACE = [0, 0, 1, 1], SH_PRESS = [0, 2, 4, 6], SH_SUP = [0, 1, 2, 3], SH_KPR = [0, 0, 1, 2];
       function setupTeam(side, ti, kitSide, keeperKit, human, squadPick) {
         const t = TM[side], T0 = TEAMS[ti];
         t.ti = ti; t.kitSide = kitSide; t.gk = keeperKit; t.human = human;
         t.score = 0; t.points = 0; t.cleanT = 0; t.allow = SEASON.allowance; t.tactic = 1;
         t.pace = T0.pace; t.passRate = T0.passRate; t.shootDist = T0.shootDist; t.dirty = T0.dirty; t.press = T0.press; t.line = T0.line; t.rush = T0.rush; t.superUse = T0.superUse;
-        if (side === 1 && M.easy) {
-          /* the opening fixture: a slower, shyer, cleaner side, so the first goal comes inside a minute */
-          t.pace -= 2; t.passRate >>= 1; t.shootDist = (t.shootDist * 3) >> 2; t.dirty = 0; t.press >>= 1; t.rush >>= 1; t.superUse = 0;
+        if (side === 1 && M.ease > 0) {
+          /* the ramp: level 3 is the opening fixture (slow, shy, clean), level 0 is the side as written; eighths kept */
+          const k = M.ease;
+          t.pace -= EASE_PACE[k]; t.passRate = (t.passRate * EASE_PASS[k]) >> 3; t.shootDist = (t.shootDist * EASE_SHOOT[k]) >> 3;
+          t.dirty = (t.dirty * EASE_CLEAN[k]) >> 3; t.press = (t.press * EASE_PASS[k]) >> 3; t.rush = (t.rush * EASE_PASS[k]) >> 3; t.superUse = (t.superUse * EASE_CLEAN[k]) >> 3;
         }
+        if (side === 1 && M.sharp > 0) { t.pace += SH_PACE[M.sharp]; t.press += SH_PRESS[M.sharp]; t.superUse += SH_SUP[M.sharp]; t.shootDist += SH_PRESS[M.sharp] * 4; }
         t.shots = 0; t.onTarget = 0; t.fouls = 0; t.poss = 0; t.supers = 0; t.pens = 0;
         const squad = SQUADS[ti];
         for (let s = 0; s < 6; s++) {
@@ -1890,7 +1898,8 @@
           /* the slot decides the role, the man brings his stats: a keeper can play up front */
           p.pid = squadPick[s]; p.pos = SLOT_POS[s]; p.tag = d.tag; p.head = d.head;
           p.spd = d.spd; p.pow = d.pow; p.ctl = d.ctl; p.tkl = d.tkl; p.kpr = d.kpr; p.shot = d.shot;
-          if (side === 1 && M.easy && p.pos === POS_GK) p.kpr = p.kpr > 3 ? p.kpr - 3 : 0;
+          if (side === 1 && M.ease > 0 && p.pos === POS_GK) p.kpr = p.kpr > M.ease ? p.kpr - M.ease : 0;
+          if (side === 1 && M.sharp > 0 && p.pos === POS_GK) p.kpr += SH_KPR[M.sharp];
           p.captain = !!d.captain && human; p.human = p.captain && !M.aiCap;
           p.top = ((TOP_BASE + (d.spd + t.pace) * TOP_STAT) * M.surf.top) >> 8;
           p.staMax = STA_BASE + d.sta * STA_STAT; p.sta = p.staMax; p.off = false;
@@ -1902,8 +1911,9 @@
         M.venue = venue; M.surfKind = VENUES[venue].surface; M.surf = SURFACES[M.surfKind]; M.wea = WEATHERS[weather];
         M.seed = seed >>> 0; M.kind = kind; M.friendly = kind === K_FRIENDLY; M.final = awayTi === SEASON.finalist || homeTi === SEASON.finalist;
         M.aiCap = S.auto || kind === K_DEMO;
-        M.easy = kind === K_LEAGUE && SEA.on && SEA.round === 0 && !M.aiCap;
-        M.intro = M.easy || M.friendly;
+        M.ease = kind === K_LEAGUE && SEA.on && SEA.round < 3 ? 3 - SEA.round : 0;
+        M.sharp = kind === K_LEAGUE && SEA.on && SEA.round >= 4 ? SEA.round - 3 : (kind === K_CUP && SEA.cup === 3 ? 3 : 0);
+        M.intro = (M.ease === 3 && !M.aiCap) || M.friendly;
         M.so.on = false; M.so.winner = -1;
         rng.seed(M.seed ^ 0xA5A5F00D);
         const n = TEAMS.length, cl = (homeTi * n + awayTi) * 3;
@@ -1921,7 +1931,7 @@
         M.halfTicks = SEASON.halves[S.halfLen]; M.monthTicks = fx.div(M.halfTicks, 6) >> 8;
         M.half = 0; M.clock = 0; M.month = 0; M.kickFirst = rng.range(2); M.kick = M.kickFirst;
         M.windStr = rng.between(M.wea.windMin, M.wea.windMax + 1); M.windAng = rng.range(256); M.gustT = 200; M.gustOn = 0; M.wx = 0; M.wy = 0;
-        M.boltT = M.wea.boltMax > 0 ? rng.between(M.wea.boltMin, M.wea.boltMax + 1) : 0; M.flashT = 0; M.warn = 0; M.freeze = 0; M.shake = 0; M.goalFlash = 0;
+        M.boltT = M.wea.boltMax > 0 ? rng.between(M.wea.boltMin, M.wea.boltMax + 1) : 0; M.flashT = 0; M.warn = 0; M.freeze = 0; M.shake = 0; M.goalFlash = 0; M.cardT = 0; M.teach = 0;
         nScorers = 0;
         for (let i = 0; i < POPS.length; i++) POPS[i].alive = false;
         for (let i = 0; i < DUST.length; i++) DUST[i].alive = false;
@@ -2195,6 +2205,8 @@
         M.clock++; STATS.playTicks++;
         M.month = monthOf(fx, M.clock, M.halfTicks);
         if (B.owner >= 0) { STATS.possTicks[PL[B.owner].team]++; TM[PL[B.owner].team].poss++; }
+        if (M.intro && M.teach === 0 && B.owner >= 0 && PL[B.owner].team === 1) M.teach = 360;
+        else if (M.teach > 0 && --M.teach === 0) M.teach = -1;
         if (cap.human) humanCaptain(cap);
         if ((S.tick % DECIDE) === 0) teamThink(0);
         if ((S.tick % DECIDE) === 3) teamThink(1);
@@ -2230,6 +2242,7 @@
       function updateMatch() {
         if (M.shake > 0) M.shake--;
         if (M.goalFlash > 0) M.goalFlash--;
+        if (M.cardT > 0) M.cardT--;
         if (M.freeze > 0) { M.freeze--; return; }
         switch (M.phase) {
           case PH_WALKON:
@@ -2888,6 +2901,14 @@
             prompt("HOLD A DIRECTION WITH B TO PASS THAT WAY", 28);
           }
         }
+        if (M.teach > 0 && M.phase === PH_PLAY) {
+          prompt("A SLIDES AT THE BALL, B CHARGES THE MAN", 14);
+          prompt("HIT THE BALL OR IT IS A FOUL: THE CARD COUNTS", 0);
+        }
+        if (M.cardT > 0) {
+          const cx0 = M.cardX + (M.cardY >> 2) - M.camX - 3, cy0 = HUD_H + M.cardY - M.camY - 44;
+          gfx.rect(cx0 - 1, cy0 - 1, 8, 11, PAL.ink); gfx.rect(cx0, cy0, 6, 9, M.cardCol);
+        }
         if (M.goalFlash > 0) {
           const g = M.goalFlash, col = (g & 4) ? PAL.white : PAL.gold;
           for (let k = 0; k < (g >> 3) + 1; k++) gfx.frame(k, HUD_H + k, W - 2 * k, H - HUD_H - 2 * k, col);
@@ -3193,7 +3214,10 @@
           let weather = argKey("weather", WEATHERS);
           if (weather < 0) weather = VENUES[venue].weather;
           S.opp = away;
-          startMatch(0, away, venue, weather, S.seed, con.arg("pens") === "1" ? K_PENALTIES : K_FRIENDLY);
+          /* dev: round=N plays that league round (7 is the HMRC final) against away, for the difficulty ramp check */
+          const lr = argInt("round");
+          if (lr !== undefined && con.arg("pens") !== "1") { SEA.on = true; SEA.round = mn(lr, 6); SEA.cup = lr >= 7 ? 3 : 0; }
+          startMatch(0, away, venue, weather, S.seed, con.arg("pens") === "1" ? K_PENALTIES : lr === undefined ? K_FRIENDLY : lr >= 7 ? K_CUP : K_LEAGUE);
           if (con.arg("pens") === "1") startShootout();
           const mo = argInt("month");
           if (mo !== undefined) { M.halfTicks = mx(600, mo * 6); M.monthTicks = fx.div(M.halfTicks, 6) >> 8; }

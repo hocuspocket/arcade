@@ -40,6 +40,14 @@ static void drawMatch(void)
             promptUp("HOLD A DIRECTION WITH B TO PASS THAT WAY", 28);
         }
     }
+    if (M.teach > 0 && M.phase == PH_PLAY) {
+        promptUp("A SLIDES AT THE BALL, B CHARGES THE MAN", 14);
+        promptUp("HIT THE BALL OR IT IS A FOUL: THE CARD COUNTS", 0);
+    }
+    if (M.cardT > 0) {
+        const int32_t cx0 = M.cardX + (M.cardY >> 2) - M.camX - 3, cy0 = HUD_H + M.cardY - M.camY - 44;
+        con_rect(con, cx0 - 1, cy0 - 1, 8, 11, PAL.ink); con_rect(con, cx0, cy0, 6, 9, M.cardCol);
+    }
     if (M.goalFlash > 0) {
         const int32_t g = M.goalFlash, col = (g & 4) ? PAL.white : PAL.gold;
         for (int32_t k = 0; k < (g >> 3) + 1; k++) con_frame(con, k, HUD_H + k, W - 2 * k, H - HUD_H - 2 * k, col);

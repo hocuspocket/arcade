@@ -58,7 +58,7 @@ module.exports = {
     phoenix:  { name: "PHOENIX CO",            spr: "phoenix",  hw: 42, hh: 14, hp: 60, points: 2000, y: 48,  move: 4, sweepMin: 40, sweepMax: 280, speed: 256, bobAmp: 0,  bobPeriod: 0,
                 openEvery: 240, openFor: 90,  steel: 0, weakY0: 0, weakY1: 0, fireKind: 3, fireEvery: 0,   fireN: 5, fireSpeed: 320, fireOpen: 1,
                 spawnEvery: 0, spawnType: "", spawnPat: "", spawnCount: 0, shells: 0, shellEvery: 0, lift: 0, lowY: 140, contact: 4, phase2: "phoenix2", phase2Bonus: 500, landY: 196 },
-    phoenix2: { name: "PHOENIX CO",            spr: "phoenix2", hw: 40, hh: 14, hp: 32, points: 0,    y: 48,  move: 4, sweepMin: 40, sweepMax: 280, speed: 320, bobAmp: 0,  bobPeriod: 0,
+    phoenix2: { name: "PHOENIX CO",            spr: "phoenix2", hw: 40, hh: 14, hp: 32, points: 2000, y: 48,  move: 4, sweepMin: 40, sweepMax: 280, speed: 320, bobAmp: 0,  bobPeriod: 0,
                 openEvery: 180, openFor: 90,  steel: 1, weakY0: 0, weakY1: 0, fireKind: 3, fireEvery: 0,   fireN: 7, fireSpeed: 320, fireOpen: 1,
                 spawnEvery: 0, spawnType: "", spawnPat: "", spawnCount: 0, shells: 0, shellEvery: 0, lift: 0, lowY: 140, contact: 4, phase2: "", phase2Bonus: 0, landY: 196 },
     balloon:  { name: "OFFSHORE TRUST BALLOON", spr: "balloon", hp: 24, points: 600,  y: 64,  move: 1, sweepMin: 60, sweepMax: 260, speed: 96,  bobAmp: 8,  bobPeriod: 128,

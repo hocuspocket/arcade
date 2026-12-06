@@ -30,6 +30,7 @@ struct tpg_parts;
 struct tpg_stats_ret;
 struct tpg_S {
     int32_t mode;
+    int32_t hard;
     int32_t view;
     int32_t nextView;
     int32_t viewT;
@@ -165,10 +166,11 @@ struct tpg_stats_ret {
 static const snd_row_t jsc_rows0[3] = { { 0, 1, 659, 6, 110, 2 }, { 8, 1, 880, 6, 110, 2 }, { 8, 1, 1319, 14, 120, 1 } };
 static const snd_row_t jsc_rows1[3] = { { 0, 1, 1047, 5, 130, 1 }, { 5, 1, 1319, 5, 130, 1 }, { 5, 1, 1568, 10, 140, 1 } };
 static const snd_row_t jsc_rows2[5] = { { 0, 1, 1319, 5, 130, 1 }, { 5, 1, 1568, 5, 130, 1 }, { 5, 1, 1976, 5, 130, 1 }, { 5, 1, 2637, 20, 140, 1 }, { 0, 2, 659, 20, 110, 1 } };
-static const snd_row_t jsc_rows3[3] = { { 0, 1, 1568, 5, 130, 1 }, { 5, 1, 2093, 10, 140, 1 }, { 0, 2, 523, 12, 110, 1 } };
-static const snd_row_t jsc_rows4[5] = { { 0, 1, 784, 14, 120, 1 }, { 14, 1, 659, 14, 120, 1 }, { 14, 1, 523, 14, 120, 1 }, { 14, 1, 392, 40, 120, 1 }, { 0, 2, 196, 40, 100, 1 } };
-static const snd_row_t jsc_rows5[6] = { { 0, 1, 784, 8, 140, 2 }, { 8, 1, 988, 8, 140, 2 }, { 8, 1, 1175, 8, 140, 2 }, { 8, 1, 1568, 24, 150, 1 }, { 0, 2, 392, 24, 120, 1 }, { 24, 2, 523, 30, 120, 1 } };
-static const snd_row_t jsc_rows6[4] = { { 50, 1, 1568, 6, 130, 1 }, { 6, 1, 1976, 6, 130, 1 }, { 6, 1, 2349, 6, 130, 1 }, { 6, 1, 3136, 30, 140, 1 } };
+static const snd_row_t jsc_rows3[2] = { { 0, 1, 392, 5, 60, 1 }, { 5, 1, 330, 9, 50, 1 } };
+static const snd_row_t jsc_rows4[3] = { { 0, 1, 1568, 5, 130, 1 }, { 5, 1, 2093, 10, 140, 1 }, { 0, 2, 523, 12, 110, 1 } };
+static const snd_row_t jsc_rows5[5] = { { 0, 1, 784, 14, 120, 1 }, { 14, 1, 659, 14, 120, 1 }, { 14, 1, 523, 14, 120, 1 }, { 14, 1, 392, 40, 120, 1 }, { 0, 2, 196, 40, 100, 1 } };
+static const snd_row_t jsc_rows6[6] = { { 0, 1, 784, 8, 140, 2 }, { 8, 1, 988, 8, 140, 2 }, { 8, 1, 1175, 8, 140, 2 }, { 8, 1, 1568, 24, 150, 1 }, { 0, 2, 392, 24, 120, 1 }, { 24, 2, 523, 30, 120, 1 } };
+static const snd_row_t jsc_rows7[4] = { { 50, 1, 1568, 6, 130, 1 }, { 6, 1, 1976, 6, 130, 1 }, { 6, 1, 2349, 6, 130, 1 }, { 6, 1, 3136, 30, 140, 1 } };
 static const char * const tp_K_MANUAL_HEADS_a0[6] = {
     "TAX PATROL",
     "CONTROLS",
@@ -263,6 +265,12 @@ static const int32_t tp_K_MEDAL_AT_d0[3] = {
 
 const struct tp_K_MEDAL_AT_t tp_K_MEDAL_AT = { .items = tp_K_MEDAL_AT_d0, .items_len = 3 };
 
+static const int32_t tp_K_HARD_AT_d0[3] = {
+    110,170,222,
+};
+
+const struct tp_K_HARD_AT_t tp_K_HARD_AT = { .items = tp_K_HARD_AT_d0, .items_len = 3 };
+
 static const char * const tp_K_MEDALS_a0[4] = {
     "",
     "BRONZE",
@@ -273,7 +281,7 @@ static const char * const tp_K_MEDALS_a0[4] = {
 const struct tp_K_MEDALS_t tp_K_MEDALS = { .items = tp_K_MEDALS_a0, .items_len = 4 };
 
 static const int32_t tp_K_WIND_DAY_d0[5] = {
-    0,0,0,1,0,
+    0,0,0,1,2,
 };
 
 const struct tp_K_WIND_DAY_t tp_K_WIND_DAY = { .items = tp_K_WIND_DAY_d0, .items_len = 5 };
@@ -421,6 +429,19 @@ static const int32_t * const tp_K_SFX_SUNSET_a0[5] = {
 
 const struct tp_K_SFX_SUNSET_t tp_K_SFX_SUNSET = { .items = tp_K_SFX_SUNSET_a0, .items_len = 5 };
 
+static const int32_t tp_K_SFX_SLIP_d1[6] = {
+    0,1,392,5,60,1,
+};
+static const int32_t tp_K_SFX_SLIP_d2[6] = {
+    5,1,330,9,50,1,
+};
+static const int32_t * const tp_K_SFX_SLIP_a0[2] = {
+    tp_K_SFX_SLIP_d1,
+    tp_K_SFX_SLIP_d2
+};
+
+const struct tp_K_SFX_SLIP_t tp_K_SFX_SLIP = { .items = tp_K_SFX_SLIP_a0, .items_len = 2 };
+
 static const int32_t tp_K_SFX_DAY_d1[6] = {
     0,1,659,6,110,2,
 };
@@ -444,11 +465,11 @@ static const int32_t tp_K_HAZE_EDGE_d0[3] = {
 
 const struct tp_K_HAZE_EDGE_t tp_K_HAZE_EDGE = { .items = tp_K_HAZE_EDGE_d0, .items_len = 3 };
 
-static const int32_t tp_K_SL_ANG_d0[8] = {
-    -30,-12,12,30,150,168,192,210,
+static const int32_t tp_K_SL_ANG_d0[12] = {
+    -30,-12,12,30,150,168,192,210,-48,48,132,228,
 };
 
-const struct tp_K_SL_ANG_t tp_K_SL_ANG = { .items = tp_K_SL_ANG_d0, .items_len = 8 };
+const struct tp_K_SL_ANG_t tp_K_SL_ANG = { .items = tp_K_SL_ANG_d0, .items_len = 12 };
 
 static const int32_t tp_K_BOUNCE_d0[6] = {
     -3,-4,-3,-2,-1,0,
@@ -479,10 +500,10 @@ static const int32_t SPD_BURN = 260;
 static const int32_t SPD_ACCEL = 3;
 static const int32_t AUTO_BANK = 2400;
 static const int32_t BANK_MAX = 10240;
-static const int32_t BANK_RATE = 400;
+static const int32_t BANK_RATE = 480;
 static const int32_t TURN = 430;
 static const int32_t PITCH_MAX = 4600;
-static const int32_t PITCH_RATE = 220;
+static const int32_t PITCH_RATE = 280;
 static const int32_t CLEAR = 16;
 static const int32_t FLOOR = 8;
 static const int32_t PULL = 640;
@@ -585,6 +606,9 @@ static const int32_t CHAIN_SIG = 197;
 static const int32_t SV_MEDAL = 18;
 static const int32_t SV_MSIG = 23;
 static const int32_t MEDAL_SIG = 211;
+static const int32_t SV_HARD = 24;
+static const int32_t SV_HSIG = 29;
+static const int32_t HARD_SIG = 225;
 static const int32_t RET_MAX = 20;
 static const int32_t PUFF_MAX = 160;
 static const int32_t HI_MAX = 24;
@@ -625,6 +649,7 @@ static int32_t *trail;
 static int32_t trailHead;
 static const int32_t NKEYS = 4;
 static int32_t sunElev;
+static const int32_t LATE_TICKS = 60;
 static jsc_str_t playing;
 static int32_t partNext;
 static uint8_t *frame;
@@ -704,11 +729,13 @@ static int32_t lightAt(int32_t elapsed_2, int32_t total_2, int32_t keys);
 static void blendEntry(int32_t i_2, const uint8_t *a, const uint8_t *b, int32_t t);
 static void settingsStep(void);
 static void engineSound(void);
+static int32_t hardOpen(void);
 static int32_t keysNow(void);
 static int32_t autoKeys(void);
 static void fire(void);
 static void flightStep(struct tpg_jet *j, int32_t keys_2, const uint8_t *H_2);
 static int32_t sinA(int32_t a_2);
+static int32_t windDir(int32_t day_2, int32_t e, int32_t total_3);
 static int32_t wrapQ(int32_t v);
 static void camStep(void);
 static void stepParts(void);
@@ -719,6 +746,9 @@ static int32_t wrapDelta(int32_t d_3);
 static void mixed(int32_t kind);
 static int32_t grabbed(int32_t dx, int32_t dy, int32_t dz, int32_t reach);
 static void collect(int32_t k, int32_t byMissile);
+static int32_t parOf(int32_t total_4, int32_t m, int32_t day_3, int32_t hard);
+static int32_t hardSaved(int32_t d_4);
+static int32_t medalSaved(int32_t d_5);
 static void sunset(void);
 static void drawTop(void);
 static void drawChase(void);
@@ -731,8 +761,9 @@ static int32_t pickTarget(void);
 static int32_t approach(int32_t v_2, int32_t t_2, int32_t r);
 static int32_t clearanceAt(const uint8_t *H_4, int32_t x_2, int32_t y_2, int32_t yaw);
 static void spawn(int32_t kind_2, int32_t x_3, int32_t y_3, int32_t z, int32_t life);
-static void homingStep(struct tpg_msl *m, int32_t dx_2, int32_t dy_2, int32_t dzT);
+static void homingStep(struct tpg_msl *m_2, int32_t dx_2, int32_t dy_2, int32_t dzT);
 static void dayClear(void);
+static int32_t medalAt(int32_t day_4, int32_t m_3, int32_t hard_2);
 static int32_t lowOn(void);
 static int32_t drawTop__sx(int32_t wx);
 static int32_t drawTop__sy(int32_t wy);
@@ -752,7 +783,6 @@ static void cloudFog(void);
 static void speedLines(void);
 static int32_t flyOffset(int32_t i_4, int32_t t_3);
 static void logoBlit(const struct tp_spr *spr_4, int32_t x_6, int32_t y_6, int32_t flip, int32_t cut, int32_t ripple, int32_t t_4);
-static int32_t medalAt(int32_t day_2, int32_t m_2);
 static const char *clockText(int32_t ticks);
 static void textS(const char *s, int32_t x_7, int32_t y_7, int32_t c, int32_t sc);
 static const char *pad3(int32_t n);
@@ -761,13 +791,12 @@ static void pointer(void);
 static void textRS(const char *s_2, int32_t x_8, int32_t y_8, int32_t c_2, int32_t sc_2);
 static void textCS(const char *s_3, int32_t x_9, int32_t y_9, int32_t c_3, int32_t sc_3);
 static void tri(int32_t x_10, int32_t y_10, int32_t dir, int32_t c_4);
-static int32_t bestOf(int32_t d_4);
-static int32_t medalSaved(int32_t d_5);
-static int32_t parOf(int32_t total_3, int32_t m_3, int32_t day_3);
+static int32_t bestOf(int32_t d_6);
+static int32_t weekLeft(void);
 static void settingsPanel(void);
 static void panel(int32_t y0, int32_t h_2);
-static int32_t gradeOf(int32_t left, int32_t total_4);
-static int32_t medalOf(int32_t left_2, int32_t total_5, int32_t day_4);
+static int32_t gradeOf(int32_t left, int32_t total_5);
+static int32_t medalOf(int32_t left_2, int32_t total_6, int32_t day_5, int32_t hard_3);
 static int32_t hcAt(int32_t x_11);
 static int32_t highOn(void);
 static int32_t project(int32_t wx_2, int32_t wy_2, int32_t wz);
@@ -776,10 +805,10 @@ static void lineOcc(int32_t x0, int32_t y0_2, int32_t x1, int32_t y1, int32_t c_
 static void addBB(int32_t kind_3, int32_t obj);
 static int32_t pxSize(int32_t worldQ8, int32_t zf_2);
 static void line(int32_t x0_2, int32_t y0_3, int32_t x1_2, int32_t y1_2, int32_t c_6);
-static void marker(int32_t wx_3, int32_t wy_3, int32_t wz_2, int32_t d_6, int32_t col, int32_t ey);
+static void marker(int32_t wx_3, int32_t wy_3, int32_t wz_2, int32_t d_7, int32_t col, int32_t ey);
 static int32_t stateDigest__retlen;
 
-/* coverColour, games/tax-patrol/game.js:225 */
+/* coverColour, games/tax-patrol/game.js:237 */
 static int32_t coverColour(int32_t i)
 {
     if (i == 0) {
@@ -790,12 +819,12 @@ static int32_t coverColour(int32_t i)
             jsc_abort("tax-patrol: the menu cover draws with more than 40 colours");
         }
         COVER_MAP[i] = (uint8_t)((120 + COVER_SRC_len));
-        (JSC_PUSH_CHECK(COVER_SRC_len, 40, "COVER_SRC (room 40; set capacity in tools/jsc/carts/tax-patrol.json)", 229), COVER_SRC[COVER_SRC_len] = i, COVER_SRC_len++);
+        (JSC_PUSH_CHECK(COVER_SRC_len, 40, "COVER_SRC (room 40; set capacity in tools/jsc/carts/tax-patrol.json)", 241), COVER_SRC[COVER_SRC_len] = i, COVER_SRC_len++);
     }
     return COVER_MAP[i];
 }
 
-/* coverSprite, games/tax-patrol/game.js:239 */
+/* coverSprite, games/tax-patrol/game.js:251 */
 static struct tp_spr *coverSprite(const struct tp_spr *spr)
 {
     int32_t d__len = spr->data_len;
@@ -804,16 +833,16 @@ static struct tp_spr *coverSprite(const struct tp_spr *spr)
         d[i] = (uint8_t)(COVER_FOLD[spr->data[i]]);
         coverColour(d[i]);
     }
-    static struct tp_spr *jsc_ret242;
-    static int32_t jsc_ret242_i;
-    if (!jsc_ret242) jsc_ret242 = (struct tp_spr *)jsc_alloc_zero(16 * sizeof(struct tp_spr));
-    struct tp_spr *jsc_ret242_p = &jsc_ret242[jsc_ret242_i];
-    jsc_ret242_i = (jsc_ret242_i + 1) % 16;
-    *jsc_ret242_p = (struct tp_spr){ .w = spr->w, .h = spr->h, .ax = spr->ax, .ay = spr->ay, .pts = spr->pts, .pts_len = spr->pts_len, .data = d, .data_len = d__len };
-    return jsc_ret242_p;
+    static struct tp_spr *jsc_ret254;
+    static int32_t jsc_ret254_i;
+    if (!jsc_ret254) jsc_ret254 = (struct tp_spr *)jsc_alloc_zero(16 * sizeof(struct tp_spr));
+    struct tp_spr *jsc_ret254_p = &jsc_ret254[jsc_ret254_i];
+    jsc_ret254_i = (jsc_ret254_i + 1) % 16;
+    *jsc_ret254_p = (struct tp_spr){ .w = spr->w, .h = spr->h, .ax = spr->ax, .ay = spr->ay, .pts = spr->pts, .pts_len = spr->pts_len, .data = d, .data_len = d__len };
+    return jsc_ret254_p;
 }
 
-/* useWorld, games/tax-patrol/game.js:319 */
+/* useWorld, games/tax-patrol/game.js:331 */
 static void useWorld(int32_t w)
 {
     if (w == worldNow) {
@@ -826,17 +855,17 @@ static void useWorld(int32_t w)
     LV_H_len = 0;
     LV_C_len = 0;
     LV_FROM_len = 0;
-    (JSC_PUSH_GUARD(LV_H_len, 16, "LV_H (room 16; set capacity in tools/jsc/carts/tax-patrol.json)", 325), LV_H[LV_H_len] = HM, LV_H_len++);
-    (JSC_PUSH_GUARD(LV_C_len, 16, "LV_C (room 16; set capacity in tools/jsc/carts/tax-patrol.json)", 325), LV_C[LV_C_len] = CM, LV_C_len++);
-    (JSC_PUSH_GUARD(LV_FROM_len, 16, "LV_FROM (room 16; set capacity in tools/jsc/carts/tax-patrol.json)", 325), LV_FROM[LV_FROM_len] = 0, LV_FROM_len++);
+    (JSC_PUSH_GUARD(LV_H_len, 16, "LV_H (room 16; set capacity in tools/jsc/carts/tax-patrol.json)", 337), LV_H[LV_H_len] = HM, LV_H_len++);
+    (JSC_PUSH_GUARD(LV_C_len, 16, "LV_C (room 16; set capacity in tools/jsc/carts/tax-patrol.json)", 337), LV_C[LV_C_len] = CM, LV_C_len++);
+    (JSC_PUSH_GUARD(LV_FROM_len, 16, "LV_FROM (room 16; set capacity in tools/jsc/carts/tax-patrol.json)", 337), LV_FROM[LV_FROM_len] = 0, LV_FROM_len++);
     for (int32_t m = 0; m < WD->mips_len; m++) {
-        (JSC_PUSH_GUARD(LV_H_len, 16, "LV_H (room 16; set capacity in tools/jsc/carts/tax-patrol.json)", 327), LV_H[LV_H_len] = WD->mips[m].height, LV_H_len++);
-        (JSC_PUSH_GUARD(LV_C_len, 16, "LV_C (room 16; set capacity in tools/jsc/carts/tax-patrol.json)", 327), LV_C[LV_C_len] = WD->mips[m].colour, LV_C_len++);
+        (JSC_PUSH_GUARD(LV_H_len, 16, "LV_H (room 16; set capacity in tools/jsc/carts/tax-patrol.json)", 339), LV_H[LV_H_len] = WD->mips[m].height, LV_H_len++);
+        (JSC_PUSH_GUARD(LV_C_len, 16, "LV_C (room 16; set capacity in tools/jsc/carts/tax-patrol.json)", 339), LV_C[LV_C_len] = WD->mips[m].colour, LV_C_len++);
         int32_t k = 0;
         while ((k < 152) && (TAX_PATROL_ASSETS.proj.z[k] < JSC_SHL(TAX_PATROL_ASSETS.world.mips[m][1], 8))) {
             k++;
         }
-        (JSC_PUSH_GUARD(LV_FROM_len, 16, "LV_FROM (room 16; set capacity in tools/jsc/carts/tax-patrol.json)", 330), LV_FROM[LV_FROM_len] = k, LV_FROM_len++);
+        (JSC_PUSH_GUARD(LV_FROM_len, 16, "LV_FROM (room 16; set capacity in tools/jsc/carts/tax-patrol.json)", 342), LV_FROM[LV_FROM_len] = k, LV_FROM_len++);
     }
 }
 
@@ -848,7 +877,7 @@ static void loadPalette(const uint8_t *p)
     }
 }
 
-/* loadSave, games/tax-patrol/game.js:366 */
+/* loadSave, games/tax-patrol/game.js:378 */
 static void loadSave(void)
 {
     uint8_t *b = jsc_save_read(jc);
@@ -865,7 +894,7 @@ static void loadSave(void)
     }
 }
 
-/* toTitle, games/tax-patrol/game.js:526 */
+/* toTitle, games/tax-patrol/game.js:545 */
 static void toTitle(void)
 {
     S.mode = 0;
@@ -877,7 +906,7 @@ static void toTitle(void)
     music(0);
 }
 
-/* applyLight, games/tax-patrol/game.js:394 */
+/* applyLight, games/tax-patrol/game.js:411 */
 static void applyLight(int32_t elapsed, int32_t total)
 {
     int32_t at = lightAt(elapsed, total, 4);
@@ -898,7 +927,7 @@ static void applyLight(int32_t elapsed, int32_t total)
     S.lightKey = at;
 }
 
-/* argInt, games/tax-patrol/game.js:1614 */
+/* argInt, games/tax-patrol/game.js:1655 */
 static int32_t argInt(const char *name)
 {
     const char *v = con_arg(name);
@@ -916,7 +945,7 @@ static int32_t argInt(const char *name)
     return n;
 }
 
-/* startDay, games/tax-patrol/game.js:518 */
+/* startDay, games/tax-patrol/game.js:537 */
 static void startDay(int32_t d)
 {
     S.day = d;
@@ -952,7 +981,7 @@ static void startDay(int32_t d)
     music(d);
 }
 
-/* update, games/tax-patrol/game.js:743 */
+/* update, games/tax-patrol/game.js:762 */
 static void update(void)
 {
     S.tick++;
@@ -1020,6 +1049,9 @@ static void update(void)
             S.setOpen = 1;
             S.setRow = 0;
         }
+        if ((con_take(jc, BTN_UP) || con_take(jc, BTN_DOWN)) && hardOpen()) {
+            S.hard = (S.hard ^ 1);
+        }
         if (con_take(jc, BTN_START) || con_take(jc, BTN_A)) {
             startDay(S.pickDay);
         }
@@ -1085,9 +1117,9 @@ static void update(void)
     }
     flightStep((&jet), keys, HM);
     if ((S.mode == 2) && tp_K_WIND_DAY.items[S.day]) {
-        int32_t g = (28 + (JSC_I32(((int64_t)(sinA(JSC_N(((int64_t)(S.tick) * 37), 798))) * 16)) >> 14));
-        jet.x = wrapQ((jet.x - g));
-        jet.y = wrapQ((jet.y + (JSC_I32(((int64_t)(sinA(JSC_N(((int64_t)(S.tick) * 23), 799))) * 8)) >> 14)));
+        int32_t g = (JSC_I32(((int64_t)((28 + (JSC_I32(((int64_t)(sinA(JSC_N(((int64_t)(S.tick) * 37), 818))) * 16)) >> 14))) * windDir(S.day, S.elapsed, TAX_PATROL_ASSETS.days[S.day].ticks))) >> 8);
+        jet.x = wrapQ((jet.x + g));
+        jet.y = wrapQ((jet.y + (JSC_I32(((int64_t)(sinA(JSC_N(((int64_t)(S.tick) * 23), 819))) * 8)) >> 14)));
     }
     camStep();
     stepParts();
@@ -1103,13 +1135,13 @@ static void update(void)
                 continue;
             }
             int32_t m = ((r->ph >> 4) & 255);
-            int32_t a = JSC_N((((int64_t)(S.tick) * 300) + r->ph), 811);
+            int32_t a = JSC_N((((int64_t)(S.tick) * 300) + r->ph), 831);
             if (m < Dd->drift) {
                 r->x = wrapQ((bx[k] + (JSC_I32(((int64_t)(cosA(a)) * 10)) >> 6)));
                 r->y = wrapQ((by[k] + (JSC_I32(((int64_t)(sinA(a)) * 10)) >> 6)));
             }
             if (((r->ph >> 8) & 255) < Dd->bob) {
-                r->z = (bz[k] + (JSC_I32(((int64_t)(sinA(JSC_N((((int64_t)(S.tick) * 220) + r->ph), 813))) * 9)) >> 6));
+                r->z = (bz[k] + (JSC_I32(((int64_t)(sinA(JSC_N((((int64_t)(S.tick) * 220) + r->ph), 833))) * 9)) >> 6));
                 int32_t lo = JSC_SHL((groundAt(HM, r->x, r->y) + 20), 8);
                 if (r->z < lo) {
                     r->z = lo;
@@ -1130,7 +1162,7 @@ static void update(void)
                     S.rstreakBest = S.rstreak;
                 }
                 int32_t rb = (3 + (((S.rstreak - 1) < 3) ? (S.rstreak - 1) : 3));
-                S.elapsed = JSC_N(((S.elapsed > ((int64_t)rb * 60)) ? (S.elapsed - ((int64_t)rb * 60)) : 0), 824);
+                S.elapsed = JSC_N(((S.elapsed > ((int64_t)rb * 60)) ? (S.elapsed - ((int64_t)rb * 60)) : 0), 844);
                 S.pop2T = 90;
                 S.pop2K = 2;
                 S.pop2B = rb;
@@ -1167,6 +1199,11 @@ static void update(void)
                     snd_note(1, 1760, 4, 90, 1);
                 }
             }
+            for (int32_t m = 0; m < 3; m++) {
+                if ((left == parOf(TAX_PATROL_ASSETS.days[S.day].ticks, m, S.day, S.hard)) && ((S.hard ? hardSaved(S.day) : medalSaved(S.day)) < (m + 1))) {
+                    snd_seq(jsc_rows3, 2);
+                }
+            }
             if (left <= 0) {
                 sunset();
             }
@@ -1182,7 +1219,7 @@ static void update(void)
     engineSound();
 }
 
-/* draw, games/tax-patrol/game.js:1594 */
+/* draw, games/tax-patrol/game.js:1635 */
 static void draw(void)
 {
     if (S.view == 1) {
@@ -1208,7 +1245,7 @@ static void draw(void)
     con_pal_fade(jc, ((S.viewT > 0) ? (JSC_I32(((int64_t)fv * 256)) >> 4) : 256));
 }
 
-/* stateDigest, games/tax-patrol/game.js:1639 */
+/* stateDigest, games/tax-patrol/game.js:1680 */
 static int32_t *stateDigest(void)
 {
     int32_t alive = 0;
@@ -1251,12 +1288,12 @@ static int32_t *stateDigest(void)
     return DIGEST;
 }
 
-/* drawCover, games/tax-patrol/game.js:250 */
+/* drawCover, games/tax-patrol/game.js:262 */
 static void drawCover(int32_t w_2, int32_t h, int32_t tick)
 {
     int32_t t = (tick | 0);
     for (int32_t k = 0; k < COVER_SRC_len; k++) {
-        int32_t i = JSC_N(((int64_t)(COVER_SRC[k]) * 3), 252);
+        int32_t i = JSC_N(((int64_t)(COVER_SRC[k]) * 3), 264);
         con_pal_set(jc, (120 + k), TAX_PATROL_ASSETS.light[2][i], TAX_PATROL_ASSETS.light[2][(i + 1)], TAX_PATROL_ASSETS.light[2][(i + 2)]);
     }
     for (int32_t y = 0; y < 22; y++) {
@@ -1291,7 +1328,7 @@ static void drawCover(int32_t w_2, int32_t h, int32_t tick)
     con_pixel(jc, jcx + ((17 + ((P != NULL) ? P[4] : (-10)))), jcy + (((jy + ((P != NULL) ? P[5] : 0)) + 1)), CV_WHITE);
 }
 
-/* place, games/tax-patrol/game.js:438 */
+/* place, games/tax-patrol/game.js:457 */
 static void place(int32_t day)
 {
     const struct tp_days *D = (&TAX_PATROL_ASSETS.days[day]);
@@ -1311,14 +1348,14 @@ static void place(int32_t day)
             p->r = JSC_SHL((TAX_PATROL_ASSETS.world.cloud.radius[0] + con_range(jc, ((TAX_PATROL_ASSETS.world.cloud.radius[1] - TAX_PATROL_ASSETS.world.cloud.radius[0]) + 1))), 8);
         }
     }
-    int32_t hs = JSC_N(((((int64_t)(D->seed) * 97) + 13) % 65521), 458);
+    int32_t hs = JSC_N(((((int64_t)(D->seed) * 97) + 13) % 65521), 477);
     nHi = 0;
     for (int32_t c = 0; (c < 18) && (nHi < 24); c++) {
-        hs = JSC_N(((((int64_t)hs * 75) + 74) % 65537), 461);
+        hs = JSC_N(((((int64_t)hs * 75) + 74) % 65537), 480);
         hiX[nHi] = JSC_SHL((hs & 511), 8);
-        hs = JSC_N(((((int64_t)hs * 75) + 74) % 65537), 462);
+        hs = JSC_N(((((int64_t)hs * 75) + 74) % 65537), 481);
         hiY[nHi] = JSC_SHL((hs & 511), 8);
-        hs = JSC_N(((((int64_t)hs * 75) + 74) % 65537), 463);
+        hs = JSC_N(((((int64_t)hs * 75) + 74) % 65537), 482);
         hiW[nHi] = (TAX_PATROL_ASSETS.world.cloud.high.w[0] + (hs % ((TAX_PATROL_ASSETS.world.cloud.high.w[1] - TAX_PATROL_ASSETS.world.cloud.high.w[0]) + 1)));
         nHi++;
     }
@@ -1376,17 +1413,17 @@ static void place(int32_t day)
     for (int32_t i = 0; i < 6; i++) {
         ringOn[i] = (uint8_t)(0);
     }
-    int32_t rs = JSC_N(((((int64_t)(D->seed) * 53) + 7) % 65521), 496);
+    int32_t rs = JSC_N(((((int64_t)(D->seed) * 53) + 7) % 65521), 515);
     for (int32_t n = 0, tries = 0; (n < D->rings) && (tries < 80); tries++) {
-        rs = JSC_N(((((int64_t)rs * 75) + 74) % 65537), 498);
+        rs = JSC_N(((((int64_t)rs * 75) + 74) % 65537), 517);
         int32_t ang = rs;
-        rs = JSC_N(((((int64_t)rs * 75) + 74) % 65537), 499);
+        rs = JSC_N(((((int64_t)rs * 75) + 74) % 65537), 518);
         int32_t dist = (40 + (rs % (D->spread - 40)));
         int32_t x = wrapQ((65536 + (JSC_I32(((int64_t)(cosA(ang)) * dist)) >> 6)));
         int32_t y = wrapQ((65536 + (JSC_I32(((int64_t)(sinA(ang)) * dist)) >> 6)));
         int32_t wet = (groundAt(HM, x, y) <= 92);
         for (int32_t q = 0; (q < 8) && wet; q++) {
-            if (groundAt(HM, JSC_N((x + ((int64_t)((cosA(JSC_N(((int64_t)q * 8192), 502)) >> 6)) * 6)), 502), JSC_N((y + ((int64_t)((sinA(JSC_N(((int64_t)q * 8192), 502)) >> 6)) * 6)), 502)) > 92) {
+            if (groundAt(HM, JSC_N((x + ((int64_t)((cosA(JSC_N(((int64_t)q * 8192), 521)) >> 6)) * 6)), 521), JSC_N((y + ((int64_t)((sinA(JSC_N(((int64_t)q * 8192), 521)) >> 6)) * 6)), 521)) > 92) {
                 wet = 0;
             }
         }
@@ -1404,7 +1441,7 @@ static void place(int32_t day)
     S.got = 0;
 }
 
-/* resetJet, games/tax-patrol/game.js:508 */
+/* resetJet, games/tax-patrol/game.js:527 */
 static void resetJet(void)
 {
     const int32_t *ST = TAX_PATROL_ASSETS.worldStart[worldNow];
@@ -1432,7 +1469,7 @@ static void resetJet(void)
     }
 }
 
-/* music, games/tax-patrol/game.js:422 */
+/* music, games/tax-patrol/game.js:441 */
 static void music(int32_t d_2)
 {
     const char *m = jsc_or_s(TAX_PATROL_ASSETS.music[d_2], "");
@@ -1450,7 +1487,7 @@ static void music(int32_t d_2)
     }
 }
 
-/* lightAt, games/tax-patrol/game.js:211 */
+/* lightAt, games/tax-patrol/game.js:223 */
 static int32_t lightAt(int32_t elapsed_2, int32_t total_2, int32_t keys)
 {
     int32_t e = ((elapsed_2 < 0) ? 0 : ((elapsed_2 > total_2) ? total_2 : elapsed_2));
@@ -1464,14 +1501,14 @@ static int32_t lightAt(int32_t elapsed_2, int32_t total_2, int32_t keys)
     return (JSC_SHL(k, 9) | t);
 }
 
-/* blendEntry, games/tax-patrol/game.js:403 */
+/* blendEntry, games/tax-patrol/game.js:420 */
 static void blendEntry(int32_t i_2, const uint8_t *a, const uint8_t *b, int32_t t)
 {
-    int32_t o = JSC_N(((int64_t)i_2 * 3), 404);
+    int32_t o = JSC_N(((int64_t)i_2 * 3), 421);
     con_pal_set(jc, i_2, (a[o] + (JSC_I32(((int64_t)((b[o] - a[o])) * t)) >> 8)), (a[(o + 1)] + (JSC_I32(((int64_t)((b[(o + 1)] - a[(o + 1)])) * t)) >> 8)), (a[(o + 2)] + (JSC_I32(((int64_t)((b[(o + 2)] - a[(o + 2)])) * t)) >> 8)));
 }
 
-/* settingsStep, games/tax-patrol/game.js:1502 */
+/* settingsStep, games/tax-patrol/game.js:1529 */
 static void settingsStep(void)
 {
     if (con_take(jc, BTN_UP)) {
@@ -1502,7 +1539,7 @@ static void settingsStep(void)
     }
 }
 
-/* engineSound, games/tax-patrol/game.js:428 */
+/* engineSound, games/tax-patrol/game.js:447 */
 static void engineSound(void)
 {
     if (((S.mode == 0) || (S.mode == 5)) || S.paused) {
@@ -1518,7 +1555,18 @@ static void engineSound(void)
     }
 }
 
-/* keysNow, games/tax-patrol/game.js:536 */
+/* hardOpen, games/tax-patrol/game.js:391 */
+static int32_t hardOpen(void)
+{
+    for (int32_t d = 0; d < 5; d++) {
+        if (medalSaved(d) < 3) {
+            return 0;
+        }
+    }
+    return 1;
+}
+
+/* keysNow, games/tax-patrol/game.js:555 */
 static int32_t keysNow(void)
 {
     int32_t k = 0;
@@ -1540,7 +1588,7 @@ static int32_t keysNow(void)
     return k;
 }
 
-/* autoKeys, games/tax-patrol/game.js:546 */
+/* autoKeys, games/tax-patrol/game.js:565 */
 static int32_t autoKeys(void)
 {
     int32_t want = 0;
@@ -1563,8 +1611,8 @@ static int32_t autoKeys(void)
     if (bd < 2147483647) {
         int32_t c = cosA(jet.yaw);
         int32_t sn = sinA(jet.yaw);
-        int32_t cross = JSC_N((((int64_t)c * tdy) - ((int64_t)sn * tdx)), 556);
-        int32_t dot = JSC_N((((int64_t)c * tdx) + ((int64_t)sn * tdy)), 556);
+        int32_t cross = JSC_N((((int64_t)c * tdy) - ((int64_t)sn * tdx)), 575);
+        int32_t dot = JSC_N((((int64_t)c * tdx) + ((int64_t)sn * tdy)), 575);
         if (bd < 720) {
             want = ((cross >= 0) ? (-1) : 1);
         } else if (cross > ((int64_t)bd * 600)) {
@@ -1575,7 +1623,7 @@ static int32_t autoKeys(void)
             want = 1;
         }
     } else {
-        int32_t w = sinA(JSC_N(((int64_t)(S.tick) * 90), 562));
+        int32_t w = sinA(JSC_N(((int64_t)(S.tick) * 90), 581));
         want = ((w > 6000) ? 1 : ((w < (-6000)) ? (-1) : 0));
     }
     int32_t k = 0;
@@ -1593,7 +1641,7 @@ static int32_t autoKeys(void)
     return k;
 }
 
-/* fire, games/tax-patrol/game.js:594 */
+/* fire, games/tax-patrol/game.js:613 */
 static void fire(void)
 {
     if (S.missiles <= 0) {
@@ -1635,10 +1683,10 @@ static void fire(void)
 static void flightStep(struct tpg_jet *j, int32_t keys_2, const uint8_t *H_2)
 {
     int32_t tb = ((keys_2 & 4) ? (-10240) : ((keys_2 & 8) ? 10240 : 0));
-    j->bank = approach(j->bank, tb, 400);
+    j->bank = approach(j->bank, tb, 480);
     j->yaw = ((j->yaw + (JSC_I32(((int64_t)(sinA(j->bank)) * 430)) >> 14)) & 65535);
     int32_t tp = ((keys_2 & 1) ? 4600 : ((keys_2 & 2) ? (-4600) : 0));
-    j->pitch = approach(j->pitch, tp, 220);
+    j->pitch = approach(j->pitch, tp, 280);
     j->speed = approach(j->speed, ((keys_2 & 16) ? 260 : 140), 3);
     int32_t horiz = (JSC_I32(((int64_t)(j->speed) * cosA(j->pitch))) >> 14);
     int32_t vert = (JSC_I32(((int64_t)((JSC_I32(((int64_t)(j->speed) * sinA(j->pitch))) >> 14)) * 1280)) >> 8);
@@ -1650,7 +1698,7 @@ static void flightStep(struct tpg_jet *j, int32_t keys_2, const uint8_t *H_2)
     if (j->z < need) {
         j->z = (j->z + (((need - j->z) < 640) ? (need - j->z) : 640));
         if (j->pitch < 2400) {
-            j->pitch = approach(j->pitch, 2400, 440);
+            j->pitch = approach(j->pitch, 2400, 560);
         }
         j->pulling = 1;
     }
@@ -1661,7 +1709,7 @@ static void flightStep(struct tpg_jet *j, int32_t keys_2, const uint8_t *H_2)
     if (j->z > 76800) {
         j->z = 76800;
         if (j->pitch > 0) {
-            j->pitch = approach(j->pitch, 0, 440);
+            j->pitch = approach(j->pitch, 0, 560);
         }
     }
     if (j->rollT > 0) {
@@ -1679,13 +1727,33 @@ static int32_t sinA(int32_t a_2)
     return TAX_PATROL_ASSETS.sin[((a_2 >> 6) & 1023)];
 }
 
+/* windDir, games/tax-patrol/game.js:209 */
+static int32_t windDir(int32_t day_2, int32_t e, int32_t total_3)
+{
+    int32_t k = tp_K_WIND_DAY.items[day_2];
+    if (k == 0) {
+        return 0;
+    }
+    if (k == 1) {
+        return (-256);
+    }
+    int32_t t = (e - (total_3 >> 1));
+    if (t < (-90)) {
+        t = (-90);
+    }
+    if (t > 90) {
+        t = 90;
+    }
+    return (JSC_I32(((int64_t)t * 728)) >> 8);
+}
+
 /* wrapQ, games/tax-patrol/game.js:143 */
 static int32_t wrapQ(int32_t v)
 {
     return (v & 131071);
 }
 
-/* camStep, games/tax-patrol/game.js:579 */
+/* camStep, games/tax-patrol/game.js:598 */
 static void camStep(void)
 {
     int32_t dy = ((jet.yaw - cam.yaw) & 65535);
@@ -1704,7 +1772,7 @@ static void camStep(void)
     cam.bank = (cam.bank + (((jet.bank >> 1) - cam.bank) >> 3));
 }
 
-/* stepParts, games/tax-patrol/game.js:692 */
+/* stepParts, games/tax-patrol/game.js:711 */
 static void stepParts(void)
 {
     for (int32_t i = 0; i < 72; i++) {
@@ -1726,9 +1794,9 @@ static void stepParts(void)
         int32_t lift = (JSC_I32(((int64_t)(sinA((jet.bank + jet.roll))) * 2)) >> 6);
         for (int32_t w = 0; w < 2; w++) {
             int32_t sgn = (w ? 1 : (-1));
-            int32_t o = JSC_N(((int64_t)((((int64_t)w * 20) + trailHead)) * 4), 706);
-            trail[o] = wrapQ(JSC_N(((jet.x + ((int64_t)sgn * (JSC_I32(((int64_t)rx * 2)) >> 6))) - (JSC_I32(((int64_t)(cosA(jet.yaw)) * 2)) >> 6)), 707));
-            trail[(o + 1)] = wrapQ(JSC_N(((jet.y + ((int64_t)sgn * (JSC_I32(((int64_t)ry * 2)) >> 6))) - (JSC_I32(((int64_t)(sinA(jet.yaw)) * 2)) >> 6)), 708));
+            int32_t o = JSC_N(((int64_t)((((int64_t)w * 20) + trailHead)) * 4), 725);
+            trail[o] = wrapQ(JSC_N(((jet.x + ((int64_t)sgn * (JSC_I32(((int64_t)rx * 2)) >> 6))) - (JSC_I32(((int64_t)(cosA(jet.yaw)) * 2)) >> 6)), 726));
+            trail[(o + 1)] = wrapQ(JSC_N(((jet.y + ((int64_t)sgn * (JSC_I32(((int64_t)ry * 2)) >> 6))) - (JSC_I32(((int64_t)(sinA(jet.yaw)) * 2)) >> 6)), 727));
             trail[(o + 2)] = JSC_I32((jet.z - ((int64_t)sgn * (JSC_I32(((int64_t)lift * 1280)) >> 8))));
             trail[(o + 3)] = on;
         }
@@ -1739,7 +1807,7 @@ static void stepParts(void)
     }
 }
 
-/* stepMissiles, games/tax-patrol/game.js:624 */
+/* stepMissiles, games/tax-patrol/game.js:643 */
 static void stepMissiles(void)
 {
     for (int32_t i = 0; i < 6; i++) {
@@ -1776,7 +1844,7 @@ static void stepMissiles(void)
         if (m->z < JSC_SHL(groundAt(HM, m->x, m->y), 8)) {
             m->alive = 0;
             for (int32_t k = 0; k < 4; k++) {
-                spawn(1, m->x, m->y, (m->z + JSC_SHL(k, 9)), JSC_N((50 + ((int64_t)k * 6)), 640));
+                spawn(1, m->x, m->y, (m->z + JSC_SHL(k, 9)), JSC_N((50 + ((int64_t)k * 6)), 659));
             }
             continue;
         }
@@ -1814,7 +1882,7 @@ static int32_t wrapDelta(int32_t d_3)
     return v;
 }
 
-/* mixed, games/tax-patrol/game.js:648 */
+/* mixed, games/tax-patrol/game.js:667 */
 static void mixed(int32_t kind)
 {
     if ((S.mixT > 0) && (S.mixK != kind)) {
@@ -1833,7 +1901,7 @@ static int32_t grabbed(int32_t dx, int32_t dy, int32_t dz, int32_t reach)
     return ((((((dx > (-r)) && (dx < r)) && (dy > (-r))) && (dy < r)) && (dz > (-3584))) && (dz < 3584));
 }
 
-/* collect, games/tax-patrol/game.js:656 */
+/* collect, games/tax-patrol/game.js:675 */
 static void collect(int32_t k, int32_t byMissile)
 {
     struct tpg_rets *r = (&rets[k]);
@@ -1843,9 +1911,9 @@ static void collect(int32_t k, int32_t byMissile)
         S.fetched++;
     }
     for (int32_t i = 0; i < 3; i++) {
-        spawn(2, r->x, r->y, (r->z + JSC_SHL((i - 1), 10)), JSC_N((24 + ((int64_t)i * 6)), 660));
+        spawn(2, r->x, r->y, (r->z + JSC_SHL((i - 1), 10)), JSC_N((24 + ((int64_t)i * 6)), 679));
     }
-    ((byMissile) ? snd_seq(jsc_rows3, 3) : snd_seq(jsc_rows1, 3));
+    ((byMissile) ? snd_seq(jsc_rows4, 3) : snd_seq(jsc_rows1, 3));
     S.flash = 40;
     mixed(1);
     S.chain = ((S.chainT > 0) ? (S.chain + 1) : 1);
@@ -1855,7 +1923,7 @@ static void collect(int32_t k, int32_t byMissile)
     }
     if (S.chain > 1) {
         int32_t links = (((S.chain - 1) < 4) ? (S.chain - 1) : 4);
-        int32_t add = JSC_N(((int64_t)links * 60), 669);
+        int32_t add = JSC_N(((int64_t)links * 60), 688);
         S.elapsed = ((S.elapsed > add) ? (S.elapsed - add) : 0);
         S.popT = 90;
         S.popN = S.chain;
@@ -1874,17 +1942,37 @@ static void collect(int32_t k, int32_t byMissile)
     }
 }
 
-/* sunset, games/tax-patrol/game.js:738 */
+/* parOf, games/tax-patrol/game.js:220 */
+static int32_t parOf(int32_t total_4, int32_t m, int32_t day_3, int32_t hard)
+{
+    return (JSC_I32(((int64_t)total_4 * medalAt(day_3, m, hard))) >> 8);
+}
+
+/* hardSaved, games/tax-patrol/game.js:389 */
+static int32_t hardSaved(int32_t d_4)
+{
+    uint8_t *b = jsc_save_read(jc);
+    return ((b[29] == 225) ? b[(24 + d_4)] : 0);
+}
+
+/* medalSaved, games/tax-patrol/game.js:388 */
+static int32_t medalSaved(int32_t d_5)
+{
+    uint8_t *b = jsc_save_read(jc);
+    return ((b[23] == 211) ? b[(18 + d_5)] : 0);
+}
+
+/* sunset, games/tax-patrol/game.js:757 */
 static void sunset(void)
 {
     S.mode = 4;
     S.t = 0;
     snd_music_stop(60);
     playing = jsc_str("");
-    snd_seq(jsc_rows4, 5);
+    snd_seq(jsc_rows5, 5);
 }
 
-/* drawTop, games/tax-patrol/game.js:1229 */
+/* drawTop, games/tax-patrol/game.js:1254 */
 static void drawTop(void)
 {
     samples = 0;
@@ -1894,7 +1982,7 @@ static void drawTop(void)
     int32_t n1 = (((512 - drawTop__ox) < 320) ? (512 - drawTop__ox) : 320);
     for (int32_t r = 0; r < 240; r++) {
         int32_t s = JSC_SHL(((drawTop__oy + r) & 511), 9);
-        int32_t o = JSC_N(((int64_t)r * 320), 1234);
+        int32_t o = JSC_N(((int64_t)r * 320), 1259);
         memcpy(F + (o), CM + ((s + drawTop__ox)), (size_t)((((s + drawTop__ox) + n1)) - ((s + drawTop__ox))) * sizeof *F);
         if (n1 < 320) {
             memcpy(F + ((o + n1)), CM + (s), (size_t)((((s + 320) - n1)) - (s)) * sizeof *F);
@@ -1923,7 +2011,7 @@ static void drawTop(void)
         }
         int32_t alt = ((r->z >> 8) - groundAt(HM, r->x, r->y));
         sshade((&TAX_PATROL_ASSETS.shadow.small), (x + (alt >> 3)), (y + 2));
-        sblit((&TAX_PATROL_ASSETS.returns[(10 + ((JSC_I32((S.tick + ((int64_t)i * 7))) >> 4) & 1))]), x, (y + (JSC_I32(((int64_t)(sinA(JSC_N((((int64_t)(S.tick) * 400) + r->ph), 1257))) * 2)) >> 14)), (-1), 0);
+        sblit((&TAX_PATROL_ASSETS.returns[(10 + ((JSC_I32((S.tick + ((int64_t)i * 7))) >> 4) & 1))]), x, (y + (JSC_I32(((int64_t)(sinA(JSC_N((((int64_t)(S.tick) * 400) + r->ph), 1282))) * 2)) >> 14)), (-1), 0);
         if ((JSC_I32((S.tick + ((int64_t)i * 5))) & 31) < 4) {
             sblit((&TAX_PATROL_ASSETS.spark[1]), (x + 7), (y - 8), (-1), 0);
         }
@@ -1938,15 +2026,15 @@ static void drawTop(void)
             continue;
         }
         for (int32_t q = 0; q < 12; q++) {
-            int32_t px = (x + (JSC_I32(((int64_t)(cosA(JSC_N(((int64_t)q * 5461), 1265))) * 6)) >> 14));
-            int32_t py = (y + (JSC_I32(((int64_t)(sinA(JSC_N(((int64_t)q * 5461), 1265))) * 6)) >> 14));
+            int32_t px = (x + (JSC_I32(((int64_t)(cosA(JSC_N(((int64_t)q * 5461), 1290))) * 6)) >> 14));
+            int32_t py = (y + (JSC_I32(((int64_t)(sinA(JSC_N(((int64_t)q * 5461), 1290))) * 6)) >> 14));
             if ((((px >= 0) && (px < 320)) && (py >= 0)) && (py < 240)) {
-                F[JSC_N((((int64_t)py * 320) + px), 1266)] = (uint8_t)(((((S.tick >> 3) + k) & 1) ? 10 : 14));
+                F[JSC_N((((int64_t)py * 320) + px), 1291)] = (uint8_t)(((((S.tick >> 3) + k) & 1) ? 10 : 14));
             }
-            int32_t qx = (x + (JSC_I32(((int64_t)(cosA(JSC_N(((int64_t)q * 5461), 1267))) * 5)) >> 14));
-            int32_t qy = (y + (JSC_I32(((int64_t)(sinA(JSC_N(((int64_t)q * 5461), 1267))) * 5)) >> 14));
+            int32_t qx = (x + (JSC_I32(((int64_t)(cosA(JSC_N(((int64_t)q * 5461), 1292))) * 5)) >> 14));
+            int32_t qy = (y + (JSC_I32(((int64_t)(sinA(JSC_N(((int64_t)q * 5461), 1292))) * 5)) >> 14));
             if ((((qx >= 0) && (qx < 320)) && (qy >= 0)) && (qy < 240)) {
-                F[JSC_N((((int64_t)qy * 320) + qx), 1268)] = (uint8_t)(((((S.tick >> 3) + k) & 1) ? 10 : 14));
+                F[JSC_N((((int64_t)qy * 320) + qx), 1293)] = (uint8_t)(((((S.tick >> 3) + k) & 1) ? 10 : 14));
             }
         }
     }
@@ -1964,7 +2052,7 @@ static void drawTop(void)
             sblit((&TAX_PATROL_ASSETS.spark[((p->life >> 2) & 3)]), x, y, (-1), 0);
         } else {
             int32_t age = (p->max - p->life);
-            sblit((&TAX_PATROL_ASSETS.smoke[JSC_N((((int64_t)(((p->kind == 3) ? 0 : ((age < (p->max >> 1)) ? 1 : 2))) * 4) + ((age < 8) ? 0 : 1)), 1277)]), x, y, (-1), 0);
+            sblit((&TAX_PATROL_ASSETS.smoke[JSC_N((((int64_t)(((p->kind == 3) ? 0 : ((age < (p->max >> 1)) ? 1 : 2))) * 4) + ((age < 8) ? 0 : 1)), 1302)]), x, y, (-1), 0);
         }
     }
     for (int32_t i = 0; i < 6; i++) {
@@ -1988,7 +2076,7 @@ static void drawTop(void)
     drawTop__topClouds(1);
 }
 
-/* drawChase, games/tax-patrol/game.js:1201 */
+/* drawChase, games/tax-patrol/game.js:1224 */
 static void drawChase(void)
 {
     samples = 0;
@@ -2001,12 +2089,12 @@ static void drawChase(void)
     trails();
     jetChase();
     cloudFog();
-    if (jet.speed > 200) {
+    if (jet.speed > 160) {
         speedLines();
     }
 }
 
-/* drawLogo, games/tax-patrol/game.js:1345 */
+/* drawLogo, games/tax-patrol/game.js:1370 */
 static void drawLogo(void)
 {
     int32_t t = S.t;
@@ -2016,10 +2104,10 @@ static void drawLogo(void)
             continue;
         }
         const struct tp_spr *spr = (&TAX_PATROL_ASSETS.logo.letters[i]);
-        int32_t x = JSC_N(((58 + ((int64_t)i * 32)) + off), 1351);
-        int32_t k = JSC_N((t - (10 + ((int64_t)i * 7))), 1351);
+        int32_t x = JSC_N(((58 + ((int64_t)i * 32)) + off), 1376);
+        int32_t k = JSC_N((t - (10 + ((int64_t)i * 7))), 1376);
         if (k < 18) {
-            int32_t len = JSC_N(((int64_t)((18 - k)) * 9), 1354);
+            int32_t len = JSC_N(((int64_t)((18 - k)) * 9), 1379);
             for (int32_t r = 3; r < 36; r += 7) {
                 int32_t c = ((r < 20) ? (178 + (JSC_I32(((int64_t)r * 6)) >> 5)) : 186);
                 int32_t y = (50 + r);
@@ -2029,7 +2117,7 @@ static void drawLogo(void)
                 }
                 for (int32_t xx = x0; (xx < (x0 + len)) && (xx < 320); xx += (((xx - x0) >> 3) + 1)) {
                     if (xx >= 0) {
-                        F[JSC_N((((int64_t)y * 320) + xx), 1359)] = (uint8_t)(c);
+                        F[JSC_N((((int64_t)y * 320) + xx), 1384)] = (uint8_t)(c);
                     }
                 }
             }
@@ -2045,14 +2133,14 @@ static void drawLogo(void)
     if (t >= 77) {
         int32_t kw = (t - 77);
         int32_t reach = ((kw >= 16) ? 999 : (JSC_I32(((int64_t)46 * kw)) >> 4));
-        int32_t lift = ((kw >= 16) ? (JSC_I32(((int64_t)(sinA(JSC_N(((int64_t)t * 500), 1370))) * 1)) >> 14) : 0);
+        int32_t lift = ((kw >= 16) ? (JSC_I32(((int64_t)(sinA(JSC_N(((int64_t)t * 500), 1395))) * 1)) >> 14) : 0);
         logoBlit((&TAX_PATROL_ASSETS.logo.wing), 187, (by + lift), 0, reach, 0, t);
         logoBlit((&TAX_PATROL_ASSETS.logo.wing), 132, (by + lift), 1, reach, 0, t);
     }
     logoBlit((&TAX_PATROL_ASSETS.logo.badge), 160, by, 0, (-1), 0, t);
 }
 
-/* hud, games/tax-patrol/game.js:1447 */
+/* hud, games/tax-patrol/game.js:1472 */
 static void hud(void)
 {
     const struct tp_days *D = (&TAX_PATROL_ASSETS.days[S.day]);
@@ -2064,8 +2152,8 @@ static void hud(void)
     int32_t fill = (JSC_I32(((int64_t)(fx_div(((left < 0) ? 0 : left), D->ticks)) * 70)) >> 8);
     con_rect(jc, 244, 3, 72, 7, 1);
     con_rect(jc, 245, 4, fill, 5, ((left <= 1200) ? ((S.tick & 16) ? 7 : 15) : 10));
-    for (int32_t m = 0; m < 3; m++) {
-        int32_t tx = (245 + (JSC_I32(((int64_t)(medalAt(S.day, m)) * 70)) >> 8));
+    for (int32_t m = 0; (m < 3) && !(S.hard); m++) {
+        int32_t tx = (245 + (JSC_I32(((int64_t)(medalAt(S.day, m, 0)) * 70)) >> 8));
         con_rect(jc, tx, 2, 1, 9, ((fill >= (tx - 245)) ? ((m == 0) ? 7 : ((m == 1) ? 2 : 14)) : 5));
     }
     con_text_r(jc, clockText(((left < 0) ? 0 : left)), 240, 3, ((left <= 1200) ? 7 : 2), 1);
@@ -2118,10 +2206,15 @@ static void hud(void)
         textRS("TOP", 314, 226, 5, 1);
     }
     if (tp_K_WIND_DAY.items[S.day] && (S.mode == 2)) {
-        int32_t wa = ((32768 - jet.yaw) & 65535);
-        int32_t ax = (24 + (JSC_I32(((int64_t)(sinA(wa)) * 16)) >> 14));
-        int32_t ay = (40 - (JSC_I32(((int64_t)(cosA(wa)) * 16)) >> 14));
+        int32_t wd = windDir(S.day, S.elapsed, D->ticks);
+        int32_t wl = (3 + (JSC_I32(((int64_t)(((wd < 0) ? (-wd) : wd)) * 13)) >> 8));
+        int32_t wa = ((((wd < 0) ? 32768 : 0) - jet.yaw) & 65535);
+        int32_t ax = (24 + (JSC_I32(((int64_t)(sinA(wa)) * wl)) >> 14));
+        int32_t ay = (40 - (JSC_I32(((int64_t)(cosA(wa)) * wl)) >> 14));
         textS("WIND", 4, 16, 14, 1);
+        if (((tp_K_WIND_DAY.items[S.day] == 2) && (fx_abs((S.elapsed - (D->ticks >> 1))) < 180)) && (S.tick & 16)) {
+            textS("SHIFTING", 4, 48, 15, 1);
+        }
         con_rect(jc, 22, 38, 5, 5, 9);
         for (int32_t k = 1; k < 8; k++) {
             con_rect(jc, (24 + (JSC_I32(((int64_t)((ax - 24)) * k)) >> 3)), (40 + (JSC_I32(((int64_t)((ay - 40)) * k)) >> 3)), 2, 2, 14);
@@ -2140,7 +2233,7 @@ static void hud(void)
     }
 }
 
-/* screens, games/tax-patrol/game.js:1532 */
+/* screens, games/tax-patrol/game.js:1559 */
 static void screens(void)
 {
     const struct tp_days *D = (&TAX_PATROL_ASSETS.days[S.day]);
@@ -2149,7 +2242,7 @@ static void screens(void)
             textCS("EVERY RETURN IN BEFORE THE SUN GOES DOWN", 160, 98, 2, 1);
         }
         const struct tp_days *d = (&TAX_PATROL_ASSETS.days[S.pickDay]);
-        const char *dt = jsc_fmt("DAY %d  %s", (int)((S.pickDay + 1)), d->name);
+        const char *dt = jsc_fmt("DAY %d  %s%s", (int)((S.pickDay + 1)), d->name, (S.hard ? "  HARD" : ""));
         int32_t dw = con_text_w(jc, dt, 1);
         textCS(dt, 160, 168, 10, 1);
         if (S.pickDay > 0) {
@@ -2159,15 +2252,29 @@ static void screens(void)
             tri(((160 + (dw >> 1)) + 10), 168, 1, 10);
         }
         int32_t best = bestOf(S.pickDay);
-        int32_t mw = medalSaved(S.pickDay);
+        int32_t mw = (S.hard ? hardSaved(S.pickDay) : medalSaved(S.pickDay));
         if ((S.savedChain > 1) || best) {
-            textCS(jsc_fmt("%s%s%s", (best ? jsc_fmt("BEST %s%s", clockText(best), ((mw > 0) ? jsc_fmt(" %s", tp_K_MEDALS.items[mw]) : "")) : ""), (((S.savedChain > 1) && best) ? "   " : ""), ((S.savedChain > 1) ? jsc_fmt("BEST CHAIN %d", (int)(S.savedChain)) : "")), 160, 206, 5, 1);
+            textCS(jsc_fmt("%s%s%s", (best ? jsc_fmt("BEST %s%s", clockText(best), ((mw > 0) ? jsc_fmt(" %s", tp_K_MEDALS.items[mw]) : "")) : ""), (((S.savedChain > 1) && best) ? "   " : ""), ((S.savedChain > 1) ? jsc_fmt("BEST CHAIN %d", (int)(S.savedChain)) : "")), 160, 212, 5, 1);
         }
-        textCS(jsc_fmt("B %s   S %s   G %s", clockText(parOf(d->ticks, 0, S.pickDay)), clockText(parOf(d->ticks, 1, S.pickDay)), clockText(parOf(d->ticks, 2, S.pickDay))), 160, 178, ((mw > 0) ? 10 : 5), 1);
+        textCS(jsc_fmt("%sB %s   S %s   G %s", (S.hard ? "HARD  " : ""), clockText(parOf(d->ticks, 0, S.pickDay, S.hard)), clockText(parOf(d->ticks, 1, S.pickDay, S.hard)), clockText(parOf(d->ticks, 2, S.pickDay, S.hard))), 160, 178, ((mw > 0) ? 10 : 5), 1);
         if ((S.t & 32) == 0) {
             textCS("PRESS START", 160, 194, 2, 2);
         }
-        textCS("SELECT: SETTINGS", 160, 218, 5, 1);
+        textCS(jsc_fmt("%sSELECT: SETTINGS", (hardOpen() ? (S.hard ? "UP: NORMAL MODE   " : "UP: HARD MODE   ") : "")), 160, 224, ((hardOpen() && (S.t & 64)) ? 10 : 5), 1);
+        int32_t golds = 0;
+        int32_t hg = 0;
+        for (int32_t k = 0; k < 5; k++) {
+            if (medalSaved(k) == 3) {
+                golds++;
+            }
+            if (hardSaved(k) == 3) {
+                hg++;
+            }
+        }
+        int32_t wk = weekLeft();
+        if ((golds > 0) || (wk > 0)) {
+            textCS(jsc_fmt("GOLD %d/5%s%s", (int)golds, ((wk > 0) ? jsc_fmt("   WEEK %s LEFT", clockText(wk)) : ""), ((hg > 0) ? jsc_fmt("   HARD %d/5", (int)hg) : "")), 160, 108, 14, 1);
+        }
         if (S.setOpen) {
             settingsPanel();
         }
@@ -2181,22 +2288,26 @@ static void screens(void)
             con_text_c(jc, jsc_fmt("%d RINGS: THREAD THEM LOW FOR DAYLIGHT", (int)(S.nRings)), 160, 138, 10, 1);
         }
         if (tp_K_WIND_DAY.items[S.day]) {
-            con_text_c(jc, "CROSS-WIND FROM THE EAST: MEDALS EASED", 160, ((S.nRings > 0) ? 158 : 150), 15, 1);
+            con_text_c(jc, ((tp_K_WIND_DAY.items[S.day] == 2) ? "CROSS-WIND TURNS AT MIDDAY: MEDALS EASED" : "CROSS-WIND FROM THE EAST: MEDALS EASED"), 160, ((S.nRings > 0) ? 158 : 150), 15, 1);
         }
-        con_text_c(jc, jsc_fmt("MEDALS  B %s  S %s  G %s", clockText(parOf(D->ticks, 0, S.day)), clockText(parOf(D->ticks, 1, S.day)), clockText(parOf(D->ticks, 2, S.day))), 160, ((S.nRings > 0) ? 148 : 140), 14, 1);
+        con_text_c(jc, jsc_fmt("%s%s  S %s  G %s", (S.hard ? "HARD MEDALS  B " : "MEDALS  B "), clockText(parOf(D->ticks, 0, S.day, S.hard)), clockText(parOf(D->ticks, 1, S.day, S.hard)), clockText(parOf(D->ticks, 2, S.day, S.hard))), 160, ((S.nRings > 0) ? 148 : 140), 14, 1);
     } else if (S.mode == 3) {
         panel(56, 118);
-        con_text_c(jc, "DAY FILED", 160, 66, 10, 3);
+        if (S.result < 60) {
+            con_text_c(jc, "DUSK FILING", 160, 66, ((S.t & 16) ? 2 : 10), 3);
+        } else {
+            con_text_c(jc, "DAY FILED", 160, 66, 10, 3);
+        }
         con_text_c(jc, jsc_fmt("%d RETURNS IN", (int)(S.need)), 160, 96, 2, 1);
-        con_text_c(jc, ((S.medal > 0) ? jsc_fmt("%s LEFT  %s%s MEDAL", clockText(S.result), (S.newMedal ? "NEW " : ""), tp_K_MEDALS.items[S.medal]) : jsc_fmt("%s OF DAYLIGHT LEFT  (BRONZE %s)", clockText(S.result), clockText(parOf(D->ticks, 0, S.day)))), 160, 108, ((S.medal > 0) ? ((S.newMedal && (S.t & 8)) ? 2 : 10) : 2), 1);
+        con_text_c(jc, ((S.medal > 0) ? jsc_fmt("%s LEFT  %s%s MEDAL", clockText(S.result), (S.newMedal ? "NEW " : ""), tp_K_MEDALS.items[S.medal]) : jsc_fmt("%s OF DAYLIGHT LEFT  (BRONZE %s)", clockText(S.result), clockText(parOf(D->ticks, 0, S.day, S.hard)))), 160, 108, ((S.medal > 0) ? ((S.newMedal && (S.t & 8)) ? 2 : 10) : 2), 1);
         con_text_c(jc, jsc_fmt("%d FETCHED BY MISSILE OF %d FIRED", (int)(S.fetched), (int)(S.fired)), 160, 120, 5, 1);
         int32_t fl = ((S.t & 8) ? 10 : 2);
         con_text_c(jc, jsc_fmt("%s%d%s%s%s", (S.newChain ? "NEW BEST CHAIN " : "CHAIN "), (int)(S.chainBest), ((!(S.newChain) && (S.savedChain > 1)) ? jsc_fmt(" (BEST %d)", (int)(S.savedChain)) : ""), ((S.nRings > 0) ? jsc_fmt("   %s%d/%d%s", (S.sweep ? "SWEEP " : "RINGS "), (int)(S.ringGot), (int)(S.nRings), ((S.rstreakBest > 1) ? jsc_fmt(" X%d", (int)(S.rstreakBest)) : "")) : ""), ((S.skims > 0) ? jsc_fmt("   SKIMS %d", (int)(S.skims)) : "")), 160, 146, ((S.newChain || S.sweep) ? fl : 5), 1);
         con_text_c(jc, jsc_fmt("GRADE %s%s%s", tp_K_GRADES.items[S.grade], (S.newBest ? "   NEW BEST " : "   BEST "), clockText(S.best)), 160, 132, (S.newBest ? fl : 14), 1);
-        if ((S.newBest || S.newChain) || S.sweep) {
+        if (((S.newBest || S.newChain) || S.sweep) || (S.result < 60)) {
             for (int32_t k = 0; k < 8; k++) {
-                int32_t sxp = JSC_N(((k < 4) ? (28 + ((int64_t)k * 6)) : (292 - ((int64_t)((k - 4)) * 6))), 1567);
-                int32_t syp = JSC_N((62 + ((int64_t)((JSC_I32(((int64_t)k * 37)) & 15)) * 6)), 1567);
+                int32_t sxp = JSC_N(((k < 4) ? (28 + ((int64_t)k * 6)) : (292 - ((int64_t)((k - 4)) * 6))), 1599);
+                int32_t syp = JSC_N((62 + ((int64_t)((JSC_I32(((int64_t)k * 37)) & 15)) * 6)), 1599);
                 if ((JSC_I32((S.t + ((int64_t)k * 5))) & 15) < 8) {
                     con_rect(jc, (sxp - 2), syp, 5, 1, 10);
                     con_rect(jc, sxp, (syp - 2), 1, 5, 10);
@@ -2216,13 +2327,25 @@ static void screens(void)
             con_text_c(jc, "START: FLY THE DAY AGAIN   SELECT: TITLE", 160, 132, 2, 1);
         }
     } else if (S.mode == 5) {
-        panel(50, 120);
-        con_text_c(jc, "31 JANUARY", 160, 62, 10, 3);
-        con_text_c(jc, "EVERY RETURN FILED ON TIME", 160, 92, 2, 1);
-        con_text_c(jc, "THE LAKES ARE CLEAR. HMRC STANDS THE", 160, 110, 5, 1);
-        con_text_c(jc, "PATROL DOWN UNTIL NEXT JANUARY.", 160, 120, 5, 1);
+        panel(30, 170);
+        con_text_c(jc, (S.hard ? "HARD WEEK" : "31 JANUARY"), 160, 38, 10, 3);
+        con_text_c(jc, "EVERY RETURN FILED ON TIME", 160, 66, 2, 1);
+        int32_t golds = 0;
+        for (int32_t d = 0; d < 5; d++) {
+            int32_t md = (S.hard ? hardSaved(d) : medalSaved(d));
+            int32_t bd = bestOf(d);
+            if (md == 3) {
+                golds++;
+            }
+            con_text(jc, TAX_PATROL_ASSETS.days[d].name, 70, JSC_I32((82 + ((int64_t)d * 10))), 14, 1);
+            con_text(jc, ((md > 0) ? tp_K_MEDALS.items[md] : "NO MEDAL"), 150, JSC_I32((82 + ((int64_t)d * 10))), ((md == 3) ? 10 : ((md > 0) ? 2 : 5)), 1);
+            con_text_r(jc, ((bd > 0) ? clockText(bd) : "-"), 250, JSC_I32((82 + ((int64_t)d * 10))), 5, 1);
+        }
+        con_text_c(jc, jsc_fmt("%d OF 5 GOLD   BEST CHAIN %d", (int)golds, (int)(((S.savedChain > 1) ? S.savedChain : 0))), 160, 136, ((golds == 5) ? ((S.t & 16) ? 10 : 2) : 14), 1);
+        con_text_c(jc, "THE LAKES ARE CLEAR. HMRC STANDS THE", 160, 152, 5, 1);
+        con_text_c(jc, "PATROL DOWN UNTIL NEXT JANUARY.", 160, 162, 5, 1);
         if ((S.t > 60) && ((S.t & 32) == 0)) {
-            con_text_c(jc, "START", 160, 150, 2, 1);
+            con_text_c(jc, "START", 160, 182, 2, 1);
         }
     }
     if (S.paused && S.setOpen) {
@@ -2234,7 +2357,7 @@ static void screens(void)
     }
 }
 
-/* camSnap, games/tax-patrol/game.js:573 */
+/* camSnap, games/tax-patrol/game.js:592 */
 static void camSnap(void)
 {
     cam.yaw = jet.yaw;
@@ -2245,7 +2368,7 @@ static void camSnap(void)
     cam.z = (jet.z + 3584);
 }
 
-/* writeSave, games/tax-patrol/game.js:378 */
+/* writeSave, games/tax-patrol/game.js:394 */
 static void writeSave(int32_t bestDay, int32_t bestLeft, int32_t medalDay, int32_t medal)
 {
     uint8_t *b = jsc_save_read(jc);
@@ -2259,18 +2382,23 @@ static void writeSave(int32_t bestDay, int32_t bestLeft, int32_t medalDay, int32
         b[16] = (uint8_t)(S.savedChain);
         b[17] = (uint8_t)(197);
     }
-    if ((medalDay >= 0) && (medal > ((b[23] == 211) ? b[(18 + medalDay)] : 0))) {
+    if ((medalDay >= 0) && S.hard) {
+        if (medal > ((b[29] == 225) ? b[(24 + medalDay)] : 0)) {
+            b[29] = (uint8_t)(225);
+            b[(24 + medalDay)] = (uint8_t)(medal);
+        }
+    } else if ((medalDay >= 0) && (medal > ((b[23] == 211) ? b[(18 + medalDay)] : 0))) {
         b[23] = (uint8_t)(211);
         b[(18 + medalDay)] = (uint8_t)(medal);
     }
-    if (bestDay >= 0) {
-        b[JSC_N((4 + ((int64_t)bestDay * 2)), 383)] = (uint8_t)((bestLeft & 255));
-        b[JSC_N(((4 + ((int64_t)bestDay * 2)) + 1), 383)] = (uint8_t)(((bestLeft >> 8) & 255));
+    if ((bestDay >= 0) && !(S.hard)) {
+        b[JSC_N((4 + ((int64_t)bestDay * 2)), 400)] = (uint8_t)((bestLeft & 255));
+        b[JSC_N(((4 + ((int64_t)bestDay * 2)) + 1), 400)] = (uint8_t)(((bestLeft >> 8) & 255));
     }
     jsc_save_write(jc, b);
 }
 
-/* pickTarget, games/tax-patrol/game.js:610 */
+/* pickTarget, games/tax-patrol/game.js:629 */
 static int32_t pickTarget(void)
 {
     int32_t c = cosA(jet.yaw);
@@ -2320,7 +2448,7 @@ static int32_t clearanceAt(const uint8_t *H_4, int32_t x_2, int32_t y_2, int32_t
     return JSC_SHL((g + 16), 8);
 }
 
-/* spawn, games/tax-patrol/game.js:687 */
+/* spawn, games/tax-patrol/game.js:706 */
 static void spawn(int32_t kind_2, int32_t x_3, int32_t y_3, int32_t z, int32_t life)
 {
     struct tpg_parts *p = (&parts[partNext]);
@@ -2334,7 +2462,7 @@ static void spawn(int32_t kind_2, int32_t x_3, int32_t y_3, int32_t z, int32_t l
 }
 
 /* homingStep, games/tax-patrol/game.js:191 */
-static void homingStep(struct tpg_msl *m, int32_t dx_2, int32_t dy_2, int32_t dzT)
+static void homingStep(struct tpg_msl *m_2, int32_t dx_2, int32_t dy_2, int32_t dzT)
 {
     int32_t d = fx_dist(fx_dist(dx_2, dy_2), dzT);
     if (d < 256) {
@@ -2343,12 +2471,12 @@ static void homingStep(struct tpg_msl *m, int32_t dx_2, int32_t dy_2, int32_t dz
     int32_t wx = (JSC_I32(((int64_t)(fx_div(dx_2, d)) * 600)) >> 8);
     int32_t wy = (JSC_I32(((int64_t)(fx_div(dy_2, d)) * 600)) >> 8);
     int32_t wz = (JSC_I32(((int64_t)(fx_div(dzT, d)) * 600)) >> 8);
-    m->vx = (m->vx + ((wx - m->vx) >> 2));
-    m->vy = (m->vy + ((wy - m->vy) >> 2));
-    m->vz = (m->vz + ((wz - m->vz) >> 2));
+    m_2->vx = (m_2->vx + ((wx - m_2->vx) >> 2));
+    m_2->vy = (m_2->vy + ((wy - m_2->vy) >> 2));
+    m_2->vz = (m_2->vz + ((wz - m_2->vz) >> 2));
 }
 
-/* dayClear, games/tax-patrol/game.js:723 */
+/* dayClear, games/tax-patrol/game.js:742 */
 static void dayClear(void)
 {
     const struct tp_days *D = (&TAX_PATROL_ASSETS.days[S.day]);
@@ -2360,7 +2488,7 @@ static void dayClear(void)
     int32_t best = bestOf(S.day);
     S.best = ((left > best) ? left : best);
     S.prevBest = best;
-    S.newBest = (((best > 0) && (left > best)) ? 1 : 0);
+    S.newBest = ((((best > 0) && (left > best)) && !(S.hard)) ? 1 : 0);
     S.newChain = (((S.savedChain > 1) && (S.chainBest > S.savedChain)) ? 1 : 0);
     if (((S.day + 1) < 5) && (S.unlocked < (S.day + 2))) {
         S.unlocked = (S.day + 2);
@@ -2371,38 +2499,44 @@ static void dayClear(void)
     if (S.chainBest > S.savedChain) {
         S.savedChain = ((S.chainBest > 255) ? 255 : S.chainBest);
     }
-    S.medal = medalOf(left, D->ticks, S.day);
-    S.newMedal = ((S.medal > medalSaved(S.day)) ? 1 : 0);
+    S.medal = medalOf(left, D->ticks, S.day, S.hard);
+    S.newMedal = ((S.medal > (S.hard ? hardSaved(S.day) : medalSaved(S.day))) ? 1 : 0);
     if (left > best) {
         writeSave(S.day, left, S.day, S.medal);
     } else {
         writeSave((-1), 0, S.day, S.medal);
     }
-    snd_seq(jsc_rows5, 6);
-    if (S.newBest || S.newChain) {
-        snd_seq(jsc_rows6, 4);
+    snd_seq(jsc_rows6, 6);
+    if ((S.newBest || S.newChain) || (left < 60)) {
+        snd_seq(jsc_rows7, 4);
     }
 }
 
-/* lowOn, games/tax-patrol/game.js:356 */
+/* medalAt, games/tax-patrol/game.js:219 */
+static int32_t medalAt(int32_t day_4, int32_t m_3, int32_t hard_2)
+{
+    return ((hard_2 ? tp_K_HARD_AT.items[m_3] : tp_K_MEDAL_AT.items[m_3]) - (tp_K_WIND_DAY.items[day_4] ? 18 : 0));
+}
+
+/* lowOn, games/tax-patrol/game.js:368 */
 static int32_t lowOn(void)
 {
     return ((S.clouds == 1) || (S.clouds == 2));
 }
 
-/* sx, games/tax-patrol/game.js:1240 */
+/* sx, games/tax-patrol/game.js:1265 */
 static int32_t drawTop__sx(int32_t wx)
 {
     return (((((wx >> 8) - drawTop__ox) + 96) & 511) - 96);
 }
 
-/* sy, games/tax-patrol/game.js:1241 */
+/* sy, games/tax-patrol/game.js:1266 */
 static int32_t drawTop__sy(int32_t wy)
 {
     return (((((wy >> 8) - drawTop__oy) + 96) & 511) - 96);
 }
 
-/* sshade, games/tax-patrol/game.js:906 */
+/* sshade, games/tax-patrol/game.js:927 */
 static void sshade(const struct tp_spr *spr_2, int32_t x_4, int32_t y_4)
 {
     int32_t w = spr_2->w;
@@ -2417,21 +2551,21 @@ static void sshade(const struct tp_spr *spr_2, int32_t x_4, int32_t y_4)
         }
         for (int32_t sx = 0; sx < w; sx++) {
             int32_t X = (x0 + sx);
-            if (((X < 0) || (X >= 320)) || (d[JSC_N((((int64_t)sy * w) + sx), 913)] == 0)) {
+            if (((X < 0) || (X >= 320)) || (d[JSC_N((((int64_t)sy * w) + sx), 934)] == 0)) {
                 continue;
             }
-            F[JSC_N((((int64_t)Y * 320) + X), 914)] = (uint8_t)(TAX_PATROL_ASSETS.shade[F[JSC_N((((int64_t)Y * 320) + X), 914)]]);
+            F[JSC_N((((int64_t)Y * 320) + X), 935)] = (uint8_t)(TAX_PATROL_ASSETS.shade[F[JSC_N((((int64_t)Y * 320) + X), 935)]]);
         }
     }
 }
 
-/* puffSpr, games/tax-patrol/game.js:1077 */
+/* puffSpr, games/tax-patrol/game.js:1100 */
 static const struct tp_spr *puffSpr(int32_t size, int32_t i_3, int32_t lit)
 {
-    return (&TAX_PATROL_ASSETS.puffs[JSC_N((((int64_t)((((int64_t)size * 3) + (i_3 % 3))) * 2) + lit), 1077)]);
+    return (&TAX_PATROL_ASSETS.puffs[JSC_N((((int64_t)((((int64_t)size * 3) + (i_3 % 3))) * 2) + lit), 1100)]);
 }
 
-/* pickSize, games/tax-patrol/game.js:1069 */
+/* pickSize, games/tax-patrol/game.js:1092 */
 static int32_t pickSize(const int32_t *table, int32_t table__len, int32_t px)
 {
     int32_t k = 0;
@@ -2441,7 +2575,7 @@ static int32_t pickSize(const int32_t *table, int32_t table__len, int32_t px)
     return k;
 }
 
-/* sblit, games/tax-patrol/game.js:887 */
+/* sblit, games/tax-patrol/game.js:908 */
 static void sblit(const struct tp_spr *spr_3, int32_t x_5, int32_t y_5, int32_t bin, int32_t fade)
 {
     int32_t w = spr_3->w;
@@ -2454,7 +2588,7 @@ static void sblit(const struct tp_spr *spr_3, int32_t x_5, int32_t y_5, int32_t 
         if ((X < 0) || (X >= 320)) {
             continue;
         }
-        int32_t lim = ((bin >= 0) ? occ[JSC_N((((int64_t)bin * 160) + (X >> 1)), 892)] : 240);
+        int32_t lim = ((bin >= 0) ? occ[JSC_N((((int64_t)bin * 160) + (X >> 1)), 913)] : 240);
         drawn += h;
         for (int32_t sy = 0; sy < h; sy++) {
             int32_t Y = (y0 + sy);
@@ -2464,19 +2598,19 @@ static void sblit(const struct tp_spr *spr_3, int32_t x_5, int32_t y_5, int32_t 
             if (Y >= lim) {
                 break;
             }
-            int32_t v = d[JSC_N((((int64_t)sy * w) + sx), 898)];
+            int32_t v = d[JSC_N((((int64_t)sy * w) + sx), 919)];
             if (v == 0) {
                 continue;
             }
             if ((fade > 0) && (tp_K_BAY.items[(JSC_SHL((Y & 3), 2) | (X & 3))] < fade)) {
                 continue;
             }
-            F[JSC_N((((int64_t)Y * 320) + X), 901)] = (uint8_t)(v);
+            F[JSC_N((((int64_t)Y * 320) + X), 922)] = (uint8_t)(v);
         }
     }
 }
 
-/* topClouds, games/tax-patrol/game.js:1292 */
+/* topClouds, games/tax-patrol/game.js:1317 */
 static void drawTop__topClouds(int32_t above)
 {
     for (int32_t i = 0; i < drawTop__nLow; i++) {
@@ -2491,7 +2625,7 @@ static void drawTop__topClouds(int32_t above)
     }
 }
 
-/* terrain, games/tax-patrol/game.js:969 */
+/* terrain, games/tax-patrol/game.js:990 */
 static void terrain(void)
 {
     fxq = cosA(cam.yaw);
@@ -2499,6 +2633,9 @@ static void terrain(void)
     rxq = (-fyq);
     ryq = fxq;
     horizon = (104 + (JSC_I32(((int64_t)(sinA(cam.pitch)) * 160)) >> 14));
+    if (cam.pitch < 0) {
+        horizon += (JSC_I32(((int64_t)(sinA(cam.pitch)) * 80)) >> 14);
+    }
     tanQ8 = (sinA(cam.bank) >> 6);
     int32_t yawC = (cam.yaw >> 6);
     for (int32_t i = 0; i < 160; i++) {
@@ -2542,7 +2679,7 @@ static void terrain(void)
             rsh = (9 - lv);
         }
         if ((k & 7) == 0) {
-            for (int32_t jsc_k6 = 0; jsc_k6 < (160) - (0); jsc_k6++) occ[(JSC_N(((int64_t)((k >> 3)) * 160), 992)) + jsc_k6] = (uint8_t)(ybuf[(0) + jsc_k6]);
+            for (int32_t jsc_k6 = 0; jsc_k6 < (160) - (0); jsc_k6++) occ[(JSC_N(((int64_t)((k >> 3)) * 160), 1015)) + jsc_k6] = (uint8_t)(ybuf[(0) + jsc_k6]);
         }
         int32_t z = TAX_PATROL_ASSETS.proj.z[k];
         int32_t inv = TAX_PATROL_ASSETS.proj.inv[k];
@@ -2573,14 +2710,14 @@ static void terrain(void)
             int32_t x0 = JSC_SHL(i, 1);
             ybuf[i] = y;
             if (f == 0) {
-                for (int32_t r = y, o = JSC_N((((int64_t)y * 320) + x0), 1007); r < yb; r++, o += 320) {
+                for (int32_t r = y, o = JSC_N((((int64_t)y * 320) + x0), 1030); r < yb; r++, o += 320) {
                     F[o] = (uint8_t)(col);
                     F[(o + 1)] = (uint8_t)(col);
                 }
             } else {
                 int32_t b0 = (x0 & 3);
                 int32_t b1 = ((x0 + 1) & 3);
-                for (int32_t r = y, o = JSC_N((((int64_t)y * 320) + x0), 1010); r < yb; r++, o += 320) {
+                for (int32_t r = y, o = JSC_N((((int64_t)y * 320) + x0), 1033); r < yb; r++, o += 320) {
                     int32_t b = JSC_SHL((r & 3), 2);
                     F[o] = (uint8_t)(((tp_K_BAY.items[(b | b0)] < f) ? ((tp_K_BAY.items[((b | b0) ^ 5)] < ht) ? hb : ha) : col));
                     F[(o + 1)] = (uint8_t)(((tp_K_BAY.items[(b | b1)] < f) ? ((tp_K_BAY.items[((b | b1) ^ 5)] < ht) ? hb : ha) : col));
@@ -2591,7 +2728,7 @@ static void terrain(void)
     for (int32_t jsc_k7 = 0; jsc_k7 < (160) - (0); jsc_k7++) occ[(3040) + jsc_k7] = (uint8_t)(ybuf[(0) + jsc_k7]);
 }
 
-/* sky, games/tax-patrol/game.js:1020 */
+/* sky, games/tax-patrol/game.js:1043 */
 static void sky(void)
 {
     for (int32_t i = 0; i < 160; i++) {
@@ -2613,8 +2750,8 @@ static void sky(void)
                 if (((((d == 70) || (d == 71)) || (d == 96)) && ((JSC_I32((((int64_t)(((ang + JSC_SHL(d, 3)) >> 6)) * 37) + d)) & 3) == 0)) && (tp_K_BAY.items[(b | (x0 & 3))] < 12)) {
                     c = (36 + (d & 1));
                 }
-                F[JSC_N((((int64_t)r * 320) + x0), 1033)] = (uint8_t)(c);
-                F[JSC_N(((((int64_t)r * 320) + x0) + 1), 1033)] = (uint8_t)(c);
+                F[JSC_N((((int64_t)r * 320) + x0), 1056)] = (uint8_t)(c);
+                F[JSC_N(((((int64_t)r * 320) + x0) + 1), 1056)] = (uint8_t)(c);
                 continue;
             }
             int32_t c0 = ((tp_K_BAY.items[(q0 ^ 5)] < ht) ? hb : ha);
@@ -2640,8 +2777,8 @@ static void sky(void)
                     c1 = c0;
                 }
             }
-            F[JSC_N((((int64_t)r * 320) + x0), 1047)] = (uint8_t)(c0);
-            F[JSC_N(((((int64_t)r * 320) + x0) + 1), 1047)] = (uint8_t)(c1);
+            F[JSC_N((((int64_t)r * 320) + x0), 1070)] = (uint8_t)(c0);
+            F[JSC_N(((((int64_t)r * 320) + x0) + 1), 1070)] = (uint8_t)(c1);
         }
     }
     int32_t a = ((32768 - cam.yaw) & 65535);
@@ -2657,7 +2794,7 @@ static void sky(void)
     }
 }
 
-/* highCloud, games/tax-patrol/game.js:942 */
+/* highCloud, games/tax-patrol/game.js:963 */
 static void highCloud(void)
 {
     if (!(highOn())) {
@@ -2667,9 +2804,9 @@ static void highCloud(void)
         int32_t w = hiW[i];
         int32_t nf = (3 + (i % 3));
         for (int32_t f = 0; f < nf; f++) {
-            int32_t hsh = JSC_N(((((int64_t)i * 131) + ((int64_t)f * 29)) % 97), 948);
+            int32_t hsh = JSC_N(((((int64_t)i * 131) + ((int64_t)f * 29)) % 97), 969);
             int32_t len = (JSC_I32(((int64_t)w * (60 + (hsh % 40)))) >> 7);
-            int32_t off = JSC_N(((((int64_t)f * 5) - ((int64_t)nf * 2)) + (hsh % 3)), 949);
+            int32_t off = JSC_N(((((int64_t)f * 5) - ((int64_t)nf * 2)) + (hsh % 3)), 970);
             int32_t x0 = ((hiX[i] - JSC_SHL((len >> 1), 8)) + JSC_SHL(JSC_I32(((((int64_t)hsh * 7) % 23) - 11)), 8));
             int32_t y0 = (hiY[i] + JSC_SHL(off, 8));
             int32_t droop = ((hsh & 1) ? 0 : 1);
@@ -2700,7 +2837,7 @@ static void highCloud(void)
     }
 }
 
-/* billboards, games/tax-patrol/game.js:1078 */
+/* billboards, games/tax-patrol/game.js:1101 */
 static void billboards(void)
 {
     nBB = 0;
@@ -2730,7 +2867,7 @@ static void billboards(void)
     }
     for (int32_t i = 0; i < S.need; i++) {
         struct tpg_rets *r = (&rets[i]);
-        if (r->alive && project(r->x, r->y, (r->z + (JSC_I32(((int64_t)(sinA(JSC_N((((int64_t)(S.tick) * 400) + r->ph), 1096))) * 3)) >> 6)))) {
+        if (r->alive && project(r->x, r->y, (r->z + (JSC_I32(((int64_t)(sinA(JSC_N((((int64_t)(S.tick) * 400) + r->ph), 1119))) * 3)) >> 6)))) {
             addBB(2, i);
         }
     }
@@ -2768,7 +2905,7 @@ static void billboards(void)
     for (int32_t i = 0; i < nBB; i++) {
         int32_t z = BB_Z[i];
         int32_t bin = binOf(z);
-        int32_t fog = (S.haze ? TAX_PATROL_ASSETS.proj.fog[JSC_N(((((int64_t)bin * 8) < 152) ? ((int64_t)bin * 8) : 151), 1108)] : 0);
+        int32_t fog = (S.haze ? TAX_PATROL_ASSETS.proj.fog[JSC_N(((((int64_t)bin * 8) < 152) ? ((int64_t)bin * 8) : 151), 1131)] : 0);
         int32_t k = BB_K[i];
         int32_t x = BB_X[i];
         int32_t y = BB_Y[i];
@@ -2781,7 +2918,7 @@ static void billboards(void)
         } else if (k == 2) {
             int32_t px = pxSize(768, z);
             int32_t s = pickSize(TAX_PATROL_ASSETS.returnW, 12, px);
-            sblit((&TAX_PATROL_ASSETS.returns[JSC_N((((int64_t)s * 2) + ((JSC_I32((S.tick + ((int64_t)(BB_O[i]) * 7))) >> 4) & 1)), 1116)]), x, y, bin, ((fog > 6) ? 6 : fog));
+            sblit((&TAX_PATROL_ASSETS.returns[JSC_N((((int64_t)s * 2) + ((JSC_I32((S.tick + ((int64_t)(BB_O[i]) * 7))) >> 4) & 1)), 1139)]), x, y, bin, ((fog > 6) ? 6 : fog));
             if ((JSC_I32((S.tick + ((int64_t)(BB_O[i]) * 5))) & 31) < 4) {
                 sblit((&TAX_PATROL_ASSETS.spark[1]), ((x + (TAX_PATROL_ASSETS.returnW[s] >> 1)) + 2), (y - TAX_PATROL_ASSETS.returnW[s]), bin, 0);
             }
@@ -2791,7 +2928,7 @@ static void billboards(void)
             int32_t px = pxSize(JSC_SHL(TAX_PATROL_ASSETS.markSpan[kind], 8), z);
             int32_t hd = (((cam.yaw + 2048) >> 12) & 15);
             if (px >= 2) {
-                sblit((&TAX_PATROL_ASSETS.marks[JSC_N((((int64_t)((((int64_t)kind * 16) + hd)) * 10) + pickSize(TAX_PATROL_ASSETS.markW, 10, px)), 1122)]), x, y, bin, fog);
+                sblit((&TAX_PATROL_ASSETS.marks[JSC_N((((int64_t)((((int64_t)kind * 16) + hd)) * 10) + pickSize(TAX_PATROL_ASSETS.markW, 10, px)), 1145)]), x, y, bin, fog);
             }
         } else if (k == 3) {
             sblit((&TAX_PATROL_ASSETS.missile), x, y, bin, 0);
@@ -2805,13 +2942,13 @@ static void billboards(void)
                 int32_t size = pxSize((256 + JSC_SHL(age, 4)), z);
                 int32_t r = ((size < 1) ? 0 : ((size > 4) ? 3 : (size - 1)));
                 int32_t tone = ((p->kind == 3) ? 0 : ((age < (p->max >> 2)) ? 0 : ((age < (p->max >> 1)) ? 1 : 2)));
-                sblit((&TAX_PATROL_ASSETS.smoke[JSC_N((((int64_t)tone * 4) + r), 1132)]), x, y, bin, ((JSC_SHL(age, 4) > ((int64_t)(p->max) * 12)) ? 8 : fog));
+                sblit((&TAX_PATROL_ASSETS.smoke[JSC_N((((int64_t)tone * 4) + r), 1155)]), x, y, bin, ((JSC_SHL(age, 4) > ((int64_t)(p->max) * 12)) ? 8 : fog));
             }
         }
     }
 }
 
-/* ringsChase, games/tax-patrol/game.js:1138 */
+/* ringsChase, games/tax-patrol/game.js:1161 */
 static void ringsChase(void)
 {
     for (int32_t k = 0; k < S.nRings; k++) {
@@ -2838,7 +2975,7 @@ static void ringsChase(void)
         int32_t lx = 0;
         int32_t ly = 0;
         for (int32_t q = 0; q <= 12; q++) {
-            int32_t a = JSC_N(((int64_t)q * 5461), 1154);
+            int32_t a = JSC_N(((int64_t)q * 5461), 1177);
             int32_t x = (cx + (JSC_I32(((int64_t)(cosA(a)) * R)) >> 14));
             int32_t y = (cy + (JSC_I32(((int64_t)(sinA(a)) * R)) >> 14));
             if (q > 0) {
@@ -2851,7 +2988,7 @@ static void ringsChase(void)
     }
 }
 
-/* trails, games/tax-patrol/game.js:1160 */
+/* trails, games/tax-patrol/game.js:1183 */
 static void trails(void)
 {
     for (int32_t w = 0; w < 2; w++) {
@@ -2860,7 +2997,7 @@ static void trails(void)
         int32_t have = 0;
         for (int32_t n = 1; n <= 10; n++) {
             int32_t idx = (((trailHead - n) + 40) % 20);
-            int32_t o = JSC_N(((int64_t)((((int64_t)w * 20) + idx)) * 4), 1164);
+            int32_t o = JSC_N(((int64_t)((((int64_t)w * 20) + idx)) * 4), 1187);
             if (!(trail[(o + 3)]) || !(project(trail[o], trail[(o + 1)], trail[(o + 2)]))) {
                 have = 0;
                 continue;
@@ -2875,7 +3012,7 @@ static void trails(void)
     }
 }
 
-/* jetChase, games/tax-patrol/game.js:1172 */
+/* jetChase, games/tax-patrol/game.js:1195 */
 static void jetChase(void)
 {
     if (!(project(jet.x, jet.y, jet.z))) {
@@ -2896,20 +3033,20 @@ static void jetChase(void)
     int32_t pi = TAX_PATROL_ASSETS.jet.pitchIdx[(rp + 32)];
     int32_t rel = (((jet.bank - cam.bank) + jet.roll) & 65535);
     int32_t ri = TAX_PATROL_ASSETS.jet.rollIdx[(rel >> 8)];
-    const struct tp_spr *spr = (&TAX_PATROL_ASSETS.jet.chase[JSC_N((((int64_t)pi * 40) + ri), 1185)]);
+    const struct tp_spr *spr = (&TAX_PATROL_ASSETS.jet.chase[JSC_N((((int64_t)pi * 40) + ri), 1208)]);
     sblit(spr, jx, jy, (-1), 0);
     const int32_t *P = spr->pts;
     int32_t burn = (jet.speed > 160);
     for (int32_t n = 0; n < 2; n++) {
         if (burn) {
-            sblit((&TAX_PATROL_ASSETS.flame[((S.tick + n) & 1)]), (jx + P[JSC_N(((int64_t)n * 2), 1189)]), ((jy + P[JSC_N((((int64_t)n * 2) + 1), 1189)]) + 1), (-1), 0);
+            sblit((&TAX_PATROL_ASSETS.flame[((S.tick + n) & 1)]), (jx + P[JSC_N(((int64_t)n * 2), 1212)]), ((jy + P[JSC_N((((int64_t)n * 2) + 1), 1212)]) + 1), (-1), 0);
         } else {
-            sblit((&TAX_PATROL_ASSETS.glow), (jx + P[JSC_N(((int64_t)n * 2), 1190)]), (jy + P[JSC_N((((int64_t)n * 2) + 1), 1190)]), (-1), 0);
+            sblit((&TAX_PATROL_ASSETS.glow), (jx + P[JSC_N(((int64_t)n * 2), 1213)]), (jy + P[JSC_N((((int64_t)n * 2) + 1), 1213)]), (-1), 0);
         }
     }
 }
 
-/* cloudFog, games/tax-patrol/game.js:1193 */
+/* cloudFog, games/tax-patrol/game.js:1216 */
 static void cloudFog(void)
 {
     if (!inCloud) {
@@ -2920,19 +3057,21 @@ static void cloudFog(void)
         for (int32_t x = 0; x < 320; x++) {
             int32_t t = tp_K_BAY.items[(b | (x & 3))];
             if (t < 9) {
-                F[JSC_N((((int64_t)y * 320) + x), 1198)] = (uint8_t)(((t < 4) ? 97 : 98));
+                F[JSC_N((((int64_t)y * 320) + x), 1221)] = (uint8_t)(((t < 4) ? 97 : 98));
             }
         }
     }
 }
 
-/* speedLines, games/tax-patrol/game.js:1215 */
+/* speedLines, games/tax-patrol/game.js:1238 */
 static void speedLines(void)
 {
-    for (int32_t i = 0; i < 8; i++) {
-        int32_t a = JSC_N(((int64_t)(tp_K_SL_ANG.items[i]) * 182), 1217);
-        int32_t r0 = (110 + JSC_SHL((JSC_I32((((int64_t)(S.tick) * 9) + ((int64_t)i * 41))) & 63), 1));
-        int32_t ln = (6 + ((jet.speed - 140) >> 5));
+    int32_t f = (jet.speed - 140);
+    int32_t n = ((f > 60) ? 12 : 8);
+    int32_t ln = (4 + (f >> 3));
+    for (int32_t i = 0; i < n; i++) {
+        int32_t a = JSC_N(((int64_t)(tp_K_SL_ANG.items[i]) * 182), 1242);
+        int32_t r0 = (100 + JSC_SHL((JSC_I32((((int64_t)(S.tick) * 11) + ((int64_t)i * 41))) & 63), 1));
         int32_t cx = cosA(a);
         int32_t sy = sinA(a);
         int32_t x0 = (160 + (JSC_I32(((int64_t)cx * r0)) >> 14));
@@ -2941,10 +3080,10 @@ static void speedLines(void)
     }
 }
 
-/* flyOffset, games/tax-patrol/game.js:1314 */
+/* flyOffset, games/tax-patrol/game.js:1339 */
 static int32_t flyOffset(int32_t i_4, int32_t t_3)
 {
-    int32_t k = JSC_N((t_3 - (10 + ((int64_t)i_4 * 7))), 1315);
+    int32_t k = JSC_N((t_3 - (10 + ((int64_t)i_4 * 7))), 1340);
     if (k < 0) {
         return 400;
     }
@@ -2956,23 +3095,23 @@ static int32_t flyOffset(int32_t i_4, int32_t t_3)
     return ((b < 6) ? tp_K_BOUNCE.items[b] : 0);
 }
 
-/* logoBlit, games/tax-patrol/game.js:1323 */
+/* logoBlit, games/tax-patrol/game.js:1348 */
 static void logoBlit(const struct tp_spr *spr_4, int32_t x_6, int32_t y_6, int32_t flip, int32_t cut, int32_t ripple, int32_t t_4)
 {
     int32_t w = spr_4->w;
     int32_t h = spr_4->h;
     const uint8_t *d = spr_4->data;
-    int32_t sheen = JSC_N((((t_4 >= 123) && (((t_4 - 123) % 200) < 90)) ? (((int64_t)(((t_4 - 123) % 200)) * 4) - 60) : (-999)), 1325);
-    int32_t glint = JSC_N((((t_4 >= 93) && (((t_4 - 93) % 150) < 80)) ? (((int64_t)(((t_4 - 93) % 150)) * 3) - 10) : (-999)), 1326);
+    int32_t sheen = JSC_N((((t_4 >= 123) && (((t_4 - 123) % 200) < 90)) ? (((int64_t)(((t_4 - 123) % 200)) * 4) - 60) : (-999)), 1350);
+    int32_t glint = JSC_N((((t_4 >= 93) && (((t_4 - 93) % 150) < 80)) ? (((int64_t)(((t_4 - 93) % 150)) * 3) - 10) : (-999)), 1351);
     for (int32_t sy = 0; sy < h; sy++) {
         int32_t ry = (sy - spr_4->ay);
         int32_t Y = (y_6 + ry);
         if ((Y < 0) || (Y >= 240)) {
             continue;
         }
-        int32_t shift = ((ripple && (ry > 20)) ? (JSC_I32(((int64_t)(sinA(JSC_N((((int64_t)t_4 * 900) + ((int64_t)ry * 5200)), 1330))) * 3)) >> 15) : 0);
+        int32_t shift = ((ripple && (ry > 20)) ? (JSC_I32(((int64_t)(sinA(JSC_N((((int64_t)t_4 * 900) + ((int64_t)ry * 5200)), 1355))) * 3)) >> 15) : 0);
         for (int32_t sx = 0; sx < w; sx++) {
-            int32_t v = d[JSC_N((((int64_t)sy * w) + sx), 1332)];
+            int32_t v = d[JSC_N((((int64_t)sy * w) + sx), 1357)];
             if (v == 0) {
                 continue;
             }
@@ -2994,40 +3133,34 @@ static void logoBlit(const struct tp_spr *spr_4, int32_t x_6, int32_t y_6, int32
             } else if (((v == 184) && (lx >= glint)) && (lx < (glint + 12))) {
                 v = 2;
             }
-            F[JSC_N((((int64_t)Y * 320) + X), 1341)] = (uint8_t)(v);
+            F[JSC_N((((int64_t)Y * 320) + X), 1366)] = (uint8_t)(v);
         }
     }
 }
 
-/* medalAt, games/tax-patrol/game.js:207 */
-static int32_t medalAt(int32_t day_2, int32_t m_2)
-{
-    return (tp_K_MEDAL_AT.items[m_2] - (tp_K_WIND_DAY.items[day_2] ? 18 : 0));
-}
-
-/* clockText, games/tax-patrol/game.js:1385 */
+/* clockText, games/tax-patrol/game.js:1410 */
 static const char *clockText(int32_t ticks)
 {
     int32_t sec = (JSC_I32(((int64_t)ticks * 1093)) >> 16);
     int32_t min = (JSC_I32(((int64_t)sec * 1093)) >> 16);
-    int32_t s = JSC_N((sec - ((int64_t)min * 60)), 1388);
+    int32_t s = JSC_N((sec - ((int64_t)min * 60)), 1413);
     return jsc_fmt("%d:%s", (int)min, ((s < 10) ? jsc_fmt("0%d", (int)s) : jsc_fmt("%d", (int)s)));
 }
 
-/* textS, games/tax-patrol/game.js:1381 */
+/* textS, games/tax-patrol/game.js:1406 */
 static void textS(const char *s, int32_t x_7, int32_t y_7, int32_t c, int32_t sc)
 {
     con_text(jc, s, (x_7 + 1), (y_7 + 1), 1, sc);
     con_text(jc, s, x_7, y_7, c, sc);
 }
 
-/* pad3, games/tax-patrol/game.js:1384 */
+/* pad3, games/tax-patrol/game.js:1409 */
 static const char *pad3(int32_t n)
 {
     return ((n < 10) ? jsc_fmt("00%d", (int)n) : ((n < 100) ? jsc_fmt("0%d", (int)n) : jsc_fmt("%d", (int)n)));
 }
 
-/* radar, games/tax-patrol/game.js:1391 */
+/* radar, games/tax-patrol/game.js:1416 */
 static void radar(void)
 {
     con_rect(jc, 250, 170, 49, 49, 6);
@@ -3067,7 +3200,7 @@ static void radar(void)
     }
 }
 
-/* pointer, games/tax-patrol/game.js:1431 */
+/* pointer, games/tax-patrol/game.js:1456 */
 static void pointer(void)
 {
     int32_t best = (-1);
@@ -3102,21 +3235,21 @@ static void pointer(void)
     }
 }
 
-/* textRS, games/tax-patrol/game.js:1383 */
+/* textRS, games/tax-patrol/game.js:1408 */
 static void textRS(const char *s_2, int32_t x_8, int32_t y_8, int32_t c_2, int32_t sc_2)
 {
     con_text_r(jc, s_2, (x_8 + 1), (y_8 + 1), 1, sc_2);
     con_text_r(jc, s_2, x_8, y_8, c_2, sc_2);
 }
 
-/* textCS, games/tax-patrol/game.js:1382 */
+/* textCS, games/tax-patrol/game.js:1407 */
 static void textCS(const char *s_3, int32_t x_9, int32_t y_9, int32_t c_3, int32_t sc_3)
 {
     con_text_c(jc, s_3, (x_9 + 1), (y_9 + 1), 1, sc_3);
     con_text_c(jc, s_3, x_9, y_9, c_3, sc_3);
 }
 
-/* tri, games/tax-patrol/game.js:1517 */
+/* tri, games/tax-patrol/game.js:1544 */
 static void tri(int32_t x_10, int32_t y_10, int32_t dir, int32_t c_4)
 {
     for (int32_t k = 0; k < 3; k++) {
@@ -3124,27 +3257,28 @@ static void tri(int32_t x_10, int32_t y_10, int32_t dir, int32_t c_4)
     }
 }
 
-/* bestOf, games/tax-patrol/game.js:377 */
-static int32_t bestOf(int32_t d_4)
+/* bestOf, games/tax-patrol/game.js:393 */
+static int32_t bestOf(int32_t d_6)
 {
     uint8_t *b = jsc_save_read(jc);
-    return ((b[0] == 167) ? (b[JSC_N((4 + ((int64_t)d_4 * 2)), 377)] | JSC_SHL(b[JSC_N(((4 + ((int64_t)d_4 * 2)) + 1), 377)], 8)) : 0);
+    return ((b[0] == 167) ? (b[JSC_N((4 + ((int64_t)d_6 * 2)), 393)] | JSC_SHL(b[JSC_N(((4 + ((int64_t)d_6 * 2)) + 1), 393)], 8)) : 0);
 }
 
-/* medalSaved, games/tax-patrol/game.js:376 */
-static int32_t medalSaved(int32_t d_5)
+/* weekLeft, games/tax-patrol/game.js:392 */
+static int32_t weekLeft(void)
 {
-    uint8_t *b = jsc_save_read(jc);
-    return ((b[23] == 211) ? b[(18 + d_5)] : 0);
+    int32_t t = 0;
+    for (int32_t d = 0; d < 5; d++) {
+        int32_t v = bestOf(d);
+        if (v <= 0) {
+            return 0;
+        }
+        t += v;
+    }
+    return t;
 }
 
-/* parOf, games/tax-patrol/game.js:208 */
-static int32_t parOf(int32_t total_3, int32_t m_3, int32_t day_3)
-{
-    return (JSC_I32(((int64_t)total_3 * medalAt(day_3, m_3))) >> 8);
-}
-
-/* settingsPanel, games/tax-patrol/game.js:1518 */
+/* settingsPanel, games/tax-patrol/game.js:1545 */
 static void settingsPanel(void)
 {
     panel(64, 104);
@@ -3156,7 +3290,7 @@ static void settingsPanel(void)
     vals[2] = (S.invert ? "DIVES" : "CLIMBS");
     static const char *const names[3] = { "CLOUDS", "HAZE", "UP" };
     for (int32_t r = 0; r < 3; r++) {
-        int32_t y = JSC_N((100 + ((int64_t)r * 16)), 1523);
+        int32_t y = JSC_N((100 + ((int64_t)r * 16)), 1550);
         int32_t on = (r == S.setRow);
         if (on) {
             con_rect(jc, 28, (y - 4), 264, 15, 9);
@@ -3172,7 +3306,7 @@ static void settingsPanel(void)
     con_text_c(jc, "B: DONE", 160, 154, 5, 1);
 }
 
-/* panel, games/tax-patrol/game.js:1531 */
+/* panel, games/tax-patrol/game.js:1558 */
 static void panel(int32_t y0, int32_t h_2)
 {
     con_rect(jc, 20, y0, 280, h_2, 6);
@@ -3180,31 +3314,31 @@ static void panel(int32_t y0, int32_t h_2)
 }
 
 /* gradeOf, games/tax-patrol/game.js:198 */
-static int32_t gradeOf(int32_t left, int32_t total_4)
+static int32_t gradeOf(int32_t left, int32_t total_5)
 {
-    int32_t f = fx_div(left, total_4);
+    int32_t f = fx_div(left, total_5);
     return ((f >= 90) ? 0 : ((f >= 58) ? 1 : ((f >= 26) ? 2 : 3)));
 }
 
-/* medalOf, games/tax-patrol/game.js:209 */
-static int32_t medalOf(int32_t left_2, int32_t total_5, int32_t day_4)
+/* medalOf, games/tax-patrol/game.js:221 */
+static int32_t medalOf(int32_t left_2, int32_t total_6, int32_t day_5, int32_t hard_3)
 {
-    return ((left_2 >= parOf(total_5, 2, day_4)) ? 3 : ((left_2 >= parOf(total_5, 1, day_4)) ? 2 : ((left_2 >= parOf(total_5, 0, day_4)) ? 1 : 0)));
+    return ((left_2 >= parOf(total_6, 2, day_5, hard_3)) ? 3 : ((left_2 >= parOf(total_6, 1, day_5, hard_3)) ? 2 : ((left_2 >= parOf(total_6, 0, day_5, hard_3)) ? 1 : 0)));
 }
 
-/* hcAt, games/tax-patrol/game.js:869 */
+/* hcAt, games/tax-patrol/game.js:890 */
 static int32_t hcAt(int32_t x_11)
 {
     return (horizon - (JSC_I32(((int64_t)((x_11 - 160)) * tanQ8)) >> 8));
 }
 
-/* highOn, games/tax-patrol/game.js:357 */
+/* highOn, games/tax-patrol/game.js:369 */
 static int32_t highOn(void)
 {
     return (S.clouds <= 1);
 }
 
-/* project, games/tax-patrol/game.js:870 */
+/* project, games/tax-patrol/game.js:891 */
 static int32_t project(int32_t wx_2, int32_t wy_2, int32_t wz)
 {
     int32_t dx = wrapDelta((wx_2 - cam.x));
@@ -3224,7 +3358,7 @@ static int32_t project(int32_t wx_2, int32_t wy_2, int32_t wz)
     return 1;
 }
 
-/* binOf, games/tax-patrol/game.js:881 */
+/* binOf, games/tax-patrol/game.js:902 */
 static int32_t binOf(int32_t zf)
 {
     int32_t b = 0;
@@ -3234,7 +3368,7 @@ static int32_t binOf(int32_t zf)
     return b;
 }
 
-/* lineOcc, games/tax-patrol/game.js:932 */
+/* lineOcc, games/tax-patrol/game.js:953 */
 static void lineOcc(int32_t x0, int32_t y0_2, int32_t x1, int32_t y1, int32_t c_5, int32_t bin_2)
 {
     int32_t dx = fx_abs((x1 - x0));
@@ -3244,8 +3378,8 @@ static void lineOcc(int32_t x0, int32_t y0_2, int32_t x1, int32_t y1, int32_t c_
     int32_t err = (dx + dy);
     int32_t n = 0;
     while (n++ < 400) {
-        if ((((x0 >= 0) && (x0 < 320)) && (y0_2 >= 0)) && (y0_2 < occ[JSC_N((((int64_t)bin_2 * 160) + (x0 >> 1)), 935)])) {
-            F[JSC_N((((int64_t)y0_2 * 320) + x0), 935)] = (uint8_t)(c_5);
+        if ((((x0 >= 0) && (x0 < 320)) && (y0_2 >= 0)) && (y0_2 < occ[JSC_N((((int64_t)bin_2 * 160) + (x0 >> 1)), 956)])) {
+            F[JSC_N((((int64_t)y0_2 * 320) + x0), 956)] = (uint8_t)(c_5);
         }
         if ((x0 == x1) && (y0_2 == y1)) {
             break;
@@ -3262,7 +3396,7 @@ static void lineOcc(int32_t x0, int32_t y0_2, int32_t x1, int32_t y1, int32_t c_
     }
 }
 
-/* addBB, games/tax-patrol/game.js:1064 */
+/* addBB, games/tax-patrol/game.js:1087 */
 static void addBB(int32_t kind_3, int32_t obj)
 {
     if (nBB >= 200) {
@@ -3276,13 +3410,13 @@ static void addBB(int32_t kind_3, int32_t obj)
     nBB++;
 }
 
-/* pxSize, games/tax-patrol/game.js:1068 */
+/* pxSize, games/tax-patrol/game.js:1091 */
 static int32_t pxSize(int32_t worldQ8, int32_t zf_2)
 {
     return (JSC_I32(((int64_t)(fx_div(worldQ8, zf_2)) * 160)) >> 8);
 }
 
-/* line, games/tax-patrol/game.js:918 */
+/* line, games/tax-patrol/game.js:939 */
 static void line(int32_t x0_2, int32_t y0_3, int32_t x1_2, int32_t y1_2, int32_t c_6)
 {
     int32_t dx = fx_abs((x1_2 - x0_2));
@@ -3293,7 +3427,7 @@ static void line(int32_t x0_2, int32_t y0_3, int32_t x1_2, int32_t y1_2, int32_t
     int32_t n = 0;
     while (n++ < 400) {
         if ((((x0_2 >= 0) && (x0_2 < 320)) && (y0_3 >= 0)) && (y0_3 < 240)) {
-            F[JSC_N((((int64_t)y0_3 * 320) + x0_2), 921)] = (uint8_t)(c_6);
+            F[JSC_N((((int64_t)y0_3 * 320) + x0_2), 942)] = (uint8_t)(c_6);
         }
         if ((x0_2 == x1_2) && (y0_3 == y1_2)) {
             break;
@@ -3310,8 +3444,8 @@ static void line(int32_t x0_2, int32_t y0_3, int32_t x1_2, int32_t y1_2, int32_t
     }
 }
 
-/* marker, games/tax-patrol/game.js:1412 */
-static void marker(int32_t wx_3, int32_t wy_3, int32_t wz_2, int32_t d_6, int32_t col, int32_t ey)
+/* marker, games/tax-patrol/game.js:1437 */
+static void marker(int32_t wx_3, int32_t wy_3, int32_t wz_2, int32_t d_7, int32_t col, int32_t ey)
 {
     int32_t dx = wrapDelta((wx_3 - jet.x));
     int32_t dy = wrapDelta((wy_3 - jet.y));
@@ -3320,7 +3454,7 @@ static void marker(int32_t wx_3, int32_t wy_3, int32_t wz_2, int32_t d_6, int32_
     int32_t ahead = (JSC_I32((((int64_t)dx * c) + ((int64_t)dy * s))) >> 14);
     int32_t side = (JSC_I32((((int64_t)dy * c) - ((int64_t)dx * s))) >> 14);
     int32_t dz = ((wz_2 - jet.z) >> 8);
-    const char *txt = jsc_fmt("%d", (int)((d_6 >> 8)));
+    const char *txt = jsc_fmt("%d", (int)((d_7 >> 8)));
     if ((((((ahead > 0) && project(wx_3, wy_3, wz_2)) && (PX > 14)) && (PX < 306)) && (PY > 18)) && (PY < 220)) {
         int32_t x = PX;
         int32_t y = PY;
@@ -3373,7 +3507,7 @@ static void jsc_module_init(void)
     CV_WATER[2] = coverColour(46);
     CV_WATER_len = 3;
     for (int32_t k = 7; k < 16; k += 4) {
-        (JSC_PUSH_CHECK(CV_SKY_len, 3, "CV_SKY (room 3; set capacity in tools/jsc/carts/tax-patrol.json)", 245), CV_SKY[CV_SKY_len] = coverColour((16 + k)), CV_SKY_len++);
+        (JSC_PUSH_CHECK(CV_SKY_len, 3, "CV_SKY (room 3; set capacity in tools/jsc/carts/tax-patrol.json)", 257), CV_SKY[CV_SKY_len] = coverColour((16 + k)), CV_SKY_len++);
     }
     CV_HAZE = coverColour(39);
     CV_GLINT = coverColour(51);
@@ -3411,7 +3545,7 @@ static void jsc_init(con_t *c)
     LV_FROM_len = 0;
     useWorld(0);
     loadPalette(TAX_PATROL_ASSETS.light[0]);
-    S = (struct tpg_S){ .mode = 0, .view = 0, .nextView = 0, .viewT = 0, .tick = 0, .t = 0, .day = 0, .pickDay = 0, .elapsed = 0, .got = 0, .need = 0, .missiles = 4, .armT = 0, .autopilot = 1, .invert = 0, .clouds = 0, .setOpen = 0, .setRow = 0, .paused = 0, .god = 0, .over = 0, .fired = 0, .fetched = 0, .flown = 0, .result = 0, .grade = 0, .best = 0, .unlocked = 1, .allDone = 0, .lightKey = (-1), .flash = 0, .chain = 0, .chainT = 0, .chainBest = 0, .popT = 0, .popN = 0, .popB = 0, .pop2T = 0, .pop2K = 0, .pop2B = 0, .pop2N = 0, .rstreak = 0, .rstreakT = 0, .rstreakBest = 0, .sweep = 0, .medal = 0, .newMedal = 0, .mixK = 0, .mixT = 0, .mix3T = 0, .newBest = 0, .newChain = 0, .prevBest = 0, .skims = 0, .ringGot = 0, .nRings = 0, .heat = 0, .cool = 0, .savedChain = 0, .haze = 0 };
+    S = (struct tpg_S){ .mode = 0, .hard = 0, .view = 0, .nextView = 0, .viewT = 0, .tick = 0, .t = 0, .day = 0, .pickDay = 0, .elapsed = 0, .got = 0, .need = 0, .missiles = 4, .armT = 0, .autopilot = 1, .invert = 0, .clouds = 0, .setOpen = 0, .setRow = 0, .paused = 0, .god = 0, .over = 0, .fired = 0, .fetched = 0, .flown = 0, .result = 0, .grade = 0, .best = 0, .unlocked = 1, .allDone = 0, .lightKey = (-1), .flash = 0, .chain = 0, .chainT = 0, .chainBest = 0, .popT = 0, .popN = 0, .popB = 0, .pop2T = 0, .pop2K = 0, .pop2B = 0, .pop2N = 0, .rstreak = 0, .rstreakT = 0, .rstreakBest = 0, .sweep = 0, .medal = 0, .newMedal = 0, .mixK = 0, .mixT = 0, .mix3T = 0, .newBest = 0, .newChain = 0, .prevBest = 0, .skims = 0, .ringGot = 0, .nRings = 0, .heat = 0, .cool = 0, .savedChain = 0, .haze = 0 };
     jet = (struct tpg_jet){ .x = 0, .y = 0, .z = 0, .yaw = 0, .pitch = 0, .bank = 0, .speed = 140, .roll = 0, .rollT = 0, .rollDir = 1, .pulling = 0 };
     cam = (struct tpg_cam){ .x = 0, .y = 0, .z = 0, .yaw = 0, .pitch = 0, .bank = 0 };
     memset(ringX, 0, sizeof ringX);
@@ -3423,11 +3557,11 @@ static void jsc_init(con_t *c)
     memset(bz, 0, sizeof bz);
     rets_len = 0;
     for (int32_t i = 0; i < 20; i++) {
-        (JSC_PUSH_CHECK(rets_len, 20, "rets (room 20; set capacity in tools/jsc/carts/tax-patrol.json)", 350), rets[rets_len] = (struct tpg_rets){ .alive = 0, .x = 0, .y = 0, .z = 0, .ph = 0 }, rets_len++);
+        (JSC_PUSH_CHECK(rets_len, 20, "rets (room 20; set capacity in tools/jsc/carts/tax-patrol.json)", 362), rets[rets_len] = (struct tpg_rets){ .alive = 0, .x = 0, .y = 0, .z = 0, .ph = 0 }, rets_len++);
     }
     puffs_len = 0;
     for (int32_t i = 0; i < 160; i++) {
-        (JSC_PUSH_CHECK(puffs_len, 160, "puffs (room 160; set capacity in tools/jsc/carts/tax-patrol.json)", 351), puffs[puffs_len] = (struct tpg_puffs){ .x = 0, .y = 0, .z = 0, .r = 0 }, puffs_len++);
+        (JSC_PUSH_CHECK(puffs_len, 160, "puffs (room 160; set capacity in tools/jsc/carts/tax-patrol.json)", 363), puffs[puffs_len] = (struct tpg_puffs){ .x = 0, .y = 0, .z = 0, .r = 0 }, puffs_len++);
     }
     nPuffs = 0;
     memset(hiX, 0, sizeof hiX);
@@ -3436,11 +3570,11 @@ static void jsc_init(con_t *c)
     nHi = 0;
     msl_len = 0;
     for (int32_t i = 0; i < 6; i++) {
-        (JSC_PUSH_CHECK(msl_len, 6, "msl (room 6; set capacity in tools/jsc/carts/tax-patrol.json)", 358), msl[msl_len] = (struct tpg_msl){ .alive = 0, .x = 0, .y = 0, .z = 0, .vx = 0, .vy = 0, .vz = 0, .tgt = (-1), .life = 0 }, msl_len++);
+        (JSC_PUSH_CHECK(msl_len, 6, "msl (room 6; set capacity in tools/jsc/carts/tax-patrol.json)", 370), msl[msl_len] = (struct tpg_msl){ .alive = 0, .x = 0, .y = 0, .z = 0, .vx = 0, .vy = 0, .vz = 0, .tgt = (-1), .life = 0 }, msl_len++);
     }
     parts_len = 0;
     for (int32_t i = 0; i < 72; i++) {
-        (JSC_PUSH_CHECK(parts_len, 72, "parts (room 72; set capacity in tools/jsc/carts/tax-patrol.json)", 359), parts[parts_len] = (struct tpg_parts){ .kind = 0, .x = 0, .y = 0, .z = 0, .life = 0, .max = 0 }, parts_len++);
+        (JSC_PUSH_CHECK(parts_len, 72, "parts (room 72; set capacity in tools/jsc/carts/tax-patrol.json)", 371), parts[parts_len] = (struct tpg_parts){ .kind = 0, .x = 0, .y = 0, .z = 0, .life = 0, .max = 0 }, parts_len++);
     }
     if (!trail) trail = (int32_t *)jsc_alloc_zero(640);
     memset(trail, 0, 640);
@@ -3463,7 +3597,7 @@ static void jsc_init(con_t *c)
     memset(occ, 0, 3200);
     memset(binZ, 0, sizeof binZ);
     for (int32_t b = 0; b < 20; b++) {
-        binZ[b] = TAX_PATROL_ASSETS.proj.z[JSC_N(((((int64_t)b * 8) < 152) ? ((int64_t)b * 8) : 151), 865)];
+        binZ[b] = TAX_PATROL_ASSETS.proj.z[JSC_N(((((int64_t)b * 8) < 152) ? ((int64_t)b * 8) : 151), 886)];
     }
     fxq = 0;
     fyq = 0;
