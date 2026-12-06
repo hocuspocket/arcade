@@ -86,6 +86,15 @@ struct psg_S {
     int32_t tallyMid;
     int32_t tabbed;
     int32_t tabPos;
+    int32_t rankNew;
+    int32_t loop;
+    int32_t nextLoop;
+    int32_t yrT;
+    int32_t yrNew;
+    int32_t tipT;
+    int32_t tipId;
+    int32_t tipSeen;
+    int32_t tipGap;
     int32_t sinceDrop;
     int32_t hitT;
     int32_t stopT;
@@ -1779,17 +1788,17 @@ static const int32_t ps_K_SFX_d7[6] = {
     0,3,90,4,140,1,
 };
 static const int32_t ps_K_SFX_d8[6] = {
-    0,1,220,6,120,1,
+    0,0,220,6,120,1,
 };
 static const int32_t * const ps_K_SFX_a6[2] = {
     ps_K_SFX_d7,
     ps_K_SFX_d8
 };
 static const int32_t ps_K_SFX_d10[6] = {
-    0,1,1400,2,80,2,
+    0,2,1400,2,80,2,
 };
 static const int32_t ps_K_SFX_d11[6] = {
-    2,1,1100,2,60,2,
+    2,2,1100,2,60,2,
 };
 static const int32_t * const ps_K_SFX_a9[2] = {
     ps_K_SFX_d10,
@@ -2175,8 +2184,105 @@ static const int32_t * const ps_K_SFX_a118[2] = {
     ps_K_SFX_d119,
     ps_K_SFX_d120
 };
+static const int32_t ps_K_SFX_d122[6] = {
+    0,2,587,3,90,1,
+};
+static const int32_t ps_K_SFX_d123[6] = {
+    3,2,392,8,90,0,
+};
+static const int32_t * const ps_K_SFX_a121[2] = {
+    ps_K_SFX_d122,
+    ps_K_SFX_d123
+};
+static const int32_t ps_K_SFX_d125[6] = {
+    0,2,1175,3,115,1,
+};
+static const int32_t ps_K_SFX_d126[6] = {
+    3,2,1568,5,115,1,
+};
+static const int32_t * const ps_K_SFX_a124[2] = {
+    ps_K_SFX_d125,
+    ps_K_SFX_d126
+};
+static const int32_t ps_K_SFX_d128[6] = {
+    0,2,523,8,110,1,
+};
+static const int32_t * const ps_K_SFX_a127[1] = {
+    ps_K_SFX_d128
+};
+static const int32_t ps_K_SFX_d130[6] = {
+    0,2,659,4,120,1,
+};
+static const int32_t ps_K_SFX_d131[6] = {
+    4,2,784,8,125,1,
+};
+static const int32_t * const ps_K_SFX_a129[2] = {
+    ps_K_SFX_d130,
+    ps_K_SFX_d131
+};
+static const int32_t ps_K_SFX_d133[6] = {
+    0,2,784,4,125,1,
+};
+static const int32_t ps_K_SFX_d134[6] = {
+    4,2,988,4,125,1,
+};
+static const int32_t ps_K_SFX_d135[6] = {
+    4,2,1319,10,130,1,
+};
+static const int32_t * const ps_K_SFX_a132[3] = {
+    ps_K_SFX_d133,
+    ps_K_SFX_d134,
+    ps_K_SFX_d135
+};
 
-const struct ps_root_2 ps_K_SFX = { .shoot = ps_K_SFX_a0, .shoot_len = 1, .hit = ps_K_SFX_a2, .hit_len = 3, .heavy = ps_K_SFX_a6, .heavy_len = 2, .clink = ps_K_SFX_a9, .clink_len = 2, .dive = ps_K_SFX_a12, .dive_len = 2, .hurt = ps_K_SFX_a15, .hurt_len = 3, .capture = ps_K_SFX_a19, .capture_len = 4, .freeze = ps_K_SFX_a24, .freeze_len = 3, .squad = ps_K_SFX_a28, .squad_len = 3, .clear = ps_K_SFX_a32, .clear_len = 4, .lost = ps_K_SFX_a37, .lost_len = 4, .won = ps_K_SFX_a42, .won_len = 6, .filed = ps_K_SFX_a49, .filed_len = 2, .fanfare = ps_K_SFX_a52, .fanfare_len = 6, .confirm = ps_K_SFX_a59, .confirm_len = 2, .pickup = ps_K_SFX_a62, .pickup_len = 2, .levelUp = ps_K_SFX_a65, .levelUp_len = 3, .newBest = ps_K_SFX_a69, .newBest_len = 4, .shieldUp = ps_K_SFX_a74, .shieldUp_len = 3, .shieldHit = ps_K_SFX_a78, .shieldHit_len = 2, .pellet = ps_K_SFX_a81, .pellet_len = 1, .letter = ps_K_SFX_a83, .letter_len = 1, .liquidated = ps_K_SFX_a85, .liquidated_len = 4, .checkpoint = ps_K_SFX_a90, .checkpoint_len = 2, .extend = ps_K_SFX_a93, .extend_len = 4, .warn = ps_K_SFX_a98, .warn_len = 3, .contact = ps_K_SFX_a102, .contact_len = 1, .charged = ps_K_SFX_a104, .charged_len = 1, .chargedFull = ps_K_SFX_a106, .chargedFull_len = 2, .blast = ps_K_SFX_a109, .blast_len = 3, .blastBig = ps_K_SFX_a113, .blastBig_len = 4, .stamp = ps_K_SFX_a118, .stamp_len = 2 };
+const struct ps_root_2 ps_K_SFX = { .shoot = ps_K_SFX_a0, .shoot_len = 1, .hit = ps_K_SFX_a2, .hit_len = 3, .heavy = ps_K_SFX_a6, .heavy_len = 2, .clink = ps_K_SFX_a9, .clink_len = 2, .dive = ps_K_SFX_a12, .dive_len = 2, .hurt = ps_K_SFX_a15, .hurt_len = 3, .capture = ps_K_SFX_a19, .capture_len = 4, .freeze = ps_K_SFX_a24, .freeze_len = 3, .squad = ps_K_SFX_a28, .squad_len = 3, .clear = ps_K_SFX_a32, .clear_len = 4, .lost = ps_K_SFX_a37, .lost_len = 4, .won = ps_K_SFX_a42, .won_len = 6, .filed = ps_K_SFX_a49, .filed_len = 2, .fanfare = ps_K_SFX_a52, .fanfare_len = 6, .confirm = ps_K_SFX_a59, .confirm_len = 2, .pickup = ps_K_SFX_a62, .pickup_len = 2, .levelUp = ps_K_SFX_a65, .levelUp_len = 3, .newBest = ps_K_SFX_a69, .newBest_len = 4, .shieldUp = ps_K_SFX_a74, .shieldUp_len = 3, .shieldHit = ps_K_SFX_a78, .shieldHit_len = 2, .pellet = ps_K_SFX_a81, .pellet_len = 1, .letter = ps_K_SFX_a83, .letter_len = 1, .liquidated = ps_K_SFX_a85, .liquidated_len = 4, .checkpoint = ps_K_SFX_a90, .checkpoint_len = 2, .extend = ps_K_SFX_a93, .extend_len = 4, .warn = ps_K_SFX_a98, .warn_len = 3, .contact = ps_K_SFX_a102, .contact_len = 1, .charged = ps_K_SFX_a104, .charged_len = 1, .chargedFull = ps_K_SFX_a106, .chargedFull_len = 2, .blast = ps_K_SFX_a109, .blast_len = 3, .blastBig = ps_K_SFX_a113, .blastBig_len = 4, .stamp = ps_K_SFX_a118, .stamp_len = 2, .chainEnd = ps_K_SFX_a121, .chainEnd_len = 2, .chainTop = ps_K_SFX_a124, .chainTop_len = 2, .rankB = ps_K_SFX_a127, .rankB_len = 1, .rankA = ps_K_SFX_a129, .rankA_len = 2, .rankS = ps_K_SFX_a132, .rankS_len = 3 };
+
+static const int32_t ps_K_CHAINUP_d2[6] = {
+    0,2,523,3,100,1,
+};
+static const int32_t * const ps_K_CHAINUP_a1[1] = {
+    ps_K_CHAINUP_d2
+};
+static const int32_t ps_K_CHAINUP_d4[6] = {
+    0,2,587,3,100,1,
+};
+static const int32_t * const ps_K_CHAINUP_a3[1] = {
+    ps_K_CHAINUP_d4
+};
+static const int32_t ps_K_CHAINUP_d6[6] = {
+    0,2,659,3,105,1,
+};
+static const int32_t * const ps_K_CHAINUP_a5[1] = {
+    ps_K_CHAINUP_d6
+};
+static const int32_t ps_K_CHAINUP_d8[6] = {
+    0,2,784,3,105,1,
+};
+static const int32_t * const ps_K_CHAINUP_a7[1] = {
+    ps_K_CHAINUP_d8
+};
+static const int32_t ps_K_CHAINUP_d10[6] = {
+    0,2,880,3,110,1,
+};
+static const int32_t * const ps_K_CHAINUP_a9[1] = {
+    ps_K_CHAINUP_d10
+};
+static const int32_t ps_K_CHAINUP_d12[6] = {
+    0,2,1047,3,110,1,
+};
+static const int32_t * const ps_K_CHAINUP_a11[1] = {
+    ps_K_CHAINUP_d12
+};
+static const int32_t * const * const ps_K_CHAINUP_a0[6] = {
+    ps_K_CHAINUP_a1,
+    ps_K_CHAINUP_a3,
+    ps_K_CHAINUP_a5,
+    ps_K_CHAINUP_a7,
+    ps_K_CHAINUP_a9,
+    ps_K_CHAINUP_a11
+};
+
+const struct ps_K_CHAINUP_t ps_K_CHAINUP = { .items = ps_K_CHAINUP_a0, .items_len = 6 };
 
 static const char * const ps_K_BANK_KEY_a0[4] = {
     "0",
@@ -2334,6 +2440,9 @@ static const int32_t SV_CLEAN = 7;
 static const int32_t SV_HI_CLEAN = 8;
 static const int32_t SV_TAB = 12;
 static const int32_t TAB_N = 3;
+static const int32_t SV_RANK = 27;
+static const int32_t SV_TIPS = 31;
+static const int32_t TIP_TICKS = 230;
 static const int32_t SAVE_MARK = 229;
 static const int32_t MODE_TITLE = 0;
 static const int32_t MODE_PLAY = 1;
@@ -2426,6 +2535,7 @@ static int32_t *stateDigest(void);
 static void drawCover(int32_t w, int32_t h, int32_t tick);
 static int32_t slotOf(int32_t b);
 static void paintBand(int32_t slot, int32_t rb);
+static int32_t mn(int32_t a, int32_t b_2);
 static void clearField(void);
 static void seekScript(int32_t dist);
 static void pop(int32_t x, int32_t y, const char *text, int32_t col);
@@ -2454,16 +2564,18 @@ static void drawFreeze(void);
 static void drawHUD(void);
 static void drawCards(void);
 static void drawDev(void);
-static int32_t worldBand(int32_t b_2);
+static int32_t worldBand(int32_t b_3);
 static int32_t unpackBand(const uint8_t *src, int32_t p, uint8_t *dst, int32_t o, int32_t len);
 static void clearBullets(void);
 static struct psg_pops *oldestPop(void);
+static int32_t ab(int32_t a_2);
 static void appeal(void);
 static void enterTitle(void);
 static const char *musicFile(int32_t slot_3);
 static void boom(int32_t x_2, int32_t y_2);
 static void updatePlayer(void);
 static void updateBeam(void);
+static void updateTips(void);
 static void updateWing(void);
 static void updateShots(void);
 static void updateBlast(void);
@@ -2480,28 +2592,31 @@ static void finishStage(void);
 static void strip(int32_t y_3, int32_t h_2);
 static int32_t tabScore(int32_t i_2);
 static const char *tabText(int32_t i_3);
+static void drawRanks(int32_t y_4, int32_t yr);
 static const char *pad(int32_t n_3, int32_t w_2);
 static int32_t hiScore(void);
-static int32_t mn(int32_t a, int32_t b_3);
 static int32_t groundY(struct psg_grounds *g_4);
 static int32_t ovalFor(int32_t w_3);
 static int32_t droneShown(void);
 static const struct ps_spr *currentSprite(struct psg_enemies *e);
 static void drawRotor(const struct ps_bosses *bs, int32_t cx, int32_t cy);
 static void drawFlame(const struct ps_bosses *bs_2, int32_t cx_2, int32_t y0);
-static int32_t mx(int32_t a_2, int32_t b_4);
-static void banner(const char *text_2, int32_t col_2, int32_t y_4, int32_t sc);
+static int32_t mx(int32_t a_3, int32_t b_4);
+static void banner(const char *text_2, int32_t col_2, int32_t y_5, int32_t sc);
 static int32_t chainMult(int32_t chain);
 static void card(int32_t y0_2, int32_t h_3);
+static int32_t rankAt(int32_t q, int32_t yr_2);
 static int32_t rankOf(int32_t score);
 static struct psg_booms *oldestBoom(void);
 static void respawn(void);
 static int32_t speedFor(int32_t level);
 static void fireBlast(int32_t big);
 static void fire(void);
+static void tipDone(int32_t bit);
+static void tipShow(int32_t bit_2);
 static int32_t nearPx(int32_t ax, int32_t ay, int32_t bx, int32_t by, int32_t hw, int32_t hh);
 static void fileEnemy(struct psg_enemies *e_2, int32_t byShot);
-static void splitShell(struct psg_bullets *q);
+static void splitShell(struct psg_bullets *q_2);
 static int32_t bossOpenAt(int32_t shotY);
 static void playHit(const int32_t *const *rows_2, int32_t rows_2__len);
 static void bossFiled(const struct ps_bosses *bs_3);
@@ -2511,8 +2626,8 @@ static void collect(struct psg_pickups *p_2);
 static void arenaEnd(void);
 static int32_t fireEvent(int32_t ev);
 static void runSpawner(struct psg_spawners *sp);
-static void fanBullets(int32_t kind, int32_t x_3, int32_t y_5, int32_t n_5, int32_t speed, int32_t step);
-static void aimBullet(int32_t kind_2, int32_t x_4, int32_t y_6, int32_t speed_2);
+static void fanBullets(int32_t kind, int32_t x_3, int32_t y_6, int32_t n_5, int32_t speed, int32_t step);
+static void aimBullet(int32_t kind_2, int32_t x_4, int32_t y_7, int32_t speed_2);
 static void captureEnemy(struct psg_enemies *e_3);
 static int32_t pathStep(struct psg_enemies *st, int32_t speed_3, int32_t mir, int32_t targetX);
 static void leaveEnemy(struct psg_enemies *e_4);
@@ -2524,15 +2639,16 @@ static void sweepX(const struct ps_bosses *bs_4, int32_t speed_5);
 static void bossFire(const struct ps_bosses *bs_5);
 static void rageAttack(void);
 static struct psg_enemies *spawnEnemy(int32_t type, int32_t pat, int32_t ex, int32_t ey, int32_t mir_2, int32_t group);
-static struct psg_bullets *fireBullet(int32_t kind_5, int32_t x_5, int32_t y_7, int32_t vx, int32_t vy);
+static struct psg_bullets *fireBullet(int32_t kind_5, int32_t x_5, int32_t y_8, int32_t vx, int32_t vy);
 static void loseWing(void);
+static void saveRank(void);
 static void saveRun(void);
 static int32_t read32(int32_t at);
 static struct psg_shotTable_ret *shotTable(int32_t level_2);
 static int32_t scoreFor(int32_t type_2, int32_t bonus, int32_t mult);
 static void dropFrom(struct psg_enemies *e_6, int32_t forced);
-static void stampGround(int32_t x_6, int32_t y_8);
-static void spawnPickup(int32_t kind_6, int32_t x_7, int32_t y_9);
+static void stampGround(int32_t x_6, int32_t y_9);
+static void spawnPickup(int32_t kind_6, int32_t x_7, int32_t y_10);
 static int32_t armSpawner(int32_t ev_2);
 static void startBoss(int32_t kind_7, int32_t phase);
 static void arenaStart(int32_t n_7, int32_t at_2);
@@ -2545,7 +2661,7 @@ static int32_t tabRun(void);
 static void write32(int32_t at_4, int32_t v);
 static int32_t dropRoll(int32_t type_3, int32_t r);
 static int32_t newGroup(int32_t total);
-static void tabPut(int32_t i_4, int32_t sc_2, int32_t q_2);
+static void tabPut(int32_t i_4, int32_t sc_2, int32_t q_3);
 static int32_t stateDigest__retlen;
 
 /* coverColour, games/paper-storm/game.js:248 */
@@ -2583,7 +2699,7 @@ static void loadPalette(void)
     palDone = 1;
 }
 
-/* argInt, games/paper-storm/game.js:1788 */
+/* argInt, games/paper-storm/game.js:1880 */
 static int32_t argInt(const char *name)
 {
     const char *v = con_arg(name);
@@ -2610,13 +2726,13 @@ static void loadScenery(int32_t block)
     }
 }
 
-/* loadBank, games/paper-storm/game.js:535 */
+/* loadBank, games/paper-storm/game.js:564 */
 static void loadBank(int32_t n)
 {
     bank = ((((1 && (n >= 0)) && (n < 4)) && (((const struct ps_items *)jsc_bank_get(&PAPER_STORM_BANKS_CARD, ps_K_BANK_KEY.items[n], jc->tick)) != NULL)) ? ((const struct ps_items *)jsc_bank_get(&PAPER_STORM_BANKS_CARD, ps_K_BANK_KEY.items[n], jc->tick)) : NULL);
 }
 
-/* lightReset, games/paper-storm/game.js:566 */
+/* lightReset, games/paper-storm/game.js:595 */
 static void lightReset(void)
 {
     lightKey = (-1);
@@ -2627,7 +2743,7 @@ static void lightReset(void)
     LUT_LITE[2] = PAPER_STORM_ASSETS.shade.lite[S.stage];
 }
 
-/* bgInit, games/paper-storm/game.js:595 */
+/* bgInit, games/paper-storm/game.js:624 */
 static void bgInit(int32_t fromPx)
 {
     S.bgPix = fromPx;
@@ -2635,7 +2751,7 @@ static void bgInit(int32_t fromPx)
     S.arena = 0;
     S.bandOff = 0;
     S.topBand = (-((fx_div(((fromPx + 48) - 1), 48) >> 8)));
-    S.bgRow = JSC_N(((-fromPx) - ((int64_t)(S.topBand) * 48)), 598);
+    S.bgRow = JSC_N(((-fromPx) - ((int64_t)(S.topBand) * 48)), 627);
     S.topSlot = slotOf(S.topBand);
     for (int32_t k = 0; k < 5; k++) {
         paintBand(slotOf((S.topBand + k)), (S.topBand + k));
@@ -2643,25 +2759,35 @@ static void bgInit(int32_t fromPx)
     paintBand(slotOf((S.topBand - 1)), (S.topBand - 1));
 }
 
-/* loadBossBand, games/paper-storm/game.js:1154 */
+/* loadBossBand, games/paper-storm/game.js:1209 */
 static void loadBossBand(int32_t block_2)
 {
     if (block_2 >= 0) {
         const uint8_t *b = PAPER_STORM_ASSETS.art.blocks[block_2];
         int32_t len = PAPER_STORM_ASSETS.art.lens[block_2];
         for (int32_t i = 0; ((int64_t)i * 3) < len; i++) {
-            con_pal_set(jc, (144 + i), b[JSC_N(((int64_t)i * 3), 1156)], b[JSC_N((((int64_t)i * 3) + 1), 1156)], b[JSC_N((((int64_t)i * 3) + 2), 1156)]);
+            if (S.loop) {
+                con_pal_set(jc, (144 + i), mn(255, (b[JSC_N((((int64_t)i * 3) + 2), 1211)] + 40)), b[JSC_N(((int64_t)i * 3), 1211)], mn(255, (b[JSC_N((((int64_t)i * 3) + 1), 1211)] + 56)));
+            } else {
+                con_pal_set(jc, (144 + i), b[JSC_N(((int64_t)i * 3), 1211)], b[JSC_N((((int64_t)i * 3) + 1), 1211)], b[JSC_N((((int64_t)i * 3) + 2), 1211)]);
+            }
         }
     } else {
         for (int32_t i = 144; i < 192; i++) {
-            con_pal_set(jc, i, PAPER_STORM_ASSETS.palette[JSC_N(((int64_t)i * 3), 1157)], PAPER_STORM_ASSETS.palette[JSC_N((((int64_t)i * 3) + 1), 1157)], PAPER_STORM_ASSETS.palette[JSC_N((((int64_t)i * 3) + 2), 1157)]);
+            if (S.loop) {
+                con_pal_set(jc, i, mn(255, (PAPER_STORM_ASSETS.palette[JSC_N((((int64_t)i * 3) + 2), 1212)] + 40)), PAPER_STORM_ASSETS.palette[JSC_N(((int64_t)i * 3), 1212)], mn(255, (PAPER_STORM_ASSETS.palette[JSC_N((((int64_t)i * 3) + 1), 1212)] + 56)));
+            } else {
+                con_pal_set(jc, i, PAPER_STORM_ASSETS.palette[JSC_N(((int64_t)i * 3), 1212)], PAPER_STORM_ASSETS.palette[JSC_N((((int64_t)i * 3) + 1), 1212)], PAPER_STORM_ASSETS.palette[JSC_N((((int64_t)i * 3) + 2), 1212)]);
+            }
         }
     }
 }
 
-/* startGame, games/paper-storm/game.js:1367 */
+/* startGame, games/paper-storm/game.js:1422 */
 static void startGame(int32_t fromStage)
 {
+    S.loop = S.nextLoop;
+    S.yrNew = 0;
     S.score = 0;
     S.chain = 0;
     S.chainType = (-1);
@@ -2670,6 +2796,9 @@ static void startGame(int32_t fromStage)
     S.clients = 3;
     S.lost = 0;
     S.appeals = 0;
+    S.tipT = 0;
+    S.tipGap = 0;
+    S.tipSeen = 0;
     S.hp = 8;
     S.shotLvl = 0;
     S.speedLvl = 0;
@@ -2696,9 +2825,10 @@ static void startGame(int32_t fromStage)
     startStage(fromStage, 0);
 }
 
-/* startStage, games/paper-storm/game.js:1350 */
+/* startStage, games/paper-storm/game.js:1404 */
 static void startStage(int32_t n_2, int32_t fromPx_2)
 {
+    S.yrT = (S.loop ? 150 : 0);
     S.stage = n_2;
     stage = (&PAPER_STORM_ASSETS.stages[n_2]);
     clearField();
@@ -2732,7 +2862,7 @@ static void startStage(int32_t n_2, int32_t fromPx_2)
     }
 }
 
-/* update, games/paper-storm/game.js:1446 */
+/* update, games/paper-storm/game.js:1505 */
 static void update(void)
 {
     S.tick++;
@@ -2746,6 +2876,10 @@ static void update(void)
         S.idle++;
         if (con_take(jc, BTN_A)) {
             startPressed();
+        }
+        if (con_take(jc, BTN_SELECT) && ((SAVE[31] & 16) != 0)) {
+            S.nextLoop = (1 - S.nextLoop);
+            play(ps_K_SFX.confirm, 2);
         }
         if ((S.tick & 1) == 0) {
             bgScroll(1);
@@ -2783,7 +2917,7 @@ static void update(void)
     }
 }
 
-/* draw, games/paper-storm/game.js:1761 */
+/* draw, games/paper-storm/game.js:1853 */
 static void draw(void)
 {
     if (S.mode == 0) {
@@ -2811,7 +2945,7 @@ static void draw(void)
     drawDev();
 }
 
-/* stateDigest, games/paper-storm/game.js:1810 */
+/* stateDigest, games/paper-storm/game.js:1903 */
 static int32_t *stateDigest(void)
 {
     int32_t mask = 0;
@@ -2877,7 +3011,7 @@ static int32_t *stateDigest(void)
     DIGEST[30] = sp;
     DIGEST[31] = S.respawnT;
     int32_t tb = 0;
-    for (int32_t i = 1; i < 27; i++) {
+    for (int32_t i = 1; i < 32; i++) {
         tb = (JSC_I32((((int64_t)tb * 31) + SAVE[i])) & 32767);
     }
     int32_t gm = 0;
@@ -2920,16 +3054,16 @@ static void drawCover(int32_t w, int32_t h, int32_t tick)
     con_hline(jc, jcx + (0), jcy + ((h - 1)), w, CV_EDGE);
 }
 
-/* slotOf, games/paper-storm/game.js:551 */
+/* slotOf, games/paper-storm/game.js:580 */
 static int32_t slotOf(int32_t b)
 {
     return (((b % 10) + 10) % 10);
 }
 
-/* paintBand, games/paper-storm/game.js:543 */
+/* paintBand, games/paper-storm/game.js:572 */
 static void paintBand(int32_t slot, int32_t rb)
 {
-    int32_t o = JSC_N(((int64_t)slot * 15360), 544);
+    int32_t o = JSC_N(((int64_t)slot * 15360), 573);
     int32_t b = worldBand(rb);
     if (!((bank != NULL))) {
         for (int32_t i = 0; i < 15360; i++) {
@@ -2947,7 +3081,13 @@ static void paintBand(int32_t slot, int32_t rb)
     unpackBand(bank->data, bank->offs[k], BGD, o, 15360);
 }
 
-/* clearField, games/paper-storm/game.js:1336 */
+/* mn, games/paper-storm/game.js:512 */
+static int32_t mn(int32_t a, int32_t b_2)
+{
+    return ((a < b_2) ? a : b_2);
+}
+
+/* clearField, games/paper-storm/game.js:1390 */
 static void clearField(void)
 {
     for (int32_t i = 0; i < enemies_len; i++) {
@@ -2996,14 +3136,14 @@ static void clearField(void)
     snd_silence(2);
 }
 
-/* seekScript, games/paper-storm/game.js:724 */
+/* seekScript, games/paper-storm/game.js:753 */
 static void seekScript(int32_t dist)
 {
     const int32_t *E = stage->events;
     S.cursor = 0;
-    while ((E[JSC_N((((int64_t)(S.cursor) * 10) + 1), 727)] != 0) && (E[JSC_N(((int64_t)(S.cursor) * 10), 727)] < dist)) {
-        int32_t op = E[JSC_N((((int64_t)(S.cursor) * 10) + 1), 728)];
-        int32_t a = E[JSC_N((((int64_t)(S.cursor) * 10) + 2), 728)];
+    while ((E[JSC_N((((int64_t)(S.cursor) * 10) + 1), 756)] != 0) && (E[JSC_N(((int64_t)(S.cursor) * 10), 756)] < dist)) {
+        int32_t op = E[JSC_N((((int64_t)(S.cursor) * 10) + 1), 757)];
+        int32_t a = E[JSC_N((((int64_t)(S.cursor) * 10) + 2), 757)];
         if (op == 4) {
             S.speed = a;
         } else if (op == 8) {
@@ -3015,7 +3155,7 @@ static void seekScript(int32_t dist)
     }
 }
 
-/* pop, games/paper-storm/game.js:505 */
+/* pop, games/paper-storm/game.js:524 */
 static void pop(int32_t x, int32_t y, const char *text, int32_t col)
 {
     struct psg_pops *p = NULL;
@@ -3028,6 +3168,20 @@ static void pop(int32_t x, int32_t y, const char *text, int32_t col)
     if (!((p != NULL))) {
         p = oldestPop();
     }
+    for (int32_t tries = 0; tries < 3; tries++) {
+        int32_t hit = 0;
+        for (int32_t i = 0; i < pops_len; i++) {
+            struct psg_pops *q = (&pops[i]);
+            if (((q->alive && (q != p)) && (ab((q->x - x)) < 11264)) && (ab((q->y - y)) < 2304)) {
+                hit = 1;
+                break;
+            }
+        }
+        if (!hit) {
+            break;
+        }
+        y -= 2304;
+    }
     p->alive = 1;
     p->x = x;
     p->y = y;
@@ -3036,16 +3190,19 @@ static void pop(int32_t x, int32_t y, const char *text, int32_t col)
     p->t = 40;
 }
 
-/* play, games/paper-storm/game.js:478 */
+/* play, games/paper-storm/game.js:495 */
 static void play(const int32_t *const *rows, int32_t rows__len)
 {
     jsc_seq(rows, rows__len);
 }
 
-/* startPressed, games/paper-storm/game.js:1399 */
+/* startPressed, games/paper-storm/game.js:1456 */
 static void startPressed(void)
 {
     if (S.mode == 0) {
+        if (((SAVE[31] & 16) == 0) && !(con_dev())) {
+            S.nextLoop = 0;
+        }
         startGame(0);
         play(ps_K_SFX.confirm, 2);
         return;
@@ -3076,7 +3233,7 @@ static void startPressed(void)
     }
 }
 
-/* bgScroll, games/paper-storm/game.js:603 */
+/* bgScroll, games/paper-storm/game.js:632 */
 static void bgScroll(int32_t px)
 {
     for (int32_t i = 0; i < px; i++) {
@@ -3090,7 +3247,7 @@ static void bgScroll(int32_t px)
     }
 }
 
-/* wantMusic, games/paper-storm/game.js:485 */
+/* wantMusic, games/paper-storm/game.js:502 */
 static void wantMusic(int32_t slot_2)
 {
     if ((slot_2 == 5) && 1) {
@@ -3112,7 +3269,7 @@ static void wantMusic(int32_t slot_2)
     }
 }
 
-/* decayFx, games/paper-storm/game.js:1412 */
+/* decayFx, games/paper-storm/game.js:1469 */
 static void decayFx(void)
 {
     for (int32_t i = 0; i < booms_len; i++) {
@@ -3139,8 +3296,17 @@ static void decayFx(void)
     }
     if (S.tallyT > 0) {
         S.tallyT--;
+        if ((96 - S.tallyT) == 46) {
+            if (S.tallyRank == 2) {
+                play(ps_K_SFX.rankS, 3);
+            } else if (S.tallyRank == 1) {
+                play(ps_K_SFX.rankA, 2);
+            } else {
+                play(ps_K_SFX.rankB, 1);
+            }
+        }
         if (((S.tallyT & 7) == 0) && (S.tallyT > 40)) {
-            boom(JSC_N((boss.x + ((int64_t)(((JSC_I32(((int64_t)(S.tallyT) * 13)) & 63) - 32)) * 256)), 1420), JSC_N((boss.y + ((int64_t)(((JSC_I32(((int64_t)(S.tallyT) * 7)) & 15) - 8)) * 256)), 1420));
+            boom(JSC_N((boss.x + ((int64_t)(((JSC_I32(((int64_t)(S.tallyT) * 13)) & 63) - 32)) * 256)), 1478), JSC_N((boss.y + ((int64_t)(((JSC_I32(((int64_t)(S.tallyT) * 7)) & 15) - 8)) * 256)), 1478));
         }
     }
     if (S.nbT > 0) {
@@ -3148,7 +3314,7 @@ static void decayFx(void)
     }
 }
 
-/* updatePlay, games/paper-storm/game.js:1424 */
+/* updatePlay, games/paper-storm/game.js:1482 */
 static void updatePlay(void)
 {
     int32_t frozen = (S.freezeT > 0);
@@ -3157,6 +3323,7 @@ static void updatePlay(void)
     }
     updatePlayer();
     updateBeam();
+    updateTips();
     updateWing();
     updateShots();
     updateBlast();
@@ -3181,7 +3348,7 @@ static void updatePlay(void)
     }
 }
 
-/* applyLight, games/paper-storm/game.js:571 */
+/* applyLight, games/paper-storm/game.js:600 */
 static void applyLight(void)
 {
     const int32_t *L = stage->light;
@@ -3203,7 +3370,7 @@ static void applyLight(void)
             const uint8_t *p = PAPER_STORM_ASSETS.scenery.blocks[L[(JSC_SHL(seg, 1) + 1)]];
             const uint8_t *q = PAPER_STORM_ASSETS.scenery.blocks[L[(JSC_SHL((seg + 1), 1) + 1)]];
             for (int32_t i = 0; i < 48; i++) {
-                int32_t j = JSC_N(((int64_t)i * 3), 584);
+                int32_t j = JSC_N(((int64_t)i * 3), 613);
                 con_pal_set(jc, (16 + i), (p[j] + (JSC_I32(((int64_t)((q[j] - p[j])) * k)) >> 5)), (p[(j + 1)] + (JSC_I32(((int64_t)((q[(j + 1)] - p[(j + 1)])) * k)) >> 5)), (p[(j + 2)] + (JSC_I32(((int64_t)((q[(j + 2)] - p[(j + 2)])) * k)) >> 5)));
             }
         }
@@ -3215,12 +3382,12 @@ static void applyLight(void)
         int32_t ph = ((fx_div(S.tick, cy->every) >> 8) % cy->n);
         if ((ph != cyclePhase[i]) || changed) {
             cyclePhase[i] = ph;
-            con_pal_set(jc, cy->slot, cy->rgb[JSC_N(((int64_t)ph * 3), 592)], cy->rgb[JSC_N((((int64_t)ph * 3) + 1), 592)], cy->rgb[JSC_N((((int64_t)ph * 3) + 2), 592)]);
+            con_pal_set(jc, cy->slot, cy->rgb[JSC_N(((int64_t)ph * 3), 621)], cy->rgb[JSC_N((((int64_t)ph * 3) + 1), 621)], cy->rgb[JSC_N((((int64_t)ph * 3) + 2), 621)]);
         }
     }
 }
 
-/* drawTitle, games/paper-storm/game.js:1692 */
+/* drawTitle, games/paper-storm/game.js:1772 */
 static void drawTitle(void)
 {
     con_clip(jc, 0, 16, 320, 224);
@@ -3233,7 +3400,7 @@ static void drawTitle(void)
     strip(108, 50);
     int32_t pick = ((S.tick >> 6) % 8);
     for (int32_t i = 0; i < 8; i++) {
-        int32_t x = JSC_N((27 + ((int64_t)i * 38)), 1700);
+        int32_t x = JSC_N((27 + ((int64_t)i * 38)), 1780);
         int32_t on = (i == pick);
         if (on) {
             con_rect(jc, (x - 16), 111, 33, 30, 14);
@@ -3245,28 +3412,41 @@ static void drawTitle(void)
     strip(166, 15);
     con_text_c(jc, "A AUTO   B DISCLOSE   C FREEZE   D CHARGE", 160, 170, 9, 1);
     if ((S.tick >> 4) & 1) {
-        con_rect(jc, 110, 190, 100, 15, 15);
-        con_frame(jc, 110, 190, 100, 15, 3);
-        con_text_c(jc, "PRESS START", 160, 194, 2, 1);
+        con_rect(jc, 110, 180, 100, 14, 15);
+        con_frame(jc, 110, 180, 100, 14, 3);
+        con_text_c(jc, "PRESS START", 160, 183, 2, 1);
+    }
+    if ((SAVE[31] & 16) != 0) {
+        if (S.nextLoop) {
+            con_rect(jc, 216, 180, 76, 14, 15);
+            con_frame(jc, 216, 180, 76, 14, 4);
+            con_text_c(jc, "YEAR 2  X2", 254, 183, 4, 1);
+        } else {
+            con_rect(jc, 216, 180, 76, 14, 15);
+            con_frame(jc, 216, 180, 76, 14, 5);
+            con_text_c(jc, "SEL YEAR 2", 254, 183, 5, 1);
+        }
     }
     strip(224, 16);
-    if (tabScore(0) > 0) {
+    if ((tabScore(0) > 0) || (SAVE[27] > 0)) {
         const char *row = "";
         for (int32_t i = 0; i < 3; i++) {
             if (tabScore(i) > 0) {
                 row = jsc_fmt("%s%s%s", row, ((i > 0) ? "  " : ""), tabText(i));
             }
         }
-        strip(207, 15);
-        con_text_c(jc, row, 160, 211, 9, 1);
+        strip(196, 15);
+        con_text_c(jc, row, 160, 200, 9, 1);
+        strip(210, 15);
+        drawRanks(214, S.nextLoop);
     }
     con_text_c(jc, jsc_fmt("HI SCORE %s%s", pad(hiScore(), 7), ((SAVE[5] > 0) ? jsc_fmt("   BEST Q%d", (int)(SAVE[5])) : "")), 160, 228, 5, 1);
 }
 
-/* drawBack, games/paper-storm/game.js:1471 */
+/* drawBack, games/paper-storm/game.js:1531 */
 static void drawBack(void)
 {
-    int32_t row0 = JSC_N((((int64_t)(S.topSlot) * 48) + S.bgRow), 1472);
+    int32_t row0 = JSC_N((((int64_t)(S.topSlot) * 48) + S.bgRow), 1532);
     int32_t first = mn(224, (480 - row0));
     con_layer(jc, &(con_surface_t){ 320, 480, BG }, 0, row0, 0, 16, 320, first);
     if (first < 224) {
@@ -3278,13 +3458,13 @@ static void drawBack(void)
     int32_t n = ((S.theme == 3) ? 16 : 6);
     int32_t col = (stage->ramps ? 54 : ((S.theme == 0) ? 63 : ((S.theme == 2) ? 54 : 58)));
     for (int32_t i = 0; i < n; i++) {
-        int32_t x = JSC_N((((((int64_t)i * 53) + (JSC_I32(((int64_t)(S.tick) * ((i & 3) + 1))) >> 2)) + (JSC_I32(((int64_t)(fx_sin((JSC_I32((S.tick + ((int64_t)i * 40))) & 255))) * 6)) >> 8)) % 320), 1480);
-        int32_t y = JSC_N((16 + (((((int64_t)i * 29) + S.bgPix) + (S.tick >> 1)) % 224)), 1481);
+        int32_t x = JSC_N((((((int64_t)i * 53) + (JSC_I32(((int64_t)(S.tick) * ((i & 3) + 1))) >> 2)) + (JSC_I32(((int64_t)(fx_sin((JSC_I32((S.tick + ((int64_t)i * 40))) & 255))) * 6)) >> 8)) % 320), 1540);
+        int32_t y = JSC_N((16 + (((((int64_t)i * 29) + S.bgPix) + (S.tick >> 1)) % 224)), 1541);
         con_pixel(jc, ((x < 0) ? (x + 320) : x), y, col);
     }
 }
 
-/* drawGrounds, games/paper-storm/game.js:1485 */
+/* drawGrounds, games/paper-storm/game.js:1545 */
 static void drawGrounds(void)
 {
     for (int32_t i = 0; i < grounds_len; i++) {
@@ -3298,7 +3478,7 @@ static void drawGrounds(void)
     }
 }
 
-/* drawShadows, games/paper-storm/game.js:1514 */
+/* drawShadows, games/paper-storm/game.js:1574 */
 static void drawShadows(void)
 {
     if (!(stage->shadowOn)) {
@@ -3325,7 +3505,7 @@ static void drawShadows(void)
     }
 }
 
-/* drawPickups, games/paper-storm/game.js:1591 */
+/* drawPickups, games/paper-storm/game.js:1651 */
 static void drawPickups(void)
 {
     for (int32_t i = 0; i < pickups_len; i++) {
@@ -3341,7 +3521,7 @@ static void drawPickups(void)
     }
 }
 
-/* drawEnemies, games/paper-storm/game.js:1528 */
+/* drawEnemies, games/paper-storm/game.js:1588 */
 static void drawEnemies(void)
 {
     for (int32_t i = 0; i < enemies_len; i++) {
@@ -3359,7 +3539,7 @@ static void drawEnemies(void)
     }
 }
 
-/* drawBoss, games/paper-storm/game.js:1537 */
+/* drawBoss, games/paper-storm/game.js:1597 */
 static void drawBoss(void)
 {
     if (!(boss.alive)) {
@@ -3388,7 +3568,7 @@ static void drawBoss(void)
     }
 }
 
-/* drawPuffs, games/paper-storm/game.js:1506 */
+/* drawPuffs, games/paper-storm/game.js:1566 */
 static void drawPuffs(void)
 {
     for (int32_t i = 0; i < puffs_len; i++) {
@@ -3399,7 +3579,7 @@ static void drawPuffs(void)
     }
 }
 
-/* drawBlast, games/paper-storm/game.js:1494 */
+/* drawBlast, games/paper-storm/game.js:1554 */
 static void drawBlast(void)
 {
     if (!(blast.alive)) {
@@ -3423,7 +3603,7 @@ static void drawBlast(void)
     con_rect(jc, ((x + hw) - 2), (y + 12), 2, (5 + (f ? 0 : 3)), 225);
 }
 
-/* drawShots, games/paper-storm/game.js:1579 */
+/* drawShots, games/paper-storm/game.js:1639 */
 static void drawShots(void)
 {
     for (int32_t k = 0; k < shots_len; k++) {
@@ -3450,7 +3630,7 @@ static void drawShots(void)
     }
 }
 
-/* drawBeam, games/paper-storm/game.js:1600 */
+/* drawBeam, games/paper-storm/game.js:1660 */
 static void drawBeam(void)
 {
     if (!(S.beamOn)) {
@@ -3466,7 +3646,7 @@ static void drawBeam(void)
     }
 }
 
-/* drawDrone, games/paper-storm/game.js:1608 */
+/* drawDrone, games/paper-storm/game.js:1668 */
 static void drawDrone(void)
 {
     if (!(droneShown())) {
@@ -3494,7 +3674,7 @@ static void drawDrone(void)
     }
 }
 
-/* drawBooms, games/paper-storm/game.js:1626 */
+/* drawBooms, games/paper-storm/game.js:1686 */
 static void drawBooms(void)
 {
     for (int32_t i = 0; i < booms_len; i++) {
@@ -3511,12 +3691,23 @@ static void drawBooms(void)
     }
 }
 
-/* drawTexts, games/paper-storm/game.js:1664 */
+/* drawTexts, games/paper-storm/game.js:1724 */
 static void drawTexts(void)
 {
     if ((S.textT > 0) && (S.textIdx >= 0)) {
         int32_t c = (((S.textT < 20) && (S.tick & 2)) ? 5 : 2);
         con_text_c(jc, PAPER_STORM_ASSETS.texts[S.textIdx], 160, 40, c, 2);
+    }
+    if (((S.tipT > 0) && (S.introT == 0)) && (S.mode != 3)) {
+        const char *m = ((S.tipId == 1) ? "HOLD B UNDER A SCHEME TO DISCLOSE IT" : ((S.tipId == 2) ? "AN EXCUSE TAKES THE NEXT HITS FOR YOU" : ((S.tipId == 4) ? "PRESS C TO FREEZE TIME" : "HOLD D TO CHARGE  LET GO TO FIRE")));
+        if ((S.tipT > 24) || ((S.tick >> 2) & 1)) {
+            con_rect(jc, 30, 20, 260, 12, 15);
+            con_frame(jc, 30, 20, 260, 12, 3);
+            con_text_c(jc, m, 160, 23, 2, 1);
+        }
+    }
+    if (((S.yrT > 0) && (S.introT == 0)) && ((S.yrT > 30) || ((S.tick >> 2) & 1))) {
+        banner("TAX YEAR 2  BULLETS FASTER  SCORE X2", 4, 70, 1);
     }
     if ((S.nbT > 0) && (((S.tick >> 3) & 1) == 0)) {
         banner("NO BOMB BONUS  750", 3, 84, 1);
@@ -3553,7 +3744,7 @@ static void drawTexts(void)
     }
 }
 
-/* drawFreeze, games/paper-storm/game.js:1654 */
+/* drawFreeze, games/paper-storm/game.js:1714 */
 static void drawFreeze(void)
 {
     if (S.freezeT <= 0) {
@@ -3566,7 +3757,7 @@ static void drawFreeze(void)
     }
 }
 
-/* drawHUD, games/paper-storm/game.js:1630 */
+/* drawHUD, games/paper-storm/game.js:1690 */
 static void drawHUD(void)
 {
     con_rect(jc, 0, 0, 320, 16, 15);
@@ -3586,7 +3777,7 @@ static void drawHUD(void)
         int32_t on = (i < S.hp);
         con_rect(jc, JSC_I32((72 + ((int64_t)i * 6))), 5, 5, 6, (on ? ((S.hp > 4) ? 239 : ((S.hp > 2) ? 240 : 241)) : 242));
     }
-    con_text(jc, jsc_fmt("Q%d", (int)((S.stage + 1))), 126, 4, 5, 1);
+    con_text(jc, jsc_fmt("Q%d", (int)((S.stage + 1))), 126, 4, (S.loop ? 4 : 5), 1);
     for (int32_t i = 0; i < S.clients; i++) {
         con_blit(jc, (const con_sprite_t *)((&PAPER_STORM_ASSETS.sprites.life[0])), JSC_I32((150 + ((int64_t)i * 12))), 8, 0, NULL);
     }
@@ -3608,11 +3799,11 @@ static void drawHUD(void)
     }
 }
 
-/* drawCards, games/paper-storm/game.js:1717 */
+/* drawCards, games/paper-storm/game.js:1800 */
 static void drawCards(void)
 {
     if (S.mode == 3) {
-        card(70, 90);
+        card(70, 104);
         banner(jsc_fmt("Q%d FILED", (int)((S.stage + 1))), 3, 86, 2);
         const struct ps_stages *nx = (&PAPER_STORM_ASSETS.stages[(S.stage + 1)]);
         con_text_c(jc, jsc_fmt("RANK %s%s", ps_K_RANKS.items[S.tallyRank], ((S.tallyRank == 2) ? "  EXCUSE AND BOMBS" : ((S.tallyRank == 1) ? "  AN EXCUSE" : ""))), 160, 106, ((S.tallyRank == 2) ? 4 : ((S.tallyRank == 1) ? 3 : 5)), 1);
@@ -3621,23 +3812,41 @@ static void drawCards(void)
             con_text_c(jc, jsc_fmt("CLEAN QUARTER %d", (int)(S.cleanBonus)), 160, 132, 4, 1);
         }
         con_text_c(jc, jsc_fmt("BEST CHAIN X%d   FILED %d", (int)(chainMult(S.bestChain)), (int)(S.filed)), 160, 145, 5, 1);
+        if ((S.rankNew > 0) && ((S.tick >> 3) & 1)) {
+            con_text_c(jc, jsc_fmt("NEW BEST RANK  %s", ps_K_RANKS.items[S.tallyRank]), 160, 158, 4, 1);
+        } else if (rankAt(S.stage, S.loop) > 0) {
+            con_text_c(jc, jsc_fmt("BEST RANK  %s", ps_K_RANKS.items[(rankAt(S.stage, S.loop) - 1)]), 160, 158, ((S.rankNew > 0) ? 2 : 5), 1);
+        }
     } else if (S.mode == 4) {
         card(70, 104);
         banner("ENQUIRY OPENED", 7, 86, 2);
         con_text_c(jc, jsc_fmt("SCORE %s", pad(S.score, 7)), 160, 116, 2, 1);
-        con_text_c(jc, jsc_fmt("Q%d  %s   AT %d OF %d", (int)((S.stage + 1)), stage->quarter, (int)(S.dist), (int)(stage->lengthPx)), 160, 128, 5, 1);
+        con_text_c(jc, jsc_fmt("Q%d  %s   AT %d OF %d", (int)((S.stage + 1)), stage->quarter, (int)(S.dist), (int)(stage->lengthPx)), 160, 126, 5, 1);
+        if (boss.alive && (boss.hp > 0)) {
+            con_text_c(jc, jsc_fmt("%sBOSS %d PER CENT LEFT", ((((int64_t)(boss.hp) * 4) <= boss.hpMax) ? "SO CLOSE  " : ""), (int)((fx_div(JSC_I32(((int64_t)(boss.hp) * 100)), boss.hpMax) >> 8))), 160, 138, 4, 1);
+        } else {
+            con_text_c(jc, jsc_fmt("%s%d PER CENT OF THE QUARTER", ((((int64_t)(S.dist) * 10) >= ((int64_t)(stage->lengthPx) * 8)) ? "SO CLOSE  " : ""), (int)((fx_div(JSC_I32(((int64_t)(S.dist) * 100)), stage->lengthPx) >> 8))), 160, 138, 4, 1);
+        }
+        con_rect(jc, 110, 147, 100, 3, 11);
+        con_rect(jc, 110, 147, ((boss.alive && (boss.hp > 0)) ? (fx_div(JSC_I32(((int64_t)(boss.hp) * 100)), boss.hpMax) >> 8) : mn(100, (fx_div(JSC_I32(((int64_t)(S.dist) * 100)), stage->lengthPx) >> 8))), 3, 4);
         if (S.tabPos >= 0) {
-            con_text_c(jc, jsc_fmt("NEW BEST  NO. %d ON THE TABLE", (int)((S.tabPos + 1))), 160, 142, (((S.tick >> 3) & 1) ? 4 : 2), 1);
+            con_text_c(jc, jsc_fmt("NEW BEST  NO. %d ON THE TABLE", (int)((S.tabPos + 1))), 160, 153, (((S.tick >> 3) & 1) ? 4 : 2), 1);
         } else if (tabScore(2) > 0) {
-            con_text_c(jc, jsc_fmt("NO. 3 TO BEAT  %s", pad(tabScore(2), 7)), 160, 142, 5, 1);
+            con_text_c(jc, jsc_fmt("NO. 3 TO BEAT  %s", pad(tabScore(2), 7)), 160, 153, 5, 1);
         }
         if ((S.hold <= 0) && ((S.tick >> 4) & 1)) {
-            con_text_c(jc, ((S.appeals < 3) ? jsc_fmt("PRESS START TO APPEAL  %d LEFT", (int)((3 - S.appeals))) : "NO APPEALS LEFT  PRESS START"), 160, 156, 2, 1);
+            con_text_c(jc, ((S.appeals < 3) ? jsc_fmt("PRESS START TO APPEAL  %d LEFT", (int)((3 - S.appeals))) : "NO APPEALS LEFT  PRESS START"), 160, 164, 2, 1);
         }
     } else if (S.mode == 5) {
         card(34, 182);
         banner("TAX YEAR CLOSED", 3, 50, 2);
-        con_text_c(jc, "HMRC  NO FURTHER ACTION", 160, 74, 8, 1);
+        if (S.yrNew) {
+            con_text_c(jc, "TAX YEAR 2 UNLOCKED  SELECT ON THE TITLE", 160, 74, 4, 1);
+        } else if (S.loop) {
+            con_text_c(jc, "YEAR 2 CLOSED  SCORE X2", 160, 74, 4, 1);
+        } else {
+            con_text_c(jc, "HMRC  NO FURTHER ACTION", 160, 74, 8, 1);
+        }
         con_text_c(jc, jsc_fmt("SCORE %s", pad(S.score, 7)), 160, 94, 2, 1);
         con_text_c(jc, jsc_fmt("FILED %d   BEST CHAIN X%d   CLIENTS LOST %d", (int)(S.filed), (int)(chainMult(S.bestChain)), (int)(S.lost)), 160, 106, 5, 1);
         con_text_c(jc, jsc_fmt("CAPTURES %d   PICKUPS %d   APPEALS %d", (int)(S.captures), (int)(S.pickups), (int)(S.appeals)), 160, 118, 5, 1);
@@ -3646,15 +3855,15 @@ static void drawCards(void)
             r = 1;
         }
         con_text_c(jc, PAPER_STORM_ASSETS.ranks[r].name, 160, 140, 3, 2);
-        if ((S.appeals > 0) && (rankOf(S.score) == 0)) {
-            con_text_c(jc, "PARTNER MATERIAL NEEDS A CLEAN RUN", 160, 158, 5, 1);
-        }
         if ((S.score >= hiScore()) && ((S.tick >> 3) & 1)) {
             con_text_c(jc, "NEW HIGH SCORE", 160, 128, 4, 1);
+        } else if ((S.appeals > 0) && (rankOf(S.score) == 0)) {
+            con_text_c(jc, "PARTNER MATERIAL NEEDS A CLEAN RUN", 160, 128, 5, 1);
         }
+        drawRanks(160, S.loop);
         for (int32_t i = 0; i < 3; i++) {
             if (tabScore(i) > 0) {
-                con_text_c(jc, jsc_fmt("%s%s", tabText(i), ((S.tabPos == i) ? "  NEW BEST" : "")), 160, JSC_I32((170 + ((int64_t)i * 10))), (((S.tabPos == i) && ((S.tick >> 3) & 1)) ? 4 : 9), 1);
+                con_text_c(jc, jsc_fmt("%s%s", tabText(i), ((S.tabPos == i) ? "  NEW BEST" : "")), 160, JSC_I32((174 + ((int64_t)i * 9))), (((S.tabPos == i) && ((S.tick >> 3) & 1)) ? 4 : 9), 1);
             }
         }
         if ((S.tick >> 4) & 1) {
@@ -3666,7 +3875,7 @@ static void drawCards(void)
     }
 }
 
-/* drawDev, games/paper-storm/game.js:1752 */
+/* drawDev, games/paper-storm/game.js:1844 */
 static void drawDev(void)
 {
     if (!(con_dev()) || !(S.over)) {
@@ -3693,16 +3902,16 @@ static void drawDev(void)
     con_text(jc, jsc_fmt("DIST %d EV %d EN %d BUL %d SP %d BOSS %s CK %d", (int)(S.dist), (int)(S.cursor), (int)alive, (int)bul, (int)sp, (boss.alive ? jsc_fmt("%d:%d", (int)(boss.state), (int)(boss.hp)) : "-"), (int)(S.checkpoint)), 4, 20, 4, 1);
 }
 
-/* worldBand, games/paper-storm/game.js:539 */
-static int32_t worldBand(int32_t b_2)
+/* worldBand, games/paper-storm/game.js:568 */
+static int32_t worldBand(int32_t b_3)
 {
     if (S.arena != 0) {
-        int32_t k = (S.arenaRing - b_2);
+        int32_t k = (S.arenaRing - b_3);
         if (k >= 0) {
             return (S.arenaBase - (k % S.arenaN));
         }
     }
-    return (b_2 + S.bandOff);
+    return (b_3 + S.bandOff);
 }
 
 /* unpackBand, games/paper-storm/game.js:164 */
@@ -3742,7 +3951,7 @@ static int32_t unpackBand(const uint8_t *src, int32_t p, uint8_t *dst, int32_t o
     return p;
 }
 
-/* clearBullets, games/paper-storm/game.js:1031 */
+/* clearBullets, games/paper-storm/game.js:1063 */
 static void clearBullets(void)
 {
     for (int32_t i = 0; i < bullets_len; i++) {
@@ -3750,7 +3959,7 @@ static void clearBullets(void)
     }
 }
 
-/* oldestPop, games/paper-storm/game.js:503 */
+/* oldestPop, games/paper-storm/game.js:522 */
 static struct psg_pops *oldestPop(void)
 {
     int32_t k = 0;
@@ -3762,7 +3971,13 @@ static struct psg_pops *oldestPop(void)
     return (&pops[k]);
 }
 
-/* appeal, games/paper-storm/game.js:1385 */
+/* ab, games/paper-storm/game.js:513 */
+static int32_t ab(int32_t a_2)
+{
+    return ((a_2 < 0) ? (-a_2) : a_2);
+}
+
+/* appeal, games/paper-storm/game.js:1442 */
 static void appeal(void)
 {
     S.appeals++;
@@ -3779,7 +3994,7 @@ static void appeal(void)
     play(ps_K_SFX.confirm, 2);
 }
 
-/* enterTitle, games/paper-storm/game.js:1391 */
+/* enterTitle, games/paper-storm/game.js:1448 */
 static void enterTitle(void)
 {
     S.mode = 0;
@@ -3797,7 +4012,7 @@ static void enterTitle(void)
     loadBossBand(7);
 }
 
-/* musicFile, games/paper-storm/game.js:480 */
+/* musicFile, games/paper-storm/game.js:497 */
 static const char *musicFile(int32_t slot_3)
 {
     if (((slot_3 >= 0) && (slot_3 < 6)) && jsc_truthy_s(PAPER_STORM_ASSETS.music.files[slot_3])) {
@@ -3806,7 +4021,7 @@ static const char *musicFile(int32_t slot_3)
     return "audio/theme.mp3";
 }
 
-/* boom, games/paper-storm/game.js:511 */
+/* boom, games/paper-storm/game.js:540 */
 static void boom(int32_t x_2, int32_t y_2)
 {
     struct psg_booms *b = NULL;
@@ -3825,7 +4040,7 @@ static void boom(int32_t x_2, int32_t y_2)
     b->t = 18;
 }
 
-/* updatePlayer, games/paper-storm/game.js:1088 */
+/* updatePlayer, games/paper-storm/game.js:1143 */
 static void updatePlayer(void)
 {
     if (S.respawnT > 0) {
@@ -3883,6 +4098,7 @@ static void updatePlayer(void)
         S.freezeT = 120;
         S.freezeStock--;
         S.freezesUsed++;
+        tipDone(4);
         if (boss.alive) {
             S.bossBomb++;
         }
@@ -3897,18 +4113,24 @@ static void updatePlayer(void)
         pop(drone.x, (drone.y - 3584), "EXCUSE EXPIRED", 5);
     }
     if ((S.chainT > 0) && (--S.chainT == 0)) {
+        if (S.chain >= 3) {
+            play(ps_K_SFX.chainEnd, 2);
+        }
         S.chain = 0;
         S.chainType = (-1);
     }
 }
 
-/* updateBeam, games/paper-storm/game.js:1118 */
+/* updateBeam, games/paper-storm/game.js:1173 */
 static void updateBeam(void)
 {
     int32_t want = ((((((jc->held & BTN_BIT(BTN_B)) != 0) && (S.beamCd == 0)) && (S.beamT < 60)) && (wing.state == 0)) && (S.respawnT == 0));
     if (want) {
         S.beamOn = 1;
         S.beamT++;
+        if (S.beamT == 20) {
+            tipDone(1);
+        }
         snd_engine(2, (200 + JSC_SHL((S.tick & 15), 2)), 55, 0);
         if (S.beamT >= 60) {
             S.beamOn = 0;
@@ -3928,7 +4150,36 @@ static void updateBeam(void)
     }
 }
 
-/* updateWing, games/paper-storm/game.js:1139 */
+/* updateTips, games/paper-storm/game.js:1085 */
+static void updateTips(void)
+{
+    if (S.yrT > 0) {
+        S.yrT--;
+    }
+    if (S.tipT > 0) {
+        if (--S.tipT == 0) {
+            S.tipGap = 150;
+        }
+    } else if (S.tipGap > 0) {
+        S.tipGap--;
+    }
+    if (boss.alive || (S.dist < 150)) {
+        return;
+    }
+    for (int32_t i = 0; i < enemies_len; i++) {
+        struct psg_enemies *e = (&enemies[i]);
+        if ((!(e->alive) || (e->y < 14336)) || (e->y > 38400)) {
+            continue;
+        }
+        if (PAPER_STORM_ASSETS.enemies[e->type].hp >= 6) {
+            tipShow(8);
+        } else if (PAPER_STORM_ASSETS.enemies[e->type].capturable) {
+            tipShow(1);
+        }
+    }
+}
+
+/* updateWing, games/paper-storm/game.js:1194 */
 static void updateWing(void)
 {
     if (wing.state != 1) {
@@ -3953,7 +4204,7 @@ static void updateWing(void)
     wing.y = (wing.y + ((dy > 0) ? mn(dy, 768) : mx(dy, (-768))));
 }
 
-/* updateShots, games/paper-storm/game.js:934 */
+/* updateShots, games/paper-storm/game.js:965 */
 static void updateShots(void)
 {
     for (int32_t k = 0; k < shots_len; k++) {
@@ -3993,7 +4244,7 @@ static void updateShots(void)
                     S.shotsHit++;
                     playHit(ps_K_SFX.heavy, 2);
                     if (bs->lift) {
-                        boss.baseY = JSC_N((boss.baseY - ((int64_t)(bs->lift) * 256)), 955);
+                        boss.baseY = JSC_N((boss.baseY - ((int64_t)(bs->lift) * 256)), 986);
                         if (boss.baseY < 10240) {
                             boss.baseY = 10240;
                         }
@@ -4014,7 +4265,7 @@ static void updateShots(void)
             }
             const struct ps_grounds *G = (&PAPER_STORM_ASSETS.grounds[g->kind]);
             int32_t gy = groundY(g);
-            if ((gy > 18) && nearPx(sh->x, sh->y, JSC_N(((int64_t)(g->x) * 256), 965), JSC_N(((int64_t)gy * 256), 965), (G->hw + 2), (G->hh + 3))) {
+            if ((gy > 18) && nearPx(sh->x, sh->y, JSC_N(((int64_t)(g->x) * 256), 996), JSC_N(((int64_t)gy * 256), 996), (G->hw + 2), (G->hh + 3))) {
                 hit = 1;
                 S.shotsHit++;
                 fileGround(g, 1);
@@ -4026,7 +4277,7 @@ static void updateShots(void)
     }
 }
 
-/* updateBlast, games/paper-storm/game.js:977 */
+/* updateBlast, games/paper-storm/game.js:1009 */
 static void updateBlast(void)
 {
     if (!(blast.alive)) {
@@ -4065,13 +4316,13 @@ static void updateBlast(void)
         const struct ps_bosses *bs = (&PAPER_STORM_ASSETS.bosses[boss.kind]);
         if (nearPx(blast.x, blast.y, boss.x, boss.y, (bs->hw + hw), (bs->hh + 10))) {
             blast.boss = 1;
-            if (bossOpenAt(mn(blast.y, JSC_N((boss.y + ((int64_t)((bs->hh - 1)) * 256)), 997)))) {
+            if (bossOpenAt(mn(blast.y, JSC_N((boss.y + ((int64_t)((bs->hh - 1)) * 256)), 1029)))) {
                 boss.hp = (boss.hp - (blast.big ? 10 : 4));
                 boss.flash = 8;
                 S.shotsHit++;
                 playHit(ps_K_SFX.heavy, 2);
                 if (bs->lift) {
-                    boss.baseY = JSC_N((boss.baseY - ((int64_t)(bs->lift) * 256)), 999);
+                    boss.baseY = JSC_N((boss.baseY - ((int64_t)(bs->lift) * 256)), 1031);
                     if (boss.baseY < 10240) {
                         boss.baseY = 10240;
                     }
@@ -4093,14 +4344,14 @@ static void updateBlast(void)
         }
         const struct ps_grounds *G = (&PAPER_STORM_ASSETS.grounds[g->kind]);
         int32_t gy = groundY(g);
-        if ((gy > 18) && nearPx(blast.x, blast.y, JSC_N(((int64_t)(g->x) * 256), 1008), JSC_N(((int64_t)gy * 256), 1008), (hw + G->hw), (10 + G->hh))) {
+        if ((gy > 18) && nearPx(blast.x, blast.y, JSC_N(((int64_t)(g->x) * 256), 1040), JSC_N(((int64_t)gy * 256), 1040), (hw + G->hw), (10 + G->hh))) {
             blast.gmask = (blast.gmask | JSC_SHL(1, i));
             fileGround(g, hits);
         }
     }
 }
 
-/* updatePickups, games/paper-storm/game.js:1050 */
+/* updatePickups, games/paper-storm/game.js:1104 */
 static void updatePickups(void)
 {
     for (int32_t i = 0; i < pickups_len; i++) {
@@ -4121,7 +4372,7 @@ static void updatePickups(void)
     }
 }
 
-/* updateScroll, games/paper-storm/game.js:625 */
+/* updateScroll, games/paper-storm/game.js:654 */
 static void updateScroll(void)
 {
     if (S.arena != 0) {
@@ -4151,12 +4402,12 @@ static void updateScroll(void)
     }
 }
 
-/* updateScript, games/paper-storm/game.js:715 */
+/* updateScript, games/paper-storm/game.js:744 */
 static void updateScript(void)
 {
     const int32_t *E = stage->events;
-    while (((E[JSC_N((((int64_t)(S.cursor) * 10) + 1), 717)] != 0) && (E[JSC_N(((int64_t)(S.cursor) * 10), 717)] <= S.dist)) && !(boss.alive)) {
-        if (!(fireEvent(JSC_N(((int64_t)(S.cursor) * 10), 718)))) {
+    while (((E[JSC_N((((int64_t)(S.cursor) * 10) + 1), 746)] != 0) && (E[JSC_N(((int64_t)(S.cursor) * 10), 746)] <= S.dist)) && !(boss.alive)) {
+        if (!(fireEvent(JSC_N(((int64_t)(S.cursor) * 10), 747)))) {
             break;
         }
         S.cursor++;
@@ -4168,7 +4419,7 @@ static void updateScript(void)
     }
 }
 
-/* updateGrounds, games/paper-storm/game.js:865 */
+/* updateGrounds, games/paper-storm/game.js:895 */
 static void updateGrounds(void)
 {
     for (int32_t i = 0; i < grounds_len; i++) {
@@ -4189,15 +4440,15 @@ static void updateGrounds(void)
         if (((((G->fireEvery > 0) && (y > 28)) && (y < 184)) && (S.respawnT == 0)) && (--g->fireT <= 0)) {
             g->fireT = G->fireEvery;
             if (G->fan) {
-                fanBullets(2, JSC_N(((int64_t)(g->x) * 256), 874), JSC_N(((int64_t)y * 256), 874), G->fan, 256, 24);
+                fanBullets(2, JSC_N(((int64_t)(g->x) * 256), 904), JSC_N(((int64_t)y * 256), 904), G->fan, 256, 24);
             } else {
-                aimBullet(1, JSC_N(((int64_t)(g->x) * 256), 874), JSC_N(((int64_t)y * 256), 874), 256);
+                aimBullet(1, JSC_N(((int64_t)(g->x) * 256), 904), JSC_N(((int64_t)y * 256), 904), 256);
             }
         }
     }
 }
 
-/* updateEnemies, games/paper-storm/game.js:751 */
+/* updateEnemies, games/paper-storm/game.js:780 */
 static void updateEnemies(int32_t frozen)
 {
     int32_t beamX = (drone.x >> 8);
@@ -4255,7 +4506,7 @@ static void updateEnemies(int32_t frozen)
     }
 }
 
-/* updateBoss, games/paper-storm/game.js:1248 */
+/* updateBoss, games/paper-storm/game.js:1302 */
 static void updateBoss(void)
 {
     if (!(boss.alive)) {
@@ -4308,7 +4559,7 @@ static void updateBoss(void)
         }
         if (bs->move == 1) {
             boss.ang = (boss.ang + boss.bobDa);
-            boss.y = JSC_N((boss.baseY + ((int64_t)(bs->bobAmp) * fx_sin(((boss.ang >> 8) & 255)))), 1273);
+            boss.y = JSC_N((boss.baseY + ((int64_t)(bs->bobAmp) * fx_sin(((boss.ang >> 8) & 255)))), 1327);
         } else {
             boss.y = boss.baseY;
         }
@@ -4319,7 +4570,7 @@ static void updateBoss(void)
     } else if (bs->move == 2) {
         if (boss.state == 2) {
             if (boss.sub == 0) {
-                boss.x = JSC_N((boss.x + ((int64_t)(bs->speed) * boss.dir)), 1279);
+                boss.x = JSC_N((boss.x + ((int64_t)(bs->speed) * boss.dir)), 1333);
                 if (((boss.dir > 0) && ((boss.x >> 8) > bs->sweepMax)) || ((boss.dir < 0) && ((boss.x >> 8) < bs->sweepMin))) {
                     boss.sub = 1;
                     boss.t = 0;
@@ -4328,7 +4579,7 @@ static void updateBoss(void)
             } else if (boss.sub == 1) {
                 boss.y = (boss.y - (fx_div(JSC_I32(((int64_t)((bs->lowY - bs->y)) * 256)), 30) >> 8));
                 if (boss.t >= 30) {
-                    boss.y = JSC_N(((int64_t)(bs->y) * 256), 1280);
+                    boss.y = JSC_N(((int64_t)(bs->y) * 256), 1334);
                     boss.state = 1;
                     boss.timer = bs->openFor;
                     pop(boss.x, (boss.y - 4096), "HOVERING", 4);
@@ -4336,10 +4587,10 @@ static void updateBoss(void)
             } else {
                 boss.y = (boss.y + (fx_div(JSC_I32(((int64_t)((bs->lowY - bs->y)) * 256)), 30) >> 8));
                 if (boss.t >= 30) {
-                    boss.y = JSC_N(((int64_t)(bs->lowY) * 256), 1281);
+                    boss.y = JSC_N(((int64_t)(bs->lowY) * 256), 1335);
                     boss.sub = 0;
                     boss.dir = (-(boss.dir));
-                    boss.x = JSC_N(((boss.dir > 0) ? ((int64_t)(bs->sweepMin) * 256) : ((int64_t)(bs->sweepMax) * 256)), 1281);
+                    boss.x = JSC_N(((boss.dir > 0) ? ((int64_t)(bs->sweepMin) * 256) : ((int64_t)(bs->sweepMax) * 256)), 1335);
                 }
             }
         } else if (boss.state == 1) {
@@ -4355,7 +4606,7 @@ static void updateBoss(void)
             if (boss.sub == 0) {
                 boss.y = (boss.y - (fx_div(JSC_I32(((int64_t)((bs->lowY - bs->y)) * 256)), 48) >> 8));
                 if (boss.t >= 48) {
-                    boss.y = JSC_N(((int64_t)(bs->y) * 256), 1289);
+                    boss.y = JSC_N(((int64_t)(bs->y) * 256), 1343);
                     boss.state = 1;
                     boss.timer = bs->openFor;
                     boss.fireT = (bs->fireEvery + 16);
@@ -4371,9 +4622,9 @@ static void updateBoss(void)
             } else if (boss.t >= bs->openEvery) {
                 boss.sub = 0;
                 boss.t = 0;
-                boss.lane = JSC_N((bs->sweepMin + ((int64_t)(con_range(jc, 5)) * ((bs->sweepMax - bs->sweepMin) >> 2))), 1291);
-                boss.x = JSC_N(((int64_t)(boss.lane) * 256), 1291);
-                boss.y = JSC_N(((int64_t)(bs->lowY) * 256), 1291);
+                boss.lane = JSC_N((bs->sweepMin + ((int64_t)(con_range(jc, 5)) * ((bs->sweepMax - bs->sweepMin) >> 2))), 1345);
+                boss.x = JSC_N(((int64_t)(boss.lane) * 256), 1345);
+                boss.y = JSC_N(((int64_t)(bs->lowY) * 256), 1345);
                 play(ps_K_SFX.dive, 2);
             }
         } else if (boss.state == 1) {
@@ -4402,7 +4653,7 @@ static void updateBoss(void)
             sweepX(bs, (bs->speed >> 1));
             boss.ang = (boss.ang + boss.bobDa);
             int32_t a = ((boss.ang >> 8) & 255);
-            boss.y = JSC_N((boss.baseY + ((int64_t)((bs->lowY - bs->y)) * fx_sin(((a > 128) ? 128 : a)))), 1306);
+            boss.y = JSC_N((boss.baseY + ((int64_t)((bs->lowY - bs->y)) * fx_sin(((a > 128) ? 128 : a)))), 1360);
             if ((a >= 64) && !(boss.fired)) {
                 boss.fired = 1;
                 bossFire(bs);
@@ -4414,7 +4665,7 @@ static void updateBoss(void)
             }
         }
     }
-    if ((((!(boss.rage) && (S.bossPhase == 2)) && (boss.hp > 0)) && (((int64_t)(boss.hp) * 4) <= boss.hpMax)) && ((((boss.kind == 1) || (boss.kind == 3)) || (boss.kind == 6)) || (boss.kind == 8))) {
+    if ((((!(boss.rage) && (S.bossPhase == 2)) && (boss.hp > 0)) && (((int64_t)(boss.hp) * (S.loop ? 2 : 4)) <= boss.hpMax)) && ((((boss.kind == 1) || (boss.kind == 3)) || (boss.kind == 6)) || (boss.kind == 8))) {
         boss.rage = 1;
         boss.rageT = 0;
         clearBullets();
@@ -4440,11 +4691,11 @@ static void updateBoss(void)
     }
     if ((bs->spawnEvery > 0) && (--boss.spawnT <= 0)) {
         for (int32_t k = 0; k < bs->spawnCount; k++) {
-            spawnEnemy(bs->spawnType, bs->spawnPat, JSC_N(((boss.x >> 8) + ((int64_t)(((((int64_t)k * 2) - bs->spawnCount) + 1)) * 12)), 1324), 0, 0, (-1));
+            spawnEnemy(bs->spawnType, bs->spawnPat, JSC_N(((boss.x >> 8) + ((int64_t)(((((int64_t)k * 2) - bs->spawnCount) + 1)) * 12)), 1378), 0, 0, (-1));
         }
         for (int32_t i = 0; i < enemies_len; i++) {
             if (((enemies[i].alive && (enemies[i].group < 0)) && (enemies[i].pt == 0)) && (enemies[i].seg == 0)) {
-                enemies[i].y = JSC_N((boss.y + ((int64_t)(bs->hh) * 256)), 1325);
+                enemies[i].y = JSC_N((boss.y + ((int64_t)(bs->hh) * 256)), 1379);
                 enemies[i].segY = enemies[i].y;
             }
         }
@@ -4461,7 +4712,7 @@ static void updateBoss(void)
     }
 }
 
-/* updateBullets, games/paper-storm/game.js:1011 */
+/* updateBullets, games/paper-storm/game.js:1043 */
 static void updateBullets(void)
 {
     for (int32_t i = 0; i < bullets_len; i++) {
@@ -4494,7 +4745,7 @@ static void updateBullets(void)
     }
 }
 
-/* updatePuffs, games/paper-storm/game.js:878 */
+/* updatePuffs, games/paper-storm/game.js:908 */
 static void updatePuffs(void)
 {
     for (int32_t i = 0; i < puffs_len; i++) {
@@ -4528,33 +4779,39 @@ static void updatePuffs(void)
     }
     p->alive = 1;
     p->t = 0;
-    p->x = JSC_N((boss.x + ((int64_t)(((((int64_t)(S.tick) * 37) % bs->hw) - (bs->hw >> 1))) * 256)), 886);
-    p->y = JSC_N((boss.y + ((int64_t)(((((int64_t)(S.tick) * 23) % bs->hh) - (bs->hh >> 1))) * 256)), 887);
+    p->x = JSC_N((boss.x + ((int64_t)(((((int64_t)(S.tick) * 37) % bs->hw) - (bs->hw >> 1))) * 256)), 916);
+    p->y = JSC_N((boss.y + ((int64_t)(((((int64_t)(S.tick) * 23) % bs->hh) - (bs->hh >> 1))) * 256)), 917);
 }
 
-/* stageDone, games/paper-storm/game.js:1375 */
+/* stageDone, games/paper-storm/game.js:1431 */
 static int32_t stageDone(void)
 {
     return ((((S.bossPhase == 2) ? boss.alive : (S.bossPhase == 2)) ? (boss.state == 4) : ((S.bossPhase == 2) ? boss.alive : (S.bossPhase == 2))) ? (boss.t > 30) : (((S.bossPhase == 2) ? boss.alive : (S.bossPhase == 2)) ? (boss.state == 4) : ((S.bossPhase == 2) ? boss.alive : (S.bossPhase == 2))));
 }
 
-/* finishStage, games/paper-storm/game.js:1376 */
+/* finishStage, games/paper-storm/game.js:1432 */
 static void finishStage(void)
 {
     S.hold = 210;
     S.cleanBonus = 0;
     for (int32_t i = 0; i < 5; i++) {
-        boom(JSC_N((boss.x + ((int64_t)(((int64_t)((i - 2)) * 14)) * 256)), 1378), JSC_N(((boss.y + ((int64_t)(((int64_t)((JSC_I32(((int64_t)i * 5)) & 7)) * 2)) * 256)) - 1536), 1378));
+        boom(JSC_N((boss.x + ((int64_t)(((int64_t)((i - 2)) * 14)) * 256)), 1434), JSC_N(((boss.y + ((int64_t)(((int64_t)((JSC_I32(((int64_t)i * 5)) & 7)) * 2)) * 256)) - 1536), 1434));
     }
     boss.alive = 0;
     S.bossPhase = 0;
     if (S.clean) {
-        S.cleanBonus = JSC_N(((int64_t)1000 * (S.stage + 1)), 1380);
+        S.cleanBonus = JSC_N(((int64_t)1000 * (S.stage + 1)), 1436);
         addScore(S.cleanBonus);
     }
+    saveRank();
     if ((S.stage + 1) >= 4) {
         S.mode = 5;
         S.hold = 0;
+        if ((SAVE[31] & 16) == 0) {
+            S.yrNew = 1;
+            S.nextLoop = 1;
+        }
+        tipDone(16);
         saveRun();
         play(ps_K_SFX.won, 6);
         return;
@@ -4564,7 +4821,7 @@ static void finishStage(void)
     play(ps_K_SFX.clear, 4);
 }
 
-/* strip, games/paper-storm/game.js:1691 */
+/* strip, games/paper-storm/game.js:1756 */
 static void strip(int32_t y_3, int32_t h_2)
 {
     con_rect(jc, 0, y_3, 320, h_2, 15);
@@ -4581,10 +4838,30 @@ static int32_t tabScore(int32_t i_2)
 /* tabText, games/paper-storm/game.js:422 */
 static const char *tabText(int32_t i_3)
 {
-    return jsc_fmt("%d %s %s", (int)((i_3 + 1)), pad(tabScore(i_3), 7), ((SAVE[JSC_N(((12 + ((int64_t)i_3 * 5)) + 4), 422)] & 128) ? "WON" : jsc_fmt("Q%d", (int)((SAVE[JSC_N(((12 + ((int64_t)i_3 * 5)) + 4), 422)] & 127)))));
+    return jsc_fmt("%d %s %s%s", (int)((i_3 + 1)), pad(tabScore(i_3), 7), ((SAVE[JSC_N(((12 + ((int64_t)i_3 * 5)) + 4), 422)] & 128) ? "WON" : jsc_fmt("Q%d", (int)((SAVE[JSC_N(((12 + ((int64_t)i_3 * 5)) + 4), 422)] & 63)))), ((SAVE[JSC_N(((12 + ((int64_t)i_3 * 5)) + 4), 422)] & 64) ? " Y2" : ""));
 }
 
-/* pad, games/paper-storm/game.js:497 */
+/* drawRanks, games/paper-storm/game.js:1757 */
+static void drawRanks(int32_t y_4, int32_t yr)
+{
+    const char *lab = (yr ? "Y2 RANKS" : "RANKS");
+    const char *rk = lab;
+    for (int32_t q = 0; q < 4; q++) {
+        rk = jsc_fmt("%s   Q%d X", rk, (int)((q + 1)));
+    }
+    int32_t x = (160 - (con_text_w(jc, rk, 1) >> 1));
+    con_text(jc, lab, x, y_4, (yr ? 4 : 5), 1);
+    x += con_text_w(jc, lab, 1);
+    for (int32_t q = 0; q < 4; q++) {
+        int32_t rv = rankAt(q, yr);
+        con_text(jc, jsc_fmt("   Q%d ", (int)((q + 1))), x, y_4, 9, 1);
+        x += con_text_w(jc, jsc_fmt("   Q%d ", (int)((q + 1))), 1);
+        con_text(jc, ((rv > 0) ? ps_K_RANKS.items[(rv - 1)] : "-"), x, y_4, ((rv == 3) ? 4 : ((rv == 2) ? 3 : 2)), 1);
+        x += con_text_w(jc, "X", 1);
+    }
+}
+
+/* pad, games/paper-storm/game.js:515 */
 static const char *pad(int32_t n_3, int32_t w_2)
 {
     const char *s = jsc_fmt("%d", (int)n_3);
@@ -4600,37 +4877,31 @@ static int32_t hiScore(void)
     return read32(1);
 }
 
-/* mn, games/paper-storm/game.js:495 */
-static int32_t mn(int32_t a, int32_t b_3)
-{
-    return ((a < b_3) ? a : b_3);
-}
-
-/* groundY, games/paper-storm/game.js:830 */
+/* groundY, games/paper-storm/game.js:860 */
 static int32_t groundY(struct psg_grounds *g_4)
 {
     return ((16 + S.bgPix) - (g_4->d24 >> 8));
 }
 
-/* ovalFor, games/paper-storm/game.js:1512 */
+/* ovalFor, games/paper-storm/game.js:1572 */
 static int32_t ovalFor(int32_t w_3)
 {
     return ((w_3 <= 12) ? 0 : ((w_3 <= 18) ? 1 : ((w_3 <= 28) ? 2 : ((w_3 <= 40) ? 3 : ((w_3 <= 56) ? 4 : ((w_3 <= 72) ? 5 : 6))))));
 }
 
-/* droneShown, games/paper-storm/game.js:1513 */
+/* droneShown, games/paper-storm/game.js:1573 */
 static int32_t droneShown(void)
 {
     return ((!(((S.mode == 4) && (S.clients <= 0))) && (S.respawnT <= 0)) && !(((S.invuln > 0) && (S.tick & 2))));
 }
 
-/* currentSprite, games/paper-storm/game.js:518 */
+/* currentSprite, games/paper-storm/game.js:547 */
 static const struct ps_spr *currentSprite(struct psg_enemies *e)
 {
     return (&PAPER_STORM_ASSETS.sprites.evaders[e->type][((S.tick >> 3) & 1)]);
 }
 
-/* drawRotor, games/paper-storm/game.js:1557 */
+/* drawRotor, games/paper-storm/game.js:1617 */
 static void drawRotor(const struct ps_bosses *bs, int32_t cx, int32_t cy)
 {
     int32_t landing = ((boss.state == 3) || (boss.state == 4));
@@ -4651,7 +4922,7 @@ static void drawRotor(const struct ps_bosses *bs, int32_t cx, int32_t cy)
     }
 }
 
-/* drawFlame, games/paper-storm/game.js:1571 */
+/* drawFlame, games/paper-storm/game.js:1631 */
 static void drawFlame(const struct ps_bosses *bs_2, int32_t cx_2, int32_t y0)
 {
     int32_t len = (bs_2->flame + (JSC_I32(((int64_t)(S.tick) * 5)) & 3));
@@ -4664,20 +4935,20 @@ static void drawFlame(const struct ps_bosses *bs_2, int32_t cx_2, int32_t y0)
     }
 }
 
-/* mx, games/paper-storm/game.js:496 */
-static int32_t mx(int32_t a_2, int32_t b_4)
+/* mx, games/paper-storm/game.js:514 */
+static int32_t mx(int32_t a_3, int32_t b_4)
 {
-    return ((a_2 > b_4) ? a_2 : b_4);
+    return ((a_3 > b_4) ? a_3 : b_4);
 }
 
-/* banner, games/paper-storm/game.js:1659 */
-static void banner(const char *text_2, int32_t col_2, int32_t y_4, int32_t sc)
+/* banner, games/paper-storm/game.js:1719 */
+static void banner(const char *text_2, int32_t col_2, int32_t y_5, int32_t sc)
 {
     int32_t w = (con_text_w(jc, text_2, sc) + 16);
-    int32_t h = JSC_N((((int64_t)7 * sc) + 10), 1660);
-    con_rect(jc, (160 - (w >> 1)), (y_4 - 5), w, h, 15);
-    con_frame(jc, (160 - (w >> 1)), (y_4 - 5), w, h, col_2);
-    con_text_c(jc, text_2, 160, y_4, col_2, sc);
+    int32_t h = JSC_N((((int64_t)7 * sc) + 10), 1720);
+    con_rect(jc, (160 - (w >> 1)), (y_5 - 5), w, h, 15);
+    con_frame(jc, (160 - (w >> 1)), (y_5 - 5), w, h, col_2);
+    con_text_c(jc, text_2, 160, y_5, col_2, sc);
 }
 
 /* chainMult, games/paper-storm/game.js:137 */
@@ -4686,11 +4957,17 @@ static int32_t chainMult(int32_t chain)
     return ps_K_CHAIN_MULT.items[((chain < 0) ? 0 : ((chain > 7) ? 7 : chain))];
 }
 
-/* card, games/paper-storm/game.js:1716 */
+/* card, games/paper-storm/game.js:1799 */
 static void card(int32_t y0_2, int32_t h_3)
 {
     con_rect(jc, 24, y0_2, 272, h_3, 15);
     con_frame(jc, 24, y0_2, 272, h_3, 11);
+}
+
+/* rankAt, games/paper-storm/game.js:424 */
+static int32_t rankAt(int32_t q, int32_t yr_2)
+{
+    return (JSC_SHR(SAVE[(27 + q)], (yr_2 ? 2 : 0)) & 3);
 }
 
 /* rankOf, games/paper-storm/game.js:143 */
@@ -4704,7 +4981,7 @@ static int32_t rankOf(int32_t score)
     return 3;
 }
 
-/* oldestBoom, games/paper-storm/game.js:504 */
+/* oldestBoom, games/paper-storm/game.js:523 */
 static struct psg_booms *oldestBoom(void)
 {
     int32_t k = 0;
@@ -4716,7 +4993,7 @@ static struct psg_booms *oldestBoom(void)
     return (&booms[k]);
 }
 
-/* respawn, games/paper-storm/game.js:1085 */
+/* respawn, games/paper-storm/game.js:1140 */
 static void respawn(void)
 {
     drone.x = 40960;
@@ -4732,9 +5009,10 @@ static int32_t speedFor(int32_t level)
     return ps_K_DRONE_SPEEDS.items[((level < 0) ? 0 : ((level > 2) ? 2 : level))];
 }
 
-/* fireBlast, games/paper-storm/game.js:973 */
+/* fireBlast, games/paper-storm/game.js:1004 */
 static void fireBlast(int32_t big)
 {
+    tipDone(8);
     blast.alive = 1;
     blast.x = drone.x;
     blast.y = (drone.y - 3584);
@@ -4749,7 +5027,7 @@ static void fireBlast(int32_t big)
     play((big ? ps_K_SFX.blastBig : ps_K_SFX.blast), (big ? 4 : 3));
 }
 
-/* fire, games/paper-storm/game.js:894 */
+/* fire, games/paper-storm/game.js:924 */
 static void fire(void)
 {
     struct psg_shotTable_ret *t = shotTable(S.shotLvl);
@@ -4769,7 +5047,7 @@ static void fire(void)
             continue;
         }
         sh->alive = 1;
-        sh->x = JSC_N((drone.x + ((int64_t)(t->dx[k]) * 256)), 903);
+        sh->x = JSC_N((drone.x + ((int64_t)(t->dx[k]) * 256)), 933);
         sh->y = (drone.y - 2048);
         sh->vx = t->vx[k];
         sh->vy = (-(t->vy));
@@ -4782,7 +5060,7 @@ static void fire(void)
                 continue;
             }
             sh->alive = 1;
-            sh->x = JSC_N((wing.x + ((int64_t)(((w == 0) ? (-3) : 3)) * 256)), 905);
+            sh->x = JSC_N((wing.x + ((int64_t)(((w == 0) ? (-3) : 3)) * 256)), 935);
             sh->y = (drone.y - 1536);
             sh->vx = 0;
             sh->vy = (-(t->vy));
@@ -4792,13 +5070,36 @@ static void fire(void)
     play(ps_K_SFX.shoot, 1);
 }
 
-/* nearPx, games/paper-storm/game.js:498 */
+/* tipDone, games/paper-storm/game.js:1077 */
+static void tipDone(int32_t bit)
+{
+    if (S.tipId == bit) {
+        S.tipT = 0;
+    }
+    if ((SAVE[31] & bit) == 0) {
+        SAVE[31] = (uint8_t)((SAVE[31] | bit));
+        jsc_save_write(jc, SAVE);
+    }
+}
+
+/* tipShow, games/paper-storm/game.js:1081 */
+static void tipShow(int32_t bit_2)
+{
+    if ((((S.tipT > 0) || (S.tipGap > 0)) || ((SAVE[31] & bit_2) != 0)) || ((S.tipSeen & bit_2) != 0)) {
+        return;
+    }
+    S.tipId = bit_2;
+    S.tipT = 230;
+    S.tipSeen = (S.tipSeen | bit_2);
+}
+
+/* nearPx, games/paper-storm/game.js:516 */
 static int32_t nearPx(int32_t ax, int32_t ay, int32_t bx, int32_t by, int32_t hw, int32_t hh)
 {
     return ((fx_abs(((ax >> 8) - (bx >> 8))) < hw) && (fx_abs(((ay >> 8) - (by >> 8))) < hh));
 }
 
-/* fileEnemy, games/paper-storm/game.js:784 */
+/* fileEnemy, games/paper-storm/game.js:813 */
 static void fileEnemy(struct psg_enemies *e_2, int32_t byShot)
 {
     const struct ps_enemies *T = (&PAPER_STORM_ASSETS.enemies[e_2->type]);
@@ -4831,6 +5132,11 @@ static void fileEnemy(struct psg_enemies *e_2, int32_t byShot)
     }
     S.filed++;
     playHit(ps_K_SFX.hit, 3);
+    if (S.chain >= 8) {
+        play(ps_K_SFX.chainTop, 2);
+    } else if (S.chain > 1) {
+        play(ps_K_CHAINUP.items[(S.chain - 2)], 1);
+    }
     int32_t forced = 0;
     if (e_2->group >= 0) {
         struct psg_groups *g = (&groups[e_2->group]);
@@ -4847,25 +5153,25 @@ static void fileEnemy(struct psg_enemies *e_2, int32_t byShot)
     e_2->alive = 0;
 }
 
-/* splitShell, games/paper-storm/game.js:1023 */
-static void splitShell(struct psg_bullets *q)
+/* splitShell, games/paper-storm/game.js:1055 */
+static void splitShell(struct psg_bullets *q_2)
 {
-    boom(q->x, q->y);
+    boom(q_2->x, q_2->y);
     playHit(ps_K_SFX.hit, 3);
-    if (q->kind == 3) {
-        q->kind = 4;
-        q->vx = (-256);
-        q->vy = 384;
-        fireBullet(4, q->x, q->y, 256, 384);
+    if (q_2->kind == 3) {
+        q_2->kind = 4;
+        q_2->vx = (-256);
+        q_2->vy = 384;
+        fireBullet(4, q_2->x, q_2->y, 256, 384);
         addScore(20);
-        pop(q->x, (q->y - 2048), "SPLIT", 5);
+        pop(q_2->x, (q_2->y - 2048), "SPLIT", 5);
     } else {
-        q->alive = 0;
+        q_2->alive = 0;
         addScore(40);
     }
 }
 
-/* bossOpenAt, games/paper-storm/game.js:927 */
+/* bossOpenAt, games/paper-storm/game.js:958 */
 static int32_t bossOpenAt(int32_t shotY)
 {
     const struct ps_bosses *bs = (&PAPER_STORM_ASSETS.bosses[boss.kind]);
@@ -4884,7 +5190,7 @@ static int32_t bossOpenAt(int32_t shotY)
     return 1;
 }
 
-/* playHit, games/paper-storm/game.js:479 */
+/* playHit, games/paper-storm/game.js:496 */
 static void playHit(const int32_t *const *rows_2, int32_t rows_2__len)
 {
     if (S.hitT == S.tick) {
@@ -4894,11 +5200,11 @@ static void playHit(const int32_t *const *rows_2, int32_t rows_2__len)
     jsc_seq(rows_2, rows_2__len);
 }
 
-/* bossFiled, games/paper-storm/game.js:1172 */
+/* bossFiled, games/paper-storm/game.js:1227 */
 static void bossFiled(const struct ps_bosses *bs_3)
 {
     for (int32_t i = 0; i < 3; i++) {
-        boom(JSC_N((boss.x + ((int64_t)(((int64_t)((i - 1)) * 14)) * 256)), 1173), JSC_N((boss.y + ((int64_t)(((int64_t)((i & 1)) * 6)) * 256)), 1173));
+        boom(JSC_N((boss.x + ((int64_t)(((int64_t)((i - 1)) * 14)) * 256)), 1228), JSC_N((boss.y + ((int64_t)(((int64_t)((i & 1)) * 6)) * 256)), 1228));
     }
     S.stopT = 14;
     clearBullets();
@@ -4927,10 +5233,10 @@ static void bossFiled(const struct ps_bosses *bs_3)
         S.stopT = 26;
         S.tallyT = 96;
         for (int32_t i = 0; i < 6; i++) {
-            boom(JSC_N((boss.x + ((int64_t)(((int64_t)((i - 3)) * 16)) * 256)), 1188), JSC_N(((boss.y + ((int64_t)(((int64_t)((JSC_I32(((int64_t)i * 5)) & 7)) * 3)) * 256)) - 2048), 1188));
+            boom(JSC_N((boss.x + ((int64_t)(((int64_t)((i - 3)) * 16)) * 256)), 1243), JSC_N(((boss.y + ((int64_t)(((int64_t)((JSC_I32(((int64_t)i * 5)) & 7)) * 3)) * 256)) - 2048), 1243));
         }
         for (int32_t i = 0; i < 5; i++) {
-            pop(JSC_N((boss.x + ((int64_t)(((int64_t)((i - 2)) * 20)) * 256)), 1189), JSC_N((boss.y + ((int64_t)(((int64_t)((i & 1)) * 8)) * 256)), 1189), "=", ((i & 1) ? 2 : 3));
+            pop(JSC_N((boss.x + ((int64_t)(((int64_t)((i - 2)) * 20)) * 256)), 1244), JSC_N((boss.y + ((int64_t)(((int64_t)((i & 1)) * 8)) * 256)), 1244), "=", ((i & 1) ? 2 : 3));
         }
     }
     if ((S.bossBomb == 0) && (bs_3->points > 0)) {
@@ -4946,7 +5252,7 @@ static void bossFiled(const struct ps_bosses *bs_3)
     S.tallyRank = (((S.bossBomb == 0) ? 1 : 0) + (quick ? 1 : 0));
     S.tallyMid = ((S.bossPhase == 1) ? 1 : 0);
     if (((S.tallyMid == 1) && (S.tallyRank > 0)) && (bs_3->points > 0)) {
-        S.hp = JSC_N((S.hp + ((int64_t)(S.tallyRank) * 2)), 1197);
+        S.hp = JSC_N((S.hp + ((int64_t)(S.tallyRank) * 2)), 1252);
         if (S.hp > 8) {
             S.hp = 8;
         }
@@ -4955,11 +5261,10 @@ static void bossFiled(const struct ps_bosses *bs_3)
             S.shieldT = 900;
             S.rankSh = 1;
         }
-        play(ps_K_SFX.shieldUp, 3);
     }
 }
 
-/* fileGround, games/paper-storm/game.js:851 */
+/* fileGround, games/paper-storm/game.js:881 */
 static void fileGround(struct psg_grounds *g_5, int32_t hits)
 {
     const struct ps_grounds *G = (&PAPER_STORM_ASSETS.grounds[g_5->kind]);
@@ -4970,8 +5275,8 @@ static void fileGround(struct psg_grounds *g_5, int32_t hits)
         return;
     }
     int32_t gy = groundY(g_5);
-    int32_t x = JSC_N(((int64_t)(g_5->x) * 256), 855);
-    int32_t y = JSC_N(((int64_t)gy * 256), 855);
+    int32_t x = JSC_N(((int64_t)(g_5->x) * 256), 885);
+    int32_t y = JSC_N(((int64_t)gy * 256), 885);
     addScore(G->points);
     S.filed++;
     S.assets++;
@@ -4991,9 +5296,12 @@ static void fileGround(struct psg_grounds *g_5, int32_t hits)
     g_5->alive = 0;
 }
 
-/* addScore, games/paper-storm/game.js:499 */
+/* addScore, games/paper-storm/game.js:517 */
 static void addScore(int32_t n_4)
 {
+    if (S.loop) {
+        n_4 = JSC_N(((int64_t)n_4 * 2), 518);
+    }
     S.score = (S.score + n_4);
     if (S.score > 9999999) {
         S.score = 9999999;
@@ -5008,7 +5316,7 @@ static void addScore(int32_t n_4)
     }
 }
 
-/* collect, games/paper-storm/game.js:1043 */
+/* collect, games/paper-storm/game.js:1097 */
 static void collect(struct psg_pickups *p_2)
 {
     S.pickups++;
@@ -5038,6 +5346,7 @@ static void collect(struct psg_pickups *p_2)
         S.rankSh = 0;
         pop(p_2->x, (p_2->y - 2560), "REASONABLE EXCUSE", 236);
         play(ps_K_SFX.shieldUp, 3);
+        tipShow(2);
     } else {
         S.hp = mn(8, (S.hp + 4));
         pop(p_2->x, (p_2->y - 2560), "HEALTH", 237);
@@ -5045,7 +5354,7 @@ static void collect(struct psg_pickups *p_2)
     }
 }
 
-/* arenaEnd, games/paper-storm/game.js:619 */
+/* arenaEnd, games/paper-storm/game.js:648 */
 static void arenaEnd(void)
 {
     int32_t k = (S.arenaRing - S.topBand);
@@ -5053,11 +5362,11 @@ static void arenaEnd(void)
         S.bandOff = (((S.arenaBase - S.arenaRing) + k) - (k % S.arenaN));
     }
     S.arena = 0;
-    S.dist = JSC_N((((int64_t)((-((S.topBand + S.bandOff)))) * 48) - S.bgRow), 623);
+    S.dist = JSC_N((((int64_t)((-((S.topBand + S.bandOff)))) * 48) - S.bgRow), 652);
     S.dist24 = JSC_SHL(S.dist, 8);
 }
 
-/* fireEvent, games/paper-storm/game.js:702 */
+/* fireEvent, games/paper-storm/game.js:731 */
 static int32_t fireEvent(int32_t ev)
 {
     const int32_t *E = stage->events;
@@ -5087,7 +5396,7 @@ static int32_t fireEvent(int32_t ev)
     }
     if (op == 9) {
         for (int32_t i = 0; i < E[(ev + 4)]; i++) {
-            spawnGround(a, JSC_N((E[(ev + 3)] + ((int64_t)i * E[(ev + 5)])), 707), JSC_N((E[ev] + ((int64_t)i * E[(ev + 6)])), 707));
+            spawnGround(a, JSC_N((E[(ev + 3)] + ((int64_t)i * E[(ev + 5)])), 736), JSC_N((E[ev] + ((int64_t)i * E[(ev + 6)])), 736));
         }
         return 1;
     }
@@ -5118,7 +5427,7 @@ static int32_t fireEvent(int32_t ev)
     return 1;
 }
 
-/* runSpawner, games/paper-storm/game.js:682 */
+/* runSpawner, games/paper-storm/game.js:711 */
 static void runSpawner(struct psg_spawners *sp)
 {
     if (--sp->gapT > 0) {
@@ -5154,28 +5463,28 @@ static void runSpawner(struct psg_spawners *sp)
     }
 }
 
-/* fanBullets, games/paper-storm/game.js:922 */
-static void fanBullets(int32_t kind, int32_t x_3, int32_t y_5, int32_t n_5, int32_t speed, int32_t step)
+/* fanBullets, games/paper-storm/game.js:953 */
+static void fanBullets(int32_t kind, int32_t x_3, int32_t y_6, int32_t n_5, int32_t speed, int32_t step)
 {
     int32_t a0 = (64 - (JSC_I32(((int64_t)step * (n_5 - 1))) >> 1));
     for (int32_t k = 0; k < n_5; k++) {
         int32_t a = (JSC_I32((a0 + ((int64_t)k * step))) & 255);
-        fireBullet(kind, x_3, y_5, (JSC_I32(((int64_t)speed * fx_cos(a))) >> 8), (JSC_I32(((int64_t)speed * fx_sin(a))) >> 8));
+        fireBullet(kind, x_3, y_6, (JSC_I32(((int64_t)speed * fx_cos(a))) >> 8), (JSC_I32(((int64_t)speed * fx_sin(a))) >> 8));
     }
     play(ps_K_SFX.pellet, 1);
 }
 
-/* aimBullet, games/paper-storm/game.js:916 */
-static void aimBullet(int32_t kind_2, int32_t x_4, int32_t y_6, int32_t speed_2)
+/* aimBullet, games/paper-storm/game.js:947 */
+static void aimBullet(int32_t kind_2, int32_t x_4, int32_t y_7, int32_t speed_2)
 {
     int32_t dx = (drone.x - x_4);
-    int32_t dy = (drone.y - y_6);
+    int32_t dy = (drone.y - y_7);
     int32_t d = mx(1, (fx_dist(dx, dy) >> 8));
-    fireBullet(kind_2, x_4, y_6, (JSC_I32(((int64_t)(fx_div((dx >> 8), d)) * speed_2)) >> 8), (JSC_I32(((int64_t)(fx_div((dy >> 8), d)) * speed_2)) >> 8));
+    fireBullet(kind_2, x_4, y_7, (JSC_I32(((int64_t)(fx_div((dx >> 8), d)) * speed_2)) >> 8), (JSC_I32(((int64_t)(fx_div((dy >> 8), d)) * speed_2)) >> 8));
     play(ps_K_SFX.letter, 1);
 }
 
-/* captureEnemy, games/paper-storm/game.js:1131 */
+/* captureEnemy, games/paper-storm/game.js:1186 */
 static void captureEnemy(struct psg_enemies *e_3)
 {
     wing.state = 1;
@@ -5254,7 +5563,7 @@ static int32_t pathStep(struct psg_enemies *st, int32_t speed_3, int32_t mir, in
     return 0;
 }
 
-/* leaveEnemy, games/paper-storm/game.js:780 */
+/* leaveEnemy, games/paper-storm/game.js:809 */
 static void leaveEnemy(struct psg_enemies *e_4)
 {
     e_4->alive = 0;
@@ -5271,7 +5580,7 @@ static int32_t segFlags(struct psg_enemies *st_2)
     return PAPER_STORM_ASSETS.patterns.segs[JSC_N((((int64_t)((PAPER_STORM_ASSETS.patterns.off[st_2->pat] + st_2->seg)) * 8) + 7), 196)];
 }
 
-/* enemyShoot, games/paper-storm/game.js:746 */
+/* enemyShoot, games/paper-storm/game.js:775 */
 static void enemyShoot(struct psg_enemies *e_5, int32_t kind_3, int32_t n_6, int32_t speed_4)
 {
     if (kind_3 == 1) {
@@ -5283,7 +5592,7 @@ static void enemyShoot(struct psg_enemies *e_5, int32_t kind_3, int32_t n_6, int
     }
 }
 
-/* hurtDrone, games/paper-storm/game.js:1063 */
+/* hurtDrone, games/paper-storm/game.js:1117 */
 static void hurtDrone(int32_t kind_4)
 {
     if ((S.invuln > 0) || (S.respawnT > 0)) {
@@ -5302,6 +5611,7 @@ static void hurtDrone(int32_t kind_4)
         }
         pop(drone.x, (drone.y - 3584), "EXCUSED", 236);
         play(ps_K_SFX.shieldHit, 2);
+        tipDone(2);
         S.invuln = 30;
         return;
     }
@@ -5314,13 +5624,16 @@ static void hurtDrone(int32_t kind_4)
     S.clean = 0;
     S.invuln = 30;
     play(ps_K_SFX.hurt, 3);
+    if ((S.hp > 0) && (S.freezeStock > 0)) {
+        tipShow(4);
+    }
     if (S.hp <= 0) {
         S.hp = 0;
         loseClient();
     }
 }
 
-/* reform, games/paper-storm/game.js:1202 */
+/* reform, games/paper-storm/game.js:1256 */
 static void reform(void)
 {
     const struct ps_bosses *bs = (&PAPER_STORM_ASSETS.bosses[boss.kind]);
@@ -5332,14 +5645,14 @@ static void reform(void)
     S.bossBomb = bombs;
     boss.x = x;
     boss.y = y;
-    boss.baseY = JSC_N(((int64_t)(next->y) * 256), 1207);
+    boss.baseY = JSC_N(((int64_t)(next->y) * 256), 1261);
     pop(boss.x, (boss.y - 5120), "RISES AGAIN", 7);
 }
 
-/* sweepX, games/paper-storm/game.js:1215 */
+/* sweepX, games/paper-storm/game.js:1269 */
 static void sweepX(const struct ps_bosses *bs_4, int32_t speed_5)
 {
-    boss.x = JSC_N((boss.x + ((int64_t)speed_5 * boss.dir)), 1216);
+    boss.x = JSC_N((boss.x + ((int64_t)speed_5 * boss.dir)), 1270);
     if ((boss.x >> 8) > bs_4->sweepMax) {
         boss.dir = (-1);
     } else if ((boss.x >> 8) < bs_4->sweepMin) {
@@ -5347,25 +5660,25 @@ static void sweepX(const struct ps_bosses *bs_4, int32_t speed_5)
     }
 }
 
-/* bossFire, games/paper-storm/game.js:1210 */
+/* bossFire, games/paper-storm/game.js:1264 */
 static void bossFire(const struct ps_bosses *bs_5)
 {
     if (bs_5->fireKind == 1) {
-        fireBullet(0, boss.x, JSC_N((boss.y + ((int64_t)(bs_5->hh) * 256)), 1211), 0, bs_5->fireSpeed);
+        fireBullet(0, boss.x, JSC_N((boss.y + ((int64_t)(bs_5->hh) * 256)), 1265), 0, bs_5->fireSpeed);
     } else if (bs_5->fireKind == 2) {
         for (int32_t k = 0; k < bs_5->fireN; k++) {
-            aimBullet(1, JSC_N((boss.x + ((int64_t)(((int64_t)(((((int64_t)k * 2) - bs_5->fireN) + 1)) * 8)) * 256)), 1212), JSC_N((boss.y + ((int64_t)(bs_5->hh) * 256)), 1212), bs_5->fireSpeed);
+            aimBullet(1, JSC_N((boss.x + ((int64_t)(((int64_t)(((((int64_t)k * 2) - bs_5->fireN) + 1)) * 8)) * 256)), 1266), JSC_N((boss.y + ((int64_t)(bs_5->hh) * 256)), 1266), bs_5->fireSpeed);
         }
     } else if (bs_5->fireKind == 3) {
-        fanBullets(2, boss.x, JSC_N((boss.y + ((int64_t)(bs_5->hh) * 256)), 1213), bs_5->fireN, bs_5->fireSpeed, ((bs_5->fireN > 4) ? 16 : 24));
+        fanBullets(2, boss.x, JSC_N((boss.y + ((int64_t)(bs_5->hh) * 256)), 1267), bs_5->fireN, bs_5->fireSpeed, ((bs_5->fireN > 4) ? 16 : 24));
     }
 }
 
-/* rageAttack, games/paper-storm/game.js:1220 */
+/* rageAttack, games/paper-storm/game.js:1274 */
 static void rageAttack(void)
 {
     int32_t t = (boss.rageT - 50);
-    int32_t y = JSC_N((boss.y + ((int64_t)(PAPER_STORM_ASSETS.bosses[boss.kind].hh) * 256)), 1221);
+    int32_t y = JSC_N((boss.y + ((int64_t)(PAPER_STORM_ASSETS.bosses[boss.kind].hh) * 256)), 1275);
     if (boss.kind == 1) {
         if ((t % 150) == 0) {
             int32_t gap = 0;
@@ -5374,14 +5687,14 @@ static void rageAttack(void)
             }
             for (int32_t k = 0; k < 8; k++) {
                 if ((k != gap) && (k != (gap + 1))) {
-                    fireBullet(0, JSC_N(((int64_t)((20 + ((int64_t)k * 40))) * 256), 1226), y, 0, 224);
+                    fireBullet(0, JSC_N(((int64_t)((20 + ((int64_t)k * 40))) * 256), 1280), y, 0, 224);
                 }
             }
             play(ps_K_SFX.pellet, 1);
         }
     } else if (boss.kind == 3) {
         int32_t c = (t % 140);
-        if ((c < 60) && ((c & 3) == 0)) {
+        if ((c < 60) && ((c & (S.loop ? 7 : 3)) == 0)) {
             int32_t a = (40 + c);
             fireBullet(2, boss.x, y, (JSC_I32(((int64_t)256 * fx_cos(a))) >> 8), (JSC_I32(((int64_t)256 * fx_sin(a))) >> 8));
             if (c == 0) {
@@ -5407,7 +5720,7 @@ static void rageAttack(void)
     }
 }
 
-/* spawnEnemy, games/paper-storm/game.js:666 */
+/* spawnEnemy, games/paper-storm/game.js:695 */
 static struct psg_enemies *spawnEnemy(int32_t type, int32_t pat, int32_t ex, int32_t ey, int32_t mir_2, int32_t group)
 {
     for (int32_t i = 0; i < enemies_len; i++) {
@@ -5422,18 +5735,18 @@ static struct psg_enemies *spawnEnemy(int32_t type, int32_t pat, int32_t ex, int
         e->seg = 0;
         e->pt = 0;
         e->mir = (mir_2 ? (-1) : 1);
-        e->x = JSC_N(((int64_t)((mir_2 ? (320 - ex) : ex)) * 256), 672);
-        e->y = JSC_N((side ? ((int64_t)ey * 256) : 1024), 672);
+        e->x = JSC_N(((int64_t)((mir_2 ? (320 - ex) : ex)) * 256), 701);
+        e->y = JSC_N((side ? ((int64_t)ey * 256) : 1024), 701);
         e->segX = e->x;
         e->segY = e->y;
-        e->volley = ((PAPER_STORM_ASSETS.patterns.segs[JSC_N((((int64_t)(PAPER_STORM_ASSETS.patterns.off[pat]) * 8) + 7), 674)] & 2) ? 1 : 0);
+        e->volley = ((PAPER_STORM_ASSETS.patterns.segs[JSC_N((((int64_t)(PAPER_STORM_ASSETS.patterns.off[pat]) * 8) + 7), 703)] & 2) ? 1 : 0);
         e->hp = PAPER_STORM_ASSETS.enemies[type].hp;
         e->flash = 0;
         e->hold = 0;
         e->group = group;
         e->life = 1800;
         e->carry = 0;
-        e->fireT = JSC_N((PAPER_STORM_ASSETS.enemies[type].shotEvery + ((int64_t)((i & 3)) * 8)), 676);
+        e->fireT = JSC_N((PAPER_STORM_ASSETS.enemies[type].shotEvery + ((int64_t)((i & 3)) * 8)), 705);
         if (group >= 0) {
             groups[group].alive++;
         }
@@ -5442,9 +5755,13 @@ static struct psg_enemies *spawnEnemy(int32_t type, int32_t pat, int32_t ex, int
     return NULL;
 }
 
-/* fireBullet, games/paper-storm/game.js:908 */
-static struct psg_bullets *fireBullet(int32_t kind_5, int32_t x_5, int32_t y_7, int32_t vx, int32_t vy)
+/* fireBullet, games/paper-storm/game.js:938 */
+static struct psg_bullets *fireBullet(int32_t kind_5, int32_t x_5, int32_t y_8, int32_t vx, int32_t vy)
 {
+    if (S.loop) {
+        vx += ((vx >> 3) + (vx >> 4));
+        vy += ((vy >> 3) + (vy >> 4));
+    }
     for (int32_t i = 0; i < bullets_len; i++) {
         struct psg_bullets *q = (&bullets[i]);
         if (q->alive) {
@@ -5453,7 +5770,7 @@ static struct psg_bullets *fireBullet(int32_t kind_5, int32_t x_5, int32_t y_7, 
         q->alive = 1;
         q->kind = kind_5;
         q->x = x_5;
-        q->y = y_7;
+        q->y = y_8;
         q->vx = vx;
         q->vy = vy;
         return q;
@@ -5461,7 +5778,7 @@ static struct psg_bullets *fireBullet(int32_t kind_5, int32_t x_5, int32_t y_7, 
     return NULL;
 }
 
-/* loseWing, games/paper-storm/game.js:1073 */
+/* loseWing, games/paper-storm/game.js:1128 */
 static void loseWing(void)
 {
     boom(wing.x, drone.y);
@@ -5470,7 +5787,18 @@ static void loseWing(void)
     play(ps_K_SFX.hurt, 3);
 }
 
-/* saveRun, games/paper-storm/game.js:423 */
+/* saveRank, games/paper-storm/game.js:425 */
+static void saveRank(void)
+{
+    S.rankNew = 0;
+    if ((S.tallyRank + 1) > rankAt(S.stage, S.loop)) {
+        S.rankNew = ((S.tallyRank > 0) ? 1 : 0);
+        SAVE[(27 + S.stage)] = (uint8_t)(((SAVE[(27 + S.stage)] & (S.loop ? 3 : 12)) | JSC_SHL((S.tallyRank + 1), (S.loop ? 2 : 0))));
+        jsc_save_write(jc, SAVE);
+    }
+}
+
+/* saveRun, games/paper-storm/game.js:432 */
 static void saveRun(void)
 {
     int32_t changed = tabRun();
@@ -5531,7 +5859,7 @@ static int32_t scoreFor(int32_t type_2, int32_t bonus, int32_t mult)
     return JSC_N(((int64_t)((bonus ? JSC_SHL(t->points, 1) : t->points)) * mult), 141);
 }
 
-/* dropFrom, games/paper-storm/game.js:808 */
+/* dropFrom, games/paper-storm/game.js:838 */
 static void dropFrom(struct psg_enemies *e_6, int32_t forced)
 {
     const struct ps_enemies *T = (&PAPER_STORM_ASSETS.enemies[e_6->type]);
@@ -5557,12 +5885,12 @@ static void dropFrom(struct psg_enemies *e_6, int32_t forced)
     S.sinceDrop = 0;
 }
 
-/* stampGround, games/paper-storm/game.js:841 */
-static void stampGround(int32_t x_6, int32_t y_8)
+/* stampGround, games/paper-storm/game.js:871 */
+static void stampGround(int32_t x_6, int32_t y_9)
 {
-    int32_t row0 = JSC_N((((int64_t)(S.topSlot) * 48) + S.bgRow), 842);
+    int32_t row0 = JSC_N((((int64_t)(S.topSlot) * 48) + S.bgRow), 872);
     for (int32_t j = 0; j < 11; j++) {
-        int32_t sy = (((y_8 - 5) + j) - 16);
+        int32_t sy = (((y_9 - 5) + j) - 16);
         if ((sy < 0) || (sy >= 224)) {
             continue;
         }
@@ -5571,17 +5899,17 @@ static void stampGround(int32_t x_6, int32_t y_8)
             r -= 480;
         }
         for (int32_t i = 0; i < 25; i++) {
-            int32_t v = PAPER_STORM_ASSETS.sprites.stamp[0].data[JSC_N((((int64_t)j * 25) + i), 848)];
+            int32_t v = PAPER_STORM_ASSETS.sprites.stamp[0].data[JSC_N((((int64_t)j * 25) + i), 878)];
             int32_t sx = ((x_6 - 12) + i);
             if (((v != 0) && (sx >= 0)) && (sx < 320)) {
-                BGD[JSC_N((((int64_t)r * 320) + sx), 848)] = (uint8_t)(v);
+                BGD[JSC_N((((int64_t)r * 320) + sx), 878)] = (uint8_t)(v);
             }
         }
     }
 }
 
-/* spawnPickup, games/paper-storm/game.js:1036 */
-static void spawnPickup(int32_t kind_6, int32_t x_7, int32_t y_9)
+/* spawnPickup, games/paper-storm/game.js:1068 */
+static void spawnPickup(int32_t kind_6, int32_t x_7, int32_t y_10)
 {
     for (int32_t i = 0; i < pickups_len; i++) {
         struct psg_pickups *p = (&pickups[i]);
@@ -5591,13 +5919,13 @@ static void spawnPickup(int32_t kind_6, int32_t x_7, int32_t y_9)
         p->alive = 1;
         p->kind = kind_6;
         p->x = x_7;
-        p->y = y_9;
+        p->y = y_10;
         p->t = 0;
         return;
     }
 }
 
-/* armSpawner, games/paper-storm/game.js:654 */
+/* armSpawner, games/paper-storm/game.js:683 */
 static int32_t armSpawner(int32_t ev_2)
 {
     const int32_t *E = stage->events;
@@ -5609,21 +5937,21 @@ static int32_t armSpawner(int32_t ev_2)
         sp->active = 1;
         sp->pat = E[(ev_2 + 2)];
         sp->type = E[(ev_2 + 3)];
-        sp->count = E[(ev_2 + 4)];
-        sp->left = E[(ev_2 + 4)];
+        sp->count = (E[(ev_2 + 4)] + (((S.loop && (E[(ev_2 + 8)] == 0)) && (E[(ev_2 + 4)] < ((S.stage == 3) ? 8 : 5))) ? 1 : 0));
+        sp->left = sp->count;
         sp->gap = E[(ev_2 + 5)];
         sp->ex = E[(ev_2 + 6)];
         sp->ey = E[(ev_2 + 7)];
         sp->spread = E[(ev_2 + 8)];
-        sp->flags = E[(ev_2 + 9)];
+        sp->flags = (E[(ev_2 + 9)] ^ (S.loop ? 1 : 0));
         sp->gapT = 1;
-        sp->group = newGroup(JSC_N(((int64_t)(sp->count) * ((sp->flags & 2) ? 2 : 1)), 661));
+        sp->group = newGroup(JSC_N(((int64_t)(sp->count) * ((sp->flags & 2) ? 2 : 1)), 690));
         return 1;
     }
     return 0;
 }
 
-/* startBoss, games/paper-storm/game.js:1159 */
+/* startBoss, games/paper-storm/game.js:1214 */
 static void startBoss(int32_t kind_7, int32_t phase)
 {
     loadBossBand(PAPER_STORM_ASSETS.bosses[kind_7].pal);
@@ -5637,7 +5965,7 @@ static void startBoss(int32_t kind_7, int32_t phase)
     boss.t = 0;
     boss.dir = 1;
     boss.x = 40960;
-    boss.baseY = JSC_N(((int64_t)(bs->y) * 256), 1163);
+    boss.baseY = JSC_N(((int64_t)(bs->y) * 256), 1218);
     boss.y = boss.baseY;
     boss.timer = bs->openEvery;
     boss.spawnT = bs->spawnEvery;
@@ -5655,16 +5983,16 @@ static void startBoss(int32_t kind_7, int32_t phase)
     if (bs->move == 2) {
         boss.state = 2;
         boss.sub = 0;
-        boss.x = JSC_N(((int64_t)(bs->sweepMin) * 256), 1165);
-        boss.y = JSC_N(((int64_t)(bs->lowY) * 256), 1165);
+        boss.x = JSC_N(((int64_t)(bs->sweepMin) * 256), 1220);
+        boss.y = JSC_N(((int64_t)(bs->lowY) * 256), 1220);
         boss.dir = 1;
     }
     if (bs->move == 3) {
         boss.state = 2;
         boss.sub = 0;
-        boss.lane = JSC_N((bs->sweepMin + ((int64_t)(con_range(jc, 5)) * ((bs->sweepMax - bs->sweepMin) >> 2))), 1166);
-        boss.x = JSC_N(((int64_t)(boss.lane) * 256), 1166);
-        boss.y = JSC_N(((int64_t)(bs->lowY) * 256), 1166);
+        boss.lane = JSC_N((bs->sweepMin + ((int64_t)(con_range(jc, 5)) * ((bs->sweepMax - bs->sweepMin) >> 2))), 1221);
+        boss.x = JSC_N(((int64_t)(boss.lane) * 256), 1221);
+        boss.y = JSC_N(((int64_t)(bs->lowY) * 256), 1221);
     }
     S.bossPhase = phase;
     S.bossArriveT = S.tick;
@@ -5674,7 +6002,7 @@ static void startBoss(int32_t kind_7, int32_t phase)
     wantMusic(5);
 }
 
-/* arenaStart, games/paper-storm/game.js:616 */
+/* arenaStart, games/paper-storm/game.js:645 */
 static void arenaStart(int32_t n_7, int32_t at_2)
 {
     S.arena = 1;
@@ -5685,7 +6013,7 @@ static void arenaStart(int32_t n_7, int32_t at_2)
     S.arenaPix = 0;
 }
 
-/* flushEnemies, games/paper-storm/game.js:734 */
+/* flushEnemies, games/paper-storm/game.js:763 */
 static void flushEnemies(void)
 {
     for (int32_t i = 0; i < enemies_len; i++) {
@@ -5704,7 +6032,7 @@ static void flushEnemies(void)
     }
 }
 
-/* spawnGround, games/paper-storm/game.js:831 */
+/* spawnGround, games/paper-storm/game.js:861 */
 static void spawnGround(int32_t kind_8, int32_t x_8, int32_t at_3)
 {
     const struct ps_grounds *G = (&PAPER_STORM_ASSETS.grounds[kind_8]);
@@ -5724,7 +6052,7 @@ static void spawnGround(int32_t kind_8, int32_t x_8, int32_t at_3)
     }
 }
 
-/* showText, games/paper-storm/game.js:517 */
+/* showText, games/paper-storm/game.js:546 */
 static void showText(int32_t idx)
 {
     S.textIdx = idx;
@@ -5737,7 +6065,7 @@ static int32_t damageFor(int32_t kind_9)
     return (((kind_9 >= 0) && (kind_9 < 4)) ? ps_K_DMG.items[kind_9] : 0);
 }
 
-/* loseClient, games/paper-storm/game.js:1074 */
+/* loseClient, games/paper-storm/game.js:1129 */
 static void loseClient(void)
 {
     S.clients--;
@@ -5791,7 +6119,7 @@ static int32_t tabRun(void)
         for (int32_t j = 2; j > at; j--) {
             tabPut(j, tabScore((j - 1)), SAVE[JSC_N(((12 + ((int64_t)((j - 1)) * 5)) + 4), 416)]);
         }
-        tabPut(at, S.score, ((S.stage + 1) | ((S.mode == 5) ? 128 : 0)));
+        tabPut(at, S.score, (((S.stage + 1) | ((S.mode == 5) ? 128 : 0)) | (S.loop ? 64 : 0)));
         S.tabbed = S.score;
         S.tabPos = at;
         changed = 1;
@@ -5825,7 +6153,7 @@ static int32_t dropRoll(int32_t type_3, int32_t r)
     return (-1);
 }
 
-/* newGroup, games/paper-storm/game.js:649 */
+/* newGroup, games/paper-storm/game.js:678 */
 static int32_t newGroup(int32_t total)
 {
     struct psg_groups *g = (&groups[groupNext]);
@@ -5838,10 +6166,10 @@ static int32_t newGroup(int32_t total)
 }
 
 /* tabPut, games/paper-storm/game.js:401 */
-static void tabPut(int32_t i_4, int32_t sc_2, int32_t q_2)
+static void tabPut(int32_t i_4, int32_t sc_2, int32_t q_3)
 {
     write32(JSC_N((12 + ((int64_t)i_4 * 5)), 401), sc_2);
-    SAVE[JSC_N(((12 + ((int64_t)i_4 * 5)) + 4), 401)] = (uint8_t)(q_2);
+    SAVE[JSC_N(((12 + ((int64_t)i_4 * 5)) + 4), 401)] = (uint8_t)(q_3);
 }
 
 static int jsc_module_ready;
@@ -5872,7 +6200,7 @@ static void jsc_init(con_t *c)
     for (int32_t i = 1; i < 256; i++) {
         FLASH[i] = (uint8_t)(2);
     }
-    S = (struct psg_S){ .tick = 0, .mode = 0, .paused = 0, .idle = 0, .hold = 0, .stage = 0, .score = 0, .chain = 0, .chainType = (-1), .chainT = 0, .bestChain = 0, .clients = 3, .appeals = 0, .hp = 8, .shotLvl = 0, .speedLvl = 0, .shieldHits = 0, .shieldT = 0, .invuln = 0, .respawnT = 0, .lost = 0, .freezeStock = 3, .freezeT = 0, .fireT = 0, .autofire = 1, .beamOn = 0, .beamT = 0, .beamCd = 0, .speed = 224, .dist24 = 0, .dist = 0, .cursor = 0, .checkpoint = 0, .bossPhase = 0, .bossArriveT = 0, .clean = 1, .nextExtend = 15000, .textT = 0, .textIdx = (-1), .warnT = 0, .introT = 0, .introBig = 0, .tallyT = 0, .tallyTo = 0, .tallyRank = 0, .gift = 0, .tallyMid = 0, .tabbed = 0, .tabPos = (-1), .sinceDrop = 0, .hitT = (-1), .stopT = 0, .bossBomb = 0, .nbT = 0, .rankSh = 0, .nbJ = 0, .theme = 0, .bgPix = 0, .bgRow = 0, .topBand = 0, .topSlot = 0, .bgLast = 0, .arena = 0, .arenaN = 0, .arenaBase = 0, .arenaRing = 0, .arena24 = 0, .arenaPix = 0, .bandOff = 0, .charge = 0, .blasts = 0, .cancelled = 0, .assets = 0, .shotsFired = 0, .shotsHit = 0, .freezesUsed = 0, .captures = 0, .pickups = 0, .filed = 0, .glowX = 0, .glowY = 0, .glowT = 0, .god = 0, .over = 0, .musicSlot = (-1), .musicOn = 0, .seedArg = 0 };
+    S = (struct psg_S){ .tick = 0, .mode = 0, .paused = 0, .idle = 0, .hold = 0, .stage = 0, .score = 0, .chain = 0, .chainType = (-1), .chainT = 0, .bestChain = 0, .clients = 3, .appeals = 0, .hp = 8, .shotLvl = 0, .speedLvl = 0, .shieldHits = 0, .shieldT = 0, .invuln = 0, .respawnT = 0, .lost = 0, .freezeStock = 3, .freezeT = 0, .fireT = 0, .autofire = 1, .beamOn = 0, .beamT = 0, .beamCd = 0, .speed = 224, .dist24 = 0, .dist = 0, .cursor = 0, .checkpoint = 0, .bossPhase = 0, .bossArriveT = 0, .clean = 1, .nextExtend = 15000, .textT = 0, .textIdx = (-1), .warnT = 0, .introT = 0, .introBig = 0, .tallyT = 0, .tallyTo = 0, .tallyRank = 0, .gift = 0, .tallyMid = 0, .tabbed = 0, .tabPos = (-1), .rankNew = 0, .loop = 0, .nextLoop = 0, .yrT = 0, .yrNew = 0, .tipT = 0, .tipId = 0, .tipSeen = 0, .tipGap = 0, .sinceDrop = 0, .hitT = (-1), .stopT = 0, .bossBomb = 0, .nbT = 0, .rankSh = 0, .nbJ = 0, .theme = 0, .bgPix = 0, .bgRow = 0, .topBand = 0, .topSlot = 0, .bgLast = 0, .arena = 0, .arenaN = 0, .arenaBase = 0, .arenaRing = 0, .arena24 = 0, .arenaPix = 0, .bandOff = 0, .charge = 0, .blasts = 0, .cancelled = 0, .assets = 0, .shotsFired = 0, .shotsHit = 0, .freezesUsed = 0, .captures = 0, .pickups = 0, .filed = 0, .glowX = 0, .glowY = 0, .glowT = 0, .god = 0, .over = 0, .musicSlot = (-1), .musicOn = 0, .seedArg = 0 };
     drone = (struct psg_drone){ .x = 40960, .y = 51200, .bank = 0 };
     wing = (struct psg_wing){ .state = 0, .x = 0, .y = 0, .type = 0 };
     shots_len = 0;
@@ -5959,6 +6287,9 @@ static void jsc_init(con_t *c)
     loadBossBand(7);
     if (con_dev()) {
         S.god = jsc_streq(con_arg("god"), "1");
+        if (jsc_streq(con_arg("loop"), "1")) {
+            S.nextLoop = 1;
+        }
         if (jsc_streq(con_arg("start"), "stage")) {
             int32_t n = argInt("stage");
             int32_t from = argInt("from");

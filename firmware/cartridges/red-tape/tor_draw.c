@@ -412,6 +412,7 @@ static void drawBoss(const tor_enemy_t *e)
 }
 
 /* the player and every agent; showBoxes (the H key's hitboxes) needs a keyboard and is left out */
+static void banner(const char *text, int col, int y, int sc);
 static void drawFigure(int isPlayer, const tor_player_t *pl, const tor_enemy_t *en)
 {
     if (!isPlayer && TOR_TYPES[en->kind].boss) { drawBoss(en); return; }
@@ -432,6 +433,11 @@ static void drawFigure(int isPlayer, const tor_player_t *pl, const tor_enemy_t *
         const int bw = 16, top = feet - s->h - 5; const double frac = (double)en->stag / TUNE_STAGGER_TICKS;
         fill(x - bw / 2 - 1, top, bw + 2, 4, K_101318);
         fill(x - bw / 2, top + 1, (int)tor_round(bw * frac), 2, frac < 0.3 ? C_RED : C_AMBER);
+    }
+    if (!isPlayer && guarded(en)) {   /* the raised clipboard */
+        const int gx = x + face * 8;
+        fill(gx - 1, feet - (int)en->h + 2, 3, 14, C_CYAN);
+        fill(gx, feet - (int)en->h + 4, 1, 10, C_PAPER);
     }
     if (!isPlayer && state == ES_WINDUP) {
         /* telegraph: a pulse above the raised fist */
@@ -507,6 +513,8 @@ static void drawHUD(void)
             if (x1 > W - 8) fill(W - 8, y, x1 - (W - 8), 1, C_AMBER);
         }
     }
+    if (S.mode == MODE_PLAY && S.level == 0 && S.tip == 0) banner("HIT HIM THREE TIMES", C_AMBER, 160, 1);
+    if (S.mode == MODE_PLAY && S.level == 0 && S.tip == 1) banner("HE IS DOWN: SERVE HIM", C_GREEN, 160, 1);
     /* serve prompt near a kneeling agent */
     if (S.mode == MODE_PLAY) {
         const int tgt = serveTarget(&S.player);

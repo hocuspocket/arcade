@@ -63,7 +63,10 @@ static void updatePlayer(tor_player_t *p)
             for (int i = 0; i < n; i++) {
                 tor_enemy_t *e = &S.enemies[i];
                 if (!targetable(e)) continue;
-                if (boxHits(&box, e->x, e->w, e->y, e->z, e->h, 11)) { hurtEnemy(i, a->dmg, a->kb * p->face, a->knock); any = 1; }
+                if (boxHits(&box, e->x, e->w, e->y, e->z, e->h, 11)) {
+                    if (guarded(e)) { blockHit(e, p->face); any = 1; continue; }
+                    hurtEnemy(i, a->dmg, a->kb * p->face, a->knock); any = 1;
+                }
             }
             if (any) p->atkHit = 1;
             else if (t == a->startup + 1) Snd_whiff();
@@ -230,6 +233,18 @@ static void serve(int ei)
     popup(e->x, e->y - e->h - 8, T->boss ? "NO FURTHER ACTION" : "FILED", C_GREEN, 55);
     if (T->boss) S.returns = S.returns > quota(S.level) ? S.returns : quota(S.level);   /* the boss is the finish line, whatever was skipped on the way */
     if (S.returns >= quota(S.level)) finishSeason();
+}
+
+/* a Compliance Officer on his feet holds his clipboard up: punches bounce off, jump kicks and grabs do not */
+static int guarded(const tor_enemy_t *e)
+{
+    return e->kind == KIND_COMPLIANCE && (e->state == ES_APPROACH || e->state == ES_IDLE);
+}
+static void blockHit(tor_enemy_t *e, int dir)
+{
+    e->flash = 2; e->x += dir * 2; hitstop(2); Snd_whiff();
+    popup(e->x, e->y - e->h - 4, "BLOCKED", C_DIM, 22);
+    if (S.tipGuard == 0) { S.tipGuard = 1; popup(e->x, e->y - e->h - 14, "JUMP KICK OR GRAB", C_CYAN, 60); }
 }
 
 /* the JS passes a kind ("light" or "heavy") that hurtEnemy never reads; it is left out */

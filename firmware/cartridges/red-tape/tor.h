@@ -102,7 +102,7 @@ typedef struct {
     tor_pickup_t pickups[MAX_PICKUPS]; int pickupN;
     tor_popup_t popups[MAX_POPUPS]; int popupN;
     tor_bin_t bins[ZONES]; int binN;
-    int freeze; double shake; int combo, comboT, streakNext, chain, chainT, lull, paused, showBoxes;
+    int freeze; double shake; int combo, comboT, streakNext, chain, chainT, lull, tip, tipGuard, paused, showBoxes;
     int hitsLanded, hitsTaken, god;
     /* story, season card, celebration and the final sign-out (tor_story.c) */
     tor_story_t story;
@@ -169,6 +169,8 @@ static int grabbable(const tor_player_t *p);
 static int serveTarget(const tor_player_t *p);
 static void serve(int ei);
 static void hurtEnemy(int ei, int dmg, double kb, int knock);
+static int guarded(const tor_enemy_t *e);
+static void blockHit(tor_enemy_t *e, int dir);
 static void enterStagger(tor_enemy_t *e, double kb);
 static void dropLoot(tor_enemy_t *e);
 static int targetable(const tor_enemy_t *e);

@@ -19,11 +19,12 @@ const HOOK = "globalThis.__W = { enemies, bullets, drone, boss, S, pickups, grou
 
 function play(stage, opts) {
   const src = fs.readFileSync(GAME, "utf8").replace("function stateDigest() {", HOOK);
-  const inst = sim.boot({ dev: "1", start: "stage", stage: String(stage), god: "0" }, { gameSrc: src });
+  const inst = sim.boot({ dev: "1", start: "stage", stage: String(stage), god: "0", loop: String(opts.loop || 0) }, { gameSrc: src });
   const W = inst.ctx.__W, S = W.S;
   const look = 10 - (opts.skill || 0) * 2;
   const bins = {};
-  let rageAt = 0, nb = false, prevInv = 0, hits = 0, t = 0, endT = 0, mode = 1;
+  let lastEv = 0, lastKey = -1, gapMax = 0, gapAt = 0, gapDist = 0, lastDist = 0, gapFrom = 0, gaps = [];
+  let busyN = 0, busyT = 0, busyFb = null, busyPal = null; const tipAt = {}; let rageAt = 0, nb = false, prevInv = 0, hits = 0, t = 0, endT = 0, mode = 1;
   const maxTicks = 40000;
   const START = sim.KEYS.indexOf("start");
   for (; t < maxTicks; t++) {
@@ -68,13 +69,27 @@ function play(stage, opts) {
     inst.game.update(); inst.game.draw();
     if (S.invuln > prevInv && S.invuln < 100 && S.respawnT === 0 || (S.invuln > prevInv && S.invuln === 30)) { hits++; const b = Math.floor(S.dist / 400) * 400; (bins[b] = bins[b] || { hits: 0, ticks: 0 }).hits++; }
     prevInv = S.invuln;
+    const evKey = S.filed + S.pickups * 1000;   // a kill or a pickup breaks the gap
+    if (evKey !== lastKey) { lastKey = evKey; const g = t - lastEv; if (g > gapMax) { gapMax = g; gapAt = lastEv; gapDist = S.dist; gapFrom = lastDist; } lastEv = t; lastDist = S.dist; }
+    if (W.boss.alive || S.mode !== 1) { lastEv = t; lastDist = S.dist; }   // a boss fight is its own fight, not a dull gap
     if (W.boss.rage && !rageAt) rageAt = t;
+    if (opts.shot && S.mode === 1) {   // the busiest frame by count: live enemies plus live enemy bullets
+      let n = 0; for (const e of W.enemies) if (e.alive) n++; for (const q of W.bullets) if (q.alive) n++;
+      if (n > busyN) { busyN = n; busyT = t; busyFb = Uint8Array.from(inst.emu.fb()); busyPal = Uint8Array.from(inst.palette()); }
+    }
     if (S.nbT > 0) nb = true;
+    if (S.tipT > 0 && tipAt[S.tipId] === undefined) tipAt[S.tipId] = t;   // a prompt the player would see, no helper called
     const b = Math.floor(S.dist / 400) * 400; (bins[b] = bins[b] || { hits: 0, ticks: 0 }).ticks++;
     if (S.mode === 4 && S.appeals >= 3 && S.hold <= 0) { endT = t; break; }
   }
+  if (busyFb) {
+    const PNG = require("./evaders-scenery/png.js"), rgb = Buffer.alloc(640 * 480 * 3);
+    for (let y = 0; y < 480; y++) for (let x = 0; x < 640; x++) { const c = busyFb[(y >> 1) * 320 + (x >> 1)], o = (y * 640 + x) * 3; rgb[o] = busyPal[c * 3]; rgb[o + 1] = busyPal[c * 3 + 1]; rgb[o + 2] = busyPal[c * 3 + 2]; }
+    const f = path.resolve(__dirname, "tour-r15-busy-q" + stage + "-y" + (opts.loop ? 2 : 1) + ".png");
+    fs.writeFileSync(f, PNG.encodeRGB(640, 480, rgb)); console.log("  busiest frame " + busyN + " things at tick " + busyT + " -> " + f);
+  }
   const st = inst.cap.stats();
-  return { rageAt, nb, stage, ticks: t, mode: S.mode, hits, lost: st.clientsLost, appeals: st.appeals, score: st.score, filed: st.filed, bins };
+  return { tipAt, rageAt, nb, stage, ticks: t, mode: S.mode, hits, gapMax, gapAt, gapDist, gapFrom, lost: st.clientsLost, appeals: st.appeals, score: st.score, filed: st.filed, bins };
 }
 
 const args = process.argv.slice(2);
@@ -85,5 +100,7 @@ if (!stages.length) stages.push(1, 2, 3, 4);
 for (const s of stages) {
   const r = play(s, opts);
   console.log("Q" + s + ": " + (r.mode === 3 ? "cleared" : (r.mode === 4 ? "ENQUIRY" : "mode " + r.mode)) + " in " + r.ticks + " ticks, hits " + r.hits + ", clients lost " + r.lost + ", appeals " + r.appeals + ", score " + r.score + ", filed " + r.filed + ", rage at " + r.rageAt + ", no-bomb " + r.nb);
+  console.log("  prompts first shown (bit:tick): " + (Object.keys(r.tipAt).map((k) => ({ 1: "beam", 2: "excuse", 4: "freeze", 8: "charge" }[k] || k) + " at " + r.tipAt[k]).join(", ") || "none"));
+  console.log("  longest gap with no kill or pickup: " + r.gapMax + " ticks, from tick " + r.gapAt + " (" + r.gapFrom + " px), ending at " + r.gapDist + " px");
   console.log("  per 400 px (hits/seconds): " + Object.keys(r.bins).map(Number).sort((a, b) => a - b).map((k) => k + ":" + r.bins[k].hits + "/" + (r.bins[k].ticks / 60).toFixed(0)).join("  "));
 }

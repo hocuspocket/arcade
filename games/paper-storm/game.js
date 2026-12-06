@@ -291,7 +291,7 @@
   const CLEAR_HOLD = 210, LOST_HOLD = 60, BOOM_TICKS = 18, POP_TICKS = 40, TEXT_TICKS = 90, WARN_TICKS = 120, INTRO_TICKS = 60, MID_INTRO_TICKS = 32, TALLY_TICKS = 96, FILED_STOP = 26;
   const SHELL_VY = 320, SHELL_VX = 128, SMALL_VX = 256, SMALL_VY = 384;
   const BOSS_LAND_VY = 2 * ONE, BOSS_CLEAR_T = 30, BOSS_FLICKER = 60, LIFT_SINK_EVERY = 8;
-  const SV_MARK = 0, SV_HI = 1, SV_STAGE = 5, SV_CHAIN = 6, SV_CLEAN = 7, SV_HI_CLEAN = 8, SV_TAB = 12, TAB_N = 3, SAVE_MARK = 0xE5;
+  const SV_MARK = 0, SV_HI = 1, SV_STAGE = 5, SV_CHAIN = 6, SV_CLEAN = 7, SV_HI_CLEAN = 8, SV_TAB = 12, TAB_N = 3, SV_RANK = 27, SV_TIPS = 31, TIP_TICKS = 230, SAVE_MARK = 0xE5;
   const MODE_TITLE = 0, MODE_PLAY = 1, MODE_BOSS = 2, MODE_CLEAR = 3, MODE_LOST = 4, MODE_WON = 5;
   const BS_SWEEP = 0, BS_OPEN = 1, BS_SPECIAL = 2, BS_LANDING = 3, BS_DONE = 4;
   const BK_NOTICE = 0, BK_LETTER = 1, BK_PELLET = 2, BK_SHELL = 3, BK_SMALL = 4;
@@ -353,7 +353,7 @@
         freezeStock: FREEZE_STOCK, freezeT: 0, fireT: 0, autofire: true,
         beamOn: false, beamT: 0, beamCd: 0,
         speed: 224, dist24: 0, dist: 0, cursor: 0, checkpoint: 0, bossPhase: 0, bossArriveT: 0, clean: true, nextExtend: EXTEND_FIRST,
-        textT: 0, textIdx: -1, warnT: 0, introT: 0, introBig: 0, tallyT: 0, tallyTo: 0, tallyRank: 0, gift: 0, tallyMid: 0, tabbed: 0, tabPos: -1, sinceDrop: 0, hitT: -1, stopT: 0, bossBomb: 0, nbT: 0, rankSh: 0, nbJ: 0,
+        textT: 0, textIdx: -1, warnT: 0, introT: 0, introBig: 0, tallyT: 0, tallyTo: 0, tallyRank: 0, gift: 0, tallyMid: 0, tabbed: 0, tabPos: -1, rankNew: 0, loop: 0, nextLoop: 0, yrT: 0, yrNew: 0, tipT: 0, tipId: 0, tipSeen: 0, tipGap: 0, sinceDrop: 0, hitT: -1, stopT: 0, bossBomb: 0, nbT: 0, rankSh: 0, nbJ: 0,
         theme: 0, bgPix: 0, bgRow: 0, topBand: 0, topSlot: 0, bgLast: 0,
         arena: 0, arenaN: 0, arenaBase: 0, arenaRing: 0, arena24: 0, arenaPix: 0, bandOff: 0,
         charge: 0, blasts: 0, cancelled: 0, assets: 0,
@@ -414,12 +414,21 @@
         while (at < TAB_N && S.score <= tabScore(at)) at++;
         if (at < TAB_N && S.score > 0) {
           for (let j = TAB_N - 1; j > at; j--) tabPut(j, tabScore(j - 1), SAVE[SV_TAB + (j - 1) * 5 + 4]);
-          tabPut(at, S.score, (S.stage + 1) | (S.mode === MODE_WON ? 128 : 0));
+          tabPut(at, S.score, (S.stage + 1) | (S.mode === MODE_WON ? 128 : 0) | (S.loop ? 64 : 0));
           S.tabbed = S.score; S.tabPos = at; changed = true;
         }
         return changed;
       }
-      function tabText(i) { return (i + 1) + " " + pad(tabScore(i), 7) + " " + ((SAVE[SV_TAB + i * 5 + 4] & 128) ? "WON" : "Q" + (SAVE[SV_TAB + i * 5 + 4] & 127)); }
+      function tabText(i) { return (i + 1) + " " + pad(tabScore(i), 7) + " " + ((SAVE[SV_TAB + i * 5 + 4] & 128) ? "WON" : "Q" + (SAVE[SV_TAB + i * 5 + 4] & 63)) + ((SAVE[SV_TAB + i * 5 + 4] & 64) ? " Y2" : ""); }
+      /* the best rank filed in each quarter, one byte each after the table: 0 none, 1 B, 2 A, 3 S */
+      function rankAt(q, yr) { return (SAVE[SV_RANK + q] >> (yr ? 2 : 0)) & 3; }
+      function saveRank() {
+        S.rankNew = 0;
+        if (S.tallyRank + 1 > rankAt(S.stage, S.loop)) {
+          S.rankNew = (S.tallyRank > 0 ? 1 : 0);
+          SAVE[SV_RANK + S.stage] = (SAVE[SV_RANK + S.stage] & (S.loop ? 3 : 12)) | ((S.tallyRank + 1) << (S.loop ? 2 : 0)); con.save.write(SAVE);
+        }
+      }
       function saveRun() {
         let changed = tabRun();
         if (S.score > hiScore()) { write32(SV_HI, S.score); changed = true; }
@@ -444,8 +453,8 @@
       const SFX = {
         shoot:      [[0, 1, 880, 3, 80, 2]],
         hit:        [[0, 3, 200, 3, 120, 1], [0, 0, 660, 4, 110, 1], [2, 0, 990, 4, 100, 1]],
-        heavy:      [[0, 3, 90, 4, 140, 1], [0, 1, 220, 6, 120, 1]],
-        clink:      [[0, 1, 1400, 2, 80, 2], [2, 1, 1100, 2, 60, 2]],
+        heavy:      [[0, 3, 90, 4, 140, 1], [0, 0, 220, 6, 120, 1]],
+        clink:      [[0, 2, 1400, 2, 80, 2], [2, 2, 1100, 2, 60, 2]],
         dive:       [[0, 0, 523, 3, 90, 0], [3, 0, 494, 3, 90, 0]],
         hurt:       [[0, 1, 330, 8, 140, 1], [4, 1, 180, 12, 140, 1], [0, 3, 70, 8, 130, 1]],
         capture:    [[0, 2, 523, 4, 110, 1], [4, 2, 659, 4, 110, 1], [4, 2, 784, 6, 120, 1], [6, 2, 1047, 10, 130, 1]],
@@ -473,8 +482,16 @@
         chargedFull: [[0, 2, 1320, 3, 110, 1], [3, 2, 1760, 5, 120, 1]],
         blast:      [[0, 3, 180, 6, 140, 1], [0, 1, 660, 8, 130, 1], [4, 1, 990, 6, 110, 1]],
         blastBig:   [[0, 3, 90, 10, 150, 1], [0, 1, 440, 8, 140, 1], [4, 1, 660, 8, 130, 1], [6, 1, 990, 10, 120, 1]],
-        stamp:      [[0, 3, 140, 4, 140, 1], [2, 1, 392, 5, 110, 1]]
+        stamp:      [[0, 3, 140, 4, 140, 1], [2, 1, 392, 5, 110, 1]],
+        chainEnd:   [[0, 2, 587, 3, 90, 1], [3, 2, 392, 8, 90, 0]],
+        chainTop:   [[0, 2, 1175, 3, 115, 1], [3, 2, 1568, 5, 115, 1]],
+        rankB:      [[0, 2, 523, 8, 110, 1]],
+        rankA:      [[0, 2, 659, 4, 120, 1], [4, 2, 784, 8, 125, 1]],
+        rankS:      [[0, 2, 784, 4, 125, 1], [4, 2, 988, 4, 125, 1], [4, 2, 1319, 10, 130, 1]]
       };
+      /* chain steps climb a major pentatonic scale, one bell per filing: steps 2 to 7 here, step 8 and up play chainTop */
+      const CHAINUP = [[[0, 2, 523, 3, 100, 1]], [[0, 2, 587, 3, 100, 1]], [[0, 2, 659, 3, 105, 1]], [[0, 2, 784, 3, 105, 1]],
+        [[0, 2, 880, 3, 110, 1]], [[0, 2, 1047, 3, 110, 1]]];
       function play(rows) { snd.seq(rows); }
       function playHit(rows) { if (S.hitT === S.tick) return; S.hitT = S.tick; snd.seq(rows); }
       function musicFile(slot) {
@@ -493,10 +510,12 @@
          HELPERS
          ================================================================= */
       function mn(a, b) { return a < b ? a : b; }
+      function ab(a) { return a < 0 ? -a : a; }
       function mx(a, b) { return a > b ? a : b; }
       function pad(n, w) { let s = "" + n; while (s.length < w) s = "0" + s; return s; }
       function nearPx(ax, ay, bx, by, hw, hh) { return fx.abs((ax >> 8) - (bx >> 8)) < hw && fx.abs((ay >> 8) - (by >> 8)) < hh; }
       function addScore(n) {
+        if (S.loop) n = n * 2;
         S.score += n; if (S.score > 9999999) S.score = 9999999;
         if (S.score >= S.nextExtend) { S.nextExtend += EXTEND_EVERY; if (S.clients < CLIENTS_MAX) { S.clients++; pop(drone.x, drone.y - 16 * ONE, "EXTEND", PAL.mint); play(SFX.extend); } }
       }
@@ -506,6 +525,16 @@
         let p = null;
         for (let i = 0; i < pops.length; i++) if (!pops[i].alive) { p = pops[i]; break; }
         if (!p) p = oldestPop();
+        /* a pop that would land on top of a live one in the same spot climbs above it, so both stay readable */
+        for (let tries = 0; tries < 3; tries++) {
+          let hit = false;
+          for (let i = 0; i < pops.length; i++) {
+            const q = pops[i];
+            if (q.alive && q !== p && ab(q.x - x) < 44 * ONE && ab(q.y - y) < 9 * ONE) { hit = true; break; }
+          }
+          if (!hit) break;
+          y -= 9 * ONE;
+        }
         p.alive = true; p.x = x; p.y = y; p.text = text; p.col = col; p.t = POP_TICKS;
       }
       function boom(x, y) {
@@ -656,8 +685,8 @@
         for (let i = 0; i < spawners.length; i++) {
           const sp = spawners[i];
           if (sp.active) continue;
-          sp.active = true; sp.pat = E[ev + 2]; sp.type = E[ev + 3]; sp.count = E[ev + 4]; sp.left = E[ev + 4]; sp.gap = E[ev + 5];
-          sp.ex = E[ev + 6]; sp.ey = E[ev + 7]; sp.spread = E[ev + 8]; sp.flags = E[ev + 9]; sp.gapT = 1;
+          sp.active = true; sp.pat = E[ev + 2]; sp.type = E[ev + 3]; sp.count = E[ev + 4] + ((S.loop && E[ev + 8] === 0 && E[ev + 4] < (S.stage === 3 ? 8 : 5)) ? 1 : 0); sp.left = sp.count; sp.gap = E[ev + 5];
+          sp.ex = E[ev + 6]; sp.ey = E[ev + 7]; sp.spread = E[ev + 8]; sp.flags = E[ev + 9] ^ (S.loop ? EFLAG_MIRROR : 0); sp.gapT = 1;   /* year 2 flies the waves from the other side */
           sp.group = newGroup(sp.count * ((sp.flags & EFLAG_BOTH) ? 2 : 1));
           return true;
         }
@@ -796,6 +825,7 @@
         if (byShot) S.shotsHit++;
         S.filed++;
         playHit(SFX.hit);
+        if (S.chain >= 8) play(SFX.chainTop); else if (S.chain > 1) play(CHAINUP[S.chain - 2]);
         let forced = false;
         if (e.group >= 0) {
           const g = groups[e.group];
@@ -906,6 +936,7 @@
         S.shotsFired++; play(SFX.shoot);
       }
       function fireBullet(kind, x, y, vx, vy) {
+        if (S.loop) { vx += (vx >> 3) + (vx >> 4); vy += (vy >> 3) + (vy >> 4); }   // tax year 2: about a fifth faster
         for (let i = 0; i < bullets.length; i++) {
           const q = bullets[i];
           if (q.alive) continue;
@@ -971,6 +1002,7 @@
          asset in its path takes its hits once, a boss takes it once (on its underside, so a weak point there
          counts), and every bullet it touches is struck out for a few points. One in the air at a time. */
       function fireBlast(big) {
+        tipDone(8);
         blast.alive = true; blast.x = drone.x; blast.y = drone.y - 14 * ONE; blast.big = big; blast.mask = 0; blast.gmask = 0; blast.boss = false;
         S.blasts++; if (boss.alive) S.bossBomb++; play(big ? SFX.blastBig : SFX.blast);
       }
@@ -1040,11 +1072,33 @@
           p.alive = true; p.kind = kind; p.x = x; p.y = y; p.t = 0; return;
         }
       }
+      /* First-play prompts: one line the first time a tool is useful, never again once it has been used. The save's last byte
+         holds a bit per tool (1 beam, 2 excuse, 4 freeze, 8 charge); a tool is shown at most once a run, one at a time. */
+      function tipDone(bit) {
+        if (S.tipId === bit) S.tipT = 0;
+        if ((SAVE[SV_TIPS] & bit) === 0) { SAVE[SV_TIPS] = SAVE[SV_TIPS] | bit; con.save.write(SAVE); }
+      }
+      function tipShow(bit) {
+        if (S.tipT > 0 || S.tipGap > 0 || (SAVE[SV_TIPS] & bit) !== 0 || (S.tipSeen & bit) !== 0) return;
+        S.tipId = bit; S.tipT = TIP_TICKS; S.tipSeen = S.tipSeen | bit;
+      }
+      function updateTips() {
+        if (S.yrT > 0) S.yrT--;
+        if (S.tipT > 0) { if (--S.tipT === 0) S.tipGap = 150; }
+        else if (S.tipGap > 0) S.tipGap--;
+        if (boss.alive || S.dist < 150) return;
+        for (let i = 0; i < enemies.length; i++) {
+          const e = enemies[i];
+          if (!e.alive || e.y < 56 * ONE || e.y > 150 * ONE) continue;
+          if (ENEMIES[e.type].hp >= 6) tipShow(8);
+          else if (ENEMIES[e.type].capturable) tipShow(1);
+        }
+      }
       function collect(p) {
         S.pickups++;
         if (p.kind === PK_SHOT) { if (S.shotLvl < 2) { S.shotLvl++; pop(p.x, p.y - 10 * ONE, "SHOT UP", FX.pickS); play(SFX.levelUp); } else { addScore(MAX_LEVEL_BONUS); pop(p.x, p.y - 10 * ONE, "" + MAX_LEVEL_BONUS, FX.pickS); play(SFX.pickup); } }
         else if (p.kind === PK_SPEED) { if (S.speedLvl < 2) { S.speedLvl++; pop(p.x, p.y - 10 * ONE, "SPEED UP", FX.pickV); play(SFX.levelUp); } else { addScore(MAX_LEVEL_BONUS); pop(p.x, p.y - 10 * ONE, "" + MAX_LEVEL_BONUS, FX.pickV); play(SFX.pickup); } }
-        else if (p.kind === PK_SHIELD) { S.shieldHits = SHIELD_HITS; S.shieldT = SHIELD_TICKS; S.rankSh = 0; pop(p.x, p.y - 10 * ONE, "REASONABLE EXCUSE", FX.pickE); play(SFX.shieldUp); }
+        else if (p.kind === PK_SHIELD) { S.shieldHits = SHIELD_HITS; S.shieldT = SHIELD_TICKS; S.rankSh = 0; pop(p.x, p.y - 10 * ONE, "REASONABLE EXCUSE", FX.pickE); play(SFX.shieldUp); tipShow(2); }
         else { S.hp = mn(HP_MAX, S.hp + HEAL); pop(p.x, p.y - 10 * ONE, "HEALTH", FX.pickH); play(SFX.pickup); }
       }
       function updatePickups() {
@@ -1064,10 +1118,11 @@
         if (S.invuln > 0 || S.respawnT > 0) return;
         if (S.god) { pop(drone.x, drone.y - 14 * ONE, "GOD", PAL.mint); return; }
         S.chain = 0; S.chainType = -1;
-        if (S.shieldHits > 0) { S.shieldHits--; if (S.shieldHits === 0) S.shieldT = 0; pop(drone.x, drone.y - 14 * ONE, "EXCUSED", FX.pickE); play(SFX.shieldHit); S.invuln = INVULN_HIT; return; }
+        if (S.shieldHits > 0) { S.shieldHits--; if (S.shieldHits === 0) S.shieldT = 0; pop(drone.x, drone.y - 14 * ONE, "EXCUSED", FX.pickE); play(SFX.shieldHit); tipDone(2); S.invuln = INVULN_HIT; return; }
         if (wing.state === 2) { loseWing(); S.invuln = INVULN_HIT; return; }
         S.hp -= damageFor(kind); S.clean = false; S.invuln = INVULN_HIT;
         play(SFX.hurt);
+        if (S.hp > 0 && S.freezeStock > 0) tipShow(4);
         if (S.hp <= 0) { S.hp = 0; loseClient(); }
       }
       function loseWing() { boom(wing.x, drone.y); wing.state = 0; pop(wing.x, drone.y - 12 * ONE, "WINGMAN LOST", PAL.dim); play(SFX.hurt); }
@@ -1106,10 +1161,10 @@
           S.charge = 0;
         }
         if ((S.autofire || held.a) && S.fireT === 0 && S.charge === 0) { fire(); S.fireT = FIRE_EVERY; }
-        if (take("c") && S.freezeStock > 0 && S.freezeT === 0) { S.freezeT = FREEZE_TICKS; S.freezeStock--; S.freezesUsed++; if (boss.alive) S.bossBomb++; play(SFX.freeze); pop(160 * ONE, 100 * ONE, "TIME TO PAY", FX.freeze); }
+        if (take("c") && S.freezeStock > 0 && S.freezeT === 0) { S.freezeT = FREEZE_TICKS; S.freezeStock--; S.freezesUsed++; tipDone(4); if (boss.alive) S.bossBomb++; play(SFX.freeze); pop(160 * ONE, 100 * ONE, "TIME TO PAY", FX.freeze); }
         if (S.invuln > 0) S.invuln--;
         if (S.shieldT > 0 && --S.shieldT === 0) { S.shieldHits = 0; pop(drone.x, drone.y - 14 * ONE, "EXCUSE EXPIRED", PAL.dim); }
-        if (S.chainT > 0 && --S.chainT === 0) { S.chain = 0; S.chainType = -1; }
+        if (S.chainT > 0 && --S.chainT === 0) { if (S.chain >= 3) play(SFX.chainEnd); S.chain = 0; S.chainType = -1; }
       }
 
       /* =================================================================
@@ -1118,7 +1173,7 @@
       function updateBeam() {
         const want = con.input.held.b && S.beamCd === 0 && S.beamT < BEAM_MAX && wing.state === 0 && S.respawnT === 0;
         if (want) {
-          S.beamOn = true; S.beamT++;
+          S.beamOn = true; S.beamT++; if (S.beamT === 20) tipDone(1);
           snd.engine(2, 200 + ((S.tick & 15) << 2), 55, 0);
           if (S.beamT >= BEAM_MAX) { S.beamOn = false; S.beamCd = BEAM_CD; S.beamT = 0; }
         } else {
@@ -1153,8 +1208,8 @@
          screen; a boss drawn from a grid wants the band as the palette file has it. */
       function loadBossBand(block) {
         const base = A.bossBand.base, n = A.bossBand.count, p = A.palette;
-        if (block >= 0) { const b = A.art.blocks[block], len = A.art.lens[block]; for (let i = 0; i * 3 < len; i++) gfx.palSet(base + i, b[i * 3], b[i * 3 + 1], b[i * 3 + 2]); }
-        else for (let i = base; i < base + n; i++) gfx.palSet(i, p[i * 3], p[i * 3 + 1], p[i * 3 + 2]);
+        if (block >= 0) { const b = A.art.blocks[block], len = A.art.lens[block]; for (let i = 0; i * 3 < len; i++) if (S.loop) gfx.palSet(base + i, mn(255, b[i * 3 + 2] + 40), b[i * 3], mn(255, b[i * 3 + 1] + 56)); else gfx.palSet(base + i, b[i * 3], b[i * 3 + 1], b[i * 3 + 2]); }
+        else for (let i = base; i < base + n; i++) if (S.loop) gfx.palSet(i, mn(255, p[i * 3 + 2] + 40), p[i * 3], mn(255, p[i * 3 + 1] + 56)); else gfx.palSet(i, p[i * 3], p[i * 3 + 1], p[i * 3 + 2]);
       }
       function startBoss(kind, phase) {
         loadBossBand(BOSSES[kind].pal);
@@ -1196,7 +1251,6 @@
         if (S.tallyMid === 1 && S.tallyRank > 0 && bs.points > 0) {   // a midboss pays at once: A two hit points, S four and an excuse
           S.hp += S.tallyRank * 2; if (S.hp > HP_MAX) S.hp = HP_MAX;
           if (S.tallyRank === 2) { S.shieldHits = 1; S.shieldT = SHIELD_TICKS; S.rankSh = 1; }
-          play(SFX.shieldUp);
         }
       }
       function reform() {
@@ -1229,7 +1283,7 @@
         } else if (boss.kind === BK_HELI) {
           /* the rotor throws a sweeping stream of pellets: 60 ticks on, 80 off */
           const c = t % 140;
-          if (c < 60 && (c & 3) === 0) { const a = 40 + c; fireBullet(BK_PELLET, boss.x, y, (256 * fx.cos(a)) >> 8, (256 * fx.sin(a)) >> 8); if (c === 0) play(SFX.pellet); }
+          if (c < 60 && (c & (S.loop ? 7 : 3)) === 0) { const a = 40 + c; fireBullet(BK_PELLET, boss.x, y, (256 * fx.cos(a)) >> 8, (256 * fx.sin(a)) >> 8); if (c === 0) play(SFX.pellet); }
         } else if (boss.kind === BK_PHX2) {
           /* a ring of twelve fireballs from the heart, the ring turning a step each time */
           if (t % 110 === 0) {
@@ -1309,7 +1363,7 @@
           }
         }
         /* enraged phase: the end bosses at a quarter of their health clear the screen, flash, then add one attack */
-        if (!boss.rage && S.bossPhase === 2 && boss.hp > 0 && boss.hp * 4 <= boss.hpMax && (boss.kind === BK_ZEP || boss.kind === BK_HELI || boss.kind === BK_PHX2 || boss.kind === BK_JET)) {
+        if (!boss.rage && S.bossPhase === 2 && boss.hp > 0 && boss.hp * (S.loop ? 2 : 4) <= boss.hpMax && (boss.kind === BK_ZEP || boss.kind === BK_HELI || boss.kind === BK_PHX2 || boss.kind === BK_JET)) {
           boss.rage = true; boss.rageT = 0; clearBullets(); play(SFX.warn); pop(boss.x, boss.y - 20 * ONE, "ENRAGED", PAL.red);
         }
         if (boss.rage) {
@@ -1348,6 +1402,7 @@
         boss.alive = false; S.bossPhase = 0; S.beamOn = false; S.beamT = 0; S.beamCd = 0; S.freezeT = 0; S.stopT = 0; S.textT = 0; S.warnT = 0; S.introT = 0; S.tallyT = 0; S.nbT = 0; snd.silence(2);
       }
       function startStage(n, fromPx) {
+        S.yrT = S.loop ? 150 : 0;
         S.stage = n; stage = STAGES[n];
         clearField();
         S.theme = stage.theme; loadScenery(gfx, stage.scenery); loadBank(n); lightReset();
@@ -1365,8 +1420,9 @@
         api.setStatus("Q" + (n + 1) + "  " + stage.name);
       }
       function startGame(fromStage) {
+        S.loop = S.nextLoop; S.yrNew = 0;
         S.score = 0; S.chain = 0; S.chainType = -1; S.chainT = 0; S.bestChain = 0; S.clients = CLIENTS; S.lost = 0; S.appeals = 0;
-        S.hp = HP_MAX; S.shotLvl = 0; S.speedLvl = 0; S.shieldHits = 0; S.shieldT = 0; S.nbJ = 0; S.nextExtend = EXTEND_FIRST; S.sinceDrop = PITY_FIRST;
+        S.tipT = 0; S.tipGap = 0; S.tipSeen = 0; S.hp = HP_MAX; S.shotLvl = 0; S.speedLvl = 0; S.shieldHits = 0; S.shieldT = 0; S.nbJ = 0; S.nextExtend = EXTEND_FIRST; S.sinceDrop = PITY_FIRST;
         S.freezeStock = FREEZE_STOCK; S.gift = 0; S.tabbed = 0; S.tabPos = -1; S.shotsFired = 0; S.shotsHit = 0; S.freezesUsed = 0; S.captures = 0; S.pickups = 0; S.filed = 0; S.paused = false;
         S.blasts = 0; S.cancelled = 0; S.assets = 0;
         rng.seed(S.seedArg || 0x1E5A7A);
@@ -1378,7 +1434,8 @@
         for (let i = 0; i < 5; i++) boom(boss.x + (i - 2) * 14 * ONE, boss.y + ((i * 5) & 7) * 2 * ONE - 6 * ONE);   // the wreck goes up in paper and the card has a clear floor
         boss.alive = false; S.bossPhase = 0;
         if (S.clean) { S.cleanBonus = CLEAN_BONUS * (S.stage + 1); addScore(S.cleanBonus); }
-        if (S.stage + 1 >= STAGES.length) { S.mode = MODE_WON; S.hold = 0; saveRun(); play(SFX.won); api.setStatus("Tax year closed"); return; }
+        saveRank();
+        if (S.stage + 1 >= STAGES.length) { S.mode = MODE_WON; S.hold = 0; if ((SAVE[SV_TIPS] & 16) === 0) { S.yrNew = 1; S.nextLoop = 1; } tipDone(16); saveRun(); play(SFX.won); api.setStatus("Tax year closed"); return; }
         S.gift = S.tallyRank;   // the rank is paid out at the start of the next quarter
         S.mode = MODE_CLEAR; play(SFX.clear); api.setStatus("Q" + (S.stage + 1) + " filed");
       }
@@ -1397,7 +1454,7 @@
         api.setStatus(TITLE);
       }
       function startPressed() {
-        if (S.mode === MODE_TITLE) { startGame(0); play(SFX.confirm); return; }
+        if (S.mode === MODE_TITLE) { if ((SAVE[SV_TIPS] & 16) === 0 && !con.dev) S.nextLoop = 0; startGame(0); play(SFX.confirm); return; }
         if (S.mode === MODE_CLEAR) { S.hold = 0; return; }
         if (S.mode === MODE_LOST) { if (S.hold <= 0) { if (S.appeals < APPEALS) appeal(); else enterTitle(); } return; }
         if (S.mode === MODE_WON) { enterTitle(); return; }
@@ -1417,6 +1474,7 @@
         if (S.introT > 0) S.introT--;
         if (S.tallyT > 0) {
           S.tallyT--;
+          if (TALLY_TICKS - S.tallyT === 46) { if (S.tallyRank === 2) play(SFX.rankS); else if (S.tallyRank === 1) play(SFX.rankA); else play(SFX.rankB); }
           if ((S.tallyT & 7) === 0 && S.tallyT > 40) boom(boss.x + (((S.tallyT * 13) & 63) - 32) * ONE, boss.y + (((S.tallyT * 7) & 15) - 8) * ONE);
         }
         if (S.nbT > 0) S.nbT--;
@@ -1426,6 +1484,7 @@
         if (frozen) S.freezeT--;
         updatePlayer();
         updateBeam();
+        updateTips();
         updateWing();
         updateShots();
         updateBlast();
@@ -1451,6 +1510,7 @@
         if (S.mode === MODE_TITLE) {
           S.idle++;
           if (take("a")) startPressed();
+          if (take("select") && (SAVE[SV_TIPS] & 16) !== 0) { S.nextLoop = 1 - S.nextLoop; play(SFX.confirm); }
           if ((S.tick & 1) === 0) bgScroll(1);
           wantMusic(MS_TITLE);
         } else if ((S.mode === MODE_PLAY || S.mode === MODE_BOSS) && S.stopT > 0) { S.stopT--; decayFx(); }   // the hit stop: the world holds while the bursts play
@@ -1641,7 +1701,7 @@
           const on = i < S.hp;
           gfx.rect(72 + i * 6, 5, 5, 6, on ? (S.hp > 4 ? FX.hpGreen : (S.hp > 2 ? FX.hpAmber : FX.hpRed)) : FX.hpBack);
         }
-        gfx.text("Q" + (S.stage + 1), 126, 4, PAL.dim, 1);
+        gfx.text("Q" + (S.stage + 1), 126, 4, S.loop ? PAL.amber : PAL.dim, 1);
         for (let i = 0; i < S.clients; i++) gfx.blit(SPR.life[0], 150 + i * 12, 8, false, null);
         for (let i = 0; i < S.freezeStock; i++) gfx.blit(SPR.coin[0], 214 + i * 10, 8, false, null);
         /* a carried excuse: EX and the hits left, amber while it is a rank reward, blinking in its last two seconds */
@@ -1663,6 +1723,11 @@
       }
       function drawTexts() {
         if (S.textT > 0 && S.textIdx >= 0) { const c = S.textT < 20 && (S.tick & 2) ? PAL.dim : PAL.white; gfx.textC(TEXTS[S.textIdx], 160, 40, c, 2); }
+        if (S.tipT > 0 && S.introT === 0 && S.mode !== MODE_CLEAR) {
+          const m = S.tipId === 1 ? "HOLD B UNDER A SCHEME TO DISCLOSE IT" : (S.tipId === 2 ? "AN EXCUSE TAKES THE NEXT HITS FOR YOU" : (S.tipId === 4 ? "PRESS C TO FREEZE TIME" : "HOLD D TO CHARGE  LET GO TO FIRE"));
+          if (S.tipT > 24 || ((S.tick >> 2) & 1)) { gfx.rect(30, 20, 260, 12, PAL.panel); gfx.frame(30, 20, 260, 12, PAL.mint); gfx.textC(m, 160, 23, PAL.white, 1); }
+        }
+        if (S.yrT > 0 && S.introT === 0 && (S.yrT > 30 || ((S.tick >> 2) & 1))) banner("TAX YEAR 2  BULLETS FASTER  SCORE X2", PAL.amber, 70, 1);
         if (S.nbT > 0 && ((S.tick >> 3) & 1) === 0) banner("NO BOMB BONUS  " + NOBOMB_BONUS, PAL.mint, 84, 1);
         if (boss.rage && boss.rageT < RAGE_WARN && boss.alive && ((S.tick >> 2) & 1)) banner("ENRAGED  " + BOSSES[boss.kind].name, PAL.red, 60, 1);
         if (S.introT > 0 && boss.alive) {
@@ -1689,6 +1754,21 @@
          the pad's four buttons, the best score. The logo is a painting and its colours fill the boss band while
          the title is up; a boss loads its own when it arrives. */
       function strip(y, h) { gfx.rect(0, y, W, h, PAL.panel); gfx.hline(0, y, W, PAL.greyD); gfx.hline(0, y + h - 1, W, PAL.greyD); }
+      function drawRanks(y, yr) {
+        const lab = yr ? "Y2 RANKS" : "RANKS";
+        let rk = lab;
+        for (let q = 0; q < STAGES.length; q++) rk += "   Q" + (q + 1) + " X";
+        let x = 160 - (gfx.textW(rk, 1) >> 1);
+        gfx.text(lab, x, y, yr ? PAL.amber : PAL.dim, 1);
+        x += gfx.textW(lab, 1);
+        for (let q = 0; q < STAGES.length; q++) {
+          const rv = rankAt(q, yr);
+          gfx.text("   Q" + (q + 1) + " ", x, y, PAL.greyL, 1);
+          x += gfx.textW("   Q" + (q + 1) + " ", 1);
+          gfx.text(rv > 0 ? RANKS[rv - 1] : "-", x, y, rv === 3 ? PAL.amber : (rv === 2 ? PAL.mint : PAL.white), 1);
+          x += gfx.textW("X", 1);
+        }
+      }
       function drawTitle() {
         gfx.clip(0, HUD_H, W, PLAY_H); drawBack(); gfx.clipOff();
         gfx.rect(0, 0, W, HUD_H, PAL.panel); gfx.hline(0, HUD_H - 1, W, PAL.greyD);
@@ -1704,46 +1784,58 @@
         gfx.textC(ENEMIES[pick].name + "   " + ENEMIES[pick].points, 160, 146, PAL.amber, 1);
         strip(166, 15);
         gfx.textC("A AUTO   B DISCLOSE   C FREEZE   D CHARGE", 160, 170, PAL.greyL, 1);
-        if ((S.tick >> 4) & 1) { gfx.rect(110, 190, 100, 15, PAL.panel); gfx.frame(110, 190, 100, 15, PAL.mint); gfx.textC("PRESS START", 160, 194, PAL.white, 1); }
+        if ((S.tick >> 4) & 1) { gfx.rect(110, 180, 100, 14, PAL.panel); gfx.frame(110, 180, 100, 14, PAL.mint); gfx.textC("PRESS START", 160, 183, PAL.white, 1); }
+        if ((SAVE[SV_TIPS] & 16) !== 0) { if (S.nextLoop) { gfx.rect(216, 180, 76, 14, PAL.panel); gfx.frame(216, 180, 76, 14, PAL.amber); gfx.textC("YEAR 2  X2", 254, 183, PAL.amber, 1); } else { gfx.rect(216, 180, 76, 14, PAL.panel); gfx.frame(216, 180, 76, 14, PAL.dim); gfx.textC("SEL YEAR 2", 254, 183, PAL.dim, 1); } }
         strip(224, 16);
-        if (tabScore(0) > 0) {
+        if (tabScore(0) > 0 || SAVE[SV_RANK] > 0) {
           let row = "";
           for (let i = 0; i < TAB_N; i++) if (tabScore(i) > 0) row += (i > 0 ? "  " : "") + tabText(i);
-          strip(207, 15); gfx.textC(row, 160, 211, PAL.greyL, 1);
+          strip(196, 15); gfx.textC(row, 160, 200, PAL.greyL, 1);
+          strip(210, 15);
+          drawRanks(214, S.nextLoop);
         }
         gfx.textC("HI SCORE " + pad(hiScore(), 7) + (SAVE[SV_STAGE] > 0 ? "   BEST Q" + SAVE[SV_STAGE] : ""), 160, 228, PAL.dim, 1);
       }
       function card(y0, h) { gfx.rect(24, y0, 272, h, PAL.panel); gfx.frame(24, y0, 272, h, PAL.greyD); }
       function drawCards() {
         if (S.mode === MODE_CLEAR) {
-          card(70, 90);
+          card(70, 104);
           banner("Q" + (S.stage + 1) + " FILED", PAL.mint, 86, 2);
           const nx = STAGES[S.stage + 1];
           gfx.textC("RANK " + RANKS[S.tallyRank] + (S.tallyRank === 2 ? "  EXCUSE AND BOMBS" : (S.tallyRank === 1 ? "  AN EXCUSE" : "")), 160, 106, S.tallyRank === 2 ? PAL.amber : (S.tallyRank === 1 ? PAL.mint : PAL.dim), 1);
           gfx.textC("NEXT  Q" + (S.stage + 2) + "  " + nx.name, 160, 119, PAL.white, 1);
           if (S.cleanBonus) gfx.textC("CLEAN QUARTER " + S.cleanBonus, 160, 132, PAL.amber, 1);
           gfx.textC("BEST CHAIN X" + chainMult(S.bestChain) + "   FILED " + S.filed, 160, 145, PAL.dim, 1);
+          if (S.rankNew > 0 && ((S.tick >> 3) & 1)) gfx.textC("NEW BEST RANK  " + RANKS[S.tallyRank], 160, 158, PAL.amber, 1);
+          else if (rankAt(S.stage, S.loop) > 0) gfx.textC("BEST RANK  " + RANKS[rankAt(S.stage, S.loop) - 1], 160, 158, S.rankNew > 0 ? PAL.white : PAL.dim, 1);
         } else if (S.mode === MODE_LOST) {
           card(70, 104);
           banner("ENQUIRY OPENED", PAL.red, 86, 2);
           gfx.textC("SCORE " + pad(S.score, 7), 160, 116, PAL.white, 1);
-          gfx.textC("Q" + (S.stage + 1) + "  " + stage.quarter + "   AT " + S.dist + " OF " + stage.lengthPx, 160, 128, PAL.dim, 1);
-          if (S.tabPos >= 0) gfx.textC("NEW BEST  NO. " + (S.tabPos + 1) + " ON THE TABLE", 160, 142, ((S.tick >> 3) & 1) ? PAL.amber : PAL.white, 1);
-          else if (tabScore(TAB_N - 1) > 0) gfx.textC("NO. " + TAB_N + " TO BEAT  " + pad(tabScore(TAB_N - 1), 7), 160, 142, PAL.dim, 1);
-          if (S.hold <= 0 && ((S.tick >> 4) & 1)) gfx.textC(S.appeals < APPEALS ? "PRESS START TO APPEAL  " + (APPEALS - S.appeals) + " LEFT" : "NO APPEALS LEFT  PRESS START", 160, 156, PAL.white, 1);
+          gfx.textC("Q" + (S.stage + 1) + "  " + stage.quarter + "   AT " + S.dist + " OF " + stage.lengthPx, 160, 126, PAL.dim, 1);
+          if (boss.alive && boss.hp > 0) gfx.textC((boss.hp * 4 <= boss.hpMax ? "SO CLOSE  " : "") + "BOSS " + (fx.div(boss.hp * 100, boss.hpMax) >> 8) + " PER CENT LEFT", 160, 138, PAL.amber, 1);
+          else gfx.textC((S.dist * 10 >= stage.lengthPx * 8 ? "SO CLOSE  " : "") + (fx.div(S.dist * 100, stage.lengthPx) >> 8) + " PER CENT OF THE QUARTER", 160, 138, PAL.amber, 1);
+          gfx.rect(110, 147, 100, 3, PAL.greyD);
+          gfx.rect(110, 147, (boss.alive && boss.hp > 0) ? fx.div(boss.hp * 100, boss.hpMax) >> 8 : mn(100, fx.div(S.dist * 100, stage.lengthPx) >> 8), 3, PAL.amber);
+          if (S.tabPos >= 0) gfx.textC("NEW BEST  NO. " + (S.tabPos + 1) + " ON THE TABLE", 160, 153, ((S.tick >> 3) & 1) ? PAL.amber : PAL.white, 1);
+          else if (tabScore(TAB_N - 1) > 0) gfx.textC("NO. " + TAB_N + " TO BEAT  " + pad(tabScore(TAB_N - 1), 7), 160, 153, PAL.dim, 1);
+          if (S.hold <= 0 && ((S.tick >> 4) & 1)) gfx.textC(S.appeals < APPEALS ? "PRESS START TO APPEAL  " + (APPEALS - S.appeals) + " LEFT" : "NO APPEALS LEFT  PRESS START", 160, 164, PAL.white, 1);
         } else if (S.mode === MODE_WON) {
           card(34, 182);
           banner("TAX YEAR CLOSED", PAL.mint, 50, 2);
-          gfx.textC("HMRC  NO FURTHER ACTION", 160, 74, PAL.green, 1);
+          if (S.yrNew) gfx.textC("TAX YEAR 2 UNLOCKED  SELECT ON THE TITLE", 160, 74, PAL.amber, 1);
+          else if (S.loop) gfx.textC("YEAR 2 CLOSED  SCORE X2", 160, 74, PAL.amber, 1);
+          else gfx.textC("HMRC  NO FURTHER ACTION", 160, 74, PAL.green, 1);
           gfx.textC("SCORE " + pad(S.score, 7), 160, 94, PAL.white, 1);
           gfx.textC("FILED " + S.filed + "   BEST CHAIN X" + chainMult(S.bestChain) + "   CLIENTS LOST " + S.lost, 160, 106, PAL.dim, 1);
           gfx.textC("CAPTURES " + S.captures + "   PICKUPS " + S.pickups + "   APPEALS " + S.appeals, 160, 118, PAL.dim, 1);
           let r = rankOf(S.score); if (S.appeals > 0 && r < 1) r = 1;
           gfx.textC(A.ranks[r].name, 160, 140, PAL.mint, 2);
-          if (S.appeals > 0 && rankOf(S.score) === 0) gfx.textC("PARTNER MATERIAL NEEDS A CLEAN RUN", 160, 158, PAL.dim, 1);
           if (S.score >= hiScore() && ((S.tick >> 3) & 1)) gfx.textC("NEW HIGH SCORE", 160, 128, PAL.amber, 1);
+          else if (S.appeals > 0 && rankOf(S.score) === 0) gfx.textC("PARTNER MATERIAL NEEDS A CLEAN RUN", 160, 128, PAL.dim, 1);
+          drawRanks(160, S.loop);
           for (let i = 0; i < TAB_N; i++) {
-            if (tabScore(i) > 0) gfx.textC(tabText(i) + (S.tabPos === i ? "  NEW BEST" : ""), 160, 170 + i * 10, S.tabPos === i && ((S.tick >> 3) & 1) ? PAL.amber : PAL.greyL, 1);
+            if (tabScore(i) > 0) gfx.textC(tabText(i) + (S.tabPos === i ? "  NEW BEST" : ""), 160, 174 + i * 9, S.tabPos === i && ((S.tick >> 3) & 1) ? PAL.amber : PAL.greyL, 1);
           }
           if ((S.tick >> 4) & 1) gfx.textC("PRESS START", 160, 204, PAL.white, 1);
         }
@@ -1798,6 +1890,7 @@
       loadBossBand(A.art.of.logo);
       if (con.dev) {
         S.god = con.arg("god") === "1";
+        if (con.arg("loop") === "1") S.nextLoop = 1;
         if (con.arg("start") === "stage") {
           const n = argInt("stage"), from = argInt("from");
           startGame(n && n >= 1 && n <= STAGES.length ? n - 1 : 0);
@@ -1821,7 +1914,7 @@
         DIGEST[24] = S.speedLvl; DIGEST[25] = S.shieldT; DIGEST[26] = S.freezeStock; DIGEST[27] = S.bossPhase; DIGEST[28] = S.checkpoint; DIGEST[29] = S.appeals;
         DIGEST[30] = sp; DIGEST[31] = S.respawnT;
         let tb = 0;   // the save's table, so the C is held to the JavaScript on it; zero until a run is saved
-        for (let i = 1; i < 27; i++) tb = (tb * 31 + SAVE[i]) & 0x7FFF;
+        for (let i = 1; i < 32; i++) tb = (tb * 31 + SAVE[i]) & 0x7FFF;
         let gm = 0;
         for (let i = 0; i < grounds.length; i++) if (grounds[i].alive) gm |= (1 << i);
         DIGEST[32] = S.charge; DIGEST[33] = blast.alive ? blast.y : 0; DIGEST[34] = gm; DIGEST[35] = S.arena; DIGEST[36] = S.bandOff; DIGEST[37] = S.assets; DIGEST[38] = S.cancelled + (tb << 16); DIGEST[39] = S.dist;

@@ -26,12 +26,12 @@
 const SIM = require("./sim-paper-storm.js");
 
 const CAP_WORST = 16000, CAP_MEAN = 6000;
-const QUICK = process.argv.indexOf("--quick") >= 0, REPORT = process.argv.indexOf("--report") >= 0;
+const QUICK = process.argv.indexOf("--quick") >= 0, REPORT = process.argv.indexOf("--report") >= 0, LOOP2 = process.argv.indexOf("--loop2") >= 0;
 const STAGE_TICKS = 40000, BOSS_TICKS = 3600;
 
 function fly(stage, ticks, seed) {
   const m = { blit: 0, shade: 0, layer: 0, rect: 0, text: 0 };
-  const inst = SIM.boot({ start: "stage", stage: stage, god: 1 }, { meter: m });
+  const inst = SIM.boot({ start: "stage", stage: stage, god: 1, loop: LOOP2 ? 1 : 0 }, { meter: m });
   const tape = SIM.makeTape(seed, ticks);
   const out = { stage: stage, frames: 0, sum: 0, worst: 0, worstAt: 0, worstDist: 0, layerMax: 0, rectMax: 0, textMax: 0, shadeSum: 0, end: null, filed: 0 };
   let lastDist = -1, held = 0;           // the script clock holds while a boss is alive
@@ -58,7 +58,7 @@ function fly(stage, ticks, seed) {
 const stages = QUICK ? [1] : [1, 2, 3, 4];
 const rows = stages.map(function (n) { return fly(n, STAGE_TICKS, 7 * n); });
 let bad = 0;
-console.log("cost-paper-storm: tested pixels a frame (blit + shade), cap " + CAP_WORST + " worst and " + CAP_MEAN + " mean");
+console.log("cost-paper-storm" + (LOOP2 ? " (tax year 2)" : "") + ": tested pixels a frame (blit + shade), cap " + CAP_WORST + " worst and " + CAP_MEAN + " mean");
 rows.forEach(function (r) {
   const over = r.worst > CAP_WORST || r.mean > CAP_MEAN;
   if (over) bad++;

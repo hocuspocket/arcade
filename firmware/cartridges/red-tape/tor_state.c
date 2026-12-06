@@ -138,7 +138,7 @@ static void resetLevel(void)
 }
 static void resetRun(void)
 {
-    S.level = 0; S.penalties = 0; S.continues = 0; S.hitsLanded = 0; S.hitsTaken = 0;
+    S.level = 0; S.penalties = 0; S.continues = 0; S.hitsLanded = 0; S.hitsTaken = 0; S.tip = 0; S.tipGuard = 0;
     resetLevel();
 }
 static void queueWave(int i)

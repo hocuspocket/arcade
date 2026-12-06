@@ -442,6 +442,8 @@ static void update(void)
 
     if (S.freeze > 0) { S.freeze--; return; }
     S.lull++;
+    if (S.tip == 0 && S.hitsLanded >= 3) S.tip = 1;
+    else if (S.tip == 1 && (S.returns >= 1 || S.level > 0)) S.tip = 2;
 
     /* calendar */
     S.dayAcc++;

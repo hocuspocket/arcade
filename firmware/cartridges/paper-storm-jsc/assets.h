@@ -684,6 +684,20 @@ struct ps_root_2 {
     int32_t blastBig_len;
     const int32_t * const *stamp;
     int32_t stamp_len;
+    const int32_t * const *chainEnd;
+    int32_t chainEnd_len;
+    const int32_t * const *chainTop;
+    int32_t chainTop_len;
+    const int32_t * const *rankB;
+    int32_t rankB_len;
+    const int32_t * const *rankA;
+    int32_t rankA_len;
+    const int32_t * const *rankS;
+    int32_t rankS_len;
+};
+struct ps_K_CHAINUP_t {
+    const int32_t * const * const *items;
+    int32_t items_len;
 };
 struct ps_K_BANK_KEY_t {
     const char * const *items;
@@ -705,6 +719,7 @@ extern const struct ps_K_BOSS_FR_t ps_K_BOSS_FR;
 extern const struct ps_K_TAUNTS_t ps_K_TAUNTS;
 extern const struct ps_K_RANKS_t ps_K_RANKS;
 extern const struct ps_root_2 ps_K_SFX;
+extern const struct ps_K_CHAINUP_t ps_K_CHAINUP;
 extern const struct ps_K_BANK_KEY_t ps_K_BANK_KEY;
 
 #endif

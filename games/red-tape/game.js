@@ -108,7 +108,7 @@
 
   // waves: [type, spawn side, delay ticks], one wave per 320 px stretch, four stretches per level
   const STREET_WAVES = [                                                        // 18 returns
-    [["clerk", 1, 0], ["clerk", 1, 45], ["clerk", -1, 100]],
+    [["clerk", 1, 0], ["clerk", 1, 150], ["clerk", -1, 300]],
     [["clerk", 1, 0], ["clerk", -1, 25], ["notice", 1, 70], ["clerk", 1, 130], ["clerk", -1, 170]],
     [["officer", 1, 0], ["clerk", -1, 30], ["clerk", 1, 85], ["officer", -1, 150]],
     [["clerk", 1, 0], ["clerk", -1, 0], ["notice", 1, 45], ["officer", 1, 95], ["clerk", -1, 160], ["officer", -1, 215]]
@@ -936,7 +936,7 @@
     returns: 0, penalties: 0, continues: 0,
     zone: 0, camX: 0, camLocked: true, waveSpawned: false, waveQueue: [],
     player: null, enemies: [], served: [], projectiles: [], pickups: [], bins: [], popups: [],
-    freeze: 0, shake: 0, combo: 0, comboT: 0, streakNext: 8, chain: 0, chainT: 0, lull: 0, paused: false, showBoxes: false,
+    freeze: 0, shake: 0, combo: 0, comboT: 0, streakNext: 8, chain: 0, chainT: 0, lull: 0, tip: 0, tipGuard: 0, paused: false, showBoxes: false,
     hitsLanded: 0, hitsTaken: 0,
     // story, season card, celebration and the final sign-out (see STORY AND CELEBRATION)
     story: null, snap: { hitsLanded: 0, hitsTaken: 0, penalties: 0 }, season: null, papers: [], flecks: [],
@@ -975,7 +975,7 @@
     queueWave(0);
   }
   function resetRun() {
-    S.level = 0; S.penalties = 0; S.continues = 0; S.hitsLanded = 0; S.hitsTaken = 0;
+    S.level = 0; S.penalties = 0; S.continues = 0; S.hitsLanded = 0; S.hitsTaken = 0; S.tip = 0; S.tipGuard = 0;
     resetLevel();
   }
   function queueWave(i) {
@@ -1097,7 +1097,10 @@
           });
           S.enemies.forEach(function (e) {
             if (!targetable(e)) return;
-            if (boxHits(box, e, 11)) { hurtEnemy(e, a.dmg, a.kb * p.face, a.knock, a.knock ? "heavy" : "light"); any = true; }
+            if (boxHits(box, e, 11)) {
+              if (guarded(e)) { blockHit(e, p.face); any = true; return; }
+              hurtEnemy(e, a.dmg, a.kb * p.face, a.knock, a.knock ? "heavy" : "light"); any = true;
+            }
           });
           if (any) { p.atkHit = true; }
           else if (t === a.startup + 1) Snd.whiff();
@@ -1247,6 +1250,14 @@
     if (S.returns >= quota(S.level)) finishSeason();
   }
 
+  // a Compliance Officer on his feet and facing you holds his clipboard up: punches bounce off.
+  // Jump kicks, grabs and throws go over it, and he is open while he swings.
+  function guarded(e) { return e.kind === "compliance" && (e.state === "approach" || e.state === "idle"); }
+  function blockHit(e, dir) {
+    e.flash = 2; e.x += dir * 2; hitstop(2); Snd.whiff();
+    popup(e.x, e.y - e.h - 4, "BLOCKED", C.dim, 22);
+    if (S.tipGuard === 0) { S.tipGuard = 1; popup(e.x, e.y - e.h - 14, "JUMP KICK OR GRAB", C.cyan, 60); }
+  }
   function hurtEnemy(e, dmg, kb, knock, kind) {
     if (e.T.boss) {
       if (e.state === "stagger") { e.stag = Math.max(e.stag, 60); e.flash = 3; hitstop(2); Snd.hit(); popup(e.x, e.y - e.h - 4, "STAY DOWN", C.dim, 22); return; }
@@ -1643,6 +1654,8 @@
 
     if (S.freeze > 0) { S.freeze--; return; }
     S.lull++;
+    if (S.tip === 0 && S.hitsLanded >= 3) S.tip = 1;
+    else if (S.tip === 1 && (S.returns >= 1 || S.level > 0)) S.tip = 2;
 
     // calendar
     S.dayAcc++;
@@ -2676,6 +2689,11 @@
       ctx.fillStyle = "#101318"; ctx.fillRect(x - bw / 2 - 1, top, bw + 2, 4);
       ctx.fillStyle = frac < 0.3 ? C.red : C.amber; ctx.fillRect(x - bw / 2, top + 1, Math.round(bw * frac), 2);
     }
+    if (guarded(e)) {   // the raised clipboard
+      const gx = x + e.face * 8;
+      ctx.fillStyle = C.cyan; ctx.fillRect(gx - 1, feet - e.h + 2, 3, 14);
+      ctx.fillStyle = C.paper; ctx.fillRect(gx, feet - e.h + 4, 1, 10);
+    }
     if (e.state === "windup") {
       // telegraph: a pulse above the raised fist
       if (Math.floor(e.st / 4) % 2 === 0) { ctx.fillStyle = C.amber; ctx.fillRect(x - e.face * 5 - 1, feet - s.h - 3, 3, 3); }
@@ -2746,6 +2764,8 @@
       ctx.fillStyle = C.amber; ctx.beginPath(); ctx.moveTo(W - 8, 102); ctx.lineTo(W - 2, 107); ctx.lineTo(W - 8, 112); ctx.closePath(); ctx.fill();   // tip level with the middle of the letters
     }
     // serve prompt near a kneeling agent
+    if (S.mode === "play" && S.level === 0 && S.tip === 0) banner("HIT HIM THREE TIMES", C.amber, 160, 1);
+    if (S.mode === "play" && S.level === 0 && S.tip === 1) banner("HE IS DOWN: SERVE HIM", C.green, 160, 1);
     if (S.mode === "play") {
       const tgt = serveTarget(S.player);
       if (tgt && Math.floor(S.tick / 8) % 2 === 0) drawTextC(ctx, "SERVE!", sx(tgt.x), Math.round(tgt.y - tgt.h - 22), C.green, 1);
