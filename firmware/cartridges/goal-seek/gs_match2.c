@@ -166,6 +166,8 @@ static void updatePlay(void)
     M.clock++; STATS.playTicks++;
     M.month = monthOf(M.clock, M.halfTicks);
     if (B.owner >= 0) { STATS.possTicks[PL[B.owner].team]++; TM[PL[B.owner].team].poss++; }
+    if (M.intro && M.teach == 0 && B.owner >= 0 && PL[B.owner].team == 1) M.teach = 360;
+    else if (M.teach > 0 && --M.teach == 0) M.teach = -1;
     if (cap->human) humanCaptain(cap);
     if ((S.tick % DECIDE) == 0) teamThink(0);
     if ((S.tick % DECIDE) == 3) teamThink(1);
@@ -203,6 +205,7 @@ static void updateMatch(void)
 {
     if (M.shake > 0) M.shake--;
     if (M.goalFlash > 0) M.goalFlash--;
+    if (M.cardT > 0) M.cardT--;
     if (M.freeze > 0) { M.freeze--; return; }
     switch (M.phase) {
     case PH_WALKON:

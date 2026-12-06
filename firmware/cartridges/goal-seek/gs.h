@@ -146,7 +146,7 @@ typedef struct {
     char sub[TEXT_N];
     int32_t subT, strip;
     int32_t wx, wy, windStr, windAng, gustT, gustOn, boltT, flashT, warn, pud;
-    int32_t camX, camY, freeze, shake, goalFlash, easy, intro, lastTouch, penAim, penKeeper, penLive, friendly, final_;
+    int32_t camX, camY, freeze, shake, goalFlash, cardT, cardX, cardY, cardCol, teach, ease, sharp, intro, lastTouch, penAim, penKeeper, penLive, friendly, final_;
     uint32_t seed;
     int32_t done;
     int32_t kind, aiCap, fixture, cupStage;
@@ -329,7 +329,7 @@ static void steer(gs_player_s *p, int32_t tx, int32_t ty);
 static void jump(gs_player_s *p);
 static void startSlide(gs_player_s *p);
 static void startCharge(gs_player_s *p);
-static void foul(gs_player_s *p, gs_player_s *q);
+static void foul(gs_player_s *p, gs_player_s *q, const char *why);
 static void slideHits(gs_player_s *p);
 static void chargeHits(gs_player_s *p);
 static void stepPlayer(gs_player_s *p);
