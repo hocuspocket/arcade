@@ -54,7 +54,7 @@ static void startMatch(int homeTi, int awayTi, int venue, int weather, uint32_t 
     M.halfTicks = SEASON.halves[S.halfLen]; M.monthTicks = fx_div(M.halfTicks, 6) >> 8;
     M.half = 0; M.clock = 0; M.month = 0; M.kickFirst = con_range(con, 2); M.kick = M.kickFirst;
     M.windStr = con_between(con, M.wea->windMin, M.wea->windMax + 1); M.windAng = con_range(con, 256); M.gustT = 200; M.gustOn = 0; M.wx = 0; M.wy = 0;
-    M.boltT = M.wea->boltMax > 0 ? con_between(con, M.wea->boltMin, M.wea->boltMax + 1) : 0; M.flashT = 0; M.warn = 0;
+    M.boltT = M.wea->boltMax > 0 ? con_between(con, M.wea->boltMin, M.wea->boltMax + 1) : 0; M.flashT = 0; M.warn = 0; M.freeze = 0; M.shake = 0;
     nScorers = 0;
     for (int i = 0; i < 12; i++) POPS[i].alive = 0;
     for (int i = 0; i < 16; i++) DUST[i].alive = 0;

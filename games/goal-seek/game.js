@@ -449,7 +449,7 @@
         home: 0, away: 1, kickFirst: 0, kick: 0, restart: R_NONE, rteam: 0, rx: 0, ry: 0, taker: -1,
         banner: "", bannerT: 0, bannerCol: 0, sub: "", subT: 0,
         wx: 0, wy: 0, windStr: 0, windAng: 0, gustT: 0, gustOn: 0, boltT: 0, flashT: 0, warn: 0, pud: 0,
-        camX: 0, camY: 0, lastTouch: 0, penAim: 0, penKeeper: 0, penLive: 0, friendly: true, final: false, seed: 0, done: false,
+        camX: 0, camY: 0, freeze: 0, shake: 0, lastTouch: 0, penAim: 0, penKeeper: 0, penLive: 0, friendly: true, final: false, seed: 0, done: false,
         kind: K_FRIENDLY, aiCap: false, fixture: -1, cupStage: 0,
         so: { on: false, turn: 0, first: 0, goals: new Int8Array(2), kicks: new Int8Array(2), marks: new Int8Array(64), winner: -1, kicker: -1, keeper: -1, scored: false }
       };
@@ -859,6 +859,8 @@
          BALL
          ================================================================= */
       function touch() { M.lastTouch = S.tick; }
+      /* impact: a few frames of hit pause and a rattle of the camera (draw only) */
+      function impact(frz, shk) { if (frz > M.freeze) M.freeze = frz; if (shk > M.shake) M.shake = shk; }
       function gain(p) {
         B.owner = p.i; B.passTo = -1; B.last = p.i; B.lastTeam = p.team; B.shot = -1; B.isShot = false;
         B.vx = 0; B.vy = 0; B.vz = 0; p.holdT = 0; p.dashBall = 0; p.order = ORD_NONE;
@@ -927,12 +929,12 @@
           if (y > GOAL_Y0 + 1 && y < GOAL_Y1 - 1 && z < BAR_Z - 1) { B.inNet = side + 1; goalScored(side); return; }
           if ((fx.abs(y - GOAL_Y0) <= 2 || fx.abs(y - GOAL_Y1) <= 2) && z <= BAR_Z) {
             B.x = px0; B.vx = -((B.vx * 3) >> 2); B.vy += (y < MID_Y ? -1 : 1) * 96;
-            STATS.posts++; play(SFX.post); pop(x, y, "POST!", PAL.amber); touch();
+            STATS.posts++; play(SFX.post); pop(x, y, "POST!", PAL.amber); touch(); impact(4, 10);
             return;
           }
           if (y > GOAL_Y0 && y < GOAL_Y1 && z >= BAR_Z - 1 && z <= BAR_Z + 4) {
             B.x = px0; B.vx = -(B.vx >> 1); B.vz = fx.abs(B.vz) >> 1;
-            STATS.posts++; play(SFX.post); pop(x, y, "BAR!", PAL.amber); touch();
+            STATS.posts++; play(SFX.post); pop(x, y, "BAR!", PAL.amber); touch(); impact(4, 10);
             return;
           }
         }
@@ -1060,7 +1062,7 @@
         }
         q.state = ST_KNOCK; q.st = 0; q.vz = KNOCK_VZ; q.vx = dir * KNOCK_V; q.vy = 0; q.z = mx(q.z, ONE); q.flash = 16;
         q.sta -= cost; q.order = ORD_NONE; q.superArm = false;
-        STATS.knockdowns++; playHit(SFX.thud); dust(q.x, q.y, 0);
+        STATS.knockdowns++; playHit(SFX.thud); dust(q.x, q.y, 0); impact(3, 8);
         touch();
         return true;
       }
@@ -1677,7 +1679,7 @@
         if (sp < 560) { gain(k); k.state = ST_HOLD; k.holdT = 0; return true; }
         const power = B.power, score = k.kpr * 16 + rng.range(64);
         const wasShot = B.isShot;
-        if (score >= power + 14) { gain(k); k.state = ST_HOLD; k.holdT = 0; if (wasShot) STATS.saves++; pop(k.x >> 8, k.y >> 8, "SAVED", PAL.mint); play(SFX.save); return true; }
+        if (score >= power + 14) { gain(k); k.state = ST_HOLD; k.holdT = 0; if (wasShot) { STATS.saves++; impact(2, 6); } pop(k.x >> 8, k.y >> 8, "SAVED", PAL.mint); play(SFX.save); return true; }
         if (score >= power - 30) {
           B.vx = -fx.mul(B.vx, 72); B.vy = rng.between(-300, 301); B.vz = 300; B.last = k.i; B.lastTeam = k.team; B.passTo = -1;
           k.nogo = 8; if (B.isShot) { STATS.saves++; STATS.parries++; } B.isShot = false; pop(k.x >> 8, k.y >> 8, "PARRIED", PAL.mint); play(SFX.save); touch();
@@ -1790,6 +1792,7 @@
         play(SFX.goal);
         banner(own ? "OWN GOAL" : "GOAL!", PAL.gold, by ? by.tag : "");
         M.bannerT = 150;
+        impact(wasSuper ? 14 : 10, wasSuper ? 32 : 24);
         if (by && !own && !by.off) { by.state = ST_CELEB; by.st = CELEB_T; }
         for (let i = scoring * 6; i < scoring * 6 + 6; i++) if (PL[i] !== by && canAct(PL[i]) && rng.range(2) === 0) { PL[i].state = ST_CELEB; PL[i].st = 80 + rng.range(60); }
       }
@@ -1885,7 +1888,7 @@
         M.halfTicks = SEASON.halves[S.halfLen]; M.monthTicks = fx.div(M.halfTicks, 6) >> 8;
         M.half = 0; M.clock = 0; M.month = 0; M.kickFirst = rng.range(2); M.kick = M.kickFirst;
         M.windStr = rng.between(M.wea.windMin, M.wea.windMax + 1); M.windAng = rng.range(256); M.gustT = 200; M.gustOn = 0; M.wx = 0; M.wy = 0;
-        M.boltT = M.wea.boltMax > 0 ? rng.between(M.wea.boltMin, M.wea.boltMax + 1) : 0; M.flashT = 0; M.warn = 0;
+        M.boltT = M.wea.boltMax > 0 ? rng.between(M.wea.boltMin, M.wea.boltMax + 1) : 0; M.flashT = 0; M.warn = 0; M.freeze = 0; M.shake = 0;
         nScorers = 0;
         for (let i = 0; i < POPS.length; i++) POPS[i].alive = false;
         for (let i = 0; i < DUST.length; i++) DUST[i].alive = false;
@@ -2191,6 +2194,8 @@
         weatherTick();
       }
       function updateMatch() {
+        if (M.shake > 0) M.shake--;
+        if (M.freeze > 0) { M.freeze--; return; }
         switch (M.phase) {
           case PH_WALKON:
             for (let i = 0; i < 12; i++) { PL[i].wx = 0; PL[i].wy = 0; stepPlayer(PL[i]); }
@@ -2821,6 +2826,11 @@
         gfx.text(txt, 160 - (w >> 1), H - 34, PAL.amber, 1);
       }
       function drawMatch() {
+        const cx = M.camX, cy = M.camY;
+        if (M.shake > 0) {
+          const a = M.shake >> 2, s = (M.shake & 1) ? 1 : -1;
+          M.camX = clamp(cx + s * a, 0, CAM_MAX_X); M.camY = clamp(cy - s * (a >> 1), 0, CAM_MAX_Y);
+        }
         gfx.clipOff();
         gfx.layer(PITCH, M.camX, M.camY, 0, HUD_H, W, VIEW_H);
         gfx.clip(0, HUD_H, W, VIEW_H);
@@ -2847,6 +2857,7 @@
         }
         if (M.kind === K_DEMO && ((S.tick >> 5) & 1)) gfx.textC("DEMO  PRESS START", 160, H - 34, PAL.white, 1);
         if (S.over) drawDev();
+        M.camX = cx; M.camY = cy;
       }
       function drawDev() {
         gfx.text("PH " + M.phase + " T " + M.t + " CLK " + M.clock + " OWN " + B.owner + " PT " + B.passTo + " SH " + B.shot, 2, 22, PAL.white, 1);

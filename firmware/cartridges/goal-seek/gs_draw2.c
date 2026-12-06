@@ -12,6 +12,11 @@ static void prompt(const char *txt)
 }
 static void drawMatch(void)
 {
+    const int32_t cx = M.camX, cy = M.camY;
+    if (M.shake > 0) {
+        const int32_t a = M.shake >> 2, s = (M.shake & 1) ? 1 : -1;
+        M.camX = clamp(cx + s * a, 0, CAM_MAX_X); M.camY = clamp(cy - s * (a >> 1), 0, CAM_MAX_Y);
+    }
     con_clip_off(con);
     con_layer(con, &PITCH, M.camX, M.camY, 0, HUD_H, W, VIEW_H);
     con_clip(con, 0, HUD_H, W, VIEW_H);
@@ -38,6 +43,7 @@ static void drawMatch(void)
     }
     if (M.kind == K_DEMO && ((S.tick >> 5) & 1)) con_text_c(con, "DEMO  PRESS START", 160, H - 34, PAL.white, 1);
     if (S.over) drawDev();
+    M.camX = cx; M.camY = cy;
 }
 static void drawDev(void)
 {

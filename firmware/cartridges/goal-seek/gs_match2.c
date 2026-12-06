@@ -200,6 +200,8 @@ static void updateDead(int moveAI, int still)
 }
 static void updateMatch(void)
 {
+    if (M.shake > 0) M.shake--;
+    if (M.freeze > 0) { M.freeze--; return; }
     switch (M.phase) {
     case PH_WALKON:
         for (int i = 0; i < 12; i++) { PL[i].wx = 0; PL[i].wy = 0; stepPlayer(&PL[i]); }

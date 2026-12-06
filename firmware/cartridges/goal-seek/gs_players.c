@@ -16,7 +16,7 @@ static int knockDown(gs_player_s *q, int32_t dir, int32_t cost)
     }
     q->state = ST_KNOCK; q->st = 0; q->vz = KNOCK_VZ; q->vx = dir * KNOCK_V; q->vy = 0; q->z = mx(q->z, ONE); q->flash = 16;
     q->sta -= cost; q->order = ORD_NONE; q->superArm = 0;
-    STATS.knockdowns++; playHit(SFX.thud); dust(q->x, q->y, 0);
+    STATS.knockdowns++; playHit(SFX.thud); dust(q->x, q->y, 0); impact(3, 8);
     touch();
     return 1;
 }

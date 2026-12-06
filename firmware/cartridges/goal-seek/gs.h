@@ -146,7 +146,7 @@ typedef struct {
     char sub[TEXT_N];
     int32_t subT, strip;
     int32_t wx, wy, windStr, windAng, gustT, gustOn, boltT, flashT, warn, pud;
-    int32_t camX, camY, lastTouch, penAim, penKeeper, penLive, friendly, final_;
+    int32_t camX, camY, freeze, shake, lastTouch, penAim, penKeeper, penLive, friendly, final_;
     uint32_t seed;
     int32_t done;
     int32_t kind, aiCap, fixture, cupStage;
@@ -311,6 +311,7 @@ static void paintPitch(int vi, int wi, uint32_t seed);
 static void camTarget(void);
 static void camera(int snap);
 static void touch(void);
+static void impact(int32_t frz, int32_t shk);
 static void gain(gs_player_s *p);
 static void release(gs_player_s *p, int anim);
 static void kickToward(gs_player_s *p, int32_t tx, int32_t ty, int32_t speed, int32_t vz);

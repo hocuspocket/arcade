@@ -8,6 +8,8 @@
    BALL
    ===================================================================== */
 static void touch(void) { M.lastTouch = S.tick; }
+/* impact: a few frames of hit pause and a rattle of the camera (draw only) */
+static void impact(int32_t frz, int32_t shk) { if (frz > M.freeze) M.freeze = frz; if (shk > M.shake) M.shake = shk; }
 static void gain(gs_player_s *p)
 {
     B.owner = p->i; B.passTo = -1; B.last = p->i; B.lastTeam = p->team; B.shot = -1; B.isShot = 0;
@@ -83,12 +85,12 @@ static void ballEdges(int32_t px0)
         if (y > GOAL_Y0 + 1 && y < GOAL_Y1 - 1 && z < BAR_Z - 1) { B.inNet = side + 1; goalScored(side); return; }
         if ((fx_abs(y - GOAL_Y0) <= 2 || fx_abs(y - GOAL_Y1) <= 2) && z <= BAR_Z) {
             B.x = px0; B.vx = -((B.vx * 3) >> 2); B.vy += (y < MID_Y ? -1 : 1) * 96;
-            STATS.posts++; play(SFX.post); pop(x, y, "POST!", PAL.amber); touch();
+            STATS.posts++; play(SFX.post); pop(x, y, "POST!", PAL.amber); touch(); impact(4, 10);
             return;
         }
         if (y > GOAL_Y0 && y < GOAL_Y1 && z >= BAR_Z - 1 && z <= BAR_Z + 4) {
             B.x = px0; B.vx = -(B.vx >> 1); B.vz = fx_abs(B.vz) >> 1;
-            STATS.posts++; play(SFX.post); pop(x, y, "BAR!", PAL.amber); touch();
+            STATS.posts++; play(SFX.post); pop(x, y, "BAR!", PAL.amber); touch(); impact(4, 10);
             return;
         }
     }
