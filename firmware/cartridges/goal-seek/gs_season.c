@@ -11,7 +11,8 @@
    generator never moves. The top four go to the appeals.
    ===================================================================== */
 static int32_t ROWS[8][8];
-static uint8_t ORDER8[8];
+static uint8_t ORDER8[8], ORDERP[8];
+static int16_t PRES[28];
 static int32_t QR[2];
 static uint32_t fixtureSeed(int f) { return hash2((int32_t)SEA.seed, f + 1, 0x5EA5); }
 static uint8_t *table(void)
@@ -19,10 +20,21 @@ static uint8_t *table(void)
     leagueTable(SEASON.fixtures, SEA.res, 28, ROWS, 8, SEASON.win, SEASON.draw, SEASON.loss);
     return tableSort(ROWS, ORDER8, 8);
 }
+/* where we stood before the round just played */
+static int prevPosition(void)
+{
+    for (int f = 0; f < 28; f++) PRES[f] = SEA.res[f];
+    for (int k = 0; k < 4; k++) PRES[SEA.lastRound * 4 + k] = -1;
+    leagueTable(SEASON.fixtures, PRES, 28, ROWS, 8, SEASON.win, SEASON.draw, SEASON.loss);
+    tableSort(ROWS, ORDERP, 8);
+    for (int i = 0; i < 8; i++) if (ORDERP[i] == 0) return i;
+    return 7;
+}
 static int positionOf(int team) { table(); for (int i = 0; i < 8; i++) if (ORDER8[i] == team) return i; return 7; }
 static void newSeason(void)
 {
     SEA.on = 1; SEA.late = 0; SEA.round = 0; SEA.cup = 0; SEA.cupOpp = -1; SEA.otherSemi = -1; for (int i = 0; i < 28; i++) SEA.res[i] = -1;
+    memset(SEA.sc, 0, sizeof SEA.sc);
     SEA.seed = hash2(S.seed, S.tick, 0x51A7) | 1u; SEA.champion = 0; SEA.finish = 0; SEA.lastRound = -1; SEA.out = 0; SEA.lostTie = 0;
     SAVE[SV_SEASONS] = (uint8_t)mn(255, SAVE[SV_SEASONS] + 1);
     saveSeason();

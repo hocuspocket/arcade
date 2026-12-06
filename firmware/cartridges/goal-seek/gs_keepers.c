@@ -52,7 +52,7 @@ static void keeperThink(gs_player_s *k)
     if (uOf(t, B.x) < 260) tx = (line + t->dir * (t->rush >> 1)) * ONE;
     if (B.owner < 0 && !B.inNet && M.phase == PH_PLAY) {
         const int toward = B.shot >= 0 ? B.shotTeam != k->team : (B.vx * t->dir < -300);
-        if (toward && predictCross(k, CROSS)) {
+        if (toward && B.curlT == 0 && predictCross(k, CROSS)) {
             const int32_t cy = CROSS[0] >> 8, cz = CROSS[1] >> 8, n = CROSS[2];
             if (cy > GOAL_Y0 - 16 && cy < GOAL_Y1 + 16 && cz < BAR_Z + 10) {
                 ty = CROSS[0]; tx = k->x;
@@ -107,9 +107,17 @@ static int keeperHands(gs_player_s *k)
     if (sp < 560) { gain(k); k->state = ST_HOLD; k->holdT = 0; return 1; }
     const int32_t power = B.power, score = k->kpr * 16 + con_range(con, 64);
     const int wasShot = B.isShot;
+    if (wasShot && score >= power + 14 && con_range(con, 100) < TIP_WIDE) {
+        B.vx = -TM[k->team].dir * 150; B.vy = (B.y >= MID_Y * ONE ? 1 : -1) * (420 + con_range(con, 160)); B.vz = 300;
+        B.last = k->i; B.lastTeam = k->team; B.passTo = -1; k->nogo = 8; B.isShot = 0; STATS.saves++; STATS.parries++;
+        pop(k->x >> 8, k->y >> 8, "TIPPED", PAL.mint); play(SFX.save); touch();
+        return 1;
+    }
     if (score >= power + 14) { gain(k); k->state = ST_HOLD; k->holdT = 0; if (wasShot) { STATS.saves++; impact(2, 6); } pop(k->x >> 8, k->y >> 8, "SAVED", PAL.mint); play(SFX.save); return 1; }
     if (score >= power - 30) {
-        B.vx = -fx_mul(B.vx, 72); B.vy = con_between(con, -300, 301); B.vz = 300; B.last = k->i; B.lastTeam = k->team; B.passTo = -1;
+        if (con_range(con, 100) < PARRY_WIDE) { B.vx = -TM[k->team].dir * 150; B.vy = (B.y >= MID_Y * ONE ? 1 : -1) * (420 + con_range(con, 160)); }
+        else { B.vx = -fx_mul(B.vx, 72); B.vy = con_between(con, -300, 301); }
+        B.vz = 300; B.last = k->i; B.lastTeam = k->team; B.passTo = -1;
         k->nogo = 8; if (B.isShot) { STATS.saves++; STATS.parries++; } B.isShot = 0; pop(k->x >> 8, k->y >> 8, "PARRIED", PAL.mint); play(SFX.save); touch();
         return 1;
     }
@@ -191,6 +199,7 @@ static void restartAt(int kind, int team, int32_t x, int32_t y)
     M.phase = PH_DEAD; M.t = DEAD_T;
     STATS.restarts[kind]++;
     B.owner = -1; B.passTo = -1; B.shot = -1;
+    if (kind == R_FREEKICK) return;
     play(SFX.pip);
     banner(kind == R_THROW ? "THROW IN" : (kind == R_CORNER ? "CORNER" : "GOAL KICK"), PAL.white, TEAMS[TM[team].ti].short_, 1);
     M.bannerT = 50;
@@ -213,6 +222,7 @@ static void goalScored(int side)
     t->score++; STATS.goals++;
     gs_player_s *by = B.last >= 0 ? &PL[B.last] : NULL;
     const int own = by != NULL && by->team != scoring;
+    if (SEA.on && scoring == 0 && by != NULL && !own) SEA.sc[by->pid] = (uint8_t)mn(255, SEA.sc[by->pid] + 1);
     const int wasSuper = B.shot >= 0;
     if (wasSuper) { STATS.superGoals++; superEnd(1); }
     if (M.penLive > 0 && B.lastTeam == scoring) STATS.penGoals++;

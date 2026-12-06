@@ -251,7 +251,8 @@ function makeRng(seed) {
   let s = (seed >>> 0) === 0 ? 0x9E3779B9 : (seed >>> 0);
   return {
     next: function () { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s; },
-    state: function () { return s >>> 0; }
+    state: function () { return s >>> 0; },
+    set: function (v) { s = v >>> 0; }
   };
 }
 
@@ -360,7 +361,7 @@ function boot(opts) {
   const cap = { T: null };
   ctx.__TM_HOOK = function (t) {
     cap.T = t;
-    ["waka", "power", "eat", "bonus", "die", "clear", "start"].forEach(function (k) {
+    ["waka", "power", "eat", "bonus", "die", "clear", "start", "sting", "hunt", "filed"].forEach(function (k) {
       const f = t.Snd[k];
       t.Snd[k] = function () {
         calls.push({ tick: clock.tick, what: "snd." + k });

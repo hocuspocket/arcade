@@ -70,7 +70,10 @@ static void chaseTarget(const ghost_t *g, int out[2])
     tileOf(&S.pac.m, p);
     const int pd = S.pac.m.dir;
     if (g->idx == 0) { out[0] = p[0]; out[1] = p[1]; return; }
-    if (g->idx == 1) { out[0] = p[0] + DX[pd] * 4; out[1] = p[1] + DY[pd] * 4; return; }
+    if (g->idx == 1) {
+        const int lead = S.level + 1 < 4 ? S.level + 1 : 4;
+        out[0] = p[0] + DX[pd] * lead; out[1] = p[1] + DY[pd] * lead; return;
+    }
     if (g->idx == 2) {
         if (farFrom(g, 64)) { out[0] = g->corner[0]; out[1] = g->corner[1]; }
         else { out[0] = p[0]; out[1] = p[1]; }
@@ -166,8 +169,8 @@ static void stepGhost(ghost_t *g)
     else if (g->fright) sp = 0.86;
     else {
         sp = ghostSpeed();
-        if (g->idx == 0) sp += surcharge() * 0.08;
-        if (g->idx == 2) sp += farFrom(g, 64) ? -0.2 : 0.12;   /* dawdle, then lunge */
+        if (g->idx == 0) sp += surcharge() * (S.level == 1 ? 0 : 0.08);
+        if (g->idx == 2) sp += farFrom(g, 64) ? -0.2 : (S.level > 1 ? 0.12 : 0);   /* dawdle, then lunge (from year 2) */
         int tl[2];
         tileOf(&g->m, tl);
         if (tl[1] == 8 && (tl[0] <= 5 || tl[0] >= 20)) sp = 0.72;

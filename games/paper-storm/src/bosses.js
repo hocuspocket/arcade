@@ -50,7 +50,7 @@ module.exports = {
                 openEvery: 0,   openFor: 120, steel: 1, weakY0: 0, weakY1: 0, fireKind: 3, fireEvery: 30,  fireN: 3, fireSpeed: 288, fireOpen: 1,
                 spawnEvery: 0, spawnType: "", spawnPat: "", spawnCount: 0, shells: 0, shellEvery: 0, lift: 0, lowY: 150, contact: 4, phase2: "", phase2Bonus: 0, landY: 196 },
     heli:     { name: "BIG FOUR HELICOPTER",   spr: "heli",     hw: 16, hh: 31, rotor: 36, hp: 54, points: 1500, y: 58,  move: 0, sweepMin: 60, sweepMax: 260, speed: 192, bobAmp: 0,  bobPeriod: 0,
-                openEvery: 300, openFor: 90,  steel: 1, weakY0: 0, weakY1: 0, fireKind: 2, fireEvery: 45,  fireN: 1, fireSpeed: 288, fireOpen: 1,
+                openEvery: 200, openFor: 100, steel: 1, weakY0: 0, weakY1: 0, fireKind: 2, fireEvery: 45,  fireN: 1, fireSpeed: 288, fireOpen: 1,
                 spawnEvery: 240, spawnType: "umbrella", spawnPat: "dive", spawnCount: 1, shells: 0, shellEvery: 0, lift: 0, lowY: 0, contact: 3, phase2: "", phase2Bonus: 0, landY: 196 },
     rocket:   { name: "R AND D ROCKET",        spr: "rocket",   hw: 14, hh: 40, flame: 12, arena: 5, hp: 26, points: 500,  y: 60,  move: 3, sweepMin: 48, sweepMax: 272, speed: 512, bobAmp: 0,  bobPeriod: 0,
                 openEvery: 60,  openFor: 120, steel: 2, weakY0: 66, weakY1: 79, fireKind: 3, fireEvery: 52,  fireN: 3, fireSpeed: 320, fireOpen: 1,
@@ -64,8 +64,8 @@ module.exports = {
     balloon:  { name: "OFFSHORE TRUST BALLOON", spr: "balloon", hp: 24, points: 600,  y: 64,  move: 1, sweepMin: 60, sweepMax: 260, speed: 96,  bobAmp: 8,  bobPeriod: 128,
                 openEvery: 0,   openFor: 0,   steel: 2, weakY0: 24, weakY1: 31, fireKind: 1, fireEvery: 90,  fireN: 1, fireSpeed: 256, fireOpen: 0,
                 spawnEvery: 200, spawnType: "shell", spawnPat: "dive", spawnCount: 1, shells: 0, shellEvery: 0, lift: 6, lowY: 0, contact: 3, phase2: "", phase2Bonus: 0, landY: 196 },
-    jet:      { name: "PANAMA JET",            spr: "jet",      hp: 56, points: 3000, y: 40,  move: 0, sweepMin: 40, sweepMax: 280, speed: 320, bobAmp: 0,  bobPeriod: 0,
-                openEvery: 240, openFor: 80,  steel: 1, weakY0: 0, weakY1: 0, fireKind: 3, fireEvery: 30,  fireN: 3, fireSpeed: 352, fireOpen: 1,
+    jet:      { name: "PANAMA JET",            spr: "jet",      hp: 44, points: 3000, y: 40,  move: 0, sweepMin: 40, sweepMax: 280, speed: 320, bobAmp: 0,  bobPeriod: 0,
+                openEvery: 200, openFor: 90,  steel: 1, weakY0: 0, weakY1: 0, fireKind: 3, fireEvery: 30,  fireN: 3, fireSpeed: 352, fireOpen: 1,
                 spawnEvery: 0, spawnType: "", spawnPat: "", spawnCount: 0, shells: 1, shellEvery: 70, lift: 0, lowY: 0, contact: 4, phase2: "", phase2Bonus: 0, landY: 196 }
   }
 };

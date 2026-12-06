@@ -12,7 +12,7 @@ static void touch(void) { M.lastTouch = S.tick; }
 static void impact(int32_t frz, int32_t shk) { if (frz > M.freeze) M.freeze = frz; if (shk > M.shake) M.shake = shk; }
 static void gain(gs_player_s *p)
 {
-    B.owner = p->i; B.passTo = -1; B.last = p->i; B.lastTeam = p->team; B.shot = -1; B.isShot = 0;
+    B.owner = p->i; B.passTo = -1; B.last = p->i; B.lastTeam = p->team; B.shot = -1; B.isShot = 0; B.curlT = 0;
     B.vx = 0; B.vy = 0; B.vz = 0; p->holdT = 0; p->dashBall = 0; p->order = ORD_NONE;
     touch();
 }
@@ -25,7 +25,7 @@ static void release(gs_player_s *p, int anim)
 static void kickToward(gs_player_s *p, int32_t tx, int32_t ty, int32_t speed, int32_t vz)
 {
     dirTo(tx - B.x, ty - B.y, speed);
-    B.vx = V.x; B.vy = V.y; B.vz = vz;
+    B.vx = V.x; B.vy = V.y; B.vz = vz; B.curlT = 0;
     if (B.z < ONE) B.z = ONE;
     release(p, 1);
 }
@@ -109,6 +109,7 @@ static void ballStep(void)
     const int bounced = ballPhysics(&B, M.surf, 1);
     if (B.passTo >= 0 && B.vx == 0 && B.vy == 0 && B.z == 0) B.passTo = -1;
     if (bounced && B.vz > 160 && S.bounceT != S.tick) { S.bounceT = S.tick; play(SFX.bounce); if (M.wea->rain && inPuddle(B.x, B.y)) dust(B.x, B.y, 1); }
+    if (B.curlT > 0) { B.curlT--; B.vy += B.curl; }
     ballEdges(px0);
     if (M.phase == PH_DEAD || M.phase == PH_GOAL) { B.vx = (B.vx * 248) >> 8; B.vy = (B.vy * 248) >> 8; }
     B.spin += fx_abs(B.vx) + fx_abs(B.vy);

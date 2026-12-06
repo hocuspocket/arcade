@@ -121,6 +121,11 @@ function saveTape(ticks) {
   const query = "dev&start=stage&stage=1&from=0&god=1&loop=1", ticks = 3000, tape = wanderTape(20261301, ticks);
   cases.push({ id: "loop2-q1", ticksList: tape, golden: liveGolden(query, tape, ticks), query: query, draw: 1 });
 }
+for (const n of [2, 4]) {
+  // year 2 aimed shooters: shells and wallets in Q2, cash in hand vans in Q4
+  const query = "dev&start=stage&stage=" + n + "&from=0&god=1&loop=1", ticks = 3000, tape = wanderTape(20261310 + n, ticks);
+  cases.push({ id: "loop2-q" + n, ticksList: tape, golden: liveGolden(query, tape, ticks), query: query, draw: 1 });
+}
 const LEN = [4800, 5400, 6000, 6600];
 for (let n = 1; n <= 4; n++) {
   const query = "dev&start=stage&stage=" + n + "&from=" + (LEN[n - 1] - 900) + "&god=1", ticks = 2400, tape = wanderTape(20261206 + n, ticks);

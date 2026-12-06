@@ -62,7 +62,7 @@ static struct {
     int mode, t, tick, score, best, lives, level, owed, dots, dotsEaten;
     pac_t pac;
     ghost_t ghosts[4];
-    int frightT, frightChain, modeIdx, modeT, bonusT, bonusShownAt, bonusFlash;
+    int frightT, frightChain, modeIdx, modeT, tell, bonusT, bonusShownAt, bonusFlash;
     popup_t popups[POPUP_MAX];
     int npopups;
     int freeze, flash, paused;

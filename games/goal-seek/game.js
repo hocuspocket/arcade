@@ -280,7 +280,7 @@
      on offer, so quitting at that screen cannot buy a free rehearing) and the results;
      the records live beside it at fixed offsets. */
   const SV_MARK = 0, SV_HALF = 1, SV_FLAGS = 2, SV_ROUND = 3, SV_SEED = 4, SV_LINEUP = 8, SV_CUP = 14, SV_CUPOPP = 15, SV_RES = 16,
-    SV_OTHER = 44, SV_BEST = 45, SV_BESTCUP = 46, SV_TROPHIES = 47, SV_SEASONS = 48, SV_VERSION = 49, SAVE_MARK = 0x47, SAVE_VERSION = 1;
+    SV_OTHER = 44, SV_BEST = 45, SV_BESTCUP = 46, SV_TROPHIES = 47, SV_SEASONS = 48, SV_VERSION = 49, SV_SCORERS = 50, SAVE_MARK = 0x47, SAVE_VERSION = 1;
   function packSeason(o, b) {
     b[SV_FLAGS] = (o.on ? 1 : 0) | (o.late ? 2 : 0) | (o.lostTie ? 4 : 0);
     b[SV_ROUND] = o.round & 255;
@@ -288,6 +288,7 @@
     for (let i = 0; i < 6; i++) b[SV_LINEUP + i] = o.lineup[i];
     b[SV_CUP] = o.cup; b[SV_CUPOPP] = o.cupOpp < 0 ? 255 : o.cupOpp; b[SV_OTHER] = o.otherSemi < 0 ? 255 : o.otherSemi;
     for (let i = 0; i < 28; i++) b[SV_RES + i] = o.res[i] < 0 ? 255 : o.res[i];
+    for (let i = 0; i < 12; i++) b[SV_SCORERS + i] = o.sc[i];
     b[SV_VERSION] = SAVE_VERSION;
     return b;
   }
@@ -300,6 +301,7 @@
     for (let i = 0; i < 6; i++) o.lineup[i] = b[SV_LINEUP + i];
     o.cup = b[SV_CUP]; o.cupOpp = b[SV_CUPOPP] === 255 ? -1 : b[SV_CUPOPP]; o.otherSemi = b[SV_OTHER] === 255 ? -1 : b[SV_OTHER];
     for (let i = 0; i < 28; i++) o.res[i] = b[SV_RES + i] === 255 ? -1 : b[SV_RES + i];
+    for (let i = 0; i < 12; i++) o.sc[i] = b[SV_SCORERS + i];
     if (o.round > 7 || o.cup > 5) o.on = false;
     return o;
   }
@@ -364,7 +366,7 @@
   const STA_BASE = 120, STA_STAT = 8, STA_DASH = 4, STA_REGEN = 16, STA_FOUL = 40, STA_CLEAN = 24, STA_ZAP = 32, STA_HALF = 128, STA_SLUMP = 32;
   const DECIDE = 6, TACKLE_CD = 36, HOLD_T = 50, CARRY_MAX = 160;
   /* match */
-  const WALKON_T = 50, KICKOFF_AI = 40, KICKOFF_AUTO = 240, DEAD_T = 40, SET_T = 40, SET_FORCE = 300, GOAL_T = 180, HALF_T = 180, FULL_T = 200, PEN_T = 50;
+  const WALKON_T = 50, KICKOFF_AI = 40, KICKOFF_AUTO = 240, DEAD_T = 40, SET_T = 40, SET_FORCE = 300, GOAL_T = 180, HALF_T = 180, FULL_T = 200, PEN_T = 50, FK_RANGE = 190, FK_BEND = 12, FK_CURL = 12, FK_CURL_T = 30, PARRY_WIDE = 75, TIP_WIDE = 30;
   const BANNER_T = 90, POP_T = 50;
   /* screens and phases */
   const MODE_TITLE = 0, MODE_FRIENDLY = 1, MODE_FIXTURE = 2, MODE_MATCH = 3, MODE_RESULT = 4, MODE_MENU = 5, MODE_LINEUP = 6, MODE_TABLE = 7,
@@ -374,7 +376,7 @@
   const K_FRIENDLY = 0, K_LEAGUE = 1, K_CUP = 2, K_PENALTIES = 3, K_DEMO = 4;
   const SLOT_NAME = ["GK", "DEF", "DEF", "MID", "FWD", "FWD"], CAPTAIN_SLOT = 4;
   const SO_ORDER = [4, 5, 3, 1, 2, 0];
-  const R_NONE = 0, R_THROW = 1, R_CORNER = 2, R_GOALKICK = 3, R_KICKOFF = 4, R_PENALTY = 5;
+  const R_NONE = 0, R_THROW = 1, R_CORNER = 2, R_GOALKICK = 3, R_KICKOFF = 4, R_PENALTY = 5, R_FREEKICK = 6;
   const ST_NORMAL = 0, ST_KICK = 1, ST_JUMP = 2, ST_SLIDE = 3, ST_CHARGE = 4, ST_KNOCK = 5, ST_LIE = 6, ST_GETUP = 7, ST_DIVE = 8, ST_HOLD = 9,
     ST_THROW = 10, ST_CELEB = 11, ST_ZAP = 12, ST_OFF = 13;
   const RO_HOLD = 0, RO_CHASE = 1, RO_PRESS = 2, RO_COVER = 3, RO_MARK = 4, RO_SUPPORT = 5, RO_RECEIVE = 6, RO_CARRY = 7;
@@ -468,7 +470,7 @@
       const PL = [];
       for (let i = 0; i < 12; i++) PL.push(makePlayer(i));
       const B = { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, owner: -1, last: -1, lastTeam: 0, passTo: -1, shot: -1, shotTeam: 0, power: 0, flags: 0,
-        relaunch: false, spin: 0, inNet: 0, hitMask: 0, shooter: -1, onTarget: false, deadT: 0, shotDist: 0, shotT: 0, isShot: false };
+        relaunch: false, spin: 0, inNet: 0, hitMask: 0, shooter: -1, onTarget: false, deadT: 0, shotDist: 0, shotT: 0, isShot: false, curl: 0, curlT: 0 };
       const SHST = new Int32Array(18), PRED = new Int32Array(18);
       const PB = { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0 };
       const V = { x: 0, y: 0 };
@@ -483,7 +485,7 @@
       const ORDER = new Uint8Array(20), SKEY = new Int32Array(20);
       const STATS = {
         shots: 0, onTarget: 0, goals: 0, saves: 0, parries: 0, posts: 0, passes: 0, lobs: 0, tackles: 0, slides: 0, charges: 0, fouls: 0, knockdowns: 0,
-        penalties: 0, penGoals: 0, expiries: 0, supers: 0, superGoals: 0, superByShot: new Int32Array(SHOTS.count), restarts: new Int32Array(6),
+        penalties: 0, penGoals: 0, expiries: 0, supers: 0, superGoals: 0, superByShot: new Int32Array(SHOTS.count), restarts: new Int32Array(7),
         maxStall: 0, signedOff: 0, zaps: 0, bolts: 0, headers: 0, volleys: 0, blocks: 0, interceptions: 0, playTicks: 0, possTicks: new Int32Array(2),
         offScreen: 0, outOfBounds: 0, matches: 0, popOverflow: 0, goalLog: []
       };
@@ -494,7 +496,7 @@
          the season in progress (round, seed, lineup, results, the cup) and the records.
          ================================================================= */
       const SEA = { on: false, late: false, round: 0, seed: 0, lineup: S.lineup, cup: 0, cupOpp: -1, otherSemi: -1, res: new Int16Array(28),
-        finish: 0, champion: false, lastRound: -1, lostTie: false, out: false };
+        finish: 0, champion: false, lastRound: -1, lostTie: false, out: false, sc: new Uint8Array(12) };
       const SAVE = con.save.read();
       if (SAVE[SV_MARK] !== SAVE_MARK) { for (let i = 0; i < 256; i++) SAVE[i] = 0; SAVE[SV_MARK] = SAVE_MARK; SAVE[SV_HALF] = 1; SAVE[SV_VERSION] = SAVE_VERSION; }
       S.halfLen = SAVE[SV_HALF] <= 2 ? SAVE[SV_HALF] : 1;
@@ -862,7 +864,7 @@
       /* impact: a few frames of hit pause and a rattle of the camera (draw only) */
       function impact(frz, shk) { if (frz > M.freeze) M.freeze = frz; if (shk > M.shake) M.shake = shk; }
       function gain(p) {
-        B.owner = p.i; B.passTo = -1; B.last = p.i; B.lastTeam = p.team; B.shot = -1; B.isShot = false;
+        B.owner = p.i; B.passTo = -1; B.last = p.i; B.lastTeam = p.team; B.shot = -1; B.isShot = false; B.curlT = 0;
         B.vx = 0; B.vy = 0; B.vz = 0; p.holdT = 0; p.dashBall = 0; p.order = ORD_NONE;
         touch();
       }
@@ -873,7 +875,7 @@
       }
       function kickToward(p, tx, ty, speed, vz) {
         dirTo(tx - B.x, ty - B.y, speed);
-        B.vx = V.x; B.vy = V.y; B.vz = vz;
+        B.vx = V.x; B.vy = V.y; B.vz = vz; B.curlT = 0;
         if (B.z < ONE) B.z = ONE;
         release(p, true);
       }
@@ -952,6 +954,7 @@
         const bounced = ballPhysics(B, M.surf, true);
         if (B.passTo >= 0 && B.vx === 0 && B.vy === 0 && B.z === 0) B.passTo = -1;
         if (bounced && B.vz > 160 && S.bounceT !== S.tick) { S.bounceT = S.tick; play(SFX.bounce); if (M.wea.rain && inPuddle(B.x, B.y)) dust(B.x, B.y, 1); }
+        if (B.curlT > 0) { B.curlT--; B.vy += B.curl; }
         ballEdges(px0);
         if (M.phase === PH_DEAD || M.phase === PH_GOAL) { B.vx = (B.vx * 248) >> 8; B.vy = (B.vy * 248) >> 8; }
         B.spin += fx.abs(B.vx) + fx.abs(B.vy);
@@ -1105,7 +1108,7 @@
       function foul(p, q, why) {
         const t = TM[p.team];
         if (!why) why = "FOUL";
-        M.cardT = 100; M.cardX = p.x >> 8; M.cardY = p.y >> 8; M.cardCol = PAL.gold;
+        M.cardT = 100; M.cardX = (p.x >> 8) + (p.x > q.x ? 26 : -26); M.cardY = p.y >> 8; M.cardCol = PAL.gold;
         const add = inOwnBox(p.team, q.x, q.y) ? SEASON.box : SEASON.foul;
         t.fouls++; t.cleanT = 0; STATS.fouls++;
         const after = regimeFoul(t.points, add, SEASON.threshold);
@@ -1120,6 +1123,7 @@
           play(SFX.foul);
           pop(q.x >> 8, q.y >> 8, "FOUL +" + add, PAL.red);
           banner(why, PAL.red, TEAMS[t.ti].short + " FOUL", true);
+          if (M.phase === PH_PLAY) restartAt(R_FREEKICK, q.team, clamp(q.x >> 8, LEFT_X + 8, RIGHT_X - 8), clamp(q.y >> 8, TOP_Y + 8, BOT_Y - 8));
         }
       }
       function slideHits(p) {
@@ -1658,7 +1662,7 @@
         if (uOf(t, B.x) < 260) tx = (line + t.dir * (t.rush >> 1)) * ONE;
         if (B.owner < 0 && !B.inNet && M.phase === PH_PLAY) {
           const toward = B.shot >= 0 ? B.shotTeam !== k.team : (B.vx * t.dir < -300);
-          if (toward && predictCross(k, CROSS)) {
+          if (toward && B.curlT === 0 && predictCross(k, CROSS)) {
             const cy = CROSS[0] >> 8, cz = CROSS[1] >> 8, n = CROSS[2];
             if (cy > GOAL_Y0 - 16 && cy < GOAL_Y1 + 16 && cz < BAR_Z + 10) {
               ty = CROSS[0]; tx = k.x;
@@ -1709,9 +1713,17 @@
         if (sp < 560) { gain(k); k.state = ST_HOLD; k.holdT = 0; return true; }
         const power = B.power, score = k.kpr * 16 + rng.range(64);
         const wasShot = B.isShot;
+        if (wasShot && score >= power + 14 && rng.range(100) < TIP_WIDE) {
+          B.vx = -TM[k.team].dir * 150; B.vy = (B.y >= MID_Y * ONE ? 1 : -1) * (420 + rng.range(160)); B.vz = 300;
+          B.last = k.i; B.lastTeam = k.team; B.passTo = -1; k.nogo = 8; B.isShot = false; STATS.saves++; STATS.parries++;
+          pop(k.x >> 8, k.y >> 8, "TIPPED", PAL.mint); play(SFX.save); touch();
+          return true;
+        }
         if (score >= power + 14) { gain(k); k.state = ST_HOLD; k.holdT = 0; if (wasShot) { STATS.saves++; impact(2, 6); } pop(k.x >> 8, k.y >> 8, "SAVED", PAL.mint); play(SFX.save); return true; }
         if (score >= power - 30) {
-          B.vx = -fx.mul(B.vx, 72); B.vy = rng.between(-300, 301); B.vz = 300; B.last = k.i; B.lastTeam = k.team; B.passTo = -1;
+          if (rng.range(100) < PARRY_WIDE) { B.vx = -TM[k.team].dir * 150; B.vy = (B.y >= MID_Y * ONE ? 1 : -1) * (420 + rng.range(160)); }
+          else { B.vx = -fx.mul(B.vx, 72); B.vy = rng.between(-300, 301); }
+          B.vz = 300; B.last = k.i; B.lastTeam = k.team; B.passTo = -1;
           k.nogo = 8; if (B.isShot) { STATS.saves++; STATS.parries++; } B.isShot = false; pop(k.x >> 8, k.y >> 8, "PARRIED", PAL.mint); play(SFX.save); touch();
           return true;
         }
@@ -1787,6 +1799,7 @@
         M.phase = PH_DEAD; M.t = DEAD_T;
         STATS.restarts[kind]++;
         B.owner = -1; B.passTo = -1; B.shot = -1;
+        if (kind === R_FREEKICK) return;
         play(SFX.pip);
         banner(kind === R_THROW ? "THROW IN" : (kind === R_CORNER ? "CORNER" : "GOAL KICK"), PAL.white, TEAMS[TM[team].ti].short, true);
         M.bannerT = 50;
@@ -1805,6 +1818,7 @@
         t.score++; STATS.goals++;
         const by = B.last >= 0 ? PL[B.last] : null;
         const own = by !== null && by.team !== scoring;
+        if (SEA.on && scoring === 0 && by !== null && !own) SEA.sc[by.pid] = mn(255, SEA.sc[by.pid] + 1);
         const wasSuper = B.shot >= 0;
         if (STATS.goalLog.length < 40) {
           const kp = keeperOf(scoring ^ 1);
@@ -1977,6 +1991,8 @@
           if (t.human) taker = captainOf();
           else { let bp = -1; for (let s = 1; s < 6; s++) { const p = PL[M.rteam * 6 + s]; if (!p.off && (bp < 0 || p.pow > PL[bp].pow)) bp = p.i; } taker = PL[bp]; }
           if (taker.off) taker = PL[M.rteam * 6 + 4];
+        } else if ((kind === R_FREEKICK || kind === R_CORNER) && t.human && !M.aiCap && !captainOf().off && captainOf().i !== M.rteam * 6) {
+          taker = captainOf();
         } else {
           let bd = 1 << 30;
           for (let s = 1; s < 6; s++) {
@@ -1996,6 +2012,7 @@
         let x = M.rx, y = M.ry;
         if (kind === R_THROW) { y = M.ry === TOP_Y ? TOP_Y - 4 : BOT_Y + 4; taker.state = ST_THROW; taker.face = t.dir; }
         else if (kind === R_CORNER) { y = M.ry === TOP_Y ? TOP_Y + 2 : BOT_Y - 2; x = M.rx; taker.face = -t.dir; }
+        else if (kind === R_FREEKICK) { taker.face = t.dir; }
         else if (kind === R_GOALKICK) { x = ownLine(t) + t.dir * AREA_D; y = MID_Y + (M.ry < MID_Y ? -24 : 24); taker.face = t.dir; }
         else if (kind === R_PENALTY) {
           y = MID_Y;
@@ -2030,8 +2047,15 @@
       }
       /* the set piece itself */
       function takeSetPiece(taker) {
-        const t = TM[taker.team], kind = M.restart;
-        if (kind === R_THROW) {
+        const t = TM[taker.team], kind = M.restart, h = taker.human && !M.aiCap ? con.input.held : null;
+        if (kind === R_FREEKICK) {
+          if (goalDist(taker) < FK_RANGE) freeKickShot(taker, h ? (h.up ? -1 : (h.down ? 1 : 0)) : fkSide(rng.range(4)));
+          else {
+            let q = bestPass(taker, 0);
+            if (q < 0) q = taker.team * 6 + 3;
+            passTo(taker, PL[q], false);
+          }
+        } else if (kind === R_THROW) {
           let q = bestPass(taker, 0);
           if (q < 0) q = taker.team * 6 + 3;
           const tq = PL[q];
@@ -2040,7 +2064,9 @@
           kickToward(taker, tq.x, tq.y, lobSpeed(fx, mn(d, 120 * ONE), THROW_VZ, GRAV), THROW_VZ);
           B.passTo = q; tq.role = RO_RECEIVE; tq.tx = tq.x; tq.ty = tq.y;
         } else if (kind === R_CORNER) {
-          const tx = (attackLine(t) - t.dir * (40 + rng.range(40))) * ONE, ty = (MID_Y + rng.between(-36, 37)) * ONE;
+          let dx = 40 + rng.range(40), dy = rng.between(-36, 37);
+          if (h) { if (h.up) dy = -30; else if (h.down) dy = 30; if (h.left || h.right) dx = (h.right ? t.dir > 0 : t.dir < 0) ? 34 : 78; }
+          const tx = (attackLine(t) - t.dir * dx) * ONE, ty = (MID_Y + dy) * ONE;
           kickToward(taker, tx, ty, lobSpeed(fx, fx.dist(tx - B.x, ty - B.y), CROSS_VZ, GRAV), CROSS_VZ);
           STATS.lobs++;
         } else if (kind === R_GOALKICK) {
@@ -2048,6 +2074,24 @@
         }
         M.phase = PH_PLAY; M.restart = R_NONE;
         playKick(SFX.kick);
+      }
+      function fkSide(v) { return v === 0 ? 0 : ((v & 1) ? 1 : -1); }
+      /* a direct free kick: a clean strike, or one bent in from the other side of the keeper's line (aim 0 is the clean one) */
+      function freeKickShot(taker, aim) {
+        const t = TM[taker.team], kp = keeperOf(taker.team ^ 1);
+        const side = aim, bent = side !== 0;
+        let ty = side < 0 ? GOAL_Y0 + 6 : (side > 0 ? GOAL_Y1 - 6 : ((kp.y >> 8) < MID_Y ? GOAL_Y1 - 8 : GOAL_Y0 + 8));
+        const gd = goalDist(taker);
+        ty += rng.between(-8, 9);
+        const speed = SHOT_BASE + taker.pow * SHOT_POW;
+        const aimY = bent ? ty + side * FK_BEND : ty;
+        kickToward(taker, (attackLine(t) + t.dir * 4) * ONE, aimY * ONE, speed, rng.between(SHOT_VZ_LO, SHOT_VZ_HI) >> 1);
+        if (bent) { B.curl = -side * FK_CURL; B.curlT = FK_CURL_T; }
+        B.power = speed >> 3; B.shooter = taker.i; B.passTo = -1; B.shotDist = gd; B.shotT = S.tick; B.isShot = true;
+        B.onTarget = ty > GOAL_Y0 && ty < GOAL_Y1;
+        t.shots++; STATS.shots++;
+        if (B.onTarget) { t.onTarget++; STATS.onTarget++; }
+        play(SFX.shot);
       }
       function takePenalty(taker, aim) {
         const t = TM[taker.team], dk = keeperOf(taker.team ^ 1);
@@ -2363,12 +2407,21 @@
          ================================================================= */
       const ROWS = [];
       for (let i = 0; i < 8; i++) ROWS.push(new Int32Array(8));
-      const ORDER8 = new Uint8Array(8), QR = new Int32Array(2);
+      const ORDER8 = new Uint8Array(8), ORDERP = new Uint8Array(8), PRES = new Int16Array(28), QR = new Int32Array(2);
       function fixtureSeed(f) { return hash2(SEA.seed | 0, f + 1, 0x5EA5) >>> 0; }
       function table() { leagueTable(SEASON.fixtures, SEA.res, ROWS, SEASON.win, SEASON.draw, SEASON.loss); return tableSort(ROWS, ORDER8); }
+      /* where we stood before the round just played */
+      function prevPosition() {
+        for (let f = 0; f < 28; f++) PRES[f] = SEA.res[f];
+        for (let k = 0; k < 4; k++) PRES[SEA.lastRound * 4 + k] = -1;
+        leagueTable(SEASON.fixtures, PRES, ROWS, SEASON.win, SEASON.draw, SEASON.loss);
+        tableSort(ROWS, ORDERP);
+        for (let i = 0; i < 8; i++) if (ORDERP[i] === 0) return i;
+        return 7;
+      }
       function positionOf(team) { table(); for (let i = 0; i < 8; i++) if (ORDER8[i] === team) return i; return 7; }
       function newSeason() {
-        SEA.on = true; SEA.late = false; SEA.round = 0; SEA.cup = 0; SEA.cupOpp = -1; SEA.otherSemi = -1; SEA.res.fill(-1);
+        SEA.on = true; SEA.late = false; SEA.round = 0; SEA.cup = 0; SEA.cupOpp = -1; SEA.otherSemi = -1; SEA.res.fill(-1); SEA.sc.fill(0);
         SEA.seed = (hash2(S.seed, S.tick, 0x51A7) | 1) >>> 0; SEA.champion = false; SEA.finish = 0; SEA.lastRound = -1; SEA.out = false; SEA.lostTie = false;
         SAVE[SV_SEASONS] = mn(255, SAVE[SV_SEASONS] + 1);
         saveSeason();
@@ -2913,7 +2966,7 @@
           const g = M.goalFlash, col = (g & 4) ? PAL.white : PAL.gold;
           for (let k = 0; k < (g >> 3) + 1; k++) gfx.frame(k, HUD_H + k, W - 2 * k, H - HUD_H - 2 * k, col);
         }
-        if (M.phase === PH_SET && PL[M.taker].human && M.restart !== R_GOALKICK) prompt(M.restart === R_THROW ? "B TO THROW IT IN" : "B TO TAKE THE CORNER");
+        if (M.phase === PH_SET && PL[M.taker].human && M.restart !== R_GOALKICK) prompt(M.restart === R_THROW ? "B TO THROW IT IN" : (M.restart === R_CORNER ? "UP OR DOWN AIMS  B CROSSES" : (goalDist(PL[M.taker]) < FK_RANGE ? "UP OR DOWN BENDS IT  B SHOOTS" : "B TO PLAY IT")));
         gfx.clipOff();
         drawBanner();
         drawHud();
@@ -3040,9 +3093,35 @@
         gfx.textC("UP, DOWN: A PLACE    LEFT, RIGHT: THE MAN", 160, 204, PAL.grey, 1);
         gfx.textC("START KICKS OFF, B FOR THE MENU", 160, 216, PAL.grey, 1);
       }
+      function drawConfetti(n) {
+        for (let i = 0; i < n; i++) {
+          const h = hash2(i, 0, 0xC0F1);
+          const x = (h >>> 4) % 320, sp = 1 + (h & 3), y = ((h >>> 12) % 240 + ((S.tick * sp) >> 1)) % 240;
+          gfx.rect(x, y, 2, 3, CONFETTI[(h >>> 20) & 3]);
+        }
+      }
+      /* the standing strip under the table: place, points and the move since last week */
+      function drawStanding(order, prev) {
+        let pos = 0;
+        for (let i = 0; i < 8; i++) if (order[i] === 0) pos = i;
+        const final = SEA.round >= 7, flash = S.hold > 0 && ((S.hold >> 2) & 1);
+        let move, bg = PAL.panelHi, fg = PAL.white;
+        if (final) {
+          move = pos === 0 ? "CHAMPIONS" : (pos < 4 ? "TOP FOUR" : "SEASON OVER");
+          if (pos === 0) { bg = PAL.gold; fg = PAL.ink; } else if (pos < 4) { bg = PAL.mint; fg = PAL.ink; } else { bg = PAL.greyD; }
+        } else if (SEA.lastRound === 0) move = "OPENING WEEK";
+        else if (pos < prev) { move = "UP " + (prev - pos); bg = PAL.mint; fg = PAL.ink; }
+        else if (pos > prev) { move = "DOWN " + (pos - prev); bg = PAL.red; }
+        else move = "NO CHANGE";
+        gfx.rect(6, 178, 308, 18, flash ? PAL.white : bg);
+        gfx.text(ordinal(pos + 1) + "  " + ROWS[0][7] + " PTS", 12, 182, fg, 2);
+        gfx.textR(move, 308, 182, fg, 2);
+      }
       function drawTable() {
         gfx.clear(PAL.panel);
+        const prev = SEA.lastRound > 0 ? prevPosition() : -1;
         const order = table();
+        if (SEA.round >= 7 && order[0] === 0 && ((S.tick >> 2) & 1)) drawConfetti(24);
         gfx.text("LEAGUE TABLE", 8, 6, PAL.mint, 2);
         gfx.textR(SEA.round >= 7 ? "FINAL TABLE" : "AFTER ROUND " + SEA.round + " OF 7", 312, 10, PAL.amber, 1);
         const y0 = 30;
@@ -3059,20 +3138,40 @@
         }
         if (SEA.lastRound >= 0) {
           const r = SEA.lastRound;
-          gfx.text("ROUND " + (r + 1), 8, 146, PAL.grey, 1);
+          gfx.text("ROUND " + (r + 1), 8, 142, PAL.grey, 1);
+          /* form guide: Hocus's last five league results, oldest first */
+          const form = [];
+          for (let f = 0; f < 28 && f <= r * 4 + 3; f++) {
+            const res = SEA.res[f];
+            if (res < 0 || (SEASON.fixtures[f * 2] !== 0 && SEASON.fixtures[f * 2 + 1] !== 0)) continue;
+            const us = SEASON.fixtures[f * 2] === 0 ? (res >> 4) & 15 : res & 15, them = SEASON.fixtures[f * 2] === 0 ? res & 15 : (res >> 4) & 15;
+            form.push(us > them ? 2 : (us === them ? 1 : 0));
+          }
+          const n = mn(form.length, 5);
+          gfx.textR("FORM", 312 - n * 12 - 4, 142, PAL.grey, 1);
+          for (let i = 0; i < n; i++) {
+            const v = form[form.length - n + i];
+            gfx.rect(312 - (n - i) * 12 + 2, 141, 10, 9, v === 2 ? PAL.mint : (v === 1 ? PAL.greyD : PAL.red));
+            gfx.text(v === 2 ? "W" : (v === 1 ? "D" : "L"), 312 - (n - i) * 12 + 4, 142, PAL.ink, 1);
+          }
           for (let i = 0; i < 4; i++) {
             const f = r * 4 + i, res = SEA.res[f];
             if (res < 0) continue;
             const h = SEASON.fixtures[f * 2], a = SEASON.fixtures[f * 2 + 1];
             const txt = TEAMS[h].short + " " + ((res >> 4) & 15) + "-" + (res & 15) + " " + TEAMS[a].short;
-            gfx.text(txt, 8 + (i & 1) * 156, 158 + (i >> 1) * 12, (h === 0 || a === 0) ? PAL.amber : PAL.white, 1);
+            gfx.text(txt, 8 + (i & 1) * 156, 153 + (i >> 1) * 11, (h === 0 || a === 0) ? PAL.amber : PAL.white, 1);
           }
         }
+        if (SEA.lastRound >= 0) drawStanding(order, prev);
         let foot = "PRESS START FOR THE NEXT ROUND";
         if (SEA.round >= 7) foot = SEA.cup > 0 ? "TOP FOUR: ON TO THE APPEALS" : "OUTSIDE THE TOP FOUR: THE SEASON IS OVER";
-        gfx.textC("THE TOP FOUR GO TO THE APPEALS", 160, 192, PAL.grey, 1);
-        if ((S.tick >> 5) & 1) gfx.textC(foot, 160, 214, PAL.white, 1);
+        gfx.text("TOP FOUR: THE APPEALS", 8, 203, PAL.grey, 1);
+        let top = -1;
+        for (let k = 0; k < 12; k++) if (SEA.sc[k] > 0 && (top < 0 || SEA.sc[k] > SEA.sc[top])) top = k;
+        if (top >= 0) gfx.textR("TOP SCORER " + SQUADS[0][top].tag + " " + SEA.sc[top], 312, 203, PAL.gold, 1);
+        if ((S.tick >> 5) & 1) gfx.textC(foot, 160, 223, PAL.white, 1);
       }
+      const CONFETTI = [PAL.gold, PAL.mint, PAL.red, PAL.white];
       function drawBracket() {
         gfx.clear(PAL.panel);
         const order = table();
@@ -3103,11 +3202,21 @@
       function drawEnd() {
         gfx.clear(PAL.panel);
         if (SEA.champion) {
-          gfx.blit(SPR.trophy[0], 160, 100, false, null);
-          gfx.textC("APPEAL ALLOWED", 160, 20, PAL.gold, 2);
-          gfx.textC("HOCUS FC WIN AT THE SUPREME COURT", 160, 118, PAL.white, 1);
-          gfx.textC("HMRC BEATEN ON THEIR OWN ROOF", 160, 132, PAL.grey, 1);
-          gfx.textC("TROPHIES " + SAVE[SV_TROPHIES], 160, 156, PAL.amber, 1);
+          /* a cone of light, the cup on a plinth, confetti, and the shelf of every cup won */
+          for (let r = 0; r < 12; r++) gfx.rect(160 - 20 - r * 6, 36 + r * 10, 40 + r * 12, 10, (r & 1) ? PAL.panelHi : PAL.panel);
+          gfx.textC("APPEAL ALLOWED", 160, 12, PAL.gold, 2);
+          gfx.blit(SPR.trophy[0], 160, 92 + (((S.tick >> 3) & 1) ? 0 : 1), false, null);
+          gfx.rect(130, 112, 60, 8, PAL.gold); gfx.rect(124, 120, 72, 6, PAL.amber);
+          gfx.textC("HOCUS FC WIN AT THE SUPREME COURT", 160, 134, PAL.white, 1);
+          gfx.textC("HMRC BEATEN ON THEIR OWN ROOF", 160, 146, PAL.grey, 1);
+          if (SEA.finish) gfx.textC("LEAGUE: " + ordinal(SEA.finish) + "   APPEALS: ALL THREE WON", 160, 160, PAL.amber, 1);
+          const n = mn(SAVE[SV_TROPHIES], 16), x0 = 160 - ((n * 16) >> 1);
+          for (let i = 0; i < n; i++) {
+            const cx = x0 + i * 16 + 4;
+            gfx.rect(cx, 174, 8, 6, PAL.gold); gfx.rect(cx + 3, 180, 2, 4, PAL.gold); gfx.rect(cx + 1, 184, 6, 2, PAL.amber);
+          }
+          gfx.textC("TROPHIES " + SAVE[SV_TROPHIES], 160, 192, PAL.amber, 1);
+          drawConfetti(48);
         } else if (SEA.lostTie) {
           gfx.textC("APPEAL DISMISSED", 160, 40, PAL.red, 2);
           gfx.textC(SEASON.appeals[mn(SEA.cup, 3) - 1] + ": " + TM[0].score + " - " + TM[1].score + " V " + TEAMS[TM[1].ti].name, 160, 74, PAL.white, 1);
@@ -3205,6 +3314,10 @@
           }
           saveSeason();
           openLineup();
+          /* dev: show=table or show=end jumps to that screen for a look */
+          const sh = con.arg("show");
+          if (sh === "table") { SEA.sc[S.lineup[5]] = 5; SEA.sc[S.lineup[4]] = 3; S.mode = MODE_TABLE; S.hold = 30; }
+          else if (sh === "end") { SEA.champion = true; SEA.finish = 2; SEA.on = false; SAVE[SV_TROPHIES] = 3; S.mode = MODE_END; S.hold = 30; }
         }
         if (con.arg("start") === "match") {
           let away = argKey("away", TEAMS);

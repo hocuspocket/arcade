@@ -112,6 +112,7 @@ static void drawInspector(const ghost_t *g)
         return;
     }
     blit(insSprite(g->idx, g->m.dir, frame), OX + g->m.x, OY + g->m.y);
+    if (g->idx == 0 && S.tell > 0 && (S.tell / 6) % 2 == 0) drawTextC("!", OX + g->m.x + 6, OY + g->m.y - 9, TM_C_red);
 }
 
 /* The flap is a filled triangle in game.js; the asset tool drew the whole

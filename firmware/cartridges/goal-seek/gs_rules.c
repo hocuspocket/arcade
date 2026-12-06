@@ -272,6 +272,7 @@ static uint8_t *packSeason(const gs_sea_s *o, uint8_t *b)
     for (int i = 0; i < 6; i++) b[SV_LINEUP + i] = o->lineup[i];
     b[SV_CUP] = (uint8_t)o->cup; b[SV_CUPOPP] = (uint8_t)(o->cupOpp < 0 ? 255 : o->cupOpp); b[SV_OTHER] = (uint8_t)(o->otherSemi < 0 ? 255 : o->otherSemi);
     for (int i = 0; i < 28; i++) b[SV_RES + i] = (uint8_t)(o->res[i] < 0 ? 255 : o->res[i]);
+    for (int i = 0; i < 12; i++) b[SV_SCORERS + i] = o->sc[i];
     b[SV_VERSION] = SAVE_VERSION;
     return b;
 }
@@ -285,6 +286,7 @@ static gs_sea_s *unpackSeason(const uint8_t *b, gs_sea_s *o)
     for (int i = 0; i < 6; i++) o->lineup[i] = b[SV_LINEUP + i];
     o->cup = b[SV_CUP]; o->cupOpp = b[SV_CUPOPP] == 255 ? -1 : b[SV_CUPOPP]; o->otherSemi = b[SV_OTHER] == 255 ? -1 : b[SV_OTHER];
     for (int i = 0; i < 28; i++) o->res[i] = (int16_t)(b[SV_RES + i] == 255 ? -1 : b[SV_RES + i]);
+    for (int i = 0; i < 12; i++) o->sc[i] = b[SV_SCORERS + i];
     if (o->round > 7 || o->cup > 5) o->on = 0;
     return o;
 }

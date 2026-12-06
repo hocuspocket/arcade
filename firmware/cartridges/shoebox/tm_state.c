@@ -25,6 +25,9 @@ static void Snd_bonus(void) { play(&tm_sfx_bonus); }
 static void Snd_die(void) { play(&tm_sfx_die); }
 static void Snd_clear(void) { play(&tm_sfx_clear); }
 static void Snd_start(void) { play(&tm_sfx_start); }
+static void Snd_sting(void) { play(&tm_sfx_sting); }
+static void Snd_hunt(void) { play(&tm_sfx_hunt); }
+static void Snd_filed(void) { play(&tm_sfx_filed); }
 
 /* =====================================================================
    MUSIC
@@ -69,7 +72,7 @@ static int bonusValue(void)
 }
 static double ghostSpeed(void)
 {
-    const double v = 1.34 + (S.level - 1) * 0.05;
+    const double v = 1.20 + (S.level - 1) * 0.07;
     return v < 1.70 ? v : 1.70;
 }
 /* the last receipts of a return carry a surcharge: the Assessor stops going back to his desk and speeds up */
@@ -144,7 +147,7 @@ static void resetActors(void)
     mkPac();
     mkGhosts();
     S.frightT = 0; S.frightChain = 0;
-    S.modeIdx = 0; S.modeT = 0;
+    S.modeIdx = 0; S.modeT = 0; S.tell = 0;
     S.npopups = 0; S.freeze = 0;
 }
 

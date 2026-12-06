@@ -686,6 +686,8 @@ struct ps_root_2 {
     int32_t stamp_len;
     const int32_t * const *chainEnd;
     int32_t chainEnd_len;
+    const int32_t * const *bossOpen;
+    int32_t bossOpen_len;
     const int32_t * const *chainTop;
     int32_t chainTop_len;
     const int32_t * const *rankB;
@@ -701,6 +703,14 @@ struct ps_K_CHAINUP_t {
 };
 struct ps_K_BANK_KEY_t {
     const char * const *items;
+    int32_t items_len;
+};
+struct ps_K_VAN_AIM_t {
+    const int32_t *items;
+    int32_t items_len;
+};
+struct ps_K_TIP_SEED_t {
+    const int32_t *items;
     int32_t items_len;
 };
 extern const struct ps_root PAPER_STORM_ASSETS;
@@ -721,5 +731,7 @@ extern const struct ps_K_RANKS_t ps_K_RANKS;
 extern const struct ps_root_2 ps_K_SFX;
 extern const struct ps_K_CHAINUP_t ps_K_CHAINUP;
 extern const struct ps_K_BANK_KEY_t ps_K_BANK_KEY;
+extern const struct ps_K_VAN_AIM_t ps_K_VAN_AIM;
+extern const struct ps_K_TIP_SEED_t ps_K_TIP_SEED;
 
 #endif

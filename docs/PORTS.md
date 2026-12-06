@@ -304,6 +304,8 @@ list grows as it lands:
 - Play round 14 (6 December 2026): jsc output regenerated; assets.js and banks unchanged, no SD card resync, goldens unchanged. Rank bytes (27..30) now hold the year 1 rank in bits 0 and 1 and the year 2 rank in bits 2 and 3 (read through `rankAt`). Year 2 boss tint is a palette write in `loadBossBand` (blue and red channels swapped and lifted), so no sprite data. Year 2 flips the mirror flag of every spawner at arm time; no new data.
 - Play round 15 (6 December 2026): jsc output regenerated; assets and banks unchanged. Score pops that spawn within 9 px of a live pop now stack upward (this moved year 1 pixels, state roll unchanged at 887038482, pixel roll 3461745613 to 744725065). Year 2 Q4 adds an extra enemy only to spawners with fewer than 8 enemies. Title: SEL YEAR 2 sits in a panel box. Lost card: a SO CLOSE line (boss percent left, or percent of the quarter done). All jsc cases match, including loop2-q1.
 - Play round 16 (6 December 2026): sound only, no frame or state change, goldens not re-blessed (state 887038482, pixel 744725065). jsc output regenerated; banks unchanged. New: chain bells (CHAINUP table, channel 2, rising per step), chainTop, chainEnd, rankB/A/S on the tally card. Moved: heavy tone to channel 0, clink to channel 2, midboss shieldUp dropped (the rank sound covers it).
+- Play round 17 (6 December 2026): jsc output and assets regenerated; banks unchanged. Boss data: heli openEvery 300/openFor 90 to 200/100, jet hp 56 to 44 and openEvery 240 to 200, so boss fights run shorter. New S field wasOpen (not in the digest) and SFX.bossOpen. Year 1 stage golden unmoved (887038482 / 744725065); boss replays re-blessed because the boss behaves differently.
+- Play round 18 (6 December 2026): jsc output regenerated, assets rebuilt (no data change in banks). Two scripted tips per quarter (TIP_SEED table in updateTips, tipShow still skips learnt and already-seen tips) move Year 1 frames, so the stage and boss goldens were re-blessed on pixels only; the state roll stayed 887038482. Year 2 only: shells and one wallet fan aim letters, vans aim in Q1, Q2 and Q4 on a per-stage period (VAN_AIM), Q1 umbrellas have 1 more hp and fire a second faster letter. All use the existing aimBullet path. Host replay jsc gains loop2-q2 and loop2-q4. No new banks, no save layout change.
 - The cost of a frame is held on the web by `tools/cost-paper-storm.js`
   (tested pixels through `blit` and `shade`, capped at 16,000 in the worst
   frame and 6,000 on average). The cap is inferred from the board's 2.4 to
@@ -433,6 +435,14 @@ Play round 2 added `S.lost` (a digest slot after `paused`), popup text -2 for
 "ALL 4", `farFrom` and the patrol table in tm_move.c, and `tm_maze_b`. The
 runner calls `buildGrid` after it sets `?dev&level=N`, as the C builds its
 grid after setting the level.
+Play round 3 changed numbers only: ghostSpeed (1.28 + 0.06 a year), Algorithm's lead
+(year + 1 tiles, at most 4), Junior's lunge (from year 2) and DESK_PLAN (10, 20, 10,
+20, 7, 20, 5), mirrored in tm_state.c and tm_move.c. `tools/bot-shoebox.js` (with
+`-run.sh` and `-sum.js`) is a scripted player that runs outside the cartridge;
+`tools/sim-shoebox.js` gained `rng.set` for its lookahead.
+Play round 4: ghostSpeed is now 1.20 + 0.07 a year, the Assessor's surcharge boost is 0 in year 1,
+`S.tell` (not in the digest) counts down the Assessor's hunt warning, and three sounds (`sting`,
+`hunt`, `filed`) join the sim's sound list, build-shoebox's table and the C's Snd_*.
 
     npm run host-replay-shoebox                      the battery, two to three minutes, not in npm test
     node tools/host-replay-shoebox.js --tape walker:1 --seed 7 --ticks 9000 [--level N] [--out DIR]

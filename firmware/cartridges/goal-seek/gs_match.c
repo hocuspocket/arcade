@@ -121,6 +121,8 @@ static void setupSetPiece(void)
             taker = bp >= 0 ? &PL[bp] : &PL[M.rteam * 6 + 4];
         }
         if (taker->off) taker = &PL[M.rteam * 6 + 4];
+    } else if ((kind == R_FREEKICK || kind == R_CORNER) && t->human && !M.aiCap && !captainOf()->off && captainOf()->i != M.rteam * 6) {
+        taker = captainOf();
     } else {
         int32_t bd = 1 << 30;
         for (int s = 1; s < 6; s++) {
@@ -140,6 +142,7 @@ static void setupSetPiece(void)
     int32_t x = M.rx, y = M.ry;
     if (kind == R_THROW) { y = M.ry == TOP_Y ? TOP_Y - 4 : BOT_Y + 4; taker->state = ST_THROW; taker->face = t->dir; }
     else if (kind == R_CORNER) { y = M.ry == TOP_Y ? TOP_Y + 2 : BOT_Y - 2; x = M.rx; taker->face = -t->dir; }
+    else if (kind == R_FREEKICK) { taker->face = t->dir; }
     else if (kind == R_GOALKICK) { x = ownLine(t) + t->dir * AREA_D; y = MID_Y + (M.ry < MID_Y ? -24 : 24); taker->face = t->dir; }
     else if (kind == R_PENALTY) {
         y = MID_Y;
@@ -178,7 +181,16 @@ static void takeSetPiece(gs_player_s *taker)
 {
     const gs_team_s *t = &TM[taker->team];
     const int kind = M.restart;
-    if (kind == R_THROW) {
+    const int hum = taker->human && !M.aiCap;
+#define SPH(b) (hum && (con->held & BTN_BIT(b)) != 0)
+    if (kind == R_FREEKICK) {
+        if (goalDist(taker) < FK_RANGE) freeKickShot(taker, hum ? (SPH(BTN_UP) ? -1 : (SPH(BTN_DOWN) ? 1 : 0)) : fkSide(con_range(con, 4)));
+        else {
+            int q = bestPass(taker, 0);
+            if (q < 0) q = taker->team * 6 + 3;
+            passTo(taker, &PL[q], 0);
+        }
+    } else if (kind == R_THROW) {
         int q = bestPass(taker, 0);
         if (q < 0) q = taker->team * 6 + 3;
         gs_player_s *tq = &PL[q];
@@ -187,8 +199,14 @@ static void takeSetPiece(gs_player_s *taker)
         kickToward(taker, tq->x, tq->y, lobSpeed(mn(d, 120 * ONE), THROW_VZ, GRAV), THROW_VZ);
         B.passTo = q; tq->role = RO_RECEIVE; tq->tx = tq->x; tq->ty = tq->y;
     } else if (kind == R_CORNER) {
-        const int32_t tx = (attackLine(t) - t->dir * (40 + con_range(con, 40))) * ONE;
-        const int32_t ty = (MID_Y + con_between(con, -36, 37)) * ONE;
+        int32_t dx = 40 + con_range(con, 40), dy = con_between(con, -36, 37);
+        if (hum) {
+            if (SPH(BTN_UP)) dy = -30; else if (SPH(BTN_DOWN)) dy = 30;
+            if (SPH(BTN_LEFT) || SPH(BTN_RIGHT)) dx = (SPH(BTN_RIGHT) ? t->dir > 0 : t->dir < 0) ? 34 : 78;
+        }
+#undef SPH
+        const int32_t tx = (attackLine(t) - t->dir * dx) * ONE;
+        const int32_t ty = (MID_Y + dy) * ONE;
         kickToward(taker, tx, ty, lobSpeed(fx_dist(tx - B.x, ty - B.y), CROSS_VZ, GRAV), CROSS_VZ);
         STATS.lobs++;
     } else if (kind == R_GOALKICK) {
@@ -196,6 +214,27 @@ static void takeSetPiece(gs_player_s *taker)
     }
     M.phase = PH_PLAY; M.restart = R_NONE;
     playKick(SFX.kick);
+}
+static int32_t fkSide(int32_t v) { return v == 0 ? 0 : ((v & 1) ? 1 : -1); }
+/* a direct free kick: a clean strike, or one bent in from the other side of the keeper's line (aim 0 is the clean one) */
+static void freeKickShot(gs_player_s *taker, int32_t aim)
+{
+    gs_team_s *t = &TM[taker->team];
+    const gs_player_s *kp = keeperOf(taker->team ^ 1);
+    const int32_t side = aim, bent = side != 0;
+    int32_t ty = side < 0 ? GOAL_Y0 + 6 : (side > 0 ? GOAL_Y1 - 6 : ((kp->y >> 8) < MID_Y ? GOAL_Y1 - 8 : GOAL_Y0 + 8));
+    const int32_t gd = goalDist(taker);
+    ty += con_between(con, -8, 9);
+    const int32_t speed = SHOT_BASE + taker->pow * SHOT_POW;
+    const int32_t aimY = bent ? ty + side * FK_BEND : ty;
+    const int32_t vz = con_between(con, SHOT_VZ_LO, SHOT_VZ_HI) >> 1;
+    kickToward(taker, (attackLine(t) + t->dir * 4) * ONE, aimY * ONE, speed, vz);
+    if (bent) { B.curl = -side * FK_CURL; B.curlT = FK_CURL_T; }
+    B.power = speed >> 3; B.shooter = taker->i; B.passTo = -1; B.shotDist = gd; B.shotT = S.tick; B.isShot = 1;
+    B.onTarget = ty > GOAL_Y0 && ty < GOAL_Y1;
+    t->shots++; STATS.shots++;
+    if (B.onTarget) { t->onTarget++; STATS.onTarget++; }
+    play(SFX.shot);
 }
 static void takePenalty(gs_player_s *taker, int32_t aim)
 {

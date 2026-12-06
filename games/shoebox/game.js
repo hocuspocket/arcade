@@ -310,6 +310,9 @@ ROM.register({
       bonus: function () { tone(520, 0.08, "square", 0.45); setTimeout(function () { tone(780, 0.14, "square", 0.45); }, 80); },
       die: function () { tone(440, 0.75, "sawtooth", 0.4, 70); },
       clear: function () { [523, 659, 784, 1046].forEach(function (f, i) { setTimeout(function () { tone(f, 0.12, "square", 0.4); }, i * 110); }); },
+      sting: function () { [660, 880, 660, 990].forEach(function (f, i) { setTimeout(function () { tone(f, i === 3 ? 0.2 : 0.07, "square", 0.45); }, i * 75); }); },
+      hunt: function () { tone(150, 0.14, "sawtooth", 0.45); setTimeout(function () { tone(150, 0.18, "sawtooth", 0.45); }, 170); },
+      filed: function () { [523, 659, 784, 1046, 784, 1046, 1318].forEach(function (f, i) { setTimeout(function () { tone(f, i === 6 ? 0.3 : 0.09, "square", 0.4); }, i * 80); }); },
       start: function () { tone(392, 0.1, "square", 0.4); setTimeout(function () { tone(523, 0.16, "square", 0.4); }, 110); },
       mute: function (m) { muted = m; if (master) master.gain.value = m ? 0 : 0.16; return muted; },
       isMuted: function () { return muted; }
@@ -422,6 +425,7 @@ ROM.register({
     lost: 0,                // 1 once this year has cost a life
     modeIdx: 0,
     modeT: 0,
+    tell: 0,                // ticks left of the Assessor's warning mark after a hunt starts
     bonusT: 0,
     bonusShownAt: 0,
     bonusFlash: 0,
@@ -431,13 +435,13 @@ ROM.register({
     paused: false
   };
 
-  const DESK_PLAN = [7, 20, 7, 20, 5, 20, 5, 1e9]; // seconds, alternating desk time and hunting
+  const DESK_PLAN = [10, 20, 10, 20, 7, 20, 5, 1e9]; // seconds, alternating desk time and hunting
   const FRIGHT_SECS = [7, 6, 5, 4, 3, 2, 2, 1, 1, 0];
   const BONUS_VALUE = [100, 200, 500, 700, 1000, 2000, 3000, 5000];
 
   function frightSecs() { return FRIGHT_SECS[Math.min(S.level - 1, FRIGHT_SECS.length - 1)]; }
   function bonusValue() { return BONUS_VALUE[Math.min(S.level - 1, BONUS_VALUE.length - 1)]; }
-  function ghostSpeed() { return Math.min(1.70, 1.34 + (S.level - 1) * 0.05); }
+  function ghostSpeed() { return Math.min(1.70, 1.20 + (S.level - 1) * 0.07); }
   // the last receipts of a return carry a surcharge: the Assessor stops going back to his desk and speeds up
   function surcharge() { return S.owed <= 150 ? 2 : (S.owed <= 400 ? 1 : 0); }
   function addScore(v) {
@@ -498,7 +502,7 @@ ROM.register({
     S.pac = mkPac();
     S.ghosts = mkGhosts();
     S.frightT = 0; S.frightChain = 0;
-    S.modeIdx = 0; S.modeT = 0;
+    S.modeIdx = 0; S.modeT = 0; S.tell = 0;
     S.popups = []; S.freeze = 0;
   }
 
@@ -569,7 +573,7 @@ ROM.register({
     const p = tileOf(S.pac);
     const pd = S.pac.dir;
     if (g.idx === 0) return p;
-    if (g.idx === 1) return [p[0] + DX[pd] * 4, p[1] + DY[pd] * 4];
+    if (g.idx === 1) { const lead = Math.min(4, S.level + 1); return [p[0] + DX[pd] * lead, p[1] + DY[pd] * lead]; }
     if (g.idx === 2) return farFrom(g, 64) ? g.corner : p;
     return farFrom(g, 36) ? PATROL[(S.modeT / 360 | 0) & 1] : p;
   }
@@ -653,8 +657,8 @@ ROM.register({
     else if (g.fright) sp = 0.86;
     else {
       sp = ghostSpeed();
-      if (g.idx === 0) sp += surcharge() * 0.08;
-      if (g.idx === 2) sp += farFrom(g, 64) ? -0.2 : 0.12;   // dawdle, then lunge
+      if (g.idx === 0) sp += surcharge() * (S.level === 1 ? 0 : 0.08);
+      if (g.idx === 2) sp += farFrom(g, 64) ? -0.2 : (S.level > 1 ? 0.12 : 0);   // dawdle, then lunge (from year 2)
       const tl = tileOf(g);
       if (tl[1] === 8 && (tl[0] <= 5 || tl[0] >= 20)) sp = 0.72;
     }
@@ -705,6 +709,7 @@ ROM.register({
     if (S.freeze > 0) { S.freeze--; return; }
 
     S.modeT++;
+    if (S.tell > 0) S.tell--;
     const deskBefore = atDesk();
 
     if (S.frightT > 0) {
@@ -728,7 +733,9 @@ ROM.register({
       S.dots--; S.dotsEaten++;
       const val = cell === "." ? 10 : 50;
       addScore(val);
+      const sur0 = surcharge();
       S.owed = Math.max(0, S.owed - val);
+      if (surcharge() > sur0) Snd.sting();
       if (cell === "o") {
         Snd.power();
         const secs = frightSecs();
@@ -741,7 +748,7 @@ ROM.register({
 
       if (S.dotsEaten === 44 || S.dotsEaten === 124) { S.bonusT = 9 * 60; }
       if (S.dots <= 0) {
-        S.mode = "cleared"; S.t = 0; Snd.clear();
+        S.mode = "cleared"; S.t = 0; Snd.filed();
         if (!S.lost) addScore(1000);          // a clean year: no life lost
         return;
       }
@@ -761,7 +768,10 @@ ROM.register({
 
     // ghosts
     for (let i = 0; i < S.ghosts.length; i++) stepGhost(S.ghosts[i]);
-    if (atDesk() !== deskBefore) reverseAll();
+    if (atDesk() !== deskBefore) {
+      reverseAll();
+      if (deskBefore) { S.tell = 75; Snd.hunt(); }   // the desks empty: a mark over the Assessor and a low buzz
+    }
 
     // collisions
     for (let i = 0; i < S.ghosts.length; i++) {
@@ -883,6 +893,7 @@ ROM.register({
       return;
     }
     blit(insSprite(g.idx, g.dir, frame), OX + g.x, OY + g.y);
+    if (g.idx === 0 && S.tell > 0 && Math.floor(S.tell / 6) % 2 === 0) drawTextC(ctx, "!", OX + g.x + 6, OY + g.y - 9, C.red, 1);
   }
 
   function drawEnvelope(x, y) {

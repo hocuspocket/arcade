@@ -14,7 +14,7 @@
 //   goals per match average 2 to 9, and fewer than a fifth of matches are 0-0
 //   fouls per match average 2 to 14; a threshold penalty at least once in five
 //     matches; points expire; nobody overflows the pop pool
-//   every restart (throw, corner, goal kick, penalty) is seen
+//   every restart (throw, corner, goal kick, free kick, penalty) is seen
 //   every team shot, and every personal shot fielded up front, is used (full run; a
 //     midfielder's or defender's shot is counted and reported, since they seldom carry
 //     the ball into range on their own and are usually ordered to shoot)
@@ -115,7 +115,7 @@ if (QUICK) {
 }
 
 const fails = [];
-const tot = { matches: 0, goals: 0, nil: 0, fouls: 0, penalties: 0, expiries: 0, zaps: 0, bolts: 0, supers: 0, superGoals: 0, shots: 0, saves: 0, stall: 0, pop: 0, ticks: 0, restarts: [0, 0, 0, 0, 0, 0] };
+const tot = { matches: 0, goals: 0, nil: 0, fouls: 0, penalties: 0, expiries: 0, zaps: 0, bolts: 0, supers: 0, superGoals: 0, shots: 0, saves: 0, stall: 0, pop: 0, ticks: 0, restarts: [0, 0, 0, 0, 0, 0, 0] };
 const shotUse = {};
 const vsPoints = {}, vsGames = {};
 const stormVenues = A.venues.filter(function (v) { return A.weathers[v.weather].boltMax > 0; }).map(function (v) { return v.key; });
@@ -145,7 +145,7 @@ console.log("match-check-goal-seek: " + m + " matches in " + (ms / 1000).toFixed
 console.log("  goals " + mean(tot.goals) + " a match, " + tot.nil + " goalless; shots " + mean(tot.shots) + ", saves " + mean(tot.saves) +
   "; supers " + mean(tot.supers) + " (" + tot.superGoals + " scored of " + tot.supers + ")");
 console.log("  fouls " + mean(tot.fouls) + " a match, penalties " + tot.penalties + ", points expired " + tot.expiries + "; restarts throw " + tot.restarts[1] +
-  ", corner " + tot.restarts[2] + ", goal kick " + tot.restarts[3] + ", penalty " + tot.restarts[5]);
+  ", corner " + tot.restarts[2] + ", goal kick " + tot.restarts[3] + ", free kick " + tot.restarts[6] + ", penalty " + tot.restarts[5]);
 console.log("  lightning " + tot.bolts + " strikes, " + tot.zaps + " players zapped; longest untouched ball " + tot.stall + " ticks; pop overflow " + tot.pop);
 console.log("  Hocus points a match against: " + OPPONENTS.map(function (k) { return k + " " + (Math.round(vsPoints[k] * 100 / vsGames[k]) / 100); }).join(", "));
 console.log("  super shots used: " + Object.keys(shotUse).sort().map(function (k) { return k + " " + shotUse[k]; }).join(", "));
@@ -162,7 +162,7 @@ if (QUICK) {
   if (foulsAvg < 2 || foulsAvg > 14) fails.push("fouls average " + foulsAvg.toFixed(2) + " a match, wanted 2 to 14");
   if (tot.penalties * 5 < m) fails.push(tot.penalties + " threshold penalties in " + m + " matches, wanted one in five");
   if (tot.expiries === 0) fails.push("no penalty point ever expired");
-  [1, 2, 3, 5].forEach(function (k) { if (!tot.restarts[k]) fails.push("no " + ["", "throw in", "corner", "goal kick", "", "penalty"][k] + " in the whole run"); });
+  [1, 2, 3, 5, 6].forEach(function (k) { if (!tot.restarts[k]) fails.push("no " + ["", "throw in", "corner", "goal kick", "", "penalty", "free kick"][k] + " in the whole run"); });
   const hmrc = vsPoints.hmrc / vsGames.hmrc;
   OPPONENTS.forEach(function (k) { if (k !== "hmrc" && vsPoints[k] / vsGames[k] < hmrc) fails.push(k + " is harder than HMRC: " + (vsPoints[k] / vsGames[k]).toFixed(2) + " points a match against " + hmrc.toFixed(2)); });
 }

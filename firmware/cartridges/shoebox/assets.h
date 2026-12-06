@@ -164,7 +164,7 @@ extern const tm_logo_px_t tm_logo_px[TM_LOGO_PX_N];
 
 /* Snd's effects as chip rows; tm_sfx_waka[flip] */
 typedef struct { const snd_row_t *rows; int n; } tm_sfx_t;
-extern const tm_sfx_t tm_sfx_waka[2], tm_sfx_power, tm_sfx_eat, tm_sfx_bonus, tm_sfx_die, tm_sfx_clear, tm_sfx_start;
+extern const tm_sfx_t tm_sfx_waka[2], tm_sfx_power, tm_sfx_eat, tm_sfx_bonus, tm_sfx_die, tm_sfx_clear, tm_sfx_start, tm_sfx_sting, tm_sfx_hunt, tm_sfx_filed;
 
 /* cover(): the entries it draws with */
 extern const uint8_t tm_cover_pal[TM_COVER_N];

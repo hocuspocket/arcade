@@ -353,7 +353,7 @@
         freezeStock: FREEZE_STOCK, freezeT: 0, fireT: 0, autofire: true,
         beamOn: false, beamT: 0, beamCd: 0,
         speed: 224, dist24: 0, dist: 0, cursor: 0, checkpoint: 0, bossPhase: 0, bossArriveT: 0, clean: true, nextExtend: EXTEND_FIRST,
-        textT: 0, textIdx: -1, warnT: 0, introT: 0, introBig: 0, tallyT: 0, tallyTo: 0, tallyRank: 0, gift: 0, tallyMid: 0, tabbed: 0, tabPos: -1, rankNew: 0, loop: 0, nextLoop: 0, yrT: 0, yrNew: 0, tipT: 0, tipId: 0, tipSeen: 0, tipGap: 0, sinceDrop: 0, hitT: -1, stopT: 0, bossBomb: 0, nbT: 0, rankSh: 0, nbJ: 0,
+        textT: 0, textIdx: -1, warnT: 0, introT: 0, introBig: 0, tallyT: 0, tallyTo: 0, tallyRank: 0, gift: 0, tallyMid: 0, tabbed: 0, tabPos: -1, rankNew: 0, loop: 0, nextLoop: 0, wasOpen: 0, yrT: 0, yrNew: 0, tipT: 0, tipId: 0, tipSeen: 0, tipGap: 0, sinceDrop: 0, hitT: -1, stopT: 0, bossBomb: 0, nbT: 0, rankSh: 0, nbJ: 0,
         theme: 0, bgPix: 0, bgRow: 0, topBand: 0, topSlot: 0, bgLast: 0,
         arena: 0, arenaN: 0, arenaBase: 0, arenaRing: 0, arena24: 0, arenaPix: 0, bandOff: 0,
         charge: 0, blasts: 0, cancelled: 0, assets: 0,
@@ -484,6 +484,7 @@
         blastBig:   [[0, 3, 90, 10, 150, 1], [0, 1, 440, 8, 140, 1], [4, 1, 660, 8, 130, 1], [6, 1, 990, 10, 120, 1]],
         stamp:      [[0, 3, 140, 4, 140, 1], [2, 1, 392, 5, 110, 1]],
         chainEnd:   [[0, 2, 587, 3, 90, 1], [3, 2, 392, 8, 90, 0]],
+        bossOpen:   [[0, 2, 988, 3, 110, 1], [3, 2, 1319, 7, 115, 1]],
         chainTop:   [[0, 2, 1175, 3, 115, 1], [3, 2, 1568, 5, 115, 1]],
         rankB:      [[0, 2, 523, 8, 110, 1]],
         rankA:      [[0, 2, 659, 4, 120, 1], [4, 2, 784, 8, 125, 1]],
@@ -685,7 +686,7 @@
         for (let i = 0; i < spawners.length; i++) {
           const sp = spawners[i];
           if (sp.active) continue;
-          sp.active = true; sp.pat = E[ev + 2]; sp.type = E[ev + 3]; sp.count = E[ev + 4] + ((S.loop && E[ev + 8] === 0 && E[ev + 4] < (S.stage === 3 ? 8 : 5)) ? 1 : 0); sp.left = sp.count; sp.gap = E[ev + 5];
+          sp.active = true; sp.pat = E[ev + 2]; sp.type = (S.loop && S.stage === 0 && E[ev + 3] === 4) ? 3 : E[ev + 3];   /* year 2 Q1: the vans become umbrellas that shoot */ sp.count = E[ev + 4] + ((S.loop && E[ev + 8] === 0 && E[ev + 4] < (S.stage === 3 ? 8 : 5)) ? 1 : 0); sp.left = sp.count; sp.gap = E[ev + 5];
           sp.ex = E[ev + 6]; sp.ey = E[ev + 7]; sp.spread = E[ev + 8]; sp.flags = E[ev + 9] ^ (S.loop ? EFLAG_MIRROR : 0); sp.gapT = 1;   /* year 2 flies the waves from the other side */
           sp.group = newGroup(sp.count * ((sp.flags & EFLAG_BOTH) ? 2 : 1));
           return true;
@@ -701,7 +702,7 @@
           e.x = (mir ? W - ex : ex) * ONE; e.y = side ? ey * ONE : EN_ENTRY_Y;
           e.segX = e.x; e.segY = e.y;
           e.volley = (PATS.segs[PATS.off[pat] * SEG_STRIDE + 7] & SFLAG_V) ? 1 : 0;
-          e.hp = ENEMIES[type].hp; e.flash = 0; e.hold = 0; e.group = group; e.life = EN_LIFE; e.carry = 0;
+          e.hp = ENEMIES[type].hp + ((S.loop && S.stage === 0 && type === 3) ? 1 : 0); e.flash = 0; e.hold = 0; e.group = group; e.life = EN_LIFE; e.carry = 0;
           e.fireT = ENEMIES[type].shotEvery + (i & 3) * 8;
           if (group >= 0) groups[group].alive++;
           return e;
@@ -773,9 +774,10 @@
          ENEMIES
          ================================================================= */
       function enemyShoot(e, kind, n, speed) {
-        if (kind === 1) fireBullet(BK_NOTICE, e.x, e.y + 8 * ONE, 0, speed);
-        else if (kind === 2) aimBullet(BK_LETTER, e.x, e.y + 8 * ONE, speed);
-        else if (kind === 3) fanBullets(BK_PELLET, e.x, e.y + 8 * ONE, n, speed, 24);
+        if (kind === 1 && S.loop) aimBullet(BK_LETTER, e.x, e.y + 8 * ONE, speed);   // tax year 2: the shell company aims
+        else if (kind === 1) fireBullet(BK_NOTICE, e.x, e.y + 8 * ONE, 0, speed);
+        else if (kind === 2) { aimBullet(BK_LETTER, e.x, e.y + 8 * ONE, speed); if (S.loop && S.stage === 0) aimBullet(BK_LETTER, e.x, e.y + 8 * ONE, speed + (speed >> 1)); }   // year 2 Q1: a second, faster letter follows the same line
+        else if (kind === 3) { fanBullets(BK_PELLET, e.x, e.y + 8 * ONE, n, speed, 24); }   // year 2 wallets add an aimed letter
       }
       function updateEnemies(frozen) {
         const beamX = drone.x >> 8, beamOn = S.beamOn;
@@ -796,8 +798,9 @@
           if (r === 2 || --e.life <= 0) { leaveEnemy(e); continue; }
           const flags = segFlags(e);
           if (T.shotKind > 0 && (flags & SFLAG_F) && (e.y >> 8) > HUD_H + 4 && (e.y >> 8) < (drone.y >> 8) - 24) {
-            if (--e.fireT <= 0) { enemyShoot(e, T.shotKind, T.shotN, T.shotSpeed); e.fireT = T.shotEvery; }
+            if (--e.fireT <= 0) { enemyShoot(e, T.shotKind, T.shotN, T.shotSpeed); e.fireT = (S.loop && S.stage === 0) ? T.shotEvery >> 1 : T.shotEvery; }   // year 2 Q1 shoots twice as often
           }
+          if (S.loop && e.type === 4 && VAN_AIM[S.stage] > 0 && ((i & 1) === 0 || S.stage === 0) && (e.y >> 8) > HUD_H + 4 && (e.y >> 8) < (drone.y >> 8) - 24 && --e.fireT <= 0) { aimBullet(BK_LETTER, e.x, e.y + 8 * ONE, 256); e.fireT = VAN_AIM[S.stage]; }   // year 2: cash in hand aims too
           if (e.volley && T.shotKind > 0) { e.volley = 0; enemyShoot(e, T.shotKind, T.shotN, T.shotSpeed); }
           /* contact */
           if (S.respawnT === 0 && nearPx(e.x, e.y, drone.x, drone.y, EN_HW + DRONE_HW - 3, EN_HH + DRONE_HH - 2)) {
@@ -1082,11 +1085,17 @@
         if (S.tipT > 0 || S.tipGap > 0 || (SAVE[SV_TIPS] & bit) !== 0 || (S.tipSeen & bit) !== 0) return;
         S.tipId = bit; S.tipT = TIP_TICKS; S.tipSeen = S.tipSeen | bit;
       }
+      // two scripted tips per quarter (bit, dist); learnt tips are skipped by tipShow
+      const VAN_AIM = [60, 100, 0, 160];
+      const TIP_SEED = [2, 500, 4, 1400, 1, 600, 2, 1800, 8, 600, 4, 1800, 2, 600, 4, 1800];
       function updateTips() {
         if (S.yrT > 0) S.yrT--;
         if (S.tipT > 0) { if (--S.tipT === 0) S.tipGap = 150; }
         else if (S.tipGap > 0) S.tipGap--;
         if (boss.alive || S.dist < 150) return;
+        const sd = S.stage << 2;
+        if (S.dist >= TIP_SEED[sd + 1]) tipShow(TIP_SEED[sd]);
+        if (S.dist >= TIP_SEED[sd + 3]) tipShow(TIP_SEED[sd + 2]);
         for (let i = 0; i < enemies.length; i++) {
           const e = enemies[i];
           if (!e.alive || e.y < 56 * ONE || e.y > 150 * ONE) continue;
@@ -1373,6 +1382,8 @@
         }
         /* attacks */
         const open = boss.state === BS_OPEN;
+        if (open && S.wasOpen === 0 && bs.openEvery > 0) play(SFX.bossOpen);   // the window opens: a bell, so you look up and shoot
+        S.wasOpen = open ? 1 : 0;
         if (bs.fireEvery > 0 && (!bs.fireOpen || open) && boss.state !== BS_SPECIAL) { if (--boss.fireT <= 0) { bossFire(bs); boss.fireT = bs.fireEvery; } }
         if (bs.spawnEvery > 0 && --boss.spawnT <= 0) {
           for (let k = 0; k < bs.spawnCount; k++) spawnEnemy(bs.spawnType, bs.spawnPat, (boss.x >> 8) + (k * 2 - bs.spawnCount + 1) * 12, 0, false, -1);

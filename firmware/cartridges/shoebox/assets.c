@@ -147,7 +147,7 @@ const tm_ghost_def_t tm_ghost_defs[4] = {
     { { 1, 16 }, 62 },
 };
 
-const int32_t tm_desk_plan[8] = { 7, 20, 7, 20, 5, 20, 5, 1000000000 };
+const int32_t tm_desk_plan[8] = { 10, 20, 10, 20, 7, 20, 5, 1000000000 };
 const int32_t tm_fright_secs[10] = { 7, 6, 5, 4, 3, 2, 2, 1, 1, 0 };
 const int32_t tm_bonus_value[8] = { 100, 200, 500, 700, 1000, 2000, 3000, 5000 };
 
@@ -869,4 +869,26 @@ static const snd_row_t START[2] = {
     { 7, 1, 523, 10, 96, 1 },
 };
 const tm_sfx_t tm_sfx_start = { START, 2 };
+static const snd_row_t STING[4] = {
+    { 0, 1, 660, 4, 108, 1 },
+    { 5, 1, 880, 4, 108, 1 },
+    { 4, 1, 660, 4, 108, 1 },
+    { 4, 1, 990, 12, 108, 1 },
+};
+const tm_sfx_t tm_sfx_sting = { STING, 4 };
+static const snd_row_t HUNT[2] = {
+    { 0, 1, 150, 8, 108, 1 },
+    { 10, 1, 150, 11, 108, 1 },
+};
+const tm_sfx_t tm_sfx_hunt = { HUNT, 2 };
+static const snd_row_t FILED[7] = {
+    { 0, 1, 523, 5, 96, 1 },
+    { 5, 1, 659, 5, 96, 1 },
+    { 5, 1, 784, 5, 96, 1 },
+    { 4, 1, 1046, 5, 96, 1 },
+    { 5, 1, 784, 5, 96, 1 },
+    { 5, 1, 1046, 5, 96, 1 },
+    { 5, 1, 1318, 18, 96, 1 },
+};
+const tm_sfx_t tm_sfx_filed = { FILED, 7 };
 const uint8_t tm_cover_pal[TM_COVER_N] = { 230, 231, 232, 233, 234, 235, 236, 237, 238, 239 };

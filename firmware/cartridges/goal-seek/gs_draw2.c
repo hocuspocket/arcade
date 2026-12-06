@@ -52,7 +52,7 @@ static void drawMatch(void)
         const int32_t g = M.goalFlash, col = (g & 4) ? PAL.white : PAL.gold;
         for (int32_t k = 0; k < (g >> 3) + 1; k++) con_frame(con, k, HUD_H + k, W - 2 * k, H - HUD_H - 2 * k, col);
     }
-    if (M.phase == PH_SET && PL[M.taker].human && M.restart != R_GOALKICK) prompt(M.restart == R_THROW ? "B TO THROW IT IN" : "B TO TAKE THE CORNER");
+    if (M.phase == PH_SET && PL[M.taker].human && M.restart != R_GOALKICK) prompt(M.restart == R_THROW ? "B TO THROW IT IN" : (M.restart == R_CORNER ? "UP OR DOWN AIMS  B CROSSES" : (goalDist(&PL[M.taker]) < FK_RANGE ? "UP OR DOWN BENDS IT  B SHOOTS" : "B TO PLAY IT")));
     con_clip_off(con);
     drawBanner();
     drawHud();
@@ -229,13 +229,47 @@ static void drawLineup(void)
     con_text_c(con, "UP, DOWN: A PLACE    LEFT, RIGHT: THE MAN", 160, 204, PAL.grey, 1);
     con_text_c(con, "START KICKS OFF, B FOR THE MENU", 160, 216, PAL.grey, 1);
 }
+static void drawConfetti(int n)
+{
+    const int CONF[4] = { PAL.gold, PAL.mint, PAL.red, PAL.white };
+    for (int i = 0; i < n; i++) {
+        const uint32_t h = hash2(i, 0, 0xC0F1);
+        const int32_t x = (int32_t)((h >> 4) % 320), sp = 1 + (int32_t)(h & 3);
+        const int32_t y = (int32_t)((((h >> 12) % 240) + (uint32_t)((S.tick * sp) >> 1)) % 240);
+        con_rect(con, x, y, 2, 3, CONF[(h >> 20) & 3]);
+    }
+}
+/* the standing strip under the table: place, points and the move since last week */
+static void drawStanding(const uint8_t *order, int prev)
+{
+    char buf[48], ord[16];
+    int pos = 0;
+    for (int i = 0; i < 8; i++) if (order[i] == 0) pos = i;
+    const int final = SEA.round >= 7, flash = S.hold > 0 && ((S.hold >> 2) & 1);
+    const char *move;
+    int bg = PAL.panelHi, fg = PAL.white;
+    if (final) {
+        move = pos == 0 ? "CHAMPIONS" : (pos < 4 ? "TOP FOUR" : "SEASON OVER");
+        if (pos == 0) { bg = PAL.gold; fg = PAL.ink; } else if (pos < 4) { bg = PAL.mint; fg = PAL.ink; } else { bg = PAL.greyD; }
+    } else if (SEA.lastRound == 0) move = "OPENING WEEK";
+    else if (pos < prev) { snprintf(buf, sizeof buf, "UP %d", prev - pos); move = buf; bg = PAL.mint; fg = PAL.ink; }
+    else if (pos > prev) { snprintf(buf, sizeof buf, "DOWN %d", pos - prev); move = buf; bg = PAL.red; }
+    else move = "NO CHANGE";
+    con_rect(con, 6, 178, 308, 18, flash ? PAL.white : bg);
+    char line[64];
+    snprintf(line, sizeof line, "%s  %d PTS", ordinal(pos + 1, ord, sizeof ord), (int)ROWS[0][7]);
+    con_text(con, line, 12, 182, fg, 2);
+    con_text_r(con, move, 308, 182, fg, 2);
+}
 static void drawTable(void)
 {
     static const int COLS[7] = { 166, 184, 202, 220, 244, 268, 300 };
     static const char *const HEAD[7] = { "P", "W", "D", "L", "F", "A", "PTS" };
     char buf[64];
     con_clear(con, PAL.panel);
+    const int prev = SEA.lastRound > 0 ? prevPosition() : -1;
     const uint8_t *order = table();
+    if (SEA.round >= 7 && order[0] == 0 && ((S.tick >> 2) & 1)) drawConfetti(24);
     con_text(con, "LEAGUE TABLE", 8, 6, PAL.mint, 2);
     if (SEA.round >= 7) con_text_r(con, "FINAL TABLE", 312, 10, PAL.amber, 1);
     else { snprintf(buf, sizeof buf, "AFTER ROUND %d OF 7", (int)SEA.round); con_text_r(con, buf, 312, 10, PAL.amber, 1); }
@@ -254,19 +288,38 @@ static void drawTable(void)
     if (SEA.lastRound >= 0) {
         const int r = SEA.lastRound;
         snprintf(buf, sizeof buf, "ROUND %d", r + 1);
-        con_text(con, buf, 8, 146, PAL.grey, 1);
+        con_text(con, buf, 8, 142, PAL.grey, 1);
+        /* form guide: Hocus's last five league results, oldest first */
+        int form[28], nf = 0;
+        for (int f = 0; f < 28 && f <= r * 4 + 3; f++) {
+            const int res = SEA.res[f], fh = SEASON.fixtures[f * 2], fa = SEASON.fixtures[f * 2 + 1];
+            if (res < 0 || (fh != 0 && fa != 0)) continue;
+            const int us = fh == 0 ? (res >> 4) & 15 : res & 15, them = fh == 0 ? res & 15 : (res >> 4) & 15;
+            form[nf++] = us > them ? 2 : (us == them ? 1 : 0);
+        }
+        const int nn = mn(nf, 5);
+        con_text_r(con, "FORM", 312 - nn * 12 - 4, 142, PAL.grey, 1);
+        for (int i = 0; i < nn; i++) {
+            const int v = form[nf - nn + i];
+            con_rect(con, 312 - (nn - i) * 12 + 2, 141, 10, 9, v == 2 ? PAL.mint : (v == 1 ? PAL.greyD : PAL.red));
+            con_text(con, v == 2 ? "W" : (v == 1 ? "D" : "L"), 312 - (nn - i) * 12 + 4, 142, PAL.ink, 1);
+        }
         for (int i = 0; i < 4; i++) {
             const int f = r * 4 + i, res = SEA.res[f];
             if (res < 0) continue;
             const int h = SEASON.fixtures[f * 2], a = SEASON.fixtures[f * 2 + 1];
             snprintf(buf, sizeof buf, "%s %d-%d %s", TEAMS[h].short_, (res >> 4) & 15, res & 15, TEAMS[a].short_);
-            con_text(con, buf, 8 + (i & 1) * 156, 158 + (i >> 1) * 12, (h == 0 || a == 0) ? PAL.amber : PAL.white, 1);
+            con_text(con, buf, 8 + (i & 1) * 156, 153 + (i >> 1) * 11, (h == 0 || a == 0) ? PAL.amber : PAL.white, 1);
         }
     }
+    if (SEA.lastRound >= 0) drawStanding(order, prev);
     const char *foot = "PRESS START FOR THE NEXT ROUND";
     if (SEA.round >= 7) foot = SEA.cup > 0 ? "TOP FOUR: ON TO THE APPEALS" : "OUTSIDE THE TOP FOUR: THE SEASON IS OVER";
-    con_text_c(con, "THE TOP FOUR GO TO THE APPEALS", 160, 192, PAL.grey, 1);
-    if ((S.tick >> 5) & 1) con_text_c(con, foot, 160, 214, PAL.white, 1);
+    con_text(con, "TOP FOUR: THE APPEALS", 8, 203, PAL.grey, 1);
+    int top = -1;
+    for (int k = 0; k < 12; k++) if (SEA.sc[k] > 0 && (top < 0 || SEA.sc[k] > SEA.sc[top])) top = k;
+    if (top >= 0) { snprintf(buf, sizeof buf, "TOP SCORER %s %d", SQUADS[0][top].tag, (int)SEA.sc[top]); con_text_r(con, buf, 312, 203, PAL.gold, 1); }
+    if ((S.tick >> 5) & 1) con_text_c(con, foot, 160, 223, PAL.white, 1);
 }
 static void bracketLine(int y, int a, int b, int winner, int decided)
 {
@@ -306,12 +359,22 @@ static void drawEnd(void)
     char buf[96], ord[16];
     con_clear(con, PAL.panel);
     if (SEA.champion) {
-        con_blit(con, &SPR.trophy[0], 160, 100, 0, NULL);
-        con_text_c(con, "APPEAL ALLOWED", 160, 20, PAL.gold, 2);
-        con_text_c(con, "HOCUS FC WIN AT THE SUPREME COURT", 160, 118, PAL.white, 1);
-        con_text_c(con, "HMRC BEATEN ON THEIR OWN ROOF", 160, 132, PAL.grey, 1);
+        /* a cone of light, the cup on a plinth, confetti, and the shelf of every cup won */
+        for (int r = 0; r < 12; r++) con_rect(con, 160 - 20 - r * 6, 36 + r * 10, 40 + r * 12, 10, (r & 1) ? PAL.panelHi : PAL.panel);
+        con_text_c(con, "APPEAL ALLOWED", 160, 12, PAL.gold, 2);
+        con_blit(con, &SPR.trophy[0], 160, 92 + (((S.tick >> 3) & 1) ? 0 : 1), 0, NULL);
+        con_rect(con, 130, 112, 60, 8, PAL.gold); con_rect(con, 124, 120, 72, 6, PAL.amber);
+        con_text_c(con, "HOCUS FC WIN AT THE SUPREME COURT", 160, 134, PAL.white, 1);
+        con_text_c(con, "HMRC BEATEN ON THEIR OWN ROOF", 160, 146, PAL.grey, 1);
+        if (SEA.finish) { snprintf(buf, sizeof buf, "LEAGUE: %s   APPEALS: ALL THREE WON", ordinal(SEA.finish, ord, sizeof ord)); con_text_c(con, buf, 160, 160, PAL.amber, 1); }
+        const int n = mn(SAVE[SV_TROPHIES], 16), x0 = 160 - ((n * 16) >> 1);
+        for (int i = 0; i < n; i++) {
+            const int cx = x0 + i * 16 + 4;
+            con_rect(con, cx, 174, 8, 6, PAL.gold); con_rect(con, cx + 3, 180, 2, 4, PAL.gold); con_rect(con, cx + 1, 184, 6, 2, PAL.amber);
+        }
         snprintf(buf, sizeof buf, "TROPHIES %d", (int)SAVE[SV_TROPHIES]);
-        con_text_c(con, buf, 160, 156, PAL.amber, 1);
+        con_text_c(con, buf, 160, 192, PAL.amber, 1);
+        drawConfetti(48);
     } else if (SEA.lostTie) {
         con_text_c(con, "APPEAL DISMISSED", 160, 40, PAL.red, 2);
         snprintf(buf, sizeof buf, "%s: %d - %d V %s", SEASON.appeals[mn(SEA.cup, 3) - 1], (int)TM[0].score, (int)TM[1].score, TEAMS[TM[1].ti].name);

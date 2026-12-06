@@ -301,7 +301,7 @@ function sounds() {
   const w1 = take("waka"), w0 = take("waka");
   if (w1[0][2] === w0[0][2]) fail("sound", "the two waka tones are the same");
   SFX.waka = [w0, w1];
-  ["power", "eat", "bonus", "die", "clear", "start"].forEach(function (k) { SFX[k] = take(k); });
+  ["power", "eat", "bonus", "die", "clear", "start", "sting", "hunt", "filed"].forEach(function (k) { SFX[k] = take(k); });
 }
 
 /* ===== EMIT ===== */
@@ -421,10 +421,10 @@ function emit(copy, manual, cover) {
 
   h.push("\n/* Snd's effects as chip rows; tm_sfx_waka[flip] */");
   h.push("typedef struct { const snd_row_t *rows; int n; } tm_sfx_t;");
-  h.push("extern const tm_sfx_t tm_sfx_waka[2], tm_sfx_power, tm_sfx_eat, tm_sfx_bonus, tm_sfx_die, tm_sfx_clear, tm_sfx_start;");
+  h.push("extern const tm_sfx_t tm_sfx_waka[2], tm_sfx_power, tm_sfx_eat, tm_sfx_bonus, tm_sfx_die, tm_sfx_clear, tm_sfx_start, tm_sfx_sting, tm_sfx_hunt, tm_sfx_filed;");
   c.push(sfxRows("WAKA_0", SFX.waka[0]) + sfxRows("WAKA_1", SFX.waka[1]));
   c.push("const tm_sfx_t tm_sfx_waka[2] = { { WAKA_0, " + SFX.waka[0].length + " }, { WAKA_1, " + SFX.waka[1].length + " } };");
-  ["power", "eat", "bonus", "die", "clear", "start"].forEach(function (k) {
+  ["power", "eat", "bonus", "die", "clear", "start", "sting", "hunt", "filed"].forEach(function (k) {
     c.push(sfxRows(k.toUpperCase(), SFX[k]) + "const tm_sfx_t tm_sfx_" + k + " = { " + k.toUpperCase() + ", " + SFX[k].length + " };");
   });
   h.push("\n/* cover(): the entries it draws with */\nextern const uint8_t tm_cover_pal[TM_COVER_N];");

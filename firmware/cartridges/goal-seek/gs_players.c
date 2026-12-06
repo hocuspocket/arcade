@@ -68,7 +68,7 @@ static void foul(gs_player_s *p, gs_player_s *q, const char *why)
 {
     gs_team_s *t = &TM[p->team];
     if (!why) why = "FOUL";
-    M.cardT = 100; M.cardX = p->x >> 8; M.cardY = p->y >> 8; M.cardCol = PAL.gold;
+    M.cardT = 100; M.cardX = (p->x >> 8) + (p->x > q->x ? 26 : -26); M.cardY = p->y >> 8; M.cardCol = PAL.gold;
     const int32_t add = inOwnBox(p->team, q->x, q->y) ? SEASON.box : SEASON.foul;
     char text[TEXT_N];
     t->fouls++; t->cleanT = 0; STATS.fouls++;
@@ -87,6 +87,7 @@ static void foul(gs_player_s *p, gs_player_s *q, const char *why)
         pop(q->x >> 8, q->y >> 8, text, PAL.red);
         snprintf(text, sizeof text, "%s FOUL", TEAMS[t->ti].short_);
         banner(why, PAL.red, text, 1);
+        if (M.phase == PH_PLAY) restartAt(R_FREEKICK, q->team, clamp(q->x >> 8, LEFT_X + 8, RIGHT_X - 8), clamp(q->y >> 8, TOP_Y + 8, BOT_Y - 8));
     }
 }
 static void slideHits(gs_player_s *p)

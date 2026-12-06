@@ -48,6 +48,7 @@ static void update(void)
     if (S.freeze > 0) { S.freeze--; return; }
 
     S.modeT++;
+    if (S.tell > 0) S.tell--;
     const int deskBefore = atDesk();
 
     if (S.frightT > 0) {
@@ -72,7 +73,9 @@ static void update(void)
         S.dots--; S.dotsEaten++;
         const int val = cell == '.' ? 10 : 50;
         addScore(val);
+        const int sur0 = surcharge();
         S.owed = S.owed - val > 0 ? S.owed - val : 0;
+        if (surcharge() > sur0) Snd_sting();
         if (cell == 'o') {
             Snd_power();
             const int secs = frightSecs();
@@ -85,7 +88,7 @@ static void update(void)
 
         if (S.dotsEaten == 44 || S.dotsEaten == 124) { S.bonusT = 9 * 60; }
         if (S.dots <= 0) {
-            S.mode = M_CLEARED; S.t = 0; Snd_clear();
+            S.mode = M_CLEARED; S.t = 0; Snd_filed();
             if (!S.lost) addScore(1000);          /* a clean year: no life lost */
             return;
         }
@@ -105,7 +108,10 @@ static void update(void)
 
     /* ghosts */
     for (int i = 0; i < 4; i++) stepGhost(&S.ghosts[i]);
-    if (atDesk() != deskBefore) reverseAll();
+    if (atDesk() != deskBefore) {
+        reverseAll();
+        if (deskBefore) { S.tell = 75; Snd_hunt(); }
+    }
 
     /* collisions */
     for (int i = 0; i < 4; i++) {
