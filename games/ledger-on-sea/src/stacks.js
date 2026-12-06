@@ -269,9 +269,20 @@ const filingCabinet = {
   ]
 };
 
+/* the flood: the council's striped bar across the road (the water itself is drawn by the game) */
+const roadBar = {
+  name: "roadBar", vox: 32, turn: "half", sizes: [8, 11, 15, 20, 27, 36, 48, 66, 100], far: 8, off: 0,
+  key: { K: "iron", R: "red", W: "cream" },
+  layers: [
+    [6, "KK.................KK", 3],
+    [2, "RRRWWWRRRWWWRRRWWWRRR", 3],
+    [1, "KK.................KK"]
+  ]
+};
+
 module.exports = {
   mats: MATS,
   /* the camera looks down on the street's things from about this many degrees */
   elevation: 12,
-  list: [pillarBox, phoneBox, bench, wheelieBin, litterBin, bollard, cone, barrel, buoy, skip, crates, planter, filingCabinet]
+  list: [pillarBox, phoneBox, bench, wheelieBin, litterBin, bollard, cone, barrel, buoy, skip, crates, planter, filingCabinet, roadBar]
 };

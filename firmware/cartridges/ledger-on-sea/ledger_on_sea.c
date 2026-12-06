@@ -40,6 +40,54 @@ struct gag_S {
     int32_t dives;
     int32_t taken;
     int32_t wrecks;
+    int32_t cash;
+    int32_t jx;
+    int32_t jy;
+    int32_t jt;
+    int32_t jt0;
+    int32_t jn;
+    int32_t jd;
+    int32_t jdmg;
+    int32_t ji;
+    int32_t di;
+    int32_t seq;
+    int32_t jph;
+    int32_t jk;
+    int32_t pat;
+    int32_t fast;
+    int32_t best;
+    int32_t bestStreak;
+    int32_t streak;
+    int32_t done;
+    int32_t jmsg;
+    int32_t jmsgT;
+    int32_t pay;
+    int32_t shake;
+    int32_t shave;
+    int32_t hm;
+    int32_t hmI;
+    int32_t trailN;
+    int32_t hmC;
+    int32_t hmF;
+    int32_t hmD;
+    int32_t hmS;
+    int32_t hmK;
+    int32_t wet;
+    int32_t rainT;
+    int32_t rainIn;
+    int32_t rainMsgT;
+    int32_t hmG;
+    int32_t hmY;
+    int32_t yc;
+    int32_t yd;
+    int32_t end;
+    int32_t mile;
+    int32_t mileT;
+    int32_t flX;
+    int32_t flY;
+    int32_t yr;
+    int32_t hmB;
+    int32_t hmN;
 };
 struct gag_me {
     int32_t x;
@@ -74,6 +122,7 @@ struct gag_cars {
     int32_t wait;
     int32_t lost;
     int32_t keep;
+    int32_t hm;
 };
 struct gag_peds {
     int32_t on;
@@ -111,25 +160,55 @@ struct gag_stats_ret {
     int32_t dives;
     int32_t taken;
     int32_t wrecks;
+    int32_t cash;
+    int32_t jobs;
+    int32_t phase;
+    int32_t kind;
+    int32_t tx;
+    int32_t ty;
+    int32_t streak;
+    int32_t hm;
+    int32_t hmD;
+    int32_t hmC;
+    int32_t hmS;
+    int32_t wet;
+    int32_t rainT;
+    int32_t day;
+    int32_t yr;
+    int32_t hmB;
+    int32_t debt;
+    int32_t bestYr;
+    int32_t bestDays;
+    int32_t flX;
+    int32_t flY;
+    int32_t end;
+    int32_t mile;
+    int32_t hmG;
+    int32_t hmY;
+    int32_t jt;
     int32_t damage;
     int32_t wallPx;
     int32_t steps;
     int32_t floor;
     int32_t spritePx;
+    int32_t floodPx;
+    int32_t floodRows;
     int32_t sprites;
     int32_t ticks;
 };
 
-static const char * const ga_K_MANUAL_HEADS_a0[4] = {
+static const char * const ga_K_MANUAL_HEADS_a0[6] = {
     "LEDGER-ON-SEA",
     "CONTROLS",
     "THE STREETS",
-    "THE TOWN"
+    "THE TOWN",
+    "ERRANDS",
+    "THE DEBT"
 };
 
-const struct ga_K_MANUAL_HEADS_t ga_K_MANUAL_HEADS = { .items = ga_K_MANUAL_HEADS_a0, .items_len = 4 };
+const struct ga_K_MANUAL_HEADS_t ga_K_MANUAL_HEADS = { .items = ga_K_MANUAL_HEADS_a0, .items_len = 6 };
 
-static const char * const ga_K_MANUAL_a0[30] = {
+static const char * const ga_K_MANUAL_a0[62] = {
     "LEDGER-ON-SEA",
     "LEDGER-ON-SEA: RAIN, CHIPS, AND MORE REGISTERED",
     "COMPANIES THAN PEOPLE. YOU WERE AN ACCOUNTANT",
@@ -159,10 +238,42 @@ static const char * const ga_K_MANUAL_a0[30] = {
     "FOR TAX PURPOSES. ITS DRIVER WILL GET OVER IT.",
     "A CAR CAN ONLY TAKE SO MUCH. THE BAR UNDER THE",
     "SPEED FILLS AS IT IS KNOCKED ABOUT, IT SMOKES,",
-    "AND THEN IT IS WRITTEN OFF. FIND ANOTHER."
+    "AND THEN IT IS WRITTEN OFF. FIND ANOTHER.",
+    "ERRANDS",
+    "CLIENTS PAY CASH FOR DELIVERIES AGAINST THE CLOCK.",
+    "DRIVE INTO THE GREEN BEACON TO COLLECT, THEN INTO",
+    "THE GOLD ONE TO DELIVER. AN ARROW AT THE SCREEN'S",
+    "EDGE AND A BLIP ON THE RADAR SHOW THE WAY. A CLEAN",
+    "CAR, TIME TO SPARE AND A STREAK OF DELIVERIES PAY",
+    "MORE. A LATE ONE ENDS THE STREAK. EVERY THIRD JOB",
+    "IS A PASSENGER: SKIDS AND CRASHES USE UP THEIR",
+    "PATIENCE, AND AT NOTHING THEY GET OUT. PASSING",
+    "TRAFFIC CLOSE AT SPEED PAYS A LITTLE. EVERY FIFTH",
+    "JOB IS A GETAWAY: AFTER THE PICKUP A BLUE HMRC",
+    "CAR CHASES YOU. LOSE HIM OR WRECK HIM. IF HE",
+    "STAYS CLOSE ENOUGH, THE JOB IS BUSTED. RAIN",
+    "SQUALLS CUT YOUR GRIP FOR HALF A MINUTE. THE",
+    "SIREN RISES AS HE CLOSES. A HANDBRAKE TURN WITH",
+    "HIM RIGHT BEHIND SPINS HIM OUT. THE GOODS YARD",
+    "BETWEEN THE CONES IS CLOSED TO HIM: CUT THROUGH.",
+    "A SQUALL CAN FLOOD THE ROAD TO YOUR CLIENT: THEY",
+    "MOVE ON AND YOU GET TEN SECONDS. BEST RUN IS KEPT.",
+    "THE DEBT",
+    "THE INSTITUTE WANTS 8000 BEFORE THE TAX YEAR ENDS.",
+    "THE CASH PANEL SHOWS WHAT IS OWED AND THE DAY.",
+    "A QUARTER PAID GIVES YOU A LONGER CLOCK ON EACH",
+    "JOB, HALF GETS YOU A SPORTS CAR LENT AHEAD ON",
+    "YOUR ROAD, THREE QUARTERS ADDS A TIP TO EVERY JOB.",
+    "CLEAR IT FOR THE INSTITUTE TO TAKE YOU BACK, OR",
+    "LET THE YEAR RUN OUT AND YOU TRY IT AGAIN.",
+    "A CLEARED YEAR LEADS TO A SECOND: A BIGGER DEBT,",
+    "A FASTER COLLECTOR, AND A MOPED THAT TAKES THE",
+    "CORNERS YOUR CAR CANNOT. BEAT IT WITH A HANDBRAKE",
+    "TURN OR THE GOODS YARD. A FAST FIRST YEAR",
+    "EARNS A MEDAL ON THE TITLE SCREEN."
 };
 
-const struct ga_K_MANUAL_t ga_K_MANUAL = { .items = ga_K_MANUAL_a0, .items_len = 30 };
+const struct ga_K_MANUAL_t ga_K_MANUAL = { .items = ga_K_MANUAL_a0, .items_len = 62 };
 
 static const int32_t ga_K_DX_d0[5] = {
     0,0,1,0,-1,
@@ -190,6 +301,58 @@ static const char * const ga_K_MSGS_a0[4] = {
 };
 
 const struct ga_K_MSGS_t ga_K_MSGS = { .items = ga_K_MSGS_a0, .items_len = 4 };
+
+static const int32_t ga_K_JX_d0[5] = {
+    10,32,61,90,118,
+};
+
+const struct ga_K_JX_t ga_K_JX = { .items = ga_K_JX_d0, .items_len = 5 };
+
+static const int32_t ga_K_JY_d0[5] = {
+    10,32,55,80,102,
+};
+
+const struct ga_K_JY_t ga_K_JY = { .items = ga_K_JY_d0, .items_len = 5 };
+
+static const char * const ga_K_JXN_a0[5] = {
+    "WEST RING",
+    "ACCRUAL AVE",
+    "RECEIPTS ROW",
+    "NIL RETURN RD",
+    "EAST RING"
+};
+
+const struct ga_K_JXN_t ga_K_JXN = { .items = ga_K_JXN_a0, .items_len = 5 };
+
+static const char * const ga_K_JYN_a0[5] = {
+    "NORTH RING",
+    "LEDGER LANE",
+    "HIGH STREET",
+    "FISCAL ROW",
+    "QUAY ROAD"
+};
+
+const struct ga_K_JYN_t ga_K_JYN = { .items = ga_K_JYN_a0, .items_len = 5 };
+
+static const char * const ga_K_FARES_a0[4] = {
+    "A NERVOUS DIRECTOR",
+    "AN AUDITOR IN DISGUISE",
+    "A BRIDE, RUNNING LATE",
+    "A VICAR WITH CASH"
+};
+
+const struct ga_K_FARES_t ga_K_FARES = { .items = ga_K_FARES_a0, .items_len = 4 };
+
+static const char * const ga_K_CARGO_a0[6] = {
+    "A SUSPICIOUS PARCEL",
+    "SHREDDED RECEIPTS",
+    "CASH IN A BISCUIT TIN",
+    "THE OFFSHORE DEEDS",
+    "A DAMP ENVELOPE",
+    "FORGED P45S"
+};
+
+const struct ga_K_CARGO_t ga_K_CARGO = { .items = ga_K_CARGO_a0, .items_len = 6 };
 
 static const char TITLE[] = "LEDGER-ON-SEA";
 static const char TAGLINE[] = "Nothing to declare";
@@ -265,10 +428,43 @@ static const int32_t MSG_NONE = 0;
 static const int32_t MSG_TAKEN = 1;
 static const int32_t MSG_WRECK = 2;
 static const int32_t MSG_OWN = 3;
+static const int32_t HM_PAINT = 1;
+static const int32_t HM_PACE = 214;
+static const int32_t HM_FAR = 18;
+static const int32_t HM_CLAMP = 2600;
+static const int32_t HM_CATCH = 150;
+static const int32_t HM_BONUS = 60;
+static const int32_t YD_X0 = 36;
+static const int32_t YD_X1 = 56;
+static const int32_t YD_Y0 = 88;
+static const int32_t YD_Y1 = 93;
+static const int32_t YD_BONUS = 40;
+static const int32_t RAIN_LEN = 1200;
+static const int32_t RAIN_GAP = 4200;
+static const int32_t RAIN_WET = 30;
+static const int32_t J_NONE = 0;
+static const int32_t J_PAID = 1;
+static const int32_t J_LATE = 2;
+static const int32_t J_SHAVE = 3;
+static const int32_t J_GOT = 4;
+static const int32_t J_BAIL = 5;
+static const int32_t J_BUST = 6;
+static const int32_t J_SHOOK = 7;
+static const int32_t J_SPIN = 8;
+static const int32_t J_YARD = 9;
+static const int32_t J_FLOOD = 10;
+static const int32_t DEBT = 8000;
+static const int32_t DAY_T = 200;
+static const int32_t YEAR_DAYS = 365;
+static const int32_t DEBT_STEP = 3000;
+static const int32_t BIKE_VEH = 5;
+static const int32_t JOB_R = 12288;
 static struct gag_S S;
 static struct gag_me me;
 static struct gag_cam cam;
 static const int32_t NPAINT = 6;
+static int32_t trailX[32];
+static int32_t trailY[32];
 static struct gag_cars cars[11];
 static int32_t cars_len;
 static struct gag_peds peds[14];
@@ -277,6 +473,7 @@ static struct gag_puffs puffs[12];
 static int32_t puffs_len;
 static int32_t weightSum;
 static uint8_t REMAP[1536];
+static uint8_t *SAVE;
 static uint8_t *frame;
 static uint8_t *F;
 static int32_t zcol[320];
@@ -297,6 +494,11 @@ static int32_t cWall;
 static int32_t cFloor;
 static int32_t cSteps;
 static int32_t cSprite;
+static int32_t cFlood;
+static int32_t cFloodRows;
+static int32_t hmSx;
+static int32_t hmSy;
+static int32_t hmSp;
 static int32_t SP_X[176];
 static int32_t SP_Y[176];
 static int32_t SP_Z[176];
@@ -307,8 +509,8 @@ static const int32_t SK_CAR = 2;
 static const int32_t SK_PED = 3;
 static const int32_t SK_ME = 4;
 static const int32_t SK_PUFF = 5;
-static int32_t PROP_OFF[15];
-static int32_t PROP_FAR[15];
+static int32_t PROP_OFF[16];
+static int32_t PROP_FAR[16];
 static int32_t nSp;
 static const int32_t RAD = 46;
 static const int32_t RAD_X = 268;
@@ -332,6 +534,7 @@ static void drawCover(int32_t w, int32_t h_2, int32_t tick);
 static void placeCar(int32_t k, int32_t tx, int32_t ty, int32_t ai);
 static void traffic(void);
 static void people(void);
+static void nextJob(void);
 static int32_t cosA(int32_t a);
 static int32_t sinA(int32_t a_2);
 static int32_t focusX(void);
@@ -346,20 +549,31 @@ static void getIn(int32_t k_2);
 static void camStep(void);
 static void ground(void);
 static void walls(void);
+static void flood(void);
 static void sprites(void);
 static void hud(void);
 static void screens(void);
 static int32_t mphOf(int32_t speed);
+static int32_t debtNow(void);
+static int32_t bestDays(void);
 static int32_t laneAt(int32_t tx_2, int32_t ty_2);
 static int32_t carNear(int32_t x_2, int32_t y_2, int32_t range, int32_t skip);
 static int32_t paveAt(int32_t tx_3, int32_t ty_3);
 static void placePed(int32_t k_3, int32_t tx_4, int32_t ty_4);
+static int32_t pickJ(int32_t ox, int32_t oy, int32_t lo, int32_t hi, int32_t not);
+static void dropHm(void);
 static int32_t solidAt(int32_t x_3, int32_t y_3);
-static int32_t carStep(struct gag_cars *c, int32_t keys_2, const struct ga_vehicles *V);
+static int32_t carStep(struct gag_cars *c, int32_t keys_2, const struct ga_vehicles *V, int32_t wet);
 static void hurt(struct gag_cars *c_2, int32_t k_4, int32_t by);
-static void aiCar(struct gag_cars *c_3, int32_t k_5);
-static void smokeFrom(struct gag_cars *c_4);
+static void hmStep(struct gag_cars *c_3);
+static void aiCar(struct gag_cars *c_4, int32_t k_5);
+static void smokeFrom(struct gag_cars *c_5);
 static void bumps(void);
+static void arcStep(void);
+static void trailStep(void);
+static void rainStep(void);
+static void closeShave(void);
+static void jobStep(void);
 static void pedStep(struct gag_peds *p_2);
 static void say(int32_t m);
 static int32_t wrapA(int32_t a_3);
@@ -371,19 +585,30 @@ static int32_t pickSize(const int32_t *table, int32_t table__len, int32_t px);
 static void sblit(const struct ga_spr *spr_3, int32_t x_6, int32_t y_6, int32_t zf_3, int32_t flip_2, int32_t ro);
 static void shadow(int32_t x_7, int32_t y_7, int32_t wpx, int32_t zf_4);
 static void personAt(int32_t x_8, int32_t y_8, int32_t zf_5, int32_t px_2, int32_t h_3, int32_t ks, int32_t coat);
-static void textCS(const char *s, int32_t x_9, int32_t y_9, int32_t c_5, int32_t sc);
+static void textCS(const char *s, int32_t x_9, int32_t y_9, int32_t c_6, int32_t sc);
+static void beacon(void);
+static void strip(const char *s_2, int32_t y_10, int32_t sc_2);
+static void banner(const char *s_3, int32_t c_7, int32_t sc_3);
 static void radar(void);
+static int32_t bestCash(void);
 static int32_t scale(int32_t v, int32_t k_6);
+static int32_t hmEdge(void);
 static int32_t leftOf(int32_t d);
 static int32_t rightOf(int32_t d_2);
 static int32_t canTurn(int32_t tx_5, int32_t ty_5, int32_t d_3);
-static int32_t blocked(struct gag_cars *c_6, int32_t k_7);
-static void nudge(struct gag_cars *c_7, int32_t dx, int32_t dy);
-static int32_t inPath(int32_t x_10, int32_t y_10, int32_t h_4, int32_t px_3, int32_t py, int32_t far_2, int32_t wide);
+static int32_t blocked(struct gag_cars *c_8, int32_t k_7);
+static void nudge(struct gag_cars *c_9, int32_t dx, int32_t dy);
+static void giftCar(void);
+static void saveBest(void);
+static void floodRoute(void);
+static void jobMsg(int32_t m_2, int32_t pay);
+static void hmWatch(void);
+static void spawnHm(void);
+static int32_t inPath(int32_t x_10, int32_t y_11, int32_t h_4, int32_t px_3, int32_t py, int32_t far_2, int32_t wide);
 static void bar(int32_t x_11, int32_t w_2, int32_t ya, int32_t yb, int32_t zf_6);
 static int32_t stateDigest__retlen;
 
-/* coverColour, games/ledger-on-sea/game.js:198 */
+/* coverColour, games/ledger-on-sea/game.js:231 */
 static int32_t coverColour(int32_t i)
 {
     if (i == 0) {
@@ -394,12 +619,12 @@ static int32_t coverColour(int32_t i)
             jsc_abort("ledger-on-sea: the menu cover draws with more than 24 colours");
         }
         COVER_MAP[i] = (uint8_t)((96 + COVER_SRC_len));
-        (JSC_PUSH_CHECK(COVER_SRC_len, 24, "COVER_SRC (room 24; set capacity in tools/jsc/carts/ledger-on-sea.json)", 202), COVER_SRC[COVER_SRC_len] = i, COVER_SRC_len++);
+        (JSC_PUSH_CHECK(COVER_SRC_len, 24, "COVER_SRC (room 24; set capacity in tools/jsc/carts/ledger-on-sea.json)", 235), COVER_SRC[COVER_SRC_len] = i, COVER_SRC_len++);
     }
     return COVER_MAP[i];
 }
 
-/* coverSprite, games/ledger-on-sea/game.js:213 */
+/* coverSprite, games/ledger-on-sea/game.js:246 */
 static struct ga_spr *coverSprite(const struct ga_spr *spr)
 {
     int32_t d__len = spr->data_len;
@@ -408,24 +633,24 @@ static struct ga_spr *coverSprite(const struct ga_spr *spr)
         d[i] = (uint8_t)(COVER_FOLD[spr->data[i]]);
         coverColour(d[i]);
     }
-    static struct ga_spr *jsc_ret216;
-    static int32_t jsc_ret216_i;
-    if (!jsc_ret216) jsc_ret216 = (struct ga_spr *)jsc_alloc_zero(16 * sizeof(struct ga_spr));
-    struct ga_spr *jsc_ret216_p = &jsc_ret216[jsc_ret216_i];
-    jsc_ret216_i = (jsc_ret216_i + 1) % 16;
-    *jsc_ret216_p = (struct ga_spr){ .w = spr->w, .h = spr->h, .ax = spr->ax, .ay = spr->ay, .data = d, .data_len = d__len };
-    return jsc_ret216_p;
+    static struct ga_spr *jsc_ret249;
+    static int32_t jsc_ret249_i;
+    if (!jsc_ret249) jsc_ret249 = (struct ga_spr *)jsc_alloc_zero(16 * sizeof(struct ga_spr));
+    struct ga_spr *jsc_ret249_p = &jsc_ret249[jsc_ret249_i];
+    jsc_ret249_i = (jsc_ret249_i + 1) % 16;
+    *jsc_ret249_p = (struct ga_spr){ .w = spr->w, .h = spr->h, .ax = spr->ax, .ay = spr->ay, .data = d, .data_len = d__len };
+    return jsc_ret249_p;
 }
 
-/* loadPalette, games/ledger-on-sea/game.js:91 */
+/* loadPalette, games/ledger-on-sea/game.js:123 */
 static void loadPalette(const uint8_t *p)
 {
     for (int32_t i = 0; i < 256; i++) {
-        con_pal_set(jc, i, p[JSC_N(((int64_t)i * 3), 92)], p[JSC_N((((int64_t)i * 3) + 1), 92)], p[JSC_N((((int64_t)i * 3) + 2), 92)]);
+        con_pal_set(jc, i, p[JSC_N(((int64_t)i * 3), 124)], p[JSC_N((((int64_t)i * 3) + 1), 124)], p[JSC_N((((int64_t)i * 3) + 2), 124)]);
     }
 }
 
-/* setCamHeight, games/ledger-on-sea/game.js:686 */
+/* setCamHeight, games/ledger-on-sea/game.js:1034 */
 static void setCamHeight(int32_t h)
 {
     cam.h = h;
@@ -443,7 +668,7 @@ static void setCamHeight(int32_t h)
     }
 }
 
-/* startTown, games/ledger-on-sea/game.js:1088 */
+/* startTown, games/ledger-on-sea/game.js:1579 */
 static void startTown(void)
 {
     con_seed(jc, (uint32_t)20261129);
@@ -469,6 +694,40 @@ static void startTown(void)
     S.dives = 0;
     S.taken = 0;
     S.wrecks = 0;
+    S.cash = 0;
+    S.streak = 0;
+    S.done = 0;
+    S.seq = 4;
+    S.jph = 0;
+    S.jk = 0;
+    S.fast = 0;
+    S.jmsg = 0;
+    S.jmsgT = 0;
+    S.shake = 0;
+    S.shave = 0;
+    S.jt = 0;
+    S.hm = (-1);
+    S.hmC = 0;
+    S.hmF = 0;
+    S.hmD = 0;
+    S.hmS = 0;
+    S.hmK = 0;
+    S.trailN = 0;
+    S.wet = 0;
+    S.rainT = 0;
+    S.rainIn = 3000;
+    S.rainMsgT = 0;
+    S.hmG = 0;
+    S.hmY = 0;
+    S.yc = 0;
+    S.yd = 0;
+    S.end = 0;
+    S.mile = 0;
+    S.mileT = 0;
+    S.flX = 0;
+    S.flY = 0;
+    S.flX = 0;
+    S.flY = 0;
     setCamHeight(150);
     cam.yaw = c->h;
     camPlace();
@@ -479,15 +738,23 @@ static void startTown(void)
     }
 }
 
-/* startDrive, games/ledger-on-sea/game.js:1103 */
+/* startDrive, games/ledger-on-sea/game.js:1596 */
 static void startDrive(void)
 {
     S.mode = 1;
     S.t = 0;
     startTown();
+    if (S.yr > SAVE[4]) {
+        SAVE[4] = (uint8_t)(S.yr);
+        jsc_save_write(jc, SAVE);
+    }
+    S.hmN = 0;
+    nextJob();
+    S.jt = (S.jt + 900);
+    S.jt0 = (S.jt0 + 900);
 }
 
-/* argInt, games/ledger-on-sea/game.js:1157 */
+/* argInt, games/ledger-on-sea/game.js:1662 */
 static int32_t argInt(const char *name)
 {
     const char *v = con_arg(name);
@@ -505,7 +772,7 @@ static int32_t argInt(const char *name)
     return n;
 }
 
-/* camPlace, games/ledger-on-sea/game.js:640 */
+/* camPlace, games/ledger-on-sea/game.js:987 */
 static void camPlace(void)
 {
     int32_t co = cosA(cam.yaw);
@@ -528,7 +795,7 @@ static void camPlace(void)
     cam.y = (by - (JSC_I32(((int64_t)s * back)) >> 14));
 }
 
-/* getOut, games/ledger-on-sea/game.js:620 */
+/* getOut, games/ledger-on-sea/game.js:967 */
 static void getOut(void)
 {
     struct gag_cars *c = (&cars[S.car]);
@@ -563,11 +830,21 @@ static void getOut(void)
     snd_note(1, 262, 6, 40, 1);
 }
 
-/* update, games/ledger-on-sea/game.js:1108 */
+/* update, games/ledger-on-sea/game.js:1604 */
 static void update(void)
 {
     S.tick++;
     S.t++;
+    if (S.end != 0) {
+        if (con_take(jc, BTN_START) || con_take(jc, BTN_A)) {
+            if (S.end == 1) {
+                S.yr++;
+            }
+            startDrive();
+        }
+        engineSound();
+        return;
+    }
     if ((S.mode == 1) && con_take(jc, BTN_START)) {
         S.paused = (S.paused ^ 1);
     }
@@ -605,12 +882,20 @@ static void update(void)
     engineSound();
 }
 
-/* draw, games/ledger-on-sea/game.js:1140 */
+/* draw, games/ledger-on-sea/game.js:1640 */
 static void draw(void)
 {
+    int32_t yaw0 = cam.yaw;
+    if (S.shake > 0) {
+        cam.yaw = (JSC_I32((cam.yaw + ((int64_t)(((int64_t)((((S.tick & 1) == 0) ? 1 : (-1))) * S.shake)) * 28))) & 65535);
+    }
     ground();
     walls();
+    if (S.flX != 0) {
+        flood();
+    }
     sprites();
+    cam.yaw = yaw0;
     ((void)0);
     if (S.mode == 1) {
         hud();
@@ -625,7 +910,7 @@ static void draw(void)
     }
 }
 
-/* stateDigest, games/ledger-on-sea/game.js:1179 */
+/* stateDigest, games/ledger-on-sea/game.js:1684 */
 static int32_t *stateDigest(void)
 {
     struct gag_cars *c = (&cars[((S.car >= 0) ? S.car : 0)]);
@@ -667,16 +952,17 @@ static int32_t *stateDigest(void)
     DIGEST[17] = hp;
     DIGEST[18] = JSC_I32((((int64_t)nc * 256) + np));
     DIGEST[19] = JSC_I32(((((int64_t)(S.dives) * 65536) + ((int64_t)(S.taken) * 256)) + S.wrecks));
+    DIGEST[16] = (JSC_I32((((DIGEST[16] + ((int64_t)(S.cash) * 31)) + ((int64_t)(S.jt) * 7)) + S.streak)) | 0);
     stateDigest__retlen = 20;
     return DIGEST;
 }
 
-/* drawCover, games/ledger-on-sea/game.js:223 */
+/* drawCover, games/ledger-on-sea/game.js:256 */
 static void drawCover(int32_t w, int32_t h_2, int32_t tick)
 {
     int32_t t = (tick | 0);
     for (int32_t k = 0; k < COVER_SRC_len; k++) {
-        int32_t i = JSC_N(((int64_t)(COVER_SRC[k]) * 3), 225);
+        int32_t i = JSC_N(((int64_t)(COVER_SRC[k]) * 3), 258);
         con_pal_set(jc, (96 + k), LEDGER_ON_SEA_ASSETS.palette[i], LEDGER_ON_SEA_ASSETS.palette[(i + 1)], LEDGER_ON_SEA_ASSETS.palette[(i + 2)]);
     }
     for (int32_t y = 0; y < 24; y++) {
@@ -714,7 +1000,7 @@ static void drawCover(int32_t w, int32_t h_2, int32_t tick)
     con_blit(jc, (const con_sprite_t *)((&CV_CAR)), jcx + (20), jcy + ((36 + ((((t >> 3) & 3) == 0) ? 1 : 0))), 0, COVER_MAP);
 }
 
-/* placeCar, games/ledger-on-sea/game.js:311 */
+/* placeCar, games/ledger-on-sea/game.js:377 */
 static void placeCar(int32_t k, int32_t tx, int32_t ty, int32_t ai)
 {
     struct gag_cars *c = (&cars[k]);
@@ -736,9 +1022,10 @@ static void placeCar(int32_t k, int32_t tx, int32_t ty, int32_t ai)
     c->wait = 0;
     c->lost = 0;
     c->keep = 0;
+    c->hm = 0;
     int32_t r = con_range(jc, weightSum);
     int32_t v = 0;
-    while (((v + 1) < 5) && (r >= LEDGER_ON_SEA_ASSETS.vehicles[v].weight)) {
+    while (((v + 1) < 6) && (r >= LEDGER_ON_SEA_ASSETS.vehicles[v].weight)) {
         r -= LEDGER_ON_SEA_ASSETS.vehicles[v].weight;
         v++;
     }
@@ -749,7 +1036,7 @@ static void placeCar(int32_t k, int32_t tx, int32_t ty, int32_t ai)
     }
 }
 
-/* traffic, games/ledger-on-sea/game.js:332 */
+/* traffic, games/ledger-on-sea/game.js:398 */
 static void traffic(void)
 {
     int32_t fxt = (focusX() >> 12);
@@ -797,7 +1084,7 @@ static void traffic(void)
     }
 }
 
-/* people, games/ledger-on-sea/game.js:491 */
+/* people, games/ledger-on-sea/game.js:558 */
 static void people(void)
 {
     int32_t fxt = (focusX() >> 12);
@@ -835,40 +1122,69 @@ static void people(void)
     }
 }
 
-/* cosA, games/ledger-on-sea/game.js:104 */
+/* nextJob, games/ledger-on-sea/game.js:680 */
+static void nextJob(void)
+{
+    int32_t fx0 = (focusX() >> 12);
+    int32_t fy0 = (focusY() >> 12);
+    int32_t pi = pickJ(fx0, fy0, 6, 30, (-1));
+    int32_t d1 = (fx_abs((ga_K_JX.items[(pi % 5)] - fx0)) + fx_abs((ga_K_JY.items[(JSC_I32(((int64_t)pi * 13)) >> 6)] - fy0)));
+    int32_t di = pickJ(ga_K_JX.items[(pi % 5)], ga_K_JY.items[(JSC_I32(((int64_t)pi * 13)) >> 6)], 16, 64, pi);
+    int32_t d2 = (fx_abs((ga_K_JX.items[(di % 5)] - ga_K_JX.items[(pi % 5)])) + fx_abs((ga_K_JY.items[(JSC_I32(((int64_t)di * 13)) >> 6)] - ga_K_JY.items[(JSC_I32(((int64_t)pi * 13)) >> 6)])));
+    S.di = di;
+    S.ji = pi;
+    S.jx = ga_K_JX.items[(pi % 5)];
+    S.jy = ga_K_JY.items[(JSC_I32(((int64_t)pi * 13)) >> 6)];
+    S.jd = d2;
+    S.jph = 0;
+    int32_t sk = ((S.streak > 6) ? 6 : S.streak);
+    int32_t dd = (d1 + d2);
+    S.jt = JSC_N(((600 + ((int64_t)dd * 34)) - (JSC_I32(((int64_t)(((int64_t)sk * dd)) * 3)) >> 1)), 688);
+    if (S.mile >= 1) {
+        S.jt = (S.jt + (S.jt >> 3));
+    }
+    S.jt0 = S.jt;
+    S.jk = (((S.done % 3) == 2) ? 1 : (((S.done % 5) == 4) ? 2 : 0));
+    dropHm();
+    S.jn = (pi % 6);
+    S.pat = 1000;
+    S.jdmg = ((S.car >= 0) ? cars[S.car].dmg : 0);
+}
+
+/* cosA, games/ledger-on-sea/game.js:136 */
 static int32_t cosA(int32_t a)
 {
     return LEDGER_ON_SEA_ASSETS.sin[(((a >> 6) + 256) & 1023)];
 }
 
-/* sinA, games/ledger-on-sea/game.js:103 */
+/* sinA, games/ledger-on-sea/game.js:135 */
 static int32_t sinA(int32_t a_2)
 {
     return LEDGER_ON_SEA_ASSETS.sin[((a_2 >> 6) & 1023)];
 }
 
-/* focusX, games/ledger-on-sea/game.js:304 */
+/* focusX, games/ledger-on-sea/game.js:370 */
 static int32_t focusX(void)
 {
     return ((S.car >= 0) ? cars[S.car].x : me.x);
 }
 
-/* focusY, games/ledger-on-sea/game.js:305 */
+/* focusY, games/ledger-on-sea/game.js:371 */
 static int32_t focusY(void)
 {
     return ((S.car >= 0) ? cars[S.car].y : me.y);
 }
 
-/* boxHits, games/ledger-on-sea/game.js:113 */
+/* boxHits, games/ledger-on-sea/game.js:145 */
 static int32_t boxHits(int32_t x, int32_t y, int32_t r)
 {
     return (((solidAt((x - r), (y - r)) ? solidAt((x - r), (y - r)) : solidAt((x + r), (y - r))) ? (solidAt((x - r), (y - r)) ? solidAt((x - r), (y - r)) : solidAt((x + r), (y - r))) : solidAt((x - r), (y + r))) ? ((solidAt((x - r), (y - r)) ? solidAt((x - r), (y - r)) : solidAt((x + r), (y - r))) ? (solidAt((x - r), (y - r)) ? solidAt((x - r), (y - r)) : solidAt((x + r), (y - r))) : solidAt((x - r), (y + r))) : solidAt((x + r), (y + r)));
 }
 
-/* engineSound, games/ledger-on-sea/game.js:1058 */
+/* engineSound, games/ledger-on-sea/game.js:1547 */
 static void engineSound(void)
 {
-    if ((((S.mode != 1) || S.paused) || (S.car < 0)) || (cars[S.car].dmg >= 100)) {
+    if (((((S.mode != 1) || S.paused) || (S.end != 0)) || (S.car < 0)) || (cars[S.car].dmg >= 100)) {
         snd_silence(0);
         snd_silence(3);
         return;
@@ -883,7 +1199,7 @@ static void engineSound(void)
     }
 }
 
-/* town, games/ledger-on-sea/game.js:1065 */
+/* town, games/ledger-on-sea/game.js:1554 */
 static void town(int32_t keys)
 {
     traffic();
@@ -895,19 +1211,28 @@ static void town(int32_t keys)
         }
         if (k == S.car) {
             int32_t dead = (c->dmg >= 100);
-            int32_t hit = carStep(c, (dead ? (keys & 19) : keys), (&LEDGER_ON_SEA_ASSETS.vehicles[c->veh]));
+            int32_t hit = carStep(c, (dead ? (keys & 19) : keys), (&LEDGER_ON_SEA_ASSETS.vehicles[c->veh]), S.wet);
             if (hit > 90) {
                 snd_note(3, 140, 6, 40, 1);
                 hurt(c, k, (hit >> 5));
             }
+        } else if (c->hm) {
+            hmStep(c);
         } else if (c->ai) {
             aiCar(c, k);
         } else {
-            carStep(c, 0, (&LEDGER_ON_SEA_ASSETS.vehicles[c->veh]));
+            carStep(c, 0, (&LEDGER_ON_SEA_ASSETS.vehicles[c->veh]), 0);
         }
         smokeFrom(c);
     }
     bumps();
+    if (S.mode == 1) {
+        arcStep();
+        trailStep();
+        rainStep();
+        closeShave();
+        jobStep();
+    }
     for (int32_t k = 0; k < 14; k++) {
         if (peds[k].on) {
             pedStep((&peds[k]));
@@ -926,7 +1251,7 @@ static void town(int32_t keys)
     }
 }
 
-/* playerKeys, games/ledger-on-sea/game.js:1048 */
+/* playerKeys, games/ledger-on-sea/game.js:1537 */
 static int32_t playerKeys(void)
 {
     int32_t k = 0;
@@ -948,7 +1273,7 @@ static int32_t playerKeys(void)
     return k;
 }
 
-/* walk, games/ledger-on-sea/game.js:561 */
+/* walk, games/ledger-on-sea/game.js:628 */
 static void walk(void)
 {
     if ((jc->held & BTN_BIT(BTN_LEFT)) != 0) {
@@ -1000,14 +1325,14 @@ static void walk(void)
     }
 }
 
-/* nearestCar, games/ledger-on-sea/game.js:588 */
+/* nearestCar, games/ledger-on-sea/game.js:655 */
 static int32_t nearestCar(void)
 {
     int32_t best = (-1);
     int32_t bd = 5200;
     for (int32_t j = 0; j < 11; j++) {
         struct gag_cars *c = (&cars[j]);
-        if (!(c->on)) {
+        if (!(c->on) || c->hm) {
             continue;
         }
         int32_t d = fx_dist((c->x - me.x), (c->y - me.y));
@@ -1019,7 +1344,7 @@ static int32_t nearestCar(void)
     return best;
 }
 
-/* getIn, games/ledger-on-sea/game.js:598 */
+/* getIn, games/ledger-on-sea/game.js:945 */
 static void getIn(int32_t k_2)
 {
     struct gag_cars *c = (&cars[k_2]);
@@ -1058,7 +1383,7 @@ static void getIn(int32_t k_2)
     snd_note(1, 330, 6, 40, 1);
 }
 
-/* camStep, games/ledger-on-sea/game.js:652 */
+/* camStep, games/ledger-on-sea/game.js:999 */
 static void camStep(void)
 {
     int32_t want = ((S.car >= 0) ? cars[S.car].h : me.h);
@@ -1066,10 +1391,12 @@ static void camStep(void)
     camPlace();
 }
 
-/* ground, games/ledger-on-sea/game.js:790 */
+/* ground, games/ledger-on-sea/game.js:1138 */
 static void ground(void)
 {
     cFloor = 0;
+    cFlood = 0;
+    cFloodRows = 0;
     cxq = (cam.x >> 4);
     cyq = (cam.y >> 4);
     fxq = cosA(cam.yaw);
@@ -1091,9 +1418,9 @@ static void ground(void)
         int32_t lv = rowLv[y];
         int32_t sx = (JSC_I32(((int64_t)rxq * st)) >> 14);
         int32_t sy = (JSC_I32(((int64_t)ryq * st)) >> 14);
-        int32_t px = JSC_N((((cx16 + (JSC_I32(((int64_t)((fxq >> 2)) * (d >> 4))) >> 8)) - ((int64_t)sx * 80)) + (sx >> 1)), 799);
-        int32_t py = JSC_N((((cy16 + (JSC_I32(((int64_t)((fyq >> 2)) * (d >> 4))) >> 8)) - ((int64_t)sy * 80)) + (sy >> 1)), 800);
-        int32_t o = JSC_N(((int64_t)y * 320), 801);
+        int32_t px = JSC_N((((cx16 + (JSC_I32(((int64_t)((fxq >> 2)) * (d >> 4))) >> 8)) - ((int64_t)sx * 80)) + (sx >> 1)), 1148);
+        int32_t py = JSC_N((((cy16 + (JSC_I32(((int64_t)((fyq >> 2)) * (d >> 4))) >> 8)) - ((int64_t)sy * 80)) + (sy >> 1)), 1149);
+        int32_t o = JSC_N(((int64_t)y * 320), 1150);
         cFloor += 160;
         if (lv == 0) {
             for (int32_t i = 0; i < 160; i++, px += sx, py += sy, o += 2) {
@@ -1123,7 +1450,7 @@ static void ground(void)
     }
 }
 
-/* walls, games/ledger-on-sea/game.js:736 */
+/* walls, games/ledger-on-sea/game.js:1084 */
 static void walls(void)
 {
     frameId = ((frameId + 1) & 65535);
@@ -1134,6 +1461,7 @@ static void walls(void)
     nSp = 0;
     cWall = 0;
     cSteps = 0;
+    hmSx = (-1);
     for (int32_t i = 0; i < 320; i++) {
         int32_t rdx = (fxq + (JSC_I32(((int64_t)rxq * colK[i])) >> 8));
         int32_t rdy = (fyq + (JSC_I32(((int64_t)ryq * colK[i])) >> 8));
@@ -1174,7 +1502,7 @@ static void walls(void)
                 int32_t pk = ((pv & 63) - 1);
                 int32_t pf = ((pv >> 6) + 1);
                 seen[mi] = (uint16_t)(frameId);
-                addSprite(1, pv, JSC_N(((JSC_SHL(mapX, 12) + 2048) + ((int64_t)(ga_K_DX.items[pf]) * PROP_OFF[pk])), 762), JSC_N(((JSC_SHL(mapY, 12) + 2048) + ((int64_t)(ga_K_DY.items[pf]) * PROP_OFF[pk])), 762), PROP_FAR[pk]);
+                addSprite(1, pv, JSC_N(((JSC_SHL(mapX, 12) + 2048) + ((int64_t)(ga_K_DX.items[pf]) * PROP_OFF[pk])), 1110), JSC_N(((JSC_SHL(mapY, 12) + 2048) + ((int64_t)(ga_K_DY.items[pf]) * PROP_OFF[pk])), 1110), PROP_FAR[pk]);
             }
             int32_t hgt = LEDGER_ON_SEA_ASSETS.district.bh[mi];
             if (hgt == 0) {
@@ -1209,7 +1537,7 @@ static void walls(void)
                 }
                 wallStrip(i, y0, y1, mi, tt, face, u);
                 if (yT >= 0) {
-                    F[JSC_N((((int64_t)y0 * 320) + i), 780)] = (uint8_t)(1);
+                    F[JSC_N((((int64_t)y0 * 320) + i), 1128)] = (uint8_t)(1);
                 }
                 yt = y0;
                 if (yt <= 0) {
@@ -1220,7 +1548,68 @@ static void walls(void)
     }
 }
 
-/* sprites, games/ledger-on-sea/game.js:929 */
+/* flood, games/ledger-on-sea/game.js:1267 */
+static void flood(void)
+{
+    int32_t cx = (((JSC_SHL(S.flX, 12) + 2048) - cam.x) >> 4);
+    int32_t cy = (((JSC_SHL(S.flY, 12) + 2048) - cam.y) >> 4);
+    int32_t zc = (JSC_I32((((int64_t)cx * fxq) + ((int64_t)cy * fyq))) >> 14);
+    int32_t zlo = (zc - 768);
+    int32_t zhi = (zc + 768);
+    if ((zhi < 48) || (zlo > 9000)) {
+        return;
+    }
+    if (zlo < 160) {
+        zlo = 160;
+    }
+    if (zhi > 9000) {
+        zhi = 9000;
+    }
+    int32_t y0 = (100 + (JSC_I32(((int64_t)(fx_div(cam.h, zhi)) * 160)) >> 8));
+    int32_t y1 = ((100 + (JSC_I32(((int64_t)(fx_div(cam.h, zlo)) * 160)) >> 8)) + 1);
+    if (y0 <= 100) {
+        y0 = 101;
+    }
+    if (y1 > 240) {
+        y1 = 240;
+    }
+    int32_t loX = JSC_SHL((cx - 384), 14);
+    int32_t hiX = JSC_SHL((cx + 384), 14);
+    int32_t loY = JSC_SHL((cy - 384), 14);
+    int32_t hiY = JSC_SHL((cy + 384), 14);
+    cFloodRows = JSC_N(((int64_t)((y1 - y0)) * 160), 1279);
+    for (int32_t Y = y0; Y < y1; Y++) {
+        int32_t zf = fx_div(JSC_I32(((int64_t)(cam.h) * 160)), JSC_SHL((Y - 100), 8));
+        int32_t bx = (JSC_I32(((int64_t)((JSC_I32(((int64_t)rxq * zf)) >> 8)) * 205)) >> 7);
+        int32_t by = (JSC_I32(((int64_t)((JSC_I32(((int64_t)ryq * zf)) >> 8)) * 205)) >> 7);
+        int32_t dx = JSC_N((((int64_t)fxq * zf) - ((int64_t)bx * 160)), 1283);
+        int32_t dy = JSC_N((((int64_t)fyq * zf) - ((int64_t)by * 160)), 1283);
+        int32_t inside = 0;
+        for (int32_t X = 0; X < 320; X += 2) {
+            if ((((dx > loX) && (dx < hiX)) && (dy > loY)) && (dy < hiY)) {
+                inside = 1;
+                if ((((X >> 1) + Y) & 1) != 0) {
+                    int32_t o = JSC_N((((int64_t)Y * 320) + X), 1289);
+                    int32_t g = ((((((X >> 3) + (Y >> 1)) + (S.t >> 3)) & 7) == 0) ? 51 : 49);
+                    if (zf <= zcol[X]) {
+                        F[o] = (uint8_t)(g);
+                        cFlood++;
+                    }
+                    if (zf <= zcol[(X + 1)]) {
+                        F[(o + 1)] = (uint8_t)(g);
+                        cFlood++;
+                    }
+                }
+            } else if (inside) {
+                break;
+            }
+            dx = JSC_N((dx + ((int64_t)bx * 2)), 1294);
+            dy = JSC_N((dy + ((int64_t)by * 2)), 1294);
+        }
+    }
+}
+
+/* sprites, games/ledger-on-sea/game.js:1312 */
 static void sprites(void)
 {
     cSprite = 0;
@@ -1241,6 +1630,14 @@ static void sprites(void)
     }
     if (S.car < 0) {
         addSprite(4, 0, me.x, me.y, 18432);
+    }
+    if (S.flX != 0) {
+        int32_t fxp = (JSC_SHL(S.flX, 12) + 2048);
+        int32_t fyp = (JSC_SHL(S.flY, 12) + 2048);
+        addSprite(1, 80, (fxp - 8192), fyp, 18432);
+        addSprite(1, 80, (fxp + 8192), fyp, 18432);
+        addSprite(1, 16, fxp, (fyp - 8192), 18432);
+        addSprite(1, 16, fxp, (fyp + 8192), 18432);
     }
     for (int32_t i = 1; i < nSp; i++) {
         int32_t z = SP_Z[i];
@@ -1288,18 +1685,23 @@ static void sprites(void)
                 if (px > ((int64_t)top * 4)) {
                     continue;
                 }
-                sblit2((&P->sprites[JSC_N((((int64_t)((hi & 127)) * P->nsz) + pickSize(P->sizes, P->sizes_len, (px >> 1))), 960)]), x, py, zf, ((hi & 128) != 0));
+                sblit2((&P->sprites[JSC_N((((int64_t)((hi & 127)) * P->nsz) + pickSize(P->sizes, P->sizes_len, (px >> 1))), 1349)]), x, py, zf, ((hi & 128) != 0));
             } else {
                 if (px > ((int64_t)top * 2)) {
                     continue;
                 }
-                sblit((&P->sprites[JSC_N((((int64_t)((hi & 127)) * P->nsz) + pickSize(P->sizes, P->sizes_len, px)), 963)]), x, py, zf, ((hi & 128) != 0), 0);
+                sblit((&P->sprites[JSC_N((((int64_t)((hi & 127)) * P->nsz) + pickSize(P->sizes, P->sizes_len, px)), 1352)]), x, py, zf, ((hi & 128) != 0), 0);
             }
         } else if (k == 2) {
             struct gag_cars *c = (&cars[SP_O[i]]);
             int32_t hi = LEDGER_ON_SEA_ASSETS.headIdx[(((c->h - cam.yaw) & 65535) >> 8)];
             shadow(x, y, (JSC_I32(((int64_t)px * 3)) >> 2), zf);
-            sblit((&LEDGER_ON_SEA_ASSETS.vehicles[c->veh].sprites[JSC_N((((int64_t)((hi & 127)) * 9) + pickSize(LEDGER_ON_SEA_ASSETS.carSizes, 9, px)), 969)]), x, y, zf, ((hi & 128) != 0), JSC_SHL(((c->dmg >= 100) ? 3 : c->paint), 8));
+            sblit((&LEDGER_ON_SEA_ASSETS.vehicles[c->veh].sprites[JSC_N((((int64_t)((hi & 127)) * 9) + pickSize(LEDGER_ON_SEA_ASSETS.carSizes, 9, px)), 1358)]), x, y, zf, ((hi & 128) != 0), JSC_SHL(((c->dmg >= 100) ? 3 : c->paint), 8));
+            if (c->hm && (c->dmg < 100)) {
+                hmSx = x;
+                hmSy = y;
+                hmSp = px;
+            }
         } else if (k == 3) {
             struct gag_peds *p = (&peds[SP_O[i]]);
             personAt(x, y, zf, px, p->h, ((p->st == 0) ? (((S.tick + p->ph) >> 3) & 1) : 2), p->coat);
@@ -1308,12 +1710,12 @@ static void sprites(void)
         } else {
             struct gag_puffs *p = (&puffs[SP_O[i]]);
             int32_t rp = (JSC_I32(((int64_t)px * (70 + ((int64_t)(p->t) * 5)))) >> 10);
-            sblit((&LEDGER_ON_SEA_ASSETS.smoke.sprites[JSC_N((((int64_t)(p->dark) * 8) + pickSize(LEDGER_ON_SEA_ASSETS.smoke.radii, 8, ((rp < 1) ? 1 : rp))), 978)]), x, (y - (JSC_I32(((int64_t)(p->z) * px)) >> 8)), zf, 0, 0);
+            sblit((&LEDGER_ON_SEA_ASSETS.smoke.sprites[JSC_N((((int64_t)(p->dark) * 8) + pickSize(LEDGER_ON_SEA_ASSETS.smoke.radii, 8, ((rp < 1) ? 1 : rp))), 1368)]), x, (y - (JSC_I32(((int64_t)(p->z) * px)) >> 8)), zf, 0, 0);
         }
     }
 }
 
-/* hud, games/ledger-on-sea/game.js:1018 */
+/* hud, games/ledger-on-sea/game.js:1420 */
 static void hud(void)
 {
     con_rect(jc, 0, 0, 320, 12, 6);
@@ -1333,42 +1735,188 @@ static void hud(void)
             textCS(jsc_fmt("D: %s", ((cars[S.near].dmg >= 100) ? "IT IS A WRITE-OFF" : "GET IN")), 160, 200, 2, 1);
         }
     }
-    if (S.msgT > 0) {
-        textCS(ga_K_MSGS.items[S.msg], 160, 30, ((S.msg == 2) ? 7 : 10), ((S.msg == 2) ? 2 : 1));
+    if (hmSx >= 0) {
+        int32_t lw = ((hmSp >> 4) + 1);
+        int32_t ly = ((hmSy - (hmSp >> 2)) + 4);
+        int32_t lh = ((hmSp >> 6) + 2);
+        con_rect(jc, (hmSx - lw), ly, lw, lh, (((S.tick & 8) == 0) ? 7 : 14));
+        con_rect(jc, hmSx, ly, lw, lh, (((S.tick & 8) == 0) ? 14 : 50));
+    }
+    int32_t oy = (26 + ((S.streak > 1) ? 10 : 0));
+    con_rect(jc, 0, 12, 62, ((26 + ((S.streak > 1) ? 10 : 0)) + ((S.rainT > 0) ? 10 : 0)), 6);
+    con_text(jc, jsc_fmt("OWE £%d", (int)(((S.cash < debtNow()) ? (debtNow() - S.cash) : 0))), 4, 14, 8, 1);
+    con_rect(jc, 4, 24, 54, 3, 12);
+    con_rect(jc, 4, 24, (JSC_I32(((int64_t)(fx_div(((S.cash < debtNow()) ? S.cash : debtNow()), debtNow())) * 54)) >> 8), 3, 10);
+    for (int32_t i = 1; i < 4; i++) {
+        con_rect(jc, (4 + (JSC_I32(((int64_t)i * 54)) >> 2)), 23, 1, 5, ((S.mile >= i) ? 8 : 14));
+    }
+    con_text(jc, jsc_fmt("%s%d", ((S.yr > 1) ? jsc_fmt("Y%d D", (int)(S.yr)) : "DAY "), (int)(S.yd)), 4, 30, ((S.yd > 300) ? 7 : 14), 1);
+    if (S.streak > 1) {
+        con_text(jc, jsc_fmt("X%d STREAK", (int)(((S.streak > 9) ? 9 : S.streak))), 4, 40, 4, 1);
+    }
+    if (S.rainT > 0) {
+        for (int32_t i = 0; i < 28; i++) {
+            int32_t ry = (JSC_I32((((int64_t)(S.tick) * 7) + ((int64_t)i * 61))) & 255);
+            if (ry < 224) {
+                con_rect(jc, JSC_I32(((((int64_t)i * 47) + (JSC_I32(((int64_t)(S.tick) * 3)) & 63)) % 320)), ry, 1, 4, 14);
+            }
+        }
+        con_text(jc, jsc_fmt("WET %dS", (int)((fx_div(S.rainT, 60) >> 8))), 4, (oy + 14), 49, 1);
+    }
+    if (S.jt > 0) {
+        int32_t sec = (fx_div(S.jt, 60) >> 8);
+        int32_t bar = (((S.jk == 1) && (S.jph == 1)) || (((S.jk == 2) && (S.jph == 1)) && (S.hm >= 0)));
+        con_rect(jc, 64, 14, 192, (bar ? 34 : 22), 6);
+        con_frame(jc, 64, 14, 192, (bar ? 34 : 22), 9);
+        con_text_c(jc, ((S.jk == 2) ? ((S.jph == 0) ? "COLLECT THE UNFILED BOOKS" : "RUN THE BOOKS OUT") : ((S.jph == 0) ? jsc_fmt("COLLECT %s", ((S.jk == 1) ? ga_K_FARES.items[(S.jn & 3)] : ga_K_CARGO.items[S.jn])) : ((S.jk == 1) ? jsc_fmt("DRIVE %s", ga_K_FARES.items[(S.jn & 3)]) : jsc_fmt("TAKE %s", ga_K_CARGO.items[S.jn])))), 160, 17, 14, 1);
+        con_text_c(jc, jsc_fmt("%s + %s", ga_K_JYN.items[(JSC_I32(((int64_t)(S.ji) * 13)) >> 6)], ga_K_JXN.items[(S.ji % 5)]), 160, 26, 10, 1);
+        con_text_r(jc, jsc_fmt("%dS", (int)sec), 252, 17, (((S.jt < 900) && ((S.tick & 8) == 0)) ? 7 : 2), 1);
+        if ((S.jk == 1) && (S.jph == 1)) {
+            con_text(jc, "PATIENCE", 68, 37, 5, 1);
+            con_rect(jc, 120, 37, 132, 7, 12);
+            con_rect(jc, 121, 38, (JSC_I32(((int64_t)(S.pat) * 130)) >> 10), 5, ((S.pat < 300) ? 7 : ((S.pat < 600) ? 4 : 8)));
+        }
+        if (((S.jk == 2) && (S.jph == 1)) && (S.hm >= 0)) {
+            con_text(jc, jsc_fmt("HMRC %d", (int)(S.hmD)), 68, 37, ((((S.tick & 8) == 0) && (S.hmD < 14)) ? 7 : 5), 1);
+            con_rect(jc, 120, 37, 132, 7, 12);
+            con_rect(jc, 121, 38, (fx_div(JSC_I32(((int64_t)(S.hmC) * 130)), 150) >> 8), 5, ((S.hmF > 0) ? 8 : 7));
+            if ((S.hmD < 14) && ((S.tick & 8) == 0)) {
+                con_rect(jc, 0, 80, 3, 50, 7);
+                con_rect(jc, 317, 80, 3, 50, 7);
+            } else if (S.hmD < 14) {
+                con_rect(jc, 0, 80, 3, 50, 14);
+                con_rect(jc, 317, 80, 3, 50, 14);
+            }
+        }
+        beacon();
+    }
+    if ((S.jmsgT > 0) && (S.jmsg != 0)) {
+        if (S.jmsg == 1) {
+            strip((S.fast ? "DELIVERED. FAST!" : "DELIVERED"), 54, 2);
+            strip(jsc_fmt("THE CLIENT PAYS £%d", (int)(S.pay)), 72, 1);
+            textCS((S.fast ? "DELIVERED. FAST!" : "DELIVERED"), 160, 54, 8, 2);
+            textCS(jsc_fmt("THE CLIENT PAYS £%d", (int)(S.pay)), 160, 72, 10, 1);
+        } else if (S.jmsg == 4) {
+            banner(((S.jk == 2) ? "HMRC SAW YOU. GO GO GO" : ((S.jk == 1) ? "ABOARD. DRIVE GENTLY" : "COLLECTED. NOW DELIVER IT")), 8, 1);
+        } else if (S.jmsg == 6) {
+            banner("HMRC HAS YOU. ASSESSED", 7, 1);
+        } else if (S.jmsg == 8) {
+            banner("SPUN HIM OUT. GO", 8, 1);
+        } else if (S.jmsg == 9) {
+            banner(jsc_fmt("THE YARD GATE STOPPED HIM  £%d", (int)(S.pay)), 10, 1);
+        } else if (S.jmsg == 10) {
+            banner("RAIN. FLOODED. CLIENT MOVED  +10 SECONDS", 14, 1);
+        } else if (S.jmsg == 7) {
+            banner(jsc_fmt("SHOOK OFF THE COLLECTOR  £%d", (int)(S.pay)), 8, 1);
+        } else if (S.jmsg == 5) {
+            banner("THE PASSENGER BAILED OUT", 7, 1);
+        } else if (S.jmsg == 2) {
+            banner("TOO LATE. THE CLIENT WENT ELSEWHERE", 7, 1);
+        } else {
+            banner(jsc_fmt("CLOSE SHAVE  £%d", (int)(S.pay)), 4, 1);
+        }
+    } else if (S.msgT > 0) {
+        banner(ga_K_MSGS.items[S.msg], ((S.msg == 2) ? 7 : 10), ((S.msg == 2) ? 2 : 1));
+    } else if ((S.rainMsgT > 0) && (S.rainT > 0)) {
+        banner("RAIN. THE ROADS ARE SLICK", 14, 1);
+    }
+    if ((S.mileT > 0) && (S.end == 0)) {
+        const char *m = ((S.mile == 1) ? "QUARTER CLEARED. CLOCKS RUN LONGER" : ((S.mile == 2) ? "HALF CLEARED. A SPORTS CAR WAITS AHEAD" : "THREE QUARTERS. CLIENTS TIP £15"));
+        strip(m, 72, 1);
+        textCS(m, 160, 72, 10, 1);
     }
     radar();
 }
 
-/* screens, games/ledger-on-sea/game.js:1036 */
+/* screens, games/ledger-on-sea/game.js:1497 */
 static void screens(void)
 {
     if (S.mode == 0) {
         textCS("LEDGER-ON-SEA", 160, 44, 14, 3);
         textCS("NOTHING TO DECLARE", 160, 76, 14, 1);
+        if (bestCash() > 0) {
+            textCS(jsc_fmt("BEST £%d  STREAK %d", (int)(bestCash()), (int)(SAVE[5])), 160, 110, 10, 1);
+        }
+        if (bestDays() > 0) {
+            int32_t bdy = (bestDays() - 1);
+            int32_t mc = ((bdy < 120) ? 10 : ((bdy < 200) ? 2 : 4));
+            textCS(jsc_fmt("YEAR ONE CLEARED IN %d DAYS", (int)bdy), 160, 124, 8, 1);
+            con_rect(jc, 110, 138, 7, 7, mc);
+            con_frame(jc, 110, 138, 7, 7, 12);
+            textCS(jsc_fmt("%s MEDAL", ((bdy < 120) ? "GOLD" : ((bdy < 200) ? "SILVER" : "BRONZE"))), 164, 138, mc, 1);
+        }
+        if (SAVE[4] > 1) {
+            textCS(jsc_fmt("FURTHEST: YEAR %d", (int)(SAVE[4])), 160, 152, 4, 1);
+        }
         if ((S.t & 32) == 0) {
             textCS("PRESS START", 160, 196, 2, 2);
         }
     }
+    if (S.end != 0) {
+        con_rect(jc, 40, 40, 240, 132, 6);
+        con_frame(jc, 40, 40, 240, 132, 9);
+        if (S.end == 1) {
+            con_text_c(jc, "DEBT CLEARED", 160, 50, 10, 2);
+            con_text_c(jc, ((S.yr == 1) ? "THE INSTITUTE TAKES YOU BACK" : jsc_fmt("YEAR %d CLEARED. THEY WANT MORE", (int)(S.yr))), 160, 72, 8, 1);
+        } else {
+            con_text_c(jc, "THE YEAR IS UP", 160, 50, 7, 2);
+            con_text_c(jc, jsc_fmt("YOU STILL OWE £%d", (int)((debtNow() - S.cash))), 160, 72, 7, 1);
+        }
+        con_text_c(jc, jsc_fmt("DAYS USED %d OF 365", (int)(S.yd)), 160, 92, 14, 1);
+        con_text_c(jc, jsc_fmt("ERRANDS %d  BEST STREAK %d", (int)(S.done), (int)(S.bestStreak)), 160, 104, 14, 1);
+        con_text_c(jc, jsc_fmt("EARNED £%d OF £%d", (int)(S.cash), (int)(debtNow())), 160, 116, 10, 1);
+        if ((S.end == 1) && (S.yr > 1)) {
+            con_text_c(jc, jsc_fmt("YEAR %d OWES £%d, ON A FASTER COLLECTOR", (int)((S.yr + 1)), (int)((debtNow() + ((S.yr > 3) ? 0 : 3000)))), 160, 134, 2, 1);
+        } else if (S.end == 1) {
+            con_text_c(jc, jsc_fmt("%s%s", (((S.yd + 1) <= bestDays()) ? "A NEW BEST YEAR. " : jsc_fmt("BEST YEAR %d DAYS. ", (int)((bestDays() - 1)))), ((S.yd < 200) ? "CLEAN BOOKS" : "NO QUESTIONS")), 160, 134, 2, 1);
+        }
+        if ((S.end == 1) && (S.yr == 1)) {
+            con_text_c(jc, "YEAR 2 OWES £11000, ON A FASTER COLLECTOR", 160, 146, 4, 1);
+        }
+        if (S.end == 2) {
+            int32_t left = (debtNow() - S.cash);
+            con_text_c(jc, jsc_fmt("%d PERCENT PAID", (int)((fx_div(JSC_I32(((int64_t)(S.cash) * 100)), debtNow()) >> 8))), 160, 134, 2, 1);
+            con_text_c(jc, ((left <= 500) ? "SO CLOSE. ONE JOB SHORT" : ((left <= 2000) ? "A BAD WEEK AWAY" : "NEXT YEAR, THEN")), 160, 146, 4, 1);
+        }
+        if ((S.t & 32) == 0) {
+            con_text_c(jc, ((S.end == 1) ? jsc_fmt("START: YEAR %d", (int)((S.yr + 1))) : jsc_fmt("START: YEAR %d AGAIN", (int)(S.yr))), 160, 158, 2, 1);
+        }
+    }
     if (S.paused) {
-        con_rect(jc, 90, 100, 140, 30, 6);
-        con_frame(jc, 90, 100, 140, 30, 9);
-        con_text_c(jc, "PAUSED", 160, 109, 2, 2);
+        con_rect(jc, 70, 82, 180, 66, 6);
+        con_frame(jc, 70, 82, 180, 66, 9);
+        con_text_c(jc, ((S.yr > 1) ? jsc_fmt("PAUSED  YEAR %d", (int)(S.yr)) : "PAUSED"), 160, 87, 2, 2);
+        con_text_c(jc, jsc_fmt("OWE £%d BY DAY 365 (DAY %d)", (int)(((S.cash < debtNow()) ? (debtNow() - S.cash) : 0)), (int)(S.yd)), 160, 105, 4, 1);
+        con_text_c(jc, jsc_fmt("THIS RUN £%d  X%d", (int)(S.cash), (int)(S.streak)), 160, 119, 14, 1);
+        con_text_c(jc, jsc_fmt("BEST £%d  STREAK %d", (int)(((S.cash > bestCash()) ? S.cash : bestCash())), (int)(((S.bestStreak > SAVE[5]) ? S.bestStreak : SAVE[5]))), 160, 132, 10, 1);
     }
 }
 
-/* mphOf, games/ledger-on-sea/game.js:161 */
+/* mphOf, games/ledger-on-sea/game.js:194 */
 static int32_t mphOf(int32_t speed)
 {
     return (JSC_I32(((int64_t)(((speed < 0) ? (-speed) : speed)) * 134)) >> 10);
 }
 
-/* laneAt, games/ledger-on-sea/game.js:166 */
+/* debtNow, games/ledger-on-sea/game.js:367 */
+static int32_t debtNow(void)
+{
+    return JSC_N((8000 + ((int64_t)(((S.yr > 4) ? 3 : (S.yr - 1))) * 3000)), 367);
+}
+
+/* bestDays, games/ledger-on-sea/game.js:368 */
+static int32_t bestDays(void)
+{
+    return (SAVE[6] | JSC_SHL(SAVE[7], 8));
+}
+
+/* laneAt, games/ledger-on-sea/game.js:199 */
 static int32_t laneAt(int32_t tx_2, int32_t ty_2)
 {
     return ((((tx_2 | ty_2) & (-128)) != 0) ? 0 : LEDGER_ON_SEA_ASSETS.district.lane[(JSC_SHL(ty_2, 7) | tx_2)]);
 }
 
-/* carNear, games/ledger-on-sea/game.js:322 */
+/* carNear, games/ledger-on-sea/game.js:388 */
 static int32_t carNear(int32_t x_2, int32_t y_2, int32_t range, int32_t skip)
 {
     for (int32_t j = 0; j < 11; j++) {
@@ -1383,7 +1931,7 @@ static int32_t carNear(int32_t x_2, int32_t y_2, int32_t range, int32_t skip)
     return 0;
 }
 
-/* paveAt, games/ledger-on-sea/game.js:178 */
+/* paveAt, games/ledger-on-sea/game.js:211 */
 static int32_t paveAt(int32_t tx_3, int32_t ty_3)
 {
     if (((tx_3 | ty_3) & (-128)) != 0) {
@@ -1393,7 +1941,7 @@ static int32_t paveAt(int32_t tx_3, int32_t ty_3)
     return (((f >= 10) && (f <= 14)) || (f == 19));
 }
 
-/* placePed, games/ledger-on-sea/game.js:486 */
+/* placePed, games/ledger-on-sea/game.js:553 */
 static void placePed(int32_t k_3, int32_t tx_4, int32_t ty_4)
 {
     struct gag_peds *p = (&peds[k_3]);
@@ -1412,7 +1960,35 @@ static void placePed(int32_t k_3, int32_t tx_4, int32_t ty_4)
     p->vy = 0;
 }
 
-/* solidAt, games/ledger-on-sea/game.js:107 */
+/* pickJ, games/ledger-on-sea/game.js:670 */
+static int32_t pickJ(int32_t ox, int32_t oy, int32_t lo, int32_t hi, int32_t not)
+{
+    int32_t ix = S.seq;
+    int32_t d = 0;
+    for (int32_t n = 0; n < 25; n++) {
+        ix = JSC_N(((((int64_t)ix * 11) + 7) % 25), 673);
+        d = (fx_abs((ga_K_JX.items[(ix % 5)] - ox)) + fx_abs((ga_K_JY.items[(JSC_I32(((int64_t)ix * 13)) >> 6)] - oy)));
+        if (((d >= lo) && (d <= hi)) && (ix != not)) {
+            break;
+        }
+    }
+    S.seq = ix;
+    return ix;
+}
+
+/* dropHm, games/ledger-on-sea/game.js:749 */
+static void dropHm(void)
+{
+    if (S.hm >= 0) {
+        cars[S.hm].on = 0;
+    }
+    S.hm = (-1);
+    S.hmC = 0;
+    S.hmF = 0;
+    S.hmD = 0;
+}
+
+/* solidAt, games/ledger-on-sea/game.js:139 */
 static int32_t solidAt(int32_t x_3, int32_t y_3)
 {
     int32_t tx = (x_3 >> 12);
@@ -1424,18 +2000,21 @@ static int32_t solidAt(int32_t x_3, int32_t y_3)
     return ((LEDGER_ON_SEA_ASSETS.district.bh[i] != 0) || (LEDGER_ON_SEA_ASSETS.district.floor[i] == 16));
 }
 
-/* carStep, games/ledger-on-sea/game.js:124 */
-static int32_t carStep(struct gag_cars *c, int32_t keys_2, const struct ga_vehicles *V)
+/* carStep, games/ledger-on-sea/game.js:156 */
+static int32_t carStep(struct gag_cars *c, int32_t keys_2, const struct ga_vehicles *V, int32_t wet)
 {
     int32_t speed = fx_abs(c->speed);
     int32_t turn = ((speed < 96) ? (JSC_I32(((int64_t)(V->turn) * speed)) >> 7) : (JSC_I32(((int64_t)(V->turn) * 3)) >> 2));
     if (speed > 288) {
         turn = (fx_div(JSC_I32(((int64_t)(((int64_t)(V->turn) * 96)) * 9)), JSC_SHL(speed, 2)) >> 8);
     }
-    int32_t keep = V->keep;
+    int32_t keep = (V->keep + wet);
     if (keys_2 & 16) {
         turn = (JSC_I32(((int64_t)turn * 384)) >> 8);
         keep = 246;
+    }
+    if (keep > 250) {
+        keep = 250;
     }
     if (c->speed < 0) {
         turn = (-turn);
@@ -1494,13 +2073,19 @@ static int32_t carStep(struct gag_cars *c, int32_t keys_2, const struct ga_vehic
     return hit;
 }
 
-/* hurt, games/ledger-on-sea/game.js:428 */
+/* hurt, games/ledger-on-sea/game.js:494 */
 static void hurt(struct gag_cars *c_2, int32_t k_4, int32_t by)
 {
     if ((by <= 0) || (c_2->dmg >= 100)) {
         return;
     }
     c_2->dmg = (c_2->dmg + by);
+    if (k_4 == S.car) {
+        S.shake = (8 + ((by > 8) ? 8 : by));
+        if ((S.jk == 1) && (S.jph == 1)) {
+            S.pat = JSC_N((S.pat - ((int64_t)by * 40)), 497);
+        }
+    }
     if (c_2->dmg >= 100) {
         c_2->dmg = 100;
         c_2->ai = 0;
@@ -1512,58 +2097,122 @@ static void hurt(struct gag_cars *c_2, int32_t k_4, int32_t by)
     }
 }
 
-/* aiCar, games/ledger-on-sea/game.js:374 */
-static void aiCar(struct gag_cars *c_3, int32_t k_5)
+/* hmStep, games/ledger-on-sea/game.js:790 */
+static void hmStep(struct gag_cars *c_3)
 {
+    struct gag_cars *pc = (&cars[S.car]);
     const struct ga_vehicles *V = (&LEDGER_ON_SEA_ASSETS.vehicles[c_3->veh]);
     if (c_3->dmg >= 100) {
-        carStep(c_3, 0, V);
+        carStep(c_3, 0, V, S.wet);
         return;
     }
-    if (c_3->shunt > 0) {
-        c_3->shunt--;
-        carStep(c_3, 0, V);
+    if (S.hmS > 0) {
+        carStep(c_3, 25, V, S.wet);
         return;
     }
-    int32_t tx = (c_3->x >> 12);
-    int32_t ty = (c_3->y >> 12);
+    int32_t ax = pc->x;
+    int32_t ay = pc->y;
+    int32_t bike = (c_3->veh == 5);
+    if ((fx_abs((c_3->x - pc->x)) + fx_abs((c_3->y - pc->y))) > ((int64_t)((bike ? 4 : 6)) * 4096)) {
+        int32_t reach = (bike ? 16384 : 8192);
+        while ((S.hmI < (S.trailN - 2)) && ((fx_abs((c_3->x - trailX[(S.hmI & 31)])) + fx_abs((c_3->y - trailY[(S.hmI & 31)]))) < reach)) {
+            S.hmI++;
+        }
+        if (S.hmI < (S.trailN - 31)) {
+            S.hmI = (S.trailN - 31);
+        }
+        int32_t ti = ((bike && ((S.hmI + 2) < S.trailN)) ? (S.hmI + 2) : S.hmI);
+        ax = trailX[(ti & 31)];
+        ay = trailY[(ti & 31)];
+    }
+    int32_t wx = (ax - c_3->x);
+    int32_t wy = (ay - c_3->y);
+    int32_t co = cosA(c_3->h);
+    int32_t s = sinA(c_3->h);
+    int32_t cross = (JSC_I32((((int64_t)co * wy) - ((int64_t)s * wx))) >> 14);
+    int32_t dot = (JSC_I32((((int64_t)co * wx) + ((int64_t)s * wy))) >> 14);
+    int32_t keys = 4;
+    if (dot < 0) {
+        keys |= ((cross < 0) ? 1 : 2);
+    } else if (cross > 600) {
+        keys |= 2;
+    } else if (cross < (-600)) {
+        keys |= 1;
+    }
+    int32_t ox = c_3->x;
+    int32_t oy = c_3->y;
+    carStep(c_3, keys, V, S.wet);
+    int32_t gx = (c_3->x >> 12);
+    int32_t gy = (c_3->y >> 12);
+    if ((((gx >= 36) && (gx <= 56)) && (gy >= 88)) && (gy <= 93)) {
+        c_3->x = ox;
+        c_3->y = oy;
+        c_3->vx = 0;
+        c_3->vy = 0;
+        c_3->speed = 0;
+        S.hmG = 300;
+    }
+    int32_t cap = (JSC_I32(((int64_t)(LEDGER_ON_SEA_ASSETS.vehicles[pc->veh].top) * ((c_3->veh == 5) ? 244 : (214 + hmEdge())))) >> 8);
+    if (c_3->speed > cap) {
+        int32_t f = fx_div(cap, c_3->speed);
+        c_3->vx = scale(c_3->vx, f);
+        c_3->vy = scale(c_3->vy, f);
+        c_3->speed = cap;
+    }
+}
+
+/* aiCar, games/ledger-on-sea/game.js:440 */
+static void aiCar(struct gag_cars *c_4, int32_t k_5)
+{
+    const struct ga_vehicles *V = (&LEDGER_ON_SEA_ASSETS.vehicles[c_4->veh]);
+    if (c_4->dmg >= 100) {
+        carStep(c_4, 0, V, 0);
+        return;
+    }
+    if (c_4->shunt > 0) {
+        c_4->shunt--;
+        carStep(c_4, 0, V, 0);
+        return;
+    }
+    int32_t tx = (c_4->x >> 12);
+    int32_t ty = (c_4->y >> 12);
     int32_t ln = laneAt(tx, ty);
     if ((ln >= 1) && (ln <= 4)) {
-        c_3->dir = ln;
-        c_3->inJ = 0;
-        c_3->lost = 0;
+        c_4->dir = ln;
+        c_4->inJ = 0;
+        c_4->lost = 0;
     } else if (ln == 5) {
-        c_3->lost = 0;
-        if (c_3->inJ == 0) {
-            c_3->inJ = 1;
+        c_4->lost = 0;
+        if (c_4->inJ == 0) {
+            c_4->inJ = 1;
             int32_t r = con_range(jc, 4);
-            c_3->want = ((r == 0) ? leftOf(c_3->dir) : ((r == 1) ? rightOf(c_3->dir) : c_3->dir));
+            c_4->want = ((r == 0) ? leftOf(c_4->dir) : ((r == 1) ? rightOf(c_4->dir) : c_4->dir));
         }
-        int32_t ahead = laneAt((tx + ga_K_DX.items[c_3->dir]), (ty + ga_K_DY.items[c_3->dir]));
-        if ((c_3->want != c_3->dir) && canTurn(tx, ty, c_3->want)) {
-            c_3->dir = c_3->want;
-        } else if ((ahead != 5) && (ahead != c_3->dir)) {
-            if (canTurn(tx, ty, leftOf(c_3->dir))) {
-                c_3->dir = leftOf(c_3->dir);
-            } else if (canTurn(tx, ty, rightOf(c_3->dir))) {
-                c_3->dir = rightOf(c_3->dir);
+        int32_t ahead = laneAt((tx + ga_K_DX.items[c_4->dir]), (ty + ga_K_DY.items[c_4->dir]));
+        if ((c_4->want != c_4->dir) && canTurn(tx, ty, c_4->want)) {
+            c_4->dir = c_4->want;
+        } else if ((ahead != 5) && (ahead != c_4->dir)) {
+            if (canTurn(tx, ty, leftOf(c_4->dir))) {
+                c_4->dir = leftOf(c_4->dir);
+            } else if (canTurn(tx, ty, rightOf(c_4->dir))) {
+                c_4->dir = rightOf(c_4->dir);
             }
         }
     } else {
-        c_3->lost++;
+        c_4->lost++;
     }
-    int32_t d = c_3->dir;
+    int32_t d = c_4->dir;
     int32_t ax = (JSC_SHL(tx, 12) + 2048);
     int32_t ay = (JSC_SHL(ty, 12) + 2048);
     if ((d == 2) || (d == 4)) {
-        ax = JSC_N((c_3->x + ((int64_t)(ga_K_DX.items[d]) * 5200)), 397);
+        ax = JSC_N((c_4->x + ((int64_t)(ga_K_DX.items[d]) * 5200)), 463);
     } else {
-        ay = JSC_N((c_3->y + ((int64_t)(ga_K_DY.items[d]) * 5200)), 397);
+        ay = JSC_N((c_4->y + ((int64_t)(ga_K_DY.items[d]) * 5200)), 463);
     }
-    int32_t co = cosA(c_3->h);
-    int32_t s = sinA(c_3->h);
-    int32_t wx = (ax - c_3->x);
-    int32_t wy = (ay - c_3->y);
+    int32_t co = cosA(c_4->h);
+    int32_t s = sinA(c_4->h);
+    int32_t wx = (ax - c_4->x);
+    int32_t wy = (ay - c_4->y);
     int32_t cross = (JSC_I32((((int64_t)co * wy) - ((int64_t)s * wx))) >> 14);
     int32_t dot = (JSC_I32((((int64_t)co * wx) + ((int64_t)s * wy))) >> 14);
     int32_t turn = (cross >> 3);
@@ -1575,53 +2224,53 @@ static void aiCar(struct gag_cars *c_3, int32_t k_5)
     } else if (turn < (-520)) {
         turn = (-520);
     }
-    if (c_3->speed < 32) {
-        turn = (JSC_I32(((int64_t)turn * c_3->speed)) >> 5);
+    if (c_4->speed < 32) {
+        turn = (JSC_I32(((int64_t)turn * c_4->speed)) >> 5);
     }
-    c_3->h = ((c_3->h + turn) & 65535);
+    c_4->h = ((c_4->h + turn) & 65535);
     int32_t tgt = (JSC_I32(((int64_t)(V->top) * 108)) >> 8);
     if ((cross > 1800) || (cross < (-1800))) {
         tgt = (tgt >> 1);
     }
-    int32_t by = blocked(c_3, k_5);
+    int32_t by = blocked(c_4, k_5);
     if (by == 2) {
         tgt = 0;
-        c_3->wait++;
-        if (((c_3->wait % 150) == 70) && ((fx_abs((c_3->x - focusX())) + fx_abs((c_3->y - focusY()))) < 49152)) {
+        c_4->wait++;
+        if (((c_4->wait % 150) == 70) && ((fx_abs((c_4->x - focusX())) + fx_abs((c_4->y - focusY()))) < 49152)) {
             snd_note(1, JSC_I32((392 + ((int64_t)((k_5 & 3)) * 30))), 12, 26, 0);
         }
     } else if (by == 1) {
-        c_3->wait++;
-        if (c_3->wait < 200) {
+        c_4->wait++;
+        if (c_4->wait < 200) {
             tgt = 0;
-        } else if (c_3->wait > 260) {
-            c_3->wait = 0;
+        } else if (c_4->wait > 260) {
+            c_4->wait = 0;
         }
     } else {
-        c_3->wait = 0;
+        c_4->wait = 0;
     }
-    int32_t dv = (tgt - c_3->speed);
-    c_3->speed = (c_3->speed + ((dv > 5) ? 5 : ((dv < (-12)) ? (-12) : dv)));
-    int32_t c2 = cosA(c_3->h);
-    int32_t s2 = sinA(c_3->h);
-    c_3->vx = (JSC_I32(((int64_t)c2 * c_3->speed)) >> 14);
-    c_3->vy = (JSC_I32(((int64_t)s2 * c_3->speed)) >> 14);
-    if (boxHits((c_3->x + c_3->vx), (c_3->y + c_3->vy), 900)) {
-        c_3->speed = 0;
-        c_3->vx = 0;
-        c_3->vy = 0;
-        c_3->lost = (c_3->lost + 3);
+    int32_t dv = (tgt - c_4->speed);
+    c_4->speed = (c_4->speed + ((dv > 5) ? 5 : ((dv < (-12)) ? (-12) : dv)));
+    int32_t c2 = cosA(c_4->h);
+    int32_t s2 = sinA(c_4->h);
+    c_4->vx = (JSC_I32(((int64_t)c2 * c_4->speed)) >> 14);
+    c_4->vy = (JSC_I32(((int64_t)s2 * c_4->speed)) >> 14);
+    if (boxHits((c_4->x + c_4->vx), (c_4->y + c_4->vy), 900)) {
+        c_4->speed = 0;
+        c_4->vx = 0;
+        c_4->vy = 0;
+        c_4->lost = (c_4->lost + 3);
     } else {
-        c_3->x = (c_3->x + c_3->vx);
-        c_3->y = (c_3->y + c_3->vy);
+        c_4->x = (c_4->x + c_4->vx);
+        c_4->y = (c_4->y + c_4->vy);
     }
-    c_3->slide = 0;
+    c_4->slide = 0;
 }
 
-/* smokeFrom, games/ledger-on-sea/game.js:470 */
-static void smokeFrom(struct gag_cars *c_4)
+/* smokeFrom, games/ledger-on-sea/game.js:537 */
+static void smokeFrom(struct gag_cars *c_5)
 {
-    if ((c_4->dmg < 45) || (((S.tick + (c_4->x >> 6)) & 7) != 0)) {
+    if ((c_5->dmg < 45) || (((S.tick + (c_5->x >> 6)) & 7) != 0)) {
         return;
     }
     for (int32_t i = 0; i < 12; i++) {
@@ -1630,16 +2279,16 @@ static void smokeFrom(struct gag_cars *c_4)
             continue;
         }
         p->on = 1;
-        p->x = (c_4->x + (JSC_I32(((int64_t)(cosA(c_4->h)) * 1500)) >> 14));
-        p->y = (c_4->y + (JSC_I32(((int64_t)(sinA(c_4->h)) * 1500)) >> 14));
+        p->x = (c_5->x + (JSC_I32(((int64_t)(cosA(c_5->h)) * 1500)) >> 14));
+        p->y = (c_5->y + (JSC_I32(((int64_t)(sinA(c_5->h)) * 1500)) >> 14));
         p->z = 60;
         p->t = 0;
-        p->dark = ((c_4->dmg > 75) ? 1 : 0);
+        p->dark = ((c_5->dmg > 75) ? 1 : 0);
         return;
     }
 }
 
-/* bumps, games/ledger-on-sea/game.js:439 */
+/* bumps, games/ledger-on-sea/game.js:506 */
 static void bumps(void)
 {
     for (int32_t i = 0; i < 11; i++) {
@@ -1696,7 +2345,211 @@ static void bumps(void)
     }
 }
 
-/* pedStep, games/ledger-on-sea/game.js:509 */
+/* arcStep, games/ledger-on-sea/game.js:724 */
+static void arcStep(void)
+{
+    if (S.end != 0) {
+        return;
+    }
+    S.yc++;
+    if (S.yc >= 200) {
+        S.yc = 0;
+        S.yd++;
+    }
+    if (S.mileT > 0) {
+        S.mileT--;
+    }
+    int32_t q = (debtNow() >> 2);
+    if ((S.mile < 3) && (S.cash >= ((int64_t)q * (S.mile + 1)))) {
+        S.mile++;
+        S.mileT = 200;
+        if (S.mile == 2) {
+            giftCar();
+        }
+        snd_note(1, 523, 6, 50, 0);
+        snd_note(2, 784, 14, 50, 0);
+    }
+    if (S.cash >= debtNow()) {
+        S.end = 1;
+        saveBest();
+        snd_note(1, 659, 10, 50, 0);
+        snd_note(2, 988, 20, 50, 0);
+    } else if (S.yd >= 365) {
+        S.end = 2;
+        saveBest();
+        snd_note(3, 120, 20, 40, 1);
+    }
+}
+
+/* trailStep, games/ledger-on-sea/game.js:756 */
+static void trailStep(void)
+{
+    if ((S.car < 0) || ((S.tick & 3) != 0)) {
+        return;
+    }
+    trailX[(S.trailN & 31)] = cars[S.car].x;
+    trailY[(S.trailN & 31)] = cars[S.car].y;
+    S.trailN++;
+}
+
+/* rainStep, games/ledger-on-sea/game.js:698 */
+static void rainStep(void)
+{
+    if (S.rainMsgT > 0) {
+        S.rainMsgT--;
+    }
+    if (S.rainT > 0) {
+        S.rainT--;
+        if (S.rainT == 0) {
+            S.wet = 0;
+            S.rainIn = 4200;
+            S.flX = 0;
+            S.flY = 0;
+        }
+    } else if (S.rainIn > 0) {
+        S.rainIn--;
+        if (S.rainIn == 0) {
+            S.rainT = 1200;
+            S.wet = 30;
+            S.rainMsgT = 120;
+            snd_note(3, 200, 30, 30, 1);
+            floodRoute();
+        }
+    }
+}
+
+/* closeShave, games/ledger-on-sea/game.js:900 */
+static void closeShave(void)
+{
+    if ((S.car < 0) || (S.shave > 0)) {
+        return;
+    }
+    struct gag_cars *c = (&cars[S.car]);
+    if ((mphOf(c->speed) < 22) || (c->speed < 0)) {
+        return;
+    }
+    for (int32_t j = 0; j < 11; j++) {
+        struct gag_cars *o = (&cars[j]);
+        if (!(o->on) || (j == S.car)) {
+            continue;
+        }
+        int32_t dx = (o->x - c->x);
+        int32_t dy = (o->y - c->y);
+        if ((((dx > 3700) || (dx < (-3700))) || (dy > 3700)) || (dy < (-3700))) {
+            continue;
+        }
+        int32_t d = fx_dist(dx, dy);
+        if ((d < 2650) || (d > 3500)) {
+            continue;
+        }
+        int32_t ahead = (JSC_I32((((int64_t)dx * cosA(c->h)) + ((int64_t)dy * sinA(c->h)))) >> 14);
+        if ((ahead > 1800) || (ahead < (-1800))) {
+            continue;
+        }
+        S.shave = 90;
+        S.cash = (S.cash + 15);
+        jobMsg(3, 15);
+        snd_note(2, 880, 4, 40, 0);
+        return;
+    }
+}
+
+/* jobStep, games/ledger-on-sea/game.js:855 */
+static void jobStep(void)
+{
+    if (S.jt <= 0) {
+        return;
+    }
+    S.jt--;
+    if (((S.jk == 2) && (S.jph == 1)) && (S.car >= 0)) {
+        hmWatch();
+        if (S.jt <= 0) {
+            return;
+        }
+    }
+    if ((S.jk == 1) && (S.jph == 1)) {
+        if (((S.car >= 0) && (cars[S.car].slide > 60)) && (mphOf(cars[S.car].speed) > 15)) {
+            S.pat = (S.pat - 2);
+        }
+        if (S.pat <= 0) {
+            S.pat = 0;
+            S.streak = 0;
+            jobMsg(5, 0);
+            snd_note(3, 120, 14, 40, 1);
+            nextJob();
+            return;
+        }
+    }
+    int32_t dx = (focusX() - (JSC_SHL(S.jx, 12) + 2048));
+    int32_t dy = (focusY() - (JSC_SHL(S.jy, 12) + 2048));
+    if (S.jt == 0) {
+        S.streak = 0;
+        jobMsg(2, 0);
+        snd_note(3, 120, 14, 40, 1);
+        nextJob();
+    } else if ((((dx > (-12288)) && (dx < 12288)) && (dy > (-12288))) && (dy < 12288)) {
+        if (S.jph == 0) {
+            S.jph = 1;
+            S.ji = S.di;
+            S.jx = ga_K_JX.items[(S.di % 5)];
+            S.jy = ga_K_JY.items[(JSC_I32(((int64_t)(S.di) * 13)) >> 6)];
+            S.jdmg = ((S.car >= 0) ? cars[S.car].dmg : 0);
+            jobMsg(4, 0);
+            if ((S.jk == 2) && (S.car >= 0)) {
+                spawnHm();
+            }
+            snd_note(1, 440, 5, 50, 0);
+            snd_note(2, 587, 8, 50, 0);
+        } else {
+            int32_t sk = ((S.streak > 8) ? 8 : S.streak);
+            int32_t pay = JSC_N(((50 + ((int64_t)(S.jd) * 3)) + (S.jt >> 5)), 877);
+            if ((S.car >= 0) && ((cars[S.car].dmg - S.jdmg) < 10)) {
+                pay += 40;
+            }
+            if (S.jk == 2) {
+                pay += (pay >> 1);
+            }
+            if (S.jk == 1) {
+                pay += (pay >> 1);
+                pay = (fx_div(JSC_I32(((int64_t)pay * (500 + (S.pat >> 1)))), 1000) >> 8);
+            }
+            S.fast = ((((int64_t)(S.jt) * 2) > S.jt0) ? 1 : 0);
+            if (S.fast) {
+                pay += (pay >> 2);
+            }
+            pay = (fx_div(JSC_I32(((int64_t)pay * (10 + sk))), 10) >> 8);
+            if (S.mile >= 3) {
+                pay += 15;
+            }
+            S.cash = (S.cash + pay);
+            S.streak++;
+            S.done++;
+            if (S.cash > S.best) {
+                S.best = S.cash;
+            }
+            if (S.streak > S.bestStreak) {
+                S.bestStreak = S.streak;
+            }
+            saveBest();
+            jobMsg(1, pay);
+            dropHm();
+            snd_note(1, 523, 5, 50, 0);
+            snd_note(2, 784, 10, 50, 0);
+            nextJob();
+        }
+    }
+    if (S.jmsgT > 0) {
+        S.jmsgT--;
+    }
+    if (S.shake > 0) {
+        S.shake--;
+    }
+    if (S.shave > 0) {
+        S.shave--;
+    }
+}
+
+/* pedStep, games/ledger-on-sea/game.js:576 */
 static void pedStep(struct gag_peds *p_2)
 {
     if (p_2->st == 1) {
@@ -1739,18 +2592,18 @@ static void pedStep(struct gag_peds *p_2)
         }
         return;
     }
-    int32_t gx = JSC_N(((JSC_SHL(p_2->tx, 12) + 2048) + ((int64_t)(((p_2->ph & 15) - 8)) * 70)), 530);
-    int32_t gy = JSC_N(((JSC_SHL(p_2->ty, 12) + 2048) + ((int64_t)((((p_2->ph >> 4) & 15) - 8)) * 70)), 530);
+    int32_t gx = JSC_N(((JSC_SHL(p_2->tx, 12) + 2048) + ((int64_t)(((p_2->ph & 15) - 8)) * 70)), 597);
+    int32_t gy = JSC_N(((JSC_SHL(p_2->ty, 12) + 2048) + ((int64_t)((((p_2->ph >> 4) & 15) - 8)) * 70)), 597);
     int32_t dx = (gx - p_2->x);
     int32_t dy = (gy - p_2->y);
     if ((((dx < 40) && (dx > (-40))) && (dy < 40)) && (dy > (-40))) {
         if (!(paveAt(p_2->tx, p_2->ty))) {
             for (int32_t r = 1; r <= 4; r++) {
                 for (int32_t q = 1; q <= 4; q++) {
-                    if (paveAt(JSC_N((p_2->tx + ((int64_t)(ga_K_DX.items[q]) * r)), 536), JSC_N((p_2->ty + ((int64_t)(ga_K_DY.items[q]) * r)), 536))) {
+                    if (paveAt(JSC_N((p_2->tx + ((int64_t)(ga_K_DX.items[q]) * r)), 603), JSC_N((p_2->ty + ((int64_t)(ga_K_DY.items[q]) * r)), 603))) {
                         p_2->dir = q;
-                        p_2->tx = JSC_N((p_2->tx + ((int64_t)(ga_K_DX.items[q]) * r)), 536);
-                        p_2->ty = JSC_N((p_2->ty + ((int64_t)(ga_K_DY.items[q]) * r)), 536);
+                        p_2->tx = JSC_N((p_2->tx + ((int64_t)(ga_K_DX.items[q]) * r)), 603);
+                        p_2->ty = JSC_N((p_2->ty + ((int64_t)(ga_K_DY.items[q]) * r)), 603);
                         return;
                     }
                 }
@@ -1785,21 +2638,21 @@ static void pedStep(struct gag_peds *p_2)
     p_2->h = ((adx > ady) ? ((dx > 0) ? 0 : 32768) : ((dy > 0) ? 16384 : 49152));
 }
 
-/* say, games/ledger-on-sea/game.js:306 */
+/* say, games/ledger-on-sea/game.js:372 */
 static void say(int32_t m)
 {
     S.msg = m;
-    S.msgT = 150;
+    S.msgT = 110;
 }
 
-/* wrapA, games/ledger-on-sea/game.js:105 */
+/* wrapA, games/ledger-on-sea/game.js:137 */
 static int32_t wrapA(int32_t a_3)
 {
     a_3 &= 65535;
     return ((a_3 >= 32768) ? (a_3 - 65536) : a_3);
 }
 
-/* addSprite, games/ledger-on-sea/game.js:698 */
+/* addSprite, games/ledger-on-sea/game.js:1046 */
 static void addSprite(int32_t kind, int32_t obj, int32_t wx, int32_t wy, int32_t far)
 {
     if (nSp >= 176) {
@@ -1824,15 +2677,15 @@ static void addSprite(int32_t kind, int32_t obj, int32_t wx, int32_t wy, int32_t
     nSp++;
 }
 
-/* wallStrip, games/ledger-on-sea/game.js:712 */
+/* wallStrip, games/ledger-on-sea/game.js:1060 */
 static void wallStrip(int32_t i_2, int32_t y0, int32_t y1, int32_t mi, int32_t t, int32_t face, int32_t u)
 {
     int32_t up = LEDGER_ON_SEA_ASSETS.district.bt[mi];
     int32_t gr = (((LEDGER_ON_SEA_ASSETS.district.gt[mi] != 0) && (LEDGER_ON_SEA_ASSETS.district.fd[mi] == face)) ? LEDGER_ON_SEA_ASSETS.district.gt[mi] : (up + 1));
     int32_t dark = ((face == 0) || (face == 1));
     int32_t vstep = (JSC_I32(((int64_t)t * 819)) >> 4);
-    int32_t vf = JSC_N(((JSC_SHL(cam.h, 13) + ((int64_t)((100 - y0)) * vstep)) - (vstep >> 1)), 716);
-    int32_t o = JSC_N((((int64_t)y0 * 320) + i_2), 717);
+    int32_t vf = JSC_N(((JSC_SHL(cam.h, 13) + ((int64_t)((100 - y0)) * vstep)) - (vstep >> 1)), 1064);
+    int32_t o = JSC_N((((int64_t)y0 * 320) + i_2), 1065);
     int32_t y = y0;
     cWall += (y1 - y0);
     if (vstep > 655360) {
@@ -1869,7 +2722,7 @@ static void wallStrip(int32_t i_2, int32_t y0, int32_t y1, int32_t mi, int32_t t
     }
 }
 
-/* pole, games/ledger-on-sea/game.js:896 */
+/* pole, games/ledger-on-sea/game.js:1245 */
 static int32_t pole(int32_t x_4, int32_t y_4, int32_t px8, int32_t zf, int32_t hgt)
 {
     int32_t top = (y_4 - (JSC_I32(((int64_t)px8 * hgt)) >> 16));
@@ -1888,16 +2741,16 @@ static int32_t pole(int32_t x_4, int32_t y_4, int32_t px8, int32_t zf, int32_t h
     return top;
 }
 
-/* sblit2, games/ledger-on-sea/game.js:846 */
+/* sblit2, games/ledger-on-sea/game.js:1195 */
 static void sblit2(const struct ga_spr *spr_2, int32_t x_5, int32_t y_5, int32_t zf_2, int32_t flip)
 {
     int32_t w = spr_2->w;
     int32_t h = spr_2->h;
     const uint8_t *d = spr_2->data;
-    int32_t x0 = JSC_N((x_5 - ((int64_t)((flip ? ((w - 1) - spr_2->ax) : spr_2->ax)) * 2)), 847);
-    int32_t y0 = JSC_N((y_5 - ((int64_t)(spr_2->ay) * 2)), 847);
+    int32_t x0 = JSC_N((x_5 - ((int64_t)((flip ? ((w - 1) - spr_2->ax) : spr_2->ax)) * 2)), 1196);
+    int32_t y0 = JSC_N((y_5 - ((int64_t)(spr_2->ay) * 2)), 1196);
     for (int32_t c = 0; c < w; c++) {
-        int32_t X = JSC_N((x0 + ((int64_t)c * 2)), 849);
+        int32_t X = JSC_N((x0 + ((int64_t)c * 2)), 1198);
         if (((X + 1) < 0) || (X >= 320)) {
             continue;
         }
@@ -1911,16 +2764,16 @@ static void sblit2(const struct ga_spr *spr_2, int32_t x_5, int32_t y_5, int32_t
         int32_t ur = (flip ? (u - 1) : (u + 1));
         int32_t hasL = ((ul >= 0) && (ul < w));
         int32_t hasR = ((ur >= 0) && (ur < w));
-        cSprite = JSC_N((cSprite + ((int64_t)h * 2)), 855);
+        cSprite = JSC_N((cSprite + ((int64_t)h * 2)), 1204);
         for (int32_t v = 0; v < h; v++) {
-            int32_t Y = JSC_N((y0 + ((int64_t)v * 2)), 857);
+            int32_t Y = JSC_N((y0 + ((int64_t)v * 2)), 1206);
             if ((Y + 1) < 0) {
                 continue;
             }
             if (Y >= 240) {
                 break;
             }
-            int32_t o = JSC_N(((int64_t)v * w), 860);
+            int32_t o = JSC_N(((int64_t)v * w), 1209);
             int32_t e = d[(o + u)];
             int32_t up = ((v > 0) ? d[((o - w) + u)] : 0);
             int32_t dn = (((v + 1) < h) ? d[((o + w) + u)] : 0);
@@ -1945,7 +2798,7 @@ static void sblit2(const struct ga_spr *spr_2, int32_t x_5, int32_t y_5, int32_t
                 }
             }
             if (Y >= 0) {
-                int32_t q = JSC_N((((int64_t)Y * 320) + X), 870);
+                int32_t q = JSC_N((((int64_t)Y * 320) + X), 1219);
                 if (okL && (e0 != 0)) {
                     F[q] = (uint8_t)(e0);
                 }
@@ -1954,7 +2807,7 @@ static void sblit2(const struct ga_spr *spr_2, int32_t x_5, int32_t y_5, int32_t
                 }
             }
             if ((Y + 1) < 240) {
-                int32_t q = JSC_N((((int64_t)((Y + 1)) * 320) + X), 875);
+                int32_t q = JSC_N((((int64_t)((Y + 1)) * 320) + X), 1224);
                 if (okL && (e2 != 0)) {
                     F[q] = (uint8_t)(e2);
                 }
@@ -1966,7 +2819,7 @@ static void sblit2(const struct ga_spr *spr_2, int32_t x_5, int32_t y_5, int32_t
     }
 }
 
-/* pickSize, games/ledger-on-sea/game.js:915 */
+/* pickSize, games/ledger-on-sea/game.js:1298 */
 static int32_t pickSize(const int32_t *table, int32_t table__len, int32_t px)
 {
     int32_t k = 0;
@@ -1976,7 +2829,7 @@ static int32_t pickSize(const int32_t *table, int32_t table__len, int32_t px)
     return k;
 }
 
-/* sblit, games/ledger-on-sea/game.js:826 */
+/* sblit, games/ledger-on-sea/game.js:1175 */
 static void sblit(const struct ga_spr *spr_3, int32_t x_6, int32_t y_6, int32_t zf_3, int32_t flip_2, int32_t ro)
 {
     int32_t w = spr_3->w;
@@ -1999,20 +2852,20 @@ static void sblit(const struct ga_spr *spr_3, int32_t x_6, int32_t y_6, int32_t 
             if (Y >= 240) {
                 break;
             }
-            int32_t v = d[JSC_N((((int64_t)sy * w) + u), 837)];
+            int32_t v = d[JSC_N((((int64_t)sy * w) + u), 1186)];
             if (v != 0) {
-                F[JSC_N((((int64_t)Y * 320) + X), 838)] = (uint8_t)(REMAP[(ro + v)]);
+                F[JSC_N((((int64_t)Y * 320) + X), 1187)] = (uint8_t)(REMAP[(ro + v)]);
             }
         }
     }
 }
 
-/* shadow, games/ledger-on-sea/game.js:906 */
+/* shadow, games/ledger-on-sea/game.js:1255 */
 static void shadow(int32_t x_7, int32_t y_7, int32_t wpx, int32_t zf_4)
 {
     int32_t rx = (wpx >> 1);
     int32_t ry = ((wpx >> 3) + 1);
-    int32_t rr = JSC_N(((int64_t)ry * ry), 907);
+    int32_t rr = JSC_N(((int64_t)ry * ry), 1256);
     for (int32_t dy = (-ry); dy <= ry; dy++) {
         int32_t Y = (y_7 + dy);
         if ((Y < 0) || (Y >= 240)) {
@@ -2021,33 +2874,81 @@ static void shadow(int32_t x_7, int32_t y_7, int32_t wpx, int32_t zf_4)
         int32_t hw = (fx_div(JSC_I32(((int64_t)rx * (rr - ((int64_t)dy * dy)))), rr) >> 8);
         for (int32_t X = (x_7 - hw); X <= (x_7 + hw); X++) {
             if (((X >= 0) && (X < 320)) && (zf_4 <= zcol[X])) {
-                F[JSC_N((((int64_t)Y * 320) + X), 912)] = (uint8_t)(LEDGER_ON_SEA_ASSETS.shade[F[JSC_N((((int64_t)Y * 320) + X), 912)]]);
+                F[JSC_N((((int64_t)Y * 320) + X), 1261)] = (uint8_t)(LEDGER_ON_SEA_ASSETS.shade[F[JSC_N((((int64_t)Y * 320) + X), 1261)]]);
             }
         }
     }
 }
 
-/* personAt, games/ledger-on-sea/game.js:922 */
+/* personAt, games/ledger-on-sea/game.js:1305 */
 static void personAt(int32_t x_8, int32_t y_8, int32_t zf_5, int32_t px_2, int32_t h_3, int32_t ks, int32_t coat)
 {
-    int32_t base = JSC_N(((int64_t)(pickSize(LEDGER_ON_SEA_ASSETS.people.sizes, 9, px_2)) * 7), 923);
+    int32_t base = JSC_N(((int64_t)(pickSize(LEDGER_ON_SEA_ASSETS.people.sizes, 9, px_2)) * 7), 1306);
     if (ks == 2) {
         sblit((&LEDGER_ON_SEA_ASSETS.people.sprites[(base + 6)]), x_8, y_8, zf_5, 0, JSC_SHL(coat, 8));
         return;
     }
     int32_t r = ((((h_3 - cam.yaw) + 4096) & 65535) >> 13);
     int32_t view = ((r == 0) ? 0 : ((r == 4) ? 1 : 2));
-    sblit((&LEDGER_ON_SEA_ASSETS.people.sprites[JSC_N(((base + ((int64_t)view * 2)) + ks), 927)]), x_8, y_8, zf_5, ((view == 2) && (r > 4)), JSC_SHL(coat, 8));
+    sblit((&LEDGER_ON_SEA_ASSETS.people.sprites[JSC_N(((base + ((int64_t)view * 2)) + ks), 1310)]), x_8, y_8, zf_5, ((view == 2) && (r > 4)), JSC_SHL(coat, 8));
 }
 
-/* textCS, games/ledger-on-sea/game.js:986 */
-static void textCS(const char *s, int32_t x_9, int32_t y_9, int32_t c_5, int32_t sc)
+/* textCS, games/ledger-on-sea/game.js:1379 */
+static void textCS(const char *s, int32_t x_9, int32_t y_9, int32_t c_6, int32_t sc)
 {
     con_text_c(jc, s, (x_9 + 1), (y_9 + 1), 12, sc);
-    con_text_c(jc, s, x_9, y_9, c_5, sc);
+    con_text_c(jc, s, x_9, y_9, c_6, sc);
 }
 
-/* radar, games/ledger-on-sea/game.js:989 */
+/* beacon, games/ledger-on-sea/game.js:920 */
+static void beacon(void)
+{
+    if (S.jt <= 0) {
+        return;
+    }
+    int32_t dx = (((JSC_SHL(S.jx, 12) + 2048) - cam.x) >> 4);
+    int32_t dy = (((JSC_SHL(S.jy, 12) + 2048) - cam.y) >> 4);
+    int32_t zf = (JSC_I32((((int64_t)dx * fxq) + ((int64_t)dy * fyq))) >> 14);
+    int32_t side = (JSC_I32((((int64_t)dx * rxq) + ((int64_t)dy * ryq))) >> 14);
+    int32_t col = (((S.tick & 16) == 0) ? ((S.jph == 0) ? 8 : 10) : 14);
+    if (zf < 96) {
+        con_rect(jc, ((side < 0) ? 4 : 306), 60, 10, 14, col);
+        con_text(jc, ((side < 0) ? "<" : ">"), ((side < 0) ? 6 : 308), 63, 1, 1);
+        return;
+    }
+    int32_t sx = (160 + (JSC_I32(((int64_t)(fx_div(side, zf)) * 160)) >> 8));
+    if ((sx < 8) || (sx > 312)) {
+        con_rect(jc, ((sx < 8) ? 4 : 306), 60, 10, 14, col);
+        con_text(jc, ((sx < 8) ? "<" : ">"), ((sx < 8) ? 6 : 308), 63, 1, 1);
+        return;
+    }
+    int32_t by = (100 + (JSC_I32(((int64_t)(fx_div(cam.h, zf)) * 160)) >> 8));
+    int32_t px = fx_div(160, zf);
+    int32_t top = JSC_N((by - ((int64_t)px * 7)), 937);
+    if (top < 14) {
+        top = 14;
+    }
+    int32_t w = ((px >> 4) + 2);
+    con_rect(jc, (sx - (w >> 1)), top, w, (by - top), col);
+    con_rect(jc, (sx - px), (by - 1), JSC_I32(((int64_t)px * 2)), 2, col);
+    con_rect(jc, (sx - 4), (top - 5), 9, 5, col);
+}
+
+/* strip, games/ledger-on-sea/game.js:1377 */
+static void strip(const char *s_2, int32_t y_10, int32_t sc_2)
+{
+    int32_t w = (con_text_w(jc, s_2, sc_2) + 10);
+    con_rect(jc, (160 - (w >> 1)), (y_10 - 2), w, JSC_I32((((int64_t)7 * sc_2) + 4)), 6);
+}
+
+/* banner, games/ledger-on-sea/game.js:1378 */
+static void banner(const char *s_3, int32_t c_7, int32_t sc_3)
+{
+    strip(s_3, 54, sc_3);
+    textCS(s_3, 160, 54, c_7, sc_3);
+}
+
+/* radar, games/ledger-on-sea/game.js:1382 */
 static void radar(void)
 {
     int32_t co = cosA(cam.yaw);
@@ -2057,8 +2958,8 @@ static void radar(void)
     con_rect(jc, 266, 186, 50, 50, 6);
     for (int32_t ry = 0; ry < 46; ry++) {
         for (int32_t rx = 0; rx < 46; rx++) {
-            int32_t ax = JSC_N(((int64_t)((rx - 23)) * 3072), 994);
-            int32_t ay = JSC_N(((int64_t)((23 - ry)) * 3072), 994);
+            int32_t ax = JSC_N(((int64_t)((rx - 23)) * 3072), 1387);
+            int32_t ay = JSC_N(((int64_t)((23 - ry)) * 3072), 1387);
             int32_t wx = (bx + (JSC_I32((((int64_t)co * ay) - ((int64_t)s * ax))) >> 14));
             int32_t wy = (by + (JSC_I32((((int64_t)s * ay) + ((int64_t)co * ax))) >> 14));
             int32_t tx = (wx >> 12);
@@ -2068,6 +2969,9 @@ static void radar(void)
                 int32_t mi = (JSC_SHL(ty, 7) | tx);
                 int32_t f = LEDGER_ON_SEA_ASSETS.district.floor[mi];
                 c = ((LEDGER_ON_SEA_ASSETS.district.bh[mi] != 0) ? 9 : ((f == 16) ? 49 : ((f == 15) ? 40 : (((f <= 9) && (f >= 1)) ? 11 : 5))));
+            }
+            if (((((tx >= 35) && (tx <= 57)) && (ty >= 88)) && (ty <= 93)) && (c == 5)) {
+                c = ((((S.jk == 2) && (S.jph == 1)) && ((S.tick & 16) == 0)) ? 10 : 4);
             }
             con_pixel(jc, (268 + rx), (188 + ry), c);
         }
@@ -2084,37 +2988,60 @@ static void radar(void)
         int32_t rx = (23 + fx_div(across, 786432));
         int32_t ry = (23 - fx_div(ahead, 786432));
         if ((((rx >= 0) && (rx < 45)) && (ry >= 0)) && (ry < 45)) {
-            con_rect(jc, (268 + rx), (188 + ry), 2, 2, ((c->dmg >= 100) ? 1 : 2));
+            con_rect(jc, (268 + rx), (188 + ry), 2, 2, ((c->dmg >= 100) ? 1 : (c->hm ? (((S.tick & 8) == 0) ? 7 : 14) : 2)));
         }
+    }
+    if (S.jt > 0) {
+        int32_t dx = ((JSC_SHL(S.jx, 12) + 2048) - bx);
+        int32_t dy = ((JSC_SHL(S.jy, 12) + 2048) - by);
+        int32_t ahead = (JSC_I32((((int64_t)dx * co) + ((int64_t)dy * s))) >> 14);
+        int32_t across = (JSC_I32((((int64_t)dy * co) - ((int64_t)dx * s))) >> 14);
+        int32_t rx = (23 + fx_div(across, 786432));
+        int32_t ry = (23 - fx_div(ahead, 786432));
+        rx = ((rx < 1) ? 1 : ((rx > 42) ? 42 : rx));
+        ry = ((ry < 1) ? 1 : ((ry > 42) ? 42 : ry));
+        con_rect(jc, (268 + rx), (188 + ry), 3, 3, (((S.tick & 8) == 0) ? 10 : 14));
     }
     con_frame(jc, 266, 186, 50, 50, 9);
     con_rect(jc, 290, 209, 3, 5, 15);
     con_pixel(jc, 291, 208, 2);
 }
 
-/* scale, games/ledger-on-sea/game.js:118 */
+/* bestCash, games/ledger-on-sea/game.js:369 */
+static int32_t bestCash(void)
+{
+    return ((SAVE[1] | JSC_SHL(SAVE[2], 8)) | JSC_SHL(SAVE[3], 16));
+}
+
+/* scale, games/ledger-on-sea/game.js:150 */
 static int32_t scale(int32_t v, int32_t k_6)
 {
     return ((v < 0) ? (-((JSC_I32(((int64_t)((-v)) * k_6)) >> 8))) : (JSC_I32(((int64_t)v * k_6)) >> 8));
 }
 
-/* leftOf, games/ledger-on-sea/game.js:167 */
+/* hmEdge, games/ledger-on-sea/game.js:761 */
+static int32_t hmEdge(void)
+{
+    return JSC_N(((S.yr > 4) ? 24 : ((int64_t)((S.yr - 1)) * 8)), 761);
+}
+
+/* leftOf, games/ledger-on-sea/game.js:200 */
 static int32_t leftOf(int32_t d)
 {
     return ((d == 1) ? 4 : (d - 1));
 }
 
-/* rightOf, games/ledger-on-sea/game.js:168 */
+/* rightOf, games/ledger-on-sea/game.js:201 */
 static int32_t rightOf(int32_t d_2)
 {
     return ((d_2 == 4) ? 1 : (d_2 + 1));
 }
 
-/* canTurn, games/ledger-on-sea/game.js:170 */
+/* canTurn, games/ledger-on-sea/game.js:203 */
 static int32_t canTurn(int32_t tx_5, int32_t ty_5, int32_t d_3)
 {
     for (int32_t k = 1; k <= 8; k++) {
-        int32_t l = laneAt(JSC_N((tx_5 + ((int64_t)(ga_K_DX.items[d_3]) * k)), 172), JSC_N((ty_5 + ((int64_t)(ga_K_DY.items[d_3]) * k)), 172));
+        int32_t l = laneAt(JSC_N((tx_5 + ((int64_t)(ga_K_DX.items[d_3]) * k)), 205), JSC_N((ty_5 + ((int64_t)(ga_K_DY.items[d_3]) * k)), 205));
         if (l != 5) {
             return (l == d_3);
         }
@@ -2122,13 +3049,13 @@ static int32_t canTurn(int32_t tx_5, int32_t ty_5, int32_t d_3)
     return 0;
 }
 
-/* blocked, games/ledger-on-sea/game.js:356 */
-static int32_t blocked(struct gag_cars *c_6, int32_t k_7)
+/* blocked, games/ledger-on-sea/game.js:422 */
+static int32_t blocked(struct gag_cars *c_8, int32_t k_7)
 {
     int32_t by = 0;
     for (int32_t j = 0; j < 11; j++) {
         struct gag_cars *o = (&cars[j]);
-        if ((!(o->on) || (j == k_7)) || !(inPath(c_6->x, c_6->y, c_6->h, o->x, o->y, 7400, 2300))) {
+        if ((!(o->on) || (j == k_7)) || !(inPath(c_8->x, c_8->y, c_8->h, o->x, o->y, 7400, 2300))) {
             continue;
         }
         if (!(o->ai)) {
@@ -2138,32 +3065,268 @@ static int32_t blocked(struct gag_cars *c_6, int32_t k_7)
     }
     for (int32_t j = 0; j < 14; j++) {
         struct gag_peds *p = (&peds[j]);
-        if (p->on && inPath(c_6->x, c_6->y, c_6->h, p->x, p->y, 6000, 1700)) {
+        if (p->on && inPath(c_8->x, c_8->y, c_8->h, p->x, p->y, 6000, 1700)) {
             return 2;
         }
     }
-    if ((S.car < 0) && inPath(c_6->x, c_6->y, c_6->h, me.x, me.y, 6000, 1700)) {
+    if ((S.car < 0) && inPath(c_8->x, c_8->y, c_8->h, me.x, me.y, 6000, 1700)) {
         return 2;
     }
     return by;
 }
 
-/* nudge, games/ledger-on-sea/game.js:424 */
-static void nudge(struct gag_cars *c_7, int32_t dx, int32_t dy)
+/* nudge, games/ledger-on-sea/game.js:490 */
+static void nudge(struct gag_cars *c_9, int32_t dx, int32_t dy)
 {
-    if (!(boxHits((c_7->x + dx), c_7->y, 900))) {
-        c_7->x = (c_7->x + dx);
+    if (!(boxHits((c_9->x + dx), c_9->y, 900))) {
+        c_9->x = (c_9->x + dx);
     }
-    if (!(boxHits(c_7->x, (c_7->y + dy), 900))) {
-        c_7->y = (c_7->y + dy);
+    if (!(boxHits(c_9->x, (c_9->y + dy), 900))) {
+        c_9->y = (c_9->y + dy);
     }
 }
 
-/* inPath, games/ledger-on-sea/game.js:184 */
-static int32_t inPath(int32_t x_10, int32_t y_10, int32_t h_4, int32_t px_3, int32_t py, int32_t far_2, int32_t wide)
+/* giftCar, games/ledger-on-sea/game.js:710 */
+static void giftCar(void)
+{
+    int32_t free_ = (-1);
+    for (int32_t k = 0; (k < 11) && (free_ < 0); k++) {
+        if ((k != S.car) && !(cars[k].on)) {
+            free_ = k;
+        }
+    }
+    for (int32_t k = 0; (k < 11) && (free_ < 0); k++) {
+        if ((k != S.car) && !(cars[k].hm)) {
+            free_ = k;
+        }
+    }
+    if ((free_ < 0) || (S.car < 0)) {
+        return;
+    }
+    struct gag_cars *pc = (&cars[S.car]);
+    int32_t co = cosA(pc->h);
+    int32_t sn = sinA(pc->h);
+    for (int32_t n = 9; n < 24; n++) {
+        int32_t tx = ((pc->x + (JSC_I32(((int64_t)co * n)) >> 2)) >> 12);
+        int32_t ty = ((pc->y + (JSC_I32(((int64_t)sn * n)) >> 2)) >> 12);
+        int32_t l = laneAt(tx, ty);
+        if (((l < 1) || (l > 5)) || carNear((JSC_SHL(tx, 12) + 2048), (JSC_SHL(ty, 12) + 2048), 12288, free_)) {
+            continue;
+        }
+        placeCar(free_, tx, ty, 0);
+        cars[free_].veh = 2;
+        cars[free_].paint = 4;
+        cars[free_].keep = 1;
+        return;
+    }
+}
+
+/* saveBest, games/ledger-on-sea/game.js:355 */
+static void saveBest(void)
+{
+    int32_t o = ((SAVE[1] | JSC_SHL(SAVE[2], 8)) | JSC_SHL(SAVE[3], 16));
+    int32_t ch = 0;
+    if (S.cash > o) {
+        SAVE[1] = (uint8_t)((S.cash & 255));
+        SAVE[2] = (uint8_t)(((S.cash >> 8) & 255));
+        SAVE[3] = (uint8_t)(((S.cash >> 16) & 255));
+        ch = 1;
+    }
+    if (S.bestStreak > SAVE[5]) {
+        SAVE[5] = (uint8_t)(((S.bestStreak > 255) ? 255 : S.bestStreak));
+        ch = 1;
+    }
+    if ((S.end == 1) && (S.yr == 1)) {
+        int32_t bd = bestDays();
+        if ((bd == 0) || ((S.yd + 1) < bd)) {
+            SAVE[6] = (uint8_t)(((S.yd + 1) & 255));
+            SAVE[7] = (uint8_t)(((S.yd + 1) >> 8));
+            ch = 1;
+        }
+    }
+    if (ch == 1) {
+        jsc_save_write(jc, SAVE);
+    }
+}
+
+/* floodRoute, games/ledger-on-sea/game.js:736 */
+static void floodRoute(void)
+{
+    if ((S.jt <= 0) || (S.jk == 2)) {
+        return;
+    }
+    S.flX = S.jx;
+    S.flY = S.jy;
+    int32_t ix = pickJ(S.jx, S.jy, 8, 40, ((S.jph == 0) ? S.ji : S.di));
+    S.jx = ga_K_JX.items[(ix % 5)];
+    S.jy = ga_K_JY.items[(JSC_I32(((int64_t)ix * 13)) >> 6)];
+    if (S.jph == 0) {
+        S.ji = ix;
+        S.jd = (fx_abs((ga_K_JX.items[(S.di % 5)] - S.jx)) + fx_abs((ga_K_JY.items[(JSC_I32(((int64_t)(S.di) * 13)) >> 6)] - S.jy)));
+    } else {
+        S.di = ix;
+    }
+    S.jt = (S.jt + 600);
+    S.jt0 = (S.jt0 + 600);
+    jobMsg(10, 0);
+    S.rainMsgT = 0;
+}
+
+/* jobMsg, games/ledger-on-sea/game.js:668 */
+static void jobMsg(int32_t m_2, int32_t pay)
+{
+    S.jmsg = m_2;
+    S.jmsgT = 110;
+    S.pay = pay;
+}
+
+/* hmWatch, games/ledger-on-sea/game.js:820 */
+static void hmWatch(void)
+{
+    if (S.hm < 0) {
+        return;
+    }
+    struct gag_cars *c = (&cars[S.hm]);
+    struct gag_cars *pc = (&cars[S.car]);
+    if (!(c->on) || (c->hm == 0)) {
+        S.hmF = 151;
+    }
+    int32_t dx = (c->x - pc->x);
+    int32_t dy = (c->y - pc->y);
+    int32_t d = fx_dist(dx, dy);
+    S.hmD = (d >> 12);
+    int32_t out = ((c->dmg >= 100) || (S.hmD > 18));
+    if (S.hmF <= 150) {
+        S.hmF = (out ? (S.hmF + 1) : 0);
+    }
+    if (out) {
+        S.hmC = 0;
+    } else if (d < 2600) {
+        S.hmC++;
+    } else if (S.hmC > 0) {
+        S.hmC = (S.hmC - 2);
+    }
+    if (S.hmC < 0) {
+        S.hmC = 0;
+    }
+    if (S.hmG > 0) {
+        S.hmG--;
+    }
+    if (S.hmS > 0) {
+        S.hmS--;
+        S.hmC = (S.hmC - 3);
+        if (S.hmC < 0) {
+            S.hmC = 0;
+        }
+    } else if (S.hmK > 0) {
+        S.hmK--;
+    } else if (((((((jc->held & BTN_BIT(BTN_C)) != 0) && (pc->slide > 40)) && (mphOf(pc->speed) > 20)) && (S.hmD >= 2)) && (S.hmD <= 10)) && !out) {
+        S.hmS = 80;
+        S.hmK = 300;
+        jobMsg(8, 0);
+        snd_note(3, 300, 10, 40, 1);
+    }
+    if (S.hmC > (150 - ((S.hmB == 1) ? 40 : ((int64_t)(hmEdge()) * 2)))) {
+        S.streak = 0;
+        jobMsg(6, 0);
+        snd_note(3, 120, 14, 40, 1);
+        nextJob();
+        return;
+    }
+    if (S.hmF > 150) {
+        if ((S.hmG > 0) && (S.hmY == 0)) {
+            S.hmY = 1;
+            S.cash = (S.cash + 100);
+            jobMsg(9, 100);
+            snd_note(1, 784, 6, 50, 0);
+            snd_note(2, 1175, 14, 50, 0);
+        } else {
+            S.cash = (S.cash + 60);
+            jobMsg(7, 60);
+            snd_note(1, 659, 6, 50, 0);
+            snd_note(2, 988, 12, 50, 0);
+        }
+        if ((c->dmg < 100) && (c->hm != 0)) {
+            c->on = 0;
+        }
+        S.hm = (-1);
+        S.hmC = 0;
+        S.hmF = 0;
+        return;
+    }
+    if ((S.hmD < 20) && (S.hmS == 0)) {
+        int32_t per = ((S.hmD < 8) ? 8 : 16);
+        if ((S.tick & (per - 1)) == 0) {
+            snd_note(2, JSC_I32(((420 + ((int64_t)((20 - S.hmD)) * 18)) + (((S.tick & per) == 0) ? 0 : 220))), per, JSC_I32((14 + ((int64_t)((20 - S.hmD)) * 2))), 0);
+        }
+    }
+}
+
+/* spawnHm, games/ledger-on-sea/game.js:762 */
+static void spawnHm(void)
+{
+    int32_t free_ = (-1);
+    int32_t far = (-1);
+    int32_t fxt = (focusX() >> 12);
+    int32_t fyt = (focusY() >> 12);
+    for (int32_t k = 0; k < 11; k++) {
+        if (k == S.car) {
+            continue;
+        }
+        if (!(cars[k].on)) {
+            free_ = k;
+            break;
+        }
+        int32_t d = (fx_abs(((cars[k].x >> 12) - fxt)) + fx_abs(((cars[k].y >> 12) - fyt)));
+        if (d > far) {
+            far = d;
+            free_ = k;
+        }
+    }
+    if ((free_ < 0) || (S.trailN < 32)) {
+        return;
+    }
+    S.hmI = (S.trailN - 31);
+    while (S.hmI < (S.trailN - 2)) {
+        int32_t l = laneAt((trailX[(S.hmI & 31)] >> 12), (trailY[(S.hmI & 31)] >> 12));
+        if ((l >= 1) && (l <= 5)) {
+            break;
+        }
+        S.hmI++;
+    }
+    if (S.hmI >= (S.trailN - 2)) {
+        return;
+    }
+    int32_t tx = (trailX[(S.hmI & 31)] >> 12);
+    int32_t ty = (trailY[(S.hmI & 31)] >> 12);
+    placeCar(free_, tx, ty, 0);
+    struct gag_cars *c = (&cars[free_]);
+    c->x = trailX[(S.hmI & 31)];
+    c->y = trailY[(S.hmI & 31)];
+    S.hmN++;
+    S.hmB = (((S.yr >= 2) && ((S.yr >= 3) || ((S.hmN & 1) == 0))) ? 1 : 0);
+    c->veh = ((S.hmB == 1) ? 5 : 1);
+    c->paint = 1;
+    c->keep = 1;
+    c->hm = 1;
+    int32_t nx = (trailX[((S.hmI + 1) & 31)] - c->x);
+    int32_t ny = (trailY[((S.hmI + 1) & 31)] - c->y);
+    if (fx_abs(nx) >= fx_abs(ny)) {
+        c->h = ((nx < 0) ? 32768 : 0);
+    } else {
+        c->h = ((ny < 0) ? 49152 : 16384);
+    }
+    S.hm = free_;
+    S.hmC = 0;
+    S.hmF = 0;
+    S.hmG = 0;
+}
+
+/* inPath, games/ledger-on-sea/game.js:217 */
+static int32_t inPath(int32_t x_10, int32_t y_11, int32_t h_4, int32_t px_3, int32_t py, int32_t far_2, int32_t wide)
 {
     int32_t dx = (px_3 - x_10);
-    int32_t dy = (py - y_10);
+    int32_t dy = (py - y_11);
     if ((((dx > 12000) || (dx < (-12000))) || (dy > 12000)) || (dy < (-12000))) {
         return 0;
     }
@@ -2174,7 +3337,7 @@ static int32_t inPath(int32_t x_10, int32_t y_10, int32_t h_4, int32_t px_3, int
     return ((((a > 0) && (a < far_2)) && (l > (-wide))) && (l < wide));
 }
 
-/* bar, games/ledger-on-sea/game.js:884 */
+/* bar, games/ledger-on-sea/game.js:1233 */
 static void bar(int32_t x_11, int32_t w_2, int32_t ya, int32_t yb, int32_t zf_6)
 {
     int32_t xl = (x_11 - (w_2 >> 1));
@@ -2190,7 +3353,7 @@ static void bar(int32_t x_11, int32_t w_2, int32_t ya, int32_t yb, int32_t zf_6)
         }
         int32_t col = (((k < 0) || (k >= w_2)) ? 1 : ((w_2 == 1) ? 82 : ((((int64_t)k * 3) < w_2) ? 83 : ((((int64_t)k * 3) >= ((int64_t)w_2 * 2)) ? 81 : 82))));
         cSprite += (b - a);
-        for (int32_t Y = a, o = JSC_N((((int64_t)a * 320) + X), 892); Y < b; Y++, o += 320) {
+        for (int32_t Y = a, o = JSC_N((((int64_t)a * 320) + X), 1241); Y < b; Y++, o += 320) {
             F[o] = (uint8_t)(col);
         }
     }
@@ -2243,29 +3406,38 @@ static void jsc_init(con_t *c)
     jc = c;
     jsc_module_init();
     loadPalette(LEDGER_ON_SEA_ASSETS.palette);
-    S = (struct gag_S){ .mode = 0, .tick = 0, .t = 0, .paused = 0, .over = 0, .car = 0, .msg = 0, .msgT = 0, .near = (-1), .dives = 0, .taken = 0, .wrecks = 0 };
+    S = (struct gag_S){ .mode = 0, .tick = 0, .t = 0, .paused = 0, .over = 0, .car = 0, .msg = 0, .msgT = 0, .near = (-1), .dives = 0, .taken = 0, .wrecks = 0, .cash = 0, .jx = 0, .jy = 0, .jt = 0, .jt0 = 0, .jn = 0, .jd = 0, .jdmg = 0, .ji = 0, .di = 0, .seq = 0, .jph = 0, .jk = 0, .pat = 0, .fast = 0, .best = 0, .bestStreak = 0, .streak = 0, .done = 0, .jmsg = 0, .jmsgT = 0, .pay = 0, .shake = 0, .shave = 0, .hm = (-1), .hmI = 0, .trailN = 0, .hmC = 0, .hmF = 0, .hmD = 0, .hmS = 0, .hmK = 0, .wet = 0, .rainT = 0, .rainIn = 0, .rainMsgT = 0, .hmG = 0, .hmY = 0, .yc = 0, .yd = 0, .end = 0, .mile = 0, .mileT = 0, .flX = 0, .flY = 0, .yr = 1, .hmB = 0, .hmN = 0 };
     me = (struct gag_me){ .x = 0, .y = 0, .h = 0, .step = 0, .moving = 0 };
     cam = (struct gag_cam){ .x = 0, .y = 0, .yaw = 0, .h = 150 };
+    memset(trailX, 0, sizeof trailX);
+    memset(trailY, 0, sizeof trailY);
     cars_len = 0;
     for (int32_t i = 0; i < 11; i++) {
-        (JSC_PUSH_CHECK(cars_len, 11, "cars (room 11; set capacity in tools/jsc/carts/ledger-on-sea.json)", 293), cars[cars_len] = (struct gag_cars){ .on = 0, .x = 0, .y = 0, .vx = 0, .vy = 0, .h = 0, .speed = 0, .slide = 0, .veh = 0, .paint = 0, .ai = 0, .dir = 0, .want = 0, .inJ = 0, .dmg = 0, .shunt = 0, .wait = 0, .lost = 0, .keep = 0 }, cars_len++);
+        (JSC_PUSH_CHECK(cars_len, 11, "cars (room 11; set capacity in tools/jsc/carts/ledger-on-sea.json)", 341), cars[cars_len] = (struct gag_cars){ .on = 0, .x = 0, .y = 0, .vx = 0, .vy = 0, .h = 0, .speed = 0, .slide = 0, .veh = 0, .paint = 0, .ai = 0, .dir = 0, .want = 0, .inJ = 0, .dmg = 0, .shunt = 0, .wait = 0, .lost = 0, .keep = 0, .hm = 0 }, cars_len++);
     }
     peds_len = 0;
     for (int32_t i = 0; i < 14; i++) {
-        (JSC_PUSH_CHECK(peds_len, 14, "peds (room 14; set capacity in tools/jsc/carts/ledger-on-sea.json)", 295), peds[peds_len] = (struct gag_peds){ .on = 0, .x = 0, .y = 0, .h = 0, .tx = 0, .ty = 0, .dir = 1, .st = 0, .t = 0, .coat = 0, .ph = 0, .vx = 0, .vy = 0 }, peds_len++);
+        (JSC_PUSH_CHECK(peds_len, 14, "peds (room 14; set capacity in tools/jsc/carts/ledger-on-sea.json)", 343), peds[peds_len] = (struct gag_peds){ .on = 0, .x = 0, .y = 0, .h = 0, .tx = 0, .ty = 0, .dir = 1, .st = 0, .t = 0, .coat = 0, .ph = 0, .vx = 0, .vy = 0 }, peds_len++);
     }
     puffs_len = 0;
     for (int32_t i = 0; i < 12; i++) {
-        (JSC_PUSH_CHECK(puffs_len, 12, "puffs (room 12; set capacity in tools/jsc/carts/ledger-on-sea.json)", 297), puffs[puffs_len] = (struct gag_puffs){ .on = 0, .x = 0, .y = 0, .z = 0, .t = 0, .dark = 0 }, puffs_len++);
+        (JSC_PUSH_CHECK(puffs_len, 12, "puffs (room 12; set capacity in tools/jsc/carts/ledger-on-sea.json)", 345), puffs[puffs_len] = (struct gag_puffs){ .on = 0, .x = 0, .y = 0, .z = 0, .t = 0, .dark = 0 }, puffs_len++);
     }
     weightSum = 0;
-    for (int32_t i = 0; i < 5; i++) {
+    for (int32_t i = 0; i < 6; i++) {
         weightSum += LEDGER_ON_SEA_ASSETS.vehicles[i].weight;
     }
     memset(REMAP, 0, sizeof REMAP);
     for (int32_t p = 0; p < 6; p++) {
         for (int32_t i = 0; i < 256; i++) {
-            REMAP[JSC_N((((int64_t)p * 256) + i), 302)] = (uint8_t)(JSC_I32((((i >= 120) && (i < 124)) ? (i + ((int64_t)p * 4)) : i)));
+            REMAP[JSC_N((((int64_t)p * 256) + i), 350)] = (uint8_t)(JSC_I32((((i >= 120) && (i < 124)) ? (i + ((int64_t)p * 4)) : i)));
+        }
+    }
+    SAVE = jsc_save_read(jc);
+    if (SAVE[0] != 76) {
+        SAVE[0] = (uint8_t)(76);
+        for (int32_t i = 1; i < 8; i++) {
+            SAVE[i] = (uint8_t)(0);
         }
     }
     frame = jc->fb;
@@ -2289,6 +3461,11 @@ static void jsc_init(con_t *c)
     cFloor = 0;
     cSteps = 0;
     cSprite = 0;
+    cFlood = 0;
+    cFloodRows = 0;
+    hmSx = (-1);
+    hmSy = 0;
+    hmSp = 0;
     memset(SP_X, 0, sizeof SP_X);
     memset(SP_Y, 0, sizeof SP_Y);
     memset(SP_Z, 0, sizeof SP_Z);
@@ -2296,7 +3473,7 @@ static void jsc_init(con_t *c)
     memset(SP_O, 0, sizeof SP_O);
     memset(PROP_OFF, 0, sizeof PROP_OFF);
     memset(PROP_FAR, 0, sizeof PROP_FAR);
-    for (int32_t k = 0; k < 15; k++) {
+    for (int32_t k = 0; k < 16; k++) {
         PROP_OFF[k] = JSC_I32(((int64_t)(LEDGER_ON_SEA_ASSETS.props[k].off) * 512));
         PROP_FAR[k] = ((LEDGER_ON_SEA_ASSETS.props[k].far > 0) ? fx_div(160, LEDGER_ON_SEA_ASSETS.props[k].far) : 18432);
         if (PROP_FAR[k] > 18432) {
@@ -2359,7 +3536,7 @@ static int jsc_digest(con_t *c, int32_t *out)
 
 int ledger_on_sea_stats(const char *const **names, int32_t *out)
 {
-    static const char *const N[13] = { "mode", "x", "y", "onFoot", "dives", "taken", "wrecks", "wallPx", "steps", "floor", "spritePx", "sprites", "ticks" };
+    static const char *const N[41] = { "mode", "x", "y", "onFoot", "dives", "taken", "wrecks", "cash", "jobs", "phase", "kind", "tx", "ty", "streak", "hm", "hmD", "hmC", "hmS", "wet", "rainT", "day", "yr", "hmB", "debt", "bestYr", "bestDays", "flX", "flY", "end", "mile", "hmG", "hmY", "jt", "wallPx", "steps", "floor", "spritePx", "floodPx", "floodRows", "sprites", "ticks" };
     out[0] = S.mode;
     out[1] = (focusX() >> 12);
     out[2] = (focusY() >> 12);
@@ -2367,14 +3544,42 @@ int ledger_on_sea_stats(const char *const **names, int32_t *out)
     out[4] = S.dives;
     out[5] = S.taken;
     out[6] = S.wrecks;
-    out[7] = cWall;
-    out[8] = cSteps;
-    out[9] = cFloor;
-    out[10] = cSprite;
-    out[11] = nSp;
-    out[12] = S.tick;
+    out[7] = S.cash;
+    out[8] = S.done;
+    out[9] = S.jph;
+    out[10] = S.jk;
+    out[11] = S.jx;
+    out[12] = S.jy;
+    out[13] = S.streak;
+    out[14] = S.hm;
+    out[15] = S.hmD;
+    out[16] = S.hmC;
+    out[17] = S.hmS;
+    out[18] = S.wet;
+    out[19] = S.rainT;
+    out[20] = S.yd;
+    out[21] = S.yr;
+    out[22] = S.hmB;
+    out[23] = debtNow();
+    out[24] = SAVE[4];
+    out[25] = bestDays();
+    out[26] = S.flX;
+    out[27] = S.flY;
+    out[28] = S.end;
+    out[29] = S.mile;
+    out[30] = S.hmG;
+    out[31] = S.hmY;
+    out[32] = S.jt;
+    out[33] = cWall;
+    out[34] = cSteps;
+    out[35] = cFloor;
+    out[36] = cSprite;
+    out[37] = cFlood;
+    out[38] = cFloodRows;
+    out[39] = nSp;
+    out[40] = S.tick;
     *names = N;
-    return 13;
+    return 41;
 }
 
 const cart_t LEDGER_ON_SEA_CART = {

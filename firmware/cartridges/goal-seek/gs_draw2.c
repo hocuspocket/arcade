@@ -4,14 +4,20 @@
 #error "gs_draw2.c is part of goal_seek.c and is compiled through it"
 #endif
 
-static void prompt(const char *txt)
+static void promptUp(const char *txt, int32_t up)
 {
-    const int32_t w = con_text_w(con, txt, 1);
-    con_rect(con, 160 - (w >> 1) - 4, H - 37, w + 8, 12, PAL.panel);
-    con_text(con, txt, 160 - (w >> 1), H - 34, PAL.amber, 1);
+    const int32_t w = con_text_w(con, txt, 1), y = H - 37 - up;
+    con_rect(con, 160 - (w >> 1) - 4, y, w + 8, 12, PAL.panel);
+    con_text(con, txt, 160 - (w >> 1), y + 3, PAL.amber, 1);
 }
+static void prompt(const char *txt) { promptUp(txt, 0); }
 static void drawMatch(void)
 {
+    const int32_t cx = M.camX, cy = M.camY;
+    if (M.shake > 0) {
+        const int32_t a = M.shake >> 2, s = (M.shake & 1) ? 1 : -1;
+        M.camX = clamp(cx + s * a, 0, CAM_MAX_X); M.camY = clamp(cy - s * (a >> 1), 0, CAM_MAX_Y);
+    }
     con_clip_off(con);
     con_layer(con, &PITCH, M.camX, M.camY, 0, HUD_H, W, VIEW_H);
     con_clip(con, 0, HUD_H, W, VIEW_H);
@@ -27,7 +33,17 @@ static void drawMatch(void)
         if (TM[k->team].human) prompt("UP OR DOWN TO AIM, A TO SHOOT");
         else if (TM[k->team ^ 1].human) prompt("HOLD UP OR DOWN TO DIVE THAT WAY");
     }
-    if (M.phase == PH_KICKOFF && PL[M.taker].human) prompt("B TO KICK OFF");
+    if (M.phase == PH_KICKOFF && PL[M.taker].human) {
+        prompt("B TO KICK OFF");
+        if (M.intro && M.half == 0 && M.clock == 0 && TM[0].score + TM[1].score == 0) {
+            promptUp("A SHOOT   B PASS   C JUMP", 14);
+            promptUp("HOLD A DIRECTION WITH B TO PASS THAT WAY", 28);
+        }
+    }
+    if (M.goalFlash > 0) {
+        const int32_t g = M.goalFlash, col = (g & 4) ? PAL.white : PAL.gold;
+        for (int32_t k = 0; k < (g >> 3) + 1; k++) con_frame(con, k, HUD_H + k, W - 2 * k, H - HUD_H - 2 * k, col);
+    }
     if (M.phase == PH_SET && PL[M.taker].human && M.restart != R_GOALKICK) prompt(M.restart == R_THROW ? "B TO THROW IT IN" : "B TO TAKE THE CORNER");
     con_clip_off(con);
     drawBanner();
@@ -38,6 +54,7 @@ static void drawMatch(void)
     }
     if (M.kind == K_DEMO && ((S.tick >> 5) & 1)) con_text_c(con, "DEMO  PRESS START", 160, H - 34, PAL.white, 1);
     if (S.over) drawDev();
+    M.camX = cx; M.camY = cy;
 }
 static void drawDev(void)
 {

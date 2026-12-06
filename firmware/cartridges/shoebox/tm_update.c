@@ -60,6 +60,7 @@ static void update(void)
 
     /* player: the walk cycle only advances while he actually moves */
     const double px = S.pac.m.x, py = S.pac.m.y;
+    steer();
     advance(&S.pac.m, S.pac.speed, pacCentre);
     if (S.pac.m.x != px || S.pac.m.y != py) S.pac.anim++;
 
@@ -70,7 +71,7 @@ static void update(void)
         grid[pt[1]][pt[0]] = ' ';
         S.dots--; S.dotsEaten++;
         const int val = cell == '.' ? 10 : 50;
-        S.score += val;
+        addScore(val);
         S.owed = S.owed - val > 0 ? S.owed - val : 0;
         if (cell == 'o') {
             Snd_power();
@@ -83,7 +84,11 @@ static void update(void)
         } else if (S.dotsEaten % 2 == 0) Snd_waka();
 
         if (S.dotsEaten == 44 || S.dotsEaten == 124) { S.bonusT = 9 * 60; }
-        if (S.dots <= 0) { S.mode = M_CLEARED; S.t = 0; Snd_clear(); return; }
+        if (S.dots <= 0) {
+            S.mode = M_CLEARED; S.t = 0; Snd_clear();
+            if (!S.lost) addScore(1000);          /* a clean year: no life lost */
+            return;
+        }
     }
 
     /* bonus */
@@ -92,7 +97,7 @@ static void update(void)
         const int bx = 13 * T + T / 2, by = 15 * T + T / 2;
         if (fabs(S.pac.m.x - bx) < 8 && fabs(S.pac.m.y - by) < 8) {
             const int v = bonusValue();
-            S.score += v; S.bonusT = 0;
+            addScore(v); S.bonusT = 0;
             pushPopup(bx, by, 70, v, TM_C_envFlap);
             Snd_bonus();
         }
@@ -111,13 +116,17 @@ static void update(void)
             S.frightChain = S.frightChain < 3 ? S.frightChain : 3;
             const int v = 200 << S.frightChain;   /* 200 * Math.pow(2, chain), chain 0..3: exact either way */
             S.frightChain++;
-            S.score += v;
+            addScore(v);
             g->fright = 0; g->state = G_EYES; g->eaten = 1;
             pushPopup(g->m.x, g->m.y, 55, v, TM_C_cyan);
+            if (S.frightChain == 4) {             /* all four in one deduction: a bonus */
+                addScore(1000);
+                pushPopup(g->m.x, g->m.y - 11, 70, -2, TM_C_pac);   /* text -2 is "ALL 4" */
+            }
             S.freeze = 30;
             Snd_eat();
         } else {
-            S.mode = M_DYING; S.t = 0; S.pac.dead = 0; S.bonusT = 0;
+            S.mode = M_DYING; S.t = 0; S.pac.dead = 0; S.bonusT = 0; S.lost = 1;
             Snd_die();
             return;
         }

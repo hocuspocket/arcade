@@ -167,13 +167,14 @@ static void updateEnemy(int idx)
             S.pickupN = w;
         }
         if (T->thrower) {
-            if (e->cd <= 0 && fabs(p->y - e->y) < 9 && fabs(p->x - e->x) > 50) { e->state = ES_WINDUP; e->st = 0; }
-        } else if (dist <= 6 && e->cd <= 0 && fabs(p->y - e->y) < 9 && attackersActive() < attackLimit() && p->state != PS_LIE && p->state != PS_GETUP) {
+            if ((e->cd <= 0 || S.lull > TUNE_LULL) && fabs(p->y - e->y) < 9 && fabs(p->x - e->x) > 50) { e->state = ES_WINDUP; e->st = 0; }
+        } else if (dist <= 6 && (e->cd <= 0 || S.lull > TUNE_LULL) && fabs(p->y - e->y) < 9 && attackersActive() < attackLimit() && p->state != PS_LIE && p->state != PS_GETUP) {
             e->state = ES_WINDUP; e->st = 0;
         }
         break;
     }
     case ES_WINDUP: {
+        S.lull = 0;
         e->face = p->x > e->x ? 1 : -1;
         if (e->st >= T->windup) { e->state = ES_STRIKE; e->st = 0; e->hitDone = 0; }
         break;
@@ -426,9 +427,21 @@ static void update(void)
     }
     S.popupN = w;
     if (S.comboT > 0) { S.comboT--; if (S.comboT == 0) S.combo = 0; }
+    if (S.combo == 0) S.streakNext = 8;
+    else if (S.combo >= S.streakNext) {   /* every eighth hit of a streak hands back a day */
+        char t[POPUP_TEXT], num[8];
+        const double gain = units(1);
+        S.streakNext += 8;
+        S.days = js_min(LV()->days, S.days + gain);
+        js_num(num, sizeof num, gain);
+        snprintf(t, sizeof t, "%d HIT STREAK  +%s %s", S.combo, num, unitName());
+        popup(S.player.x, S.player.y - S.player.h - 8, t, C_CYAN, 60);
+        Snd_pickup(); shake(1);
+    }
     if (S.shake > 0) S.shake = js_max(0, S.shake - 0.25);
 
     if (S.freeze > 0) { S.freeze--; return; }
+    S.lull++;
 
     /* calendar */
     S.dayAcc++;

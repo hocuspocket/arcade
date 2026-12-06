@@ -510,6 +510,9 @@ function buildDistrict() {
   }
   for (let y = D.coast; y < D.pier.to; y++) if ((y - D.coast) % 3 === 1) { stand(pierL, y, "bollard", FACE.W); stand(pierR, y, "bollard", FACE.E); }
   stand(pierL + 1, D.pier.to, "bench", FACE.S); stand(pierR - 1, D.pier.to, "bench", FACE.S); stand(pierL, D.pier.to, "litterBin", FACE.S);
+  /* the goods yard gate: a pair of cones at each mouth of the yard between Accrual Avenue and Receipts Row,
+     the cut-through the collector will not take (the game knows the yard by the same numbers) */
+  [35, 56].forEach(function (gx) { stand(gx, 88, "cone", FACE.S); stand(gx, 93, "cone", FACE.S); });
   /* channel markers out in the water */
   for (let y = D.coast + 2; y < N - 1; y++) for (let x = 1; x < N - 1; x++) {
     if (floor[at(x, y)] === F.water && (x < pierL - 2 || x > pierR + 2) && hash2(x, y, S + 15) * 256 < D.buoys) stand(x, y, "buoy", FACE.S);

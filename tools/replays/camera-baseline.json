@@ -2,79 +2,79 @@
   "races": [
     {
       "seed": 4000,
-      "edgeTicks": 331,
+      "edgeTicks": 304,
       "unfairRespawns": 0,
-      "respawns": 15,
-      "trailTicks": 1957
+      "respawns": 13,
+      "trailTicks": 2050
     },
     {
       "seed": 4131,
-      "edgeTicks": 448,
+      "edgeTicks": 357,
       "unfairRespawns": 0,
-      "respawns": 13,
-      "trailTicks": 2081
+      "respawns": 16,
+      "trailTicks": 1979
     },
     {
       "seed": 4262,
-      "edgeTicks": 417,
-      "unfairRespawns": 0,
-      "respawns": 15,
-      "trailTicks": 2022
+      "edgeTicks": 466,
+      "unfairRespawns": 1,
+      "respawns": 17,
+      "trailTicks": 2033
     },
     {
       "seed": 4393,
-      "edgeTicks": 351,
+      "edgeTicks": 457,
       "unfairRespawns": 0,
-      "respawns": 12,
-      "trailTicks": 2048
+      "respawns": 13,
+      "trailTicks": 2049
     },
     {
       "seed": 4524,
-      "edgeTicks": 355,
-      "unfairRespawns": 1,
-      "respawns": 13,
-      "trailTicks": 2152
+      "edgeTicks": 342,
+      "unfairRespawns": 0,
+      "respawns": 15,
+      "trailTicks": 2206
     },
     {
       "seed": 4655,
-      "edgeTicks": 338,
-      "unfairRespawns": 1,
-      "respawns": 14,
-      "trailTicks": 2134
+      "edgeTicks": 322,
+      "unfairRespawns": 0,
+      "respawns": 11,
+      "trailTicks": 1960
     },
     {
       "seed": 4786,
-      "edgeTicks": 358,
-      "unfairRespawns": 1,
-      "respawns": 12,
-      "trailTicks": 2003
+      "edgeTicks": 334,
+      "unfairRespawns": 2,
+      "respawns": 10,
+      "trailTicks": 1977
     },
     {
       "seed": 4917,
-      "edgeTicks": 330,
+      "edgeTicks": 403,
       "unfairRespawns": 0,
-      "respawns": 16,
-      "trailTicks": 1739
+      "respawns": 13,
+      "trailTicks": 1814
     },
     {
       "seed": 5048,
-      "edgeTicks": 230,
+      "edgeTicks": 369,
       "unfairRespawns": 0,
-      "respawns": 13,
-      "trailTicks": 1899
+      "respawns": 16,
+      "trailTicks": 2162
     },
     {
       "seed": 5179,
-      "edgeTicks": 278,
+      "edgeTicks": 284,
       "unfairRespawns": 1,
-      "respawns": 15,
-      "trailTicks": 1996
+      "respawns": 17,
+      "trailTicks": 2113
     }
   ],
-  "edgeTicks": 3436,
+  "edgeTicks": 3638,
   "unfairRespawns": 4,
-  "respawns": 138,
-  "trailTicks": 20031,
+  "respawns": 141,
+  "trailTicks": 20343,
   "total": 24000,
   "missing": false
 }

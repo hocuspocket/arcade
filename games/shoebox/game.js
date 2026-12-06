@@ -23,12 +23,13 @@ ROM.register({
   manual: function () {
     return '<section><h2 class="sec-title">Shoebox</h2>' +
       '<p><strong>Owed</strong> is the year\'s liability and the real clock. Every receipt knocks &pound;10 off it, every deduction certificate &pound;50. Reach zero and the return is filed, the tax year advances and the inspectors speed up.</p>' +
-      '<p>Inspectors pay 200 / 400 / 800 / 1600 inside a single deduction window. The brown envelope is a rebate worth 100 upward by year. Three lives.</p></section>' +
+      '<p>Inspectors pay 200 / 400 / 800 / 1600 inside a single deduction window. The brown envelope is a rebate worth 100 upward by year. Catch all four in one window for a 1,000 bonus; the value of the next catch shows at the bottom. Three lives, and a fourth at 5,000 and again at 15,000. File a year without losing a life and the clean year pays 1,000. From year 3 every odd year is the filing room, a second maze.</p>' +
+      '<p>When the last &pound;400 is owed a SURCHARGE starts: the Assessor stops going back to his desk and speeds up, and again at &pound;150. Each year the inspectors leave their desks a second sooner.</p></section>' +
       '<section><h2 class="sec-title">The four inspectors</h2><table>' +
-      '<tr><td style="color:#A67CF0">ASSESSOR</td><td>Aims three tiles behind you, so turning back is the wrong move.</td></tr>' +
-      '<tr><td style="color:#3FD0A8">ALGORITHM</td><td>Aims at the mirror image of you across the office, which pins you between two inspectors.</td></tr>' +
-      '<tr><td style="color:#C4CCD8">JUNIOR</td><td>Lines up on your column first, then closes in.</td></tr>' +
-      '<tr><td style="color:#C2623E">COMPLIANCE</td><td>Waits in its corner until you come within six tiles, then hunts you.</td></tr></table></section>' +
+      '<tr><td style="color:#A67CF0">ASSESSOR</td><td>Goes straight for you and never lets up. Faster still once the surcharge starts.</td></tr>' +
+      '<tr><td style="color:#3FD0A8">ALGORITHM</td><td>The ambusher. Aims four tiles ahead of where you are heading, so cut across his path and he is on you.</td></tr>' +
+      '<tr><td style="color:#C4CCD8">JUNIOR</td><td>Dawdles back at his corner while you are far away, then lunges, faster, once you come within eight tiles.</td></tr>' +
+      '<tr><td style="color:#C2623E">COMPLIANCE</td><td>Patrols the lower left and only breaks off to hunt you when you come within six tiles.</td></tr></table></section>' +
       '<section><h2 class="sec-title">Controls</h2><table>' +
       '<tr><td>D-pad</td><td>Move. Turns are queued, so press early.</td></tr>' +
       '<tr><td>Start / A</td><td>Start, pause.</td></tr></table></section>' +
@@ -62,6 +63,27 @@ ROM.register({
     "#...#....#......#..#.#...#",
     "#o..#.......##.......#..o#",
     "#.###.##.########.##.###.#",
+    "#........................#",
+    "##########################"
+  ];
+
+  // the filing room: from year 3, every odd year. Same office and tunnel, rows of cabinet drawers around them.
+  const MAZE_B = [
+    "##########################",
+    "#........................#",
+    "#.###.##############.###.#",
+    "#o......................o#",
+    "#.#.####.###..###.####.#.#",
+    "#.#.#....###..###....#.#.#",
+    "#.....##.#......#.##.....#",
+    "#####.##.###--###.##.#####",
+    "     .   #      #   .     ",
+    "#####.##.########.##.#####",
+    "#.....##.#......#.##.....#",
+    "#.#.#....###..###....#.#.#",
+    "#.#.####.###..###.####.#.#",
+    "#o......................o#",
+    "#.###.##############.###.#",
     "#........................#",
     "##########################"
   ];
@@ -397,6 +419,7 @@ ROM.register({
     ghosts: [],
     frightT: 0,
     frightChain: 0,
+    lost: 0,                // 1 once this year has cost a life
     modeIdx: 0,
     modeT: 0,
     bonusT: 0,
@@ -415,6 +438,17 @@ ROM.register({
   function frightSecs() { return FRIGHT_SECS[Math.min(S.level - 1, FRIGHT_SECS.length - 1)]; }
   function bonusValue() { return BONUS_VALUE[Math.min(S.level - 1, BONUS_VALUE.length - 1)]; }
   function ghostSpeed() { return Math.min(1.70, 1.34 + (S.level - 1) * 0.05); }
+  // the last receipts of a return carry a surcharge: the Assessor stops going back to his desk and speeds up
+  function surcharge() { return S.owed <= 150 ? 2 : (S.owed <= 400 ? 1 : 0); }
+  function addScore(v) {
+    const was = S.score;
+    S.score += v;
+    if ((was < 5000 && S.score >= 5000) || (was < 15000 && S.score >= 15000)) {
+      S.lives++;
+      S.popups.push({ x: S.pac.x, y: S.pac.y - 10, t: 80, text: "1UP", col: C.pac });
+      Snd.clear();
+    }
+  }
   function taxYear() { const a = 24 + (S.level - 1); return pad(a % 100, 2) + "/" + pad((a + 1) % 100, 2); }
 
   function wrapCol(c) { return ((c % COLS) + COLS) % COLS; }
@@ -425,7 +459,9 @@ ROM.register({
   function isWall(c, r) { const ch = at(c, r); return ch === "#" || ch === "-"; }
 
   function buildGrid() {
-    grid = MAZE_SRC.map(function (row) { return row.split(""); });
+    const src = (S.level >= 3 && S.level % 2 === 1) ? MAZE_B : MAZE_SRC;
+    grid = src.map(function (row) { return row.split(""); });
+    mazeCacheFlash = -1;
     grid[12][13] = " ";               // player start tile carries no receipt
     S.dots = 0; S.owed = 0;
     for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
@@ -470,6 +506,7 @@ ROM.register({
     buildGrid();
     resetActors();
     S.bonusT = 0; S.bonusShownAt = 0;
+    S.lost = 0;
     S.mode = "ready"; S.t = 0;
   }
 
@@ -508,21 +545,42 @@ ROM.register({
     if (e.want !== e.dir && !isWall(c + DX[e.want], r + DY[e.want])) e.dir = e.want;
   }
 
+  // a reversal takes effect at once, and a turn pressed up to 3 px late still takes the corner
+  function steer() {
+    const p = S.pac;
+    if (p.want === p.dir) return;
+    if (p.want === OPP[p.dir]) { p.dir = p.want; return; }
+    const tc = Math.floor(p.x / T), tr = Math.floor(p.y / T);
+    const cx = tc * T + T / 2, cy = tr * T + T / 2;
+    const past = (p.x - cx) * DX[p.dir] + (p.y - cy) * DY[p.dir];
+    if (past > 0 && past <= 3 && !isWall(tc + DX[p.want], tr + DY[p.want])) { p.x = cx; p.y = cy; p.dir = p.want; }
+  }
+
+  // Each inspector hunts differently, so you can tell them apart by how they move:
+  // Assessor straight at you; Algorithm four tiles ahead of you (the ambush);
+  // Junior dawdles back at his corner until you are close, then lunges;
+  // Compliance patrols the lower left and only breaks off to chase when you come near.
+  const PATROL = [[2, 11], [9, 15]];
+  function farFrom(g, n) {
+    const p = tileOf(S.pac), gt = tileOf(g);
+    return (gt[0] - p[0]) * (gt[0] - p[0]) + (gt[1] - p[1]) * (gt[1] - p[1]) > n;
+  }
   function chaseTarget(g) {
     const p = tileOf(S.pac);
     const pd = S.pac.dir;
-    if (g.idx === 0) return [p[0] - DX[pd] * 3, p[1] - DY[pd] * 3];
-    if (g.idx === 1) return [COLS - 1 - p[0], ROWS - 1 - p[1]];
-    const gt = tileOf(g);
-    if (g.idx === 2) return Math.abs(gt[0] - p[0]) > 2 ? [p[0], gt[1]] : p;
-    const dd = (gt[0] - p[0]) * (gt[0] - p[0]) + (gt[1] - p[1]) * (gt[1] - p[1]);
-    return dd <= 36 ? p : g.corner;
+    if (g.idx === 0) return p;
+    if (g.idx === 1) return [p[0] + DX[pd] * 4, p[1] + DY[pd] * 4];
+    if (g.idx === 2) return farFrom(g, 64) ? g.corner : p;
+    return farFrom(g, 36) ? PATROL[(S.modeT / 360 | 0) & 1] : p;
   }
 
   function atDesk() {
     let acc = 0;
     for (let i = 0; i < DESK_PLAN.length; i++) {
-      acc += DESK_PLAN[i] * 60;
+      // each year the inspectors leave their desks a second sooner, never below two seconds
+      let secs = DESK_PLAN[i];
+      if (i % 2 === 0) secs = Math.max(2, secs - (S.level - 1));
+      acc += secs * 60;
       if (S.modeT < acc) return i % 2 === 0;
     }
     return false;
@@ -539,7 +597,7 @@ ROM.register({
     }
     if (g.state !== "out") return;
     if (g.fright) { pickDir(g, null, true); return; }
-    pickDir(g, atDesk() ? g.corner : chaseTarget(g), false);
+    pickDir(g, (atDesk() && !(g.idx === 0 && surcharge() > 0)) ? g.corner : chaseTarget(g), false);
   }
 
   function pickDir(g, target, random) {
@@ -595,6 +653,8 @@ ROM.register({
     else if (g.fright) sp = 0.86;
     else {
       sp = ghostSpeed();
+      if (g.idx === 0) sp += surcharge() * 0.08;
+      if (g.idx === 2) sp += farFrom(g, 64) ? -0.2 : 0.12;   // dawdle, then lunge
       const tl = tileOf(g);
       if (tl[1] === 8 && (tl[0] <= 5 || tl[0] >= 20)) sp = 0.72;
     }
@@ -657,6 +717,7 @@ ROM.register({
 
     // player — the walk cycle only advances while he actually moves
     const px = S.pac.x, py = S.pac.y;
+    steer();
     advance(S.pac, S.pac.speed, pacCentre);
     if (S.pac.x !== px || S.pac.y !== py) S.pac.anim++;
 
@@ -666,7 +727,7 @@ ROM.register({
       grid[pt[1]][pt[0]] = " ";
       S.dots--; S.dotsEaten++;
       const val = cell === "." ? 10 : 50;
-      S.score += val;
+      addScore(val);
       S.owed = Math.max(0, S.owed - val);
       if (cell === "o") {
         Snd.power();
@@ -679,7 +740,11 @@ ROM.register({
       } else if (S.dotsEaten % 2 === 0) Snd.waka();
 
       if (S.dotsEaten === 44 || S.dotsEaten === 124) { S.bonusT = 9 * 60; }
-      if (S.dots <= 0) { S.mode = "cleared"; S.t = 0; Snd.clear(); return; }
+      if (S.dots <= 0) {
+        S.mode = "cleared"; S.t = 0; Snd.clear();
+        if (!S.lost) addScore(1000);          // a clean year: no life lost
+        return;
+      }
     }
 
     // bonus
@@ -688,7 +753,7 @@ ROM.register({
       const bx = 13 * T + T / 2, by = 15 * T + T / 2;
       if (Math.abs(S.pac.x - bx) < 8 && Math.abs(S.pac.y - by) < 8) {
         const v = bonusValue();
-        S.score += v; S.bonusT = 0;
+        addScore(v); S.bonusT = 0;
         S.popups.push({ x: bx, y: by, t: 70, text: String(v), col: C.envFlap });
         Snd.bonus();
       }
@@ -707,13 +772,17 @@ ROM.register({
         S.frightChain = Math.min(3, S.frightChain);
         const v = 200 * Math.pow(2, S.frightChain);
         S.frightChain++;
-        S.score += v;
+        addScore(v);
         g.fright = false; g.state = "eyes"; g.eaten = true;
         S.popups.push({ x: g.x, y: g.y, t: 55, text: String(v), col: C.cyan });
+        if (S.frightChain === 4) {            // all four in one deduction: a bonus
+          addScore(1000);
+          S.popups.push({ x: g.x, y: g.y - 11, t: 70, text: "ALL 4", col: C.pac });
+        }
         S.freeze = 30;
         Snd.eat();
       } else {
-        S.mode = "dying"; S.t = 0; S.pac.dead = 0; S.bonusT = 0;
+        S.mode = "dying"; S.t = 0; S.pac.dead = 0; S.bonusT = 0; S.lost = 1;
         Snd.die();
         return;
       }
@@ -736,18 +805,18 @@ ROM.register({
     const edge = flash ? C.wallFlash : C.wallEdge;
 
     for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
-      if (MAZE_SRC[r][c] !== "#") continue;
+      if (grid[r][c] !== "#") continue;
       m.fillStyle = fill;
       m.fillRect(c * T, r * T, T, T);
     }
     for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
-      if (MAZE_SRC[r][c] !== "#") continue;
+      if (grid[r][c] !== "#") continue;
       m.fillStyle = edge;
       const x = c * T, y = r * T;
       const solid = function (cc, rr) {
         if (rr < 0 || rr >= ROWS) return true;
         const w = wrapCol(cc);
-        return MAZE_SRC[rr][w] === "#";
+        return grid[rr][w] === "#";
       };
       if (!solid(c, r - 1)) m.fillRect(x, y, T, 1);
       if (!solid(c, r + 1)) m.fillRect(x, y + T - 1, T, 1);
@@ -831,12 +900,15 @@ ROM.register({
   function drawLifeIcon(x, y) { blit(pacSprite(DOWN, 1), x, y); }
 
   function drawHUD() {
+    const sur = S.mode === "play" && surcharge() > 0;
     drawText(ctx, "OWED", 4, 6, C.dim, 1);
-    drawText(ctx, money(S.owed), 4 + textW("OWED ", 1), 6, S.owed <= 200 ? C.pac : C.amber, 1);
+    drawText(ctx, money(S.owed), 4 + textW("OWED ", 1), 6, sur ? (Math.floor(S.tick / 10) % 2 ? C.red : C.pac) : (S.owed <= 200 ? C.pac : C.amber), 1);
+    if (sur) drawTextC(ctx, "SURCHARGE", 160, 6, Math.floor(S.tick / 10) % 2 ? C.red : C.dim, 1);
 
     drawTextR(ctx, pad(S.score, 6), 316, 6, C.white, 1);
     drawTextR(ctx, "SCORE", 316 - textW(pad(S.score, 6) + " ", 1), 6, C.dim, 1);
 
+    if (S.mode === "play" && S.frightT > 0 && S.frightChain > 0 && S.frightChain < 4) drawTextC(ctx, "NEXT " + (200 << S.frightChain), 160, 229, Math.floor(S.tick / 8) % 2 ? C.cyan : C.white, 1);
     for (let i = 0; i < Math.max(0, S.lives - 1); i++) drawLifeIcon(10 + i * 13, 231);
     drawTextR(ctx, "YEAR " + taxYear(), 316, 229, C.dim, 1);
   }
@@ -873,7 +945,10 @@ ROM.register({
       banner("DEADLINE 31 JAN", C.dim, 118);
       if (S.t > 40) banner("READY!", C.pac, 130);
     }
-    if (S.mode === "cleared") banner("RETURN FILED", C.pac, 124);
+    if (S.mode === "cleared") {
+      banner("RETURN FILED", C.pac, 124);
+      if (!S.lost) banner("CLEAN YEAR +1000", C.cyan, 138);
+    }
     if (S.mode === "over") {
       banner("GAME OVER", C.red, 116);
       banner("PENALTY NOTICE ISSUED", C.dim, 130);

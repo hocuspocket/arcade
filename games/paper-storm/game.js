@@ -253,18 +253,18 @@
     }
     return COVER_MAP[i];
   }
-  function coverSprite(spr) { for (let i = 0; i < spr.data.length; i++) coverColour(spr.data[i]); return spr; }
+  function coverSprite(spr) { for (let i = 0; i < spr.data.length; i++) coverColour(spr.data[i]); }
   const CV_PANEL = coverColour(PAL.panel), CV_ROAD = coverColour(PAL.greyD), CV_DASH = coverColour(PAL.greyL), CV_EDGE = coverColour(FX.beamLo);
-  const CV_DRONE = [coverSprite(A.sprites.drone[0]), coverSprite(A.sprites.drone[1])], CV_SCHEME = coverSprite(A.sprites.evaders[3][0]), CV_SHOT = coverSprite(A.sprites.shot[0]);
+  coverSprite(A.sprites.drone[0]); coverSprite(A.sprites.drone[1]); coverSprite(A.sprites.evaders[3][0]); coverSprite(A.sprites.shot[0]);
   function drawCover(g, w, h, tick) {
     const t = tick | 0, bob = (t >> 5) & 1, p = A.palette;
     for (let k = 0; k < COVER_SRC.length; k++) { const i = COVER_SRC[k] * 3; g.palSet(COVER_BASE + k, p[i], p[i + 1], p[i + 2]); }
     g.clear(CV_PANEL);
     g.rect(13, 0, 20, h, CV_ROAD);                                                // a road going by under the drone
     for (let i = 0; i < 5; i++) g.rect(22, ((t >> 1) + i * 11) % (h + 8) - 8, 2, 5, CV_DASH);
-    g.blit(CV_SCHEME, 37, 9 + bob, false, COVER_MAP);                              // an Umbrella Co on its way in
-    if (((t >> 3) & 3) !== 0) g.blit(CV_SHOT, 23, 10 + (((t >> 1) & 7) ^ 7), false, COVER_MAP);
-    g.blit(CV_DRONE[(t >> 2) & 1], 23, h - 15, false, COVER_MAP);
+    g.blit(A.sprites.evaders[3][0], 37, 9 + bob, false, COVER_MAP);                              // an Umbrella Co on its way in
+    if (((t >> 3) & 3) !== 0) g.blit(A.sprites.shot[0], 23, 10 + (((t >> 1) & 7) ^ 7), false, COVER_MAP);
+    g.blit(A.sprites.drone[(t >> 2) & 1], 23, h - 15, false, COVER_MAP);
     g.hline(0, h - 1, w, CV_EDGE);
   }
 
@@ -287,11 +287,11 @@
   const BEAM_HW = 10, BEAM_TOP = 36, BEAM_MAX = 60, BEAM_CD = 180, BEAM_HOLD = 30, BEAM_SLOW = 128;
   const FREEZE_TICKS = 120, FREEZE_STOCK = 3;
   const CLIENTS = 3, CLIENTS_MAX = 5, APPEALS = 3, EXTEND_FIRST = 15000, EXTEND_EVERY = 25000;
-  const CHAIN_IDLE = 150, SQUAD_BONUS = 200, CLEAN_BONUS = 1000, QUICK_TICKS = 2400, QUICK_BONUS = 500, MAX_LEVEL_BONUS = 500;
-  const CLEAR_HOLD = 210, LOST_HOLD = 60, BOOM_TICKS = 18, POP_TICKS = 40, TEXT_TICKS = 90, WARN_TICKS = 120;
+  const CHAIN_IDLE = 150, PITY_LOW = 8, PITY_FIRST = 5, STOP_BOSS = 14, STOP_LOST = 9, CAPTURE_BONUS = 500, CAPTURE_HEAL = 2, SQUAD_BONUS = 200, CLEAN_BONUS = 1000, QUICK_TICKS = 2400, QUICK_BONUS = 500, MAX_LEVEL_BONUS = 500, NOBOMB_BONUS = 750, RAGE_WARN = 50, BK_ZEP = 1, BK_HELI = 3, BK_PHX2 = 6, BK_JET = 8;
+  const CLEAR_HOLD = 210, LOST_HOLD = 60, BOOM_TICKS = 18, POP_TICKS = 40, TEXT_TICKS = 90, WARN_TICKS = 120, INTRO_TICKS = 60, MID_INTRO_TICKS = 32, TALLY_TICKS = 96, FILED_STOP = 26;
   const SHELL_VY = 320, SHELL_VX = 128, SMALL_VX = 256, SMALL_VY = 384;
   const BOSS_LAND_VY = 2 * ONE, BOSS_CLEAR_T = 30, BOSS_FLICKER = 60, LIFT_SINK_EVERY = 8;
-  const SV_MARK = 0, SV_HI = 1, SV_STAGE = 5, SV_CHAIN = 6, SV_CLEAN = 7, SV_HI_CLEAN = 8, SAVE_MARK = 0xE5;
+  const SV_MARK = 0, SV_HI = 1, SV_STAGE = 5, SV_CHAIN = 6, SV_CLEAN = 7, SV_HI_CLEAN = 8, SV_TAB = 12, TAB_N = 3, SAVE_MARK = 0xE5;
   const MODE_TITLE = 0, MODE_PLAY = 1, MODE_BOSS = 2, MODE_CLEAR = 3, MODE_LOST = 4, MODE_WON = 5;
   const BS_SWEEP = 0, BS_OPEN = 1, BS_SPECIAL = 2, BS_LANDING = 3, BS_DONE = 4;
   const BK_NOTICE = 0, BK_LETTER = 1, BK_PELLET = 2, BK_SHELL = 3, BK_SMALL = 4;
@@ -331,6 +331,10 @@
       const RS = A.rs, SHADE = A.shade;
       const ENEMIES = A.enemies, BOSSES = A.bosses, STAGES = A.stages, PATS = A.patterns, TEXTS = A.texts, GROUNDS = A.grounds;
       const MUSIC = A.music;
+      /* the sprite frames of each ground target and each boss, in the order of the records (jsc folds a named key, not a computed one) */
+      const GROUND_FR = [SPR.kiosk, SPR.safe, SPR.desk, SPR.cashvan, SPR.superyacht, SPR.speedboat, SPR.launcher];
+      const BOSS_NF = [SPR.glider.length, SPR.zeppelin.length, SPR.seaplane.length, SPR.heli.length, SPR.rocket.length, SPR.phoenix.length, SPR.phoenix2.length, SPR.balloon.length, SPR.jet.length];
+      const BOSS_FR = [SPR.glider, SPR.zeppelin, SPR.seaplane, SPR.heli, SPR.rocket, SPR.phoenix, SPR.phoenix2, SPR.balloon, SPR.jet];
       if (A.SEG.LINE !== SEG_LINE || A.SEG.LEAVE !== SEG_LEAVE || A.SEG_STRIDE !== SEG_STRIDE || A.EV_STRIDE !== EV_STRIDE || A.OP.SPAWN !== OP_SPAWN || A.OP.PALETTE !== OP_PALETTE || A.OP.GROUND !== OP_GROUND || A.groundPool !== GROUND_POOL) {
         throw new Error("paper-storm: assets.js was built by a different tool; run npm run build-paper-storm");
       }
@@ -349,7 +353,7 @@
         freezeStock: FREEZE_STOCK, freezeT: 0, fireT: 0, autofire: true,
         beamOn: false, beamT: 0, beamCd: 0,
         speed: 224, dist24: 0, dist: 0, cursor: 0, checkpoint: 0, bossPhase: 0, bossArriveT: 0, clean: true, nextExtend: EXTEND_FIRST,
-        textT: 0, textIdx: -1, warnT: 0, sinceDrop: 0, hitT: -1,
+        textT: 0, textIdx: -1, warnT: 0, introT: 0, introBig: 0, tallyT: 0, tallyTo: 0, tallyRank: 0, gift: 0, tabbed: 0, tabPos: -1, sinceDrop: 0, hitT: -1, stopT: 0, bossBomb: 0, nbT: 0,
         theme: 0, bgPix: 0, bgRow: 0, topBand: 0, topSlot: 0, bgLast: 0,
         arena: 0, arenaN: 0, arenaBase: 0, arenaRing: 0, arena24: 0, arenaPix: 0, bandOff: 0,
         charge: 0, blasts: 0, cancelled: 0, assets: 0,
@@ -380,19 +384,43 @@
       const groups = [];
       for (let i = 0; i < GROUP_POOL; i++) groups.push({ total: 0, alive: 0, filed: 0, open: false });
       let groupNext = 0;
-      const boss = { alive: false, kind: -1, hp: 0, hpMax: 0, x: 0, y: 0, baseY: 0, state: BS_SWEEP, sub: 0, t: 0, dir: 1, timer: 0, spawnT: 0, fireT: 0, shellT: 0, flash: 0, ang: 0, bobDa: 0, lane: 0, sinkT: 0, allOpen: false, fired: false };
+      const boss = { alive: false, kind: -1, hp: 0, hpMax: 0, x: 0, y: 0, baseY: 0, state: BS_SWEEP, sub: 0, t: 0, dir: 1, timer: 0, spawnT: 0, fireT: 0, shellT: 0, flash: 0, ang: 0, bobDa: 0, lane: 0, sinkT: 0, allOpen: false, fired: false, rage: false, rageT: 0 };
       let stage = STAGES[0];
 
       /* =================================================================
          SAVE
          ================================================================= */
       const SAVE = con.save.read();
-      if (SAVE[SV_MARK] !== SAVE_MARK) { for (let i = 0; i < 16; i++) SAVE[i] = 0; SAVE[SV_MARK] = SAVE_MARK; }
+      if (SAVE[SV_MARK] !== SAVE_MARK) { for (let i = 0; i < 32; i++) SAVE[i] = 0; SAVE[SV_MARK] = SAVE_MARK; }
       function read32(at) { return (SAVE[at] | (SAVE[at + 1] << 8) | (SAVE[at + 2] << 16)) + (SAVE[at + 3] << 24); }
       function write32(at, v) { SAVE[at] = v & 255; SAVE[at + 1] = (v >> 8) & 255; SAVE[at + 2] = (v >> 16) & 255; SAVE[at + 3] = (v >> 24) & 255; }
       function hiScore() { return read32(SV_HI); }
-      function saveRun() {
+      /* the table of best runs: three slots of score (4 bytes) and the quarter reached (bit 7 set when the year was closed).
+         A run that is appealed and lost again moves its own slot up rather than taking a second one. */
+      function tabScore(i) { return read32(SV_TAB + i * 5); }
+      function tabPut(i, sc, q) { write32(SV_TAB + i * 5, sc); SAVE[SV_TAB + i * 5 + 4] = q; }
+      function tabRun() {
         let changed = false;
+        if (S.tabbed > 0) {
+          for (let i = 0; i < TAB_N; i++) {
+            if (tabScore(i) === S.tabbed) {
+              for (let j = i; j < TAB_N - 1; j++) tabPut(j, tabScore(j + 1), SAVE[SV_TAB + (j + 1) * 5 + 4]);
+              tabPut(TAB_N - 1, 0, 0); changed = true; i = TAB_N;
+            }
+          }
+        }
+        S.tabPos = -1;
+        let at = 0;
+        while (at < TAB_N && S.score <= tabScore(at)) at++;
+        if (at < TAB_N && S.score > 0) {
+          for (let j = TAB_N - 1; j > at; j--) tabPut(j, tabScore(j - 1), SAVE[SV_TAB + (j - 1) * 5 + 4]);
+          tabPut(at, S.score, (S.stage + 1) | (S.mode === MODE_WON ? 128 : 0));
+          S.tabbed = S.score; S.tabPos = at; changed = true;
+        }
+        return changed;
+      }
+      function saveRun() {
+        let changed = tabRun();
         if (S.score > hiScore()) { write32(SV_HI, S.score); changed = true; }
         if (S.appeals === 0 && S.score > read32(SV_HI_CLEAN)) { write32(SV_HI_CLEAN, S.score); changed = true; }
         if (S.stage + 1 > SAVE[SV_STAGE]) { SAVE[SV_STAGE] = S.stage + 1; changed = true; }
@@ -407,6 +435,10 @@
          pulse, 2 the bright voice, 3 the noise. Six rows or fewer each, because the
          schedule is small; the hit sound plays at most once a tick for the same reason.
          ================================================================= */
+      /* one line of attitude for each boss, in BOSSES order, shown on the arrival card */
+      const TAUNTS = ["GIFT AID? NOT ON MY WATCH", "YOUR FILM SCHEME IS MY SCHEME", "I SEE ALL OFFSHORE", "FOUR FIRMS, ONE BIG BILL",
+        "NO R AND D CREDIT FOR YOU", "I RISE FROM THE ASHES", "I RISE FROM THE ASHES", "BEARER SHARES, BEARER BOMBS", "ANYTHING TO DECLARE?"];
+      const RANKS = ["B", "A", "S"];
       const SFX = {
         shoot:      [[0, 1, 880, 3, 80, 2]],
         hit:        [[0, 3, 200, 3, 120, 1], [0, 0, 660, 4, 110, 1], [2, 0, 990, 4, 100, 1]],
@@ -421,6 +453,7 @@
         lost:       [[0, 0, 440, 10, 130, 0], [10, 0, 415, 10, 130, 0], [10, 0, 392, 10, 130, 0], [10, 0, 349, 20, 130, 0]],
         won:        [[0, 0, 523, 6, 140, 1], [6, 1, 659, 6, 140, 1], [6, 0, 784, 6, 140, 1], [6, 1, 1047, 6, 140, 1], [6, 2, 880, 8, 140, 1], [8, 0, 1047, 20, 150, 1]],
         filed:      [[0, 2, 784, 6, 120, 1], [6, 2, 1047, 12, 130, 1]],
+        fanfare:    [[0, 0, 523, 5, 140, 1], [5, 1, 659, 5, 140, 1], [5, 0, 784, 5, 140, 1], [5, 2, 1047, 8, 150, 1], [8, 0, 784, 4, 130, 1], [4, 0, 1047, 18, 150, 1]],
         confirm:    [[0, 1, 880, 3, 100, 1], [4, 1, 1320, 5, 110, 1]],
         pickup:     [[0, 2, 1047, 3, 110, 1], [3, 2, 1568, 5, 120, 1]],
         levelUp:    [[0, 2, 784, 3, 110, 1], [3, 2, 1047, 3, 110, 1], [3, 2, 1568, 8, 130, 1]],
@@ -464,17 +497,18 @@
         S.score += n; if (S.score > 9999999) S.score = 9999999;
         if (S.score >= S.nextExtend) { S.nextExtend += EXTEND_EVERY; if (S.clients < CLIENTS_MAX) { S.clients++; pop(drone.x, drone.y - 16 * ONE, "EXTEND", PAL.mint); play(SFX.extend); } }
       }
-      function oldest(pool) { let k = 0; for (let i = 1; i < pool.length; i++) if (pool[i].t < pool[k].t) k = i; return pool[k]; }
+      function oldestPop() { let k = 0; for (let i = 1; i < pops.length; i++) if (pops[i].t < pops[k].t) k = i; return pops[k]; }
+      function oldestBoom() { let k = 0; for (let i = 1; i < booms.length; i++) if (booms[i].t < booms[k].t) k = i; return booms[k]; }
       function pop(x, y, text, col) {
         let p = null;
         for (let i = 0; i < pops.length; i++) if (!pops[i].alive) { p = pops[i]; break; }
-        if (!p) p = oldest(pops);
+        if (!p) p = oldestPop();
         p.alive = true; p.x = x; p.y = y; p.text = text; p.col = col; p.t = POP_TICKS;
       }
       function boom(x, y) {
         let b = null;
         for (let i = 0; i < booms.length; i++) if (!booms[i].alive) { b = booms[i]; break; }
-        if (!b) b = oldest(booms);
+        if (!b) b = oldestBoom();
         b.alive = true; b.x = x; b.y = y; b.t = BOOM_TICKS;
       }
       function showText(idx) { S.textIdx = idx; S.textT = TEXT_TICKS; }
@@ -494,7 +528,8 @@
       const BG = gfx.surface(BG_W, BG_H);
       const BGD = BG.data;
       let bank = null;                     // the quarter's backdrop, or null where no bank was loaded (the unit tests)
-      function loadBank(n) { bank = BANKS && n >= 0 && n < BANKS.length && BANKS[n] ? BANKS[n] : null; }
+      const BANK_KEY = ["0", "1", "2", "3"];   // string keys, so jsc reads the banks off the SD card
+      function loadBank(n) { bank = BANKS && n >= 0 && n < 4 && BANKS[BANK_KEY[n]] ? BANKS[BANK_KEY[n]] : null; }
       /* The ring counts its bands as they are scrolled, b; the picture in band b is world band b + bandOff.
          Over a boss with an arena the bands it scrolls are the arena's, round and round: the first of them is
          world band arenaBase, where ring band arenaRing was when the boss arrived. */
@@ -664,8 +699,8 @@
       function fireEvent(ev) {
         const E = stage.events, op = E[ev + 1], a = E[ev + 2];
         if (op === OP_SPAWN) return armSpawner(ev);
-        if (op === OP_MIDBOSS) { startBoss(a, 1); if (BOSSES[a].arena > 0) arenaStart(BOSSES[a].arena, E[ev]); return true; }
-        if (op === OP_BOSS) { flushEnemies(); startBoss(a, 2); S.mode = MODE_BOSS; return true; }
+        if (op === OP_MIDBOSS) { startBoss(a, 1); S.introT = MID_INTRO_TICKS; S.stopT = MID_INTRO_TICKS; S.introBig = 0; if (BOSSES[a].arena > 0) arenaStart(BOSSES[a].arena, E[ev]); return true; }
+        if (op === OP_BOSS) { flushEnemies(); startBoss(a, 2); S.mode = MODE_BOSS; S.introT = INTRO_TICKS; S.stopT = INTRO_TICKS; S.introBig = 1; return true; }
         if (op === OP_GROUND) { for (let i = 0; i < E[ev + 4]; i++) spawnGround(a, E[ev + 3] + i * E[ev + 5], E[ev] + i * E[ev + 6]); return true; }
         if (op === OP_SPEED) { S.speed = a; return true; }
         if (op === OP_CHECK) { S.checkpoint = E[ev]; if (E[ev] > 0) { pop(160 * ONE, 60 * ONE, "CHECKPOINT", PAL.mint); play(SFX.checkpoint); } return true; }
@@ -771,11 +806,12 @@
         const T = ENEMIES[e.type];
         if (T.dropChance === 0 && !forced) return;
         S.sinceDrop++;
-        let go = forced || S.sinceDrop >= 14;
+        let go = forced || S.sinceDrop >= (S.shotLvl === 0 ? PITY_LOW : 14);
         if (!go && rng.range(256) < T.dropChance) go = true;
         if (!go) return;
         let kind = dropRoll(e.type, rng.range(16));
         if (kind < 0) kind = rng.range(4);
+        if (S.shotLvl === 0 && kind !== PK_HEALTH) kind = PK_SHOT;   // a single shot is the weakest the drone gets: the next reward mends it
         spawnPickup(kind, e.x, e.y);
         S.sinceDrop = 0;
       }
@@ -863,7 +899,7 @@
           if (sh.alive) continue;
           sh.alive = true; sh.x = drone.x + t.dx[k] * ONE; sh.y = drone.y - 8 * ONE; sh.vx = t.vx[k]; sh.vy = -t.vy; k++;
         }
-        if (wing.state === 2) for (let i = SHOT_POOL; i < shots.length; i++) { const sh = shots[i]; if (sh.alive) continue; sh.alive = true; sh.x = wing.x; sh.y = drone.y - 6 * ONE; sh.vx = 0; sh.vy = -t.vy; break; }
+        if (wing.state === 2) for (let i = SHOT_POOL, w = 0; i < shots.length; i++, w++) { const sh = shots[i]; if (sh.alive) continue; sh.alive = true; sh.x = wing.x + (w === 0 ? -3 : 3) * ONE; sh.y = drone.y - 6 * ONE; sh.vx = 0; sh.vy = -t.vy; }
         S.shotsFired++; play(SFX.shoot);
       }
       function fireBullet(kind, x, y, vx, vy) {
@@ -933,7 +969,7 @@
          counts), and every bullet it touches is struck out for a few points. One in the air at a time. */
       function fireBlast(big) {
         blast.alive = true; blast.x = drone.x; blast.y = drone.y - 14 * ONE; blast.big = big; blast.mask = 0; blast.gmask = 0; blast.boss = false;
-        S.blasts++; play(big ? SFX.blastBig : SFX.blast);
+        S.blasts++; if (boss.alive) S.bossBomb++; play(big ? SFX.blastBig : SFX.blast);
       }
       function updateBlast() {
         if (!blast.alive) return;
@@ -1033,7 +1069,7 @@
       }
       function loseWing() { boom(wing.x, drone.y); wing.state = 0; pop(wing.x, drone.y - 12 * ONE, "WINGMAN LOST", PAL.dim); play(SFX.hurt); }
       function loseClient() {
-        S.clients--; S.lost++;
+        S.clients--; S.lost++; S.stopT = STOP_LOST;
         boom(drone.x, drone.y); boom(drone.x - 8 * ONE, drone.y + 4 * ONE); boom(drone.x + 8 * ONE, drone.y - 4 * ONE);
         clearBullets();
         wing.state = 0; S.beamOn = false; S.beamT = 0; S.shieldHits = 0; S.shieldT = 0; snd.silence(2);
@@ -1067,7 +1103,7 @@
           S.charge = 0;
         }
         if ((S.autofire || held.a) && S.fireT === 0 && S.charge === 0) { fire(); S.fireT = FIRE_EVERY; }
-        if (take("c") && S.freezeStock > 0 && S.freezeT === 0) { S.freezeT = FREEZE_TICKS; S.freezeStock--; S.freezesUsed++; play(SFX.freeze); pop(160 * ONE, 100 * ONE, "TIME TO PAY", FX.freeze); }
+        if (take("c") && S.freezeStock > 0 && S.freezeT === 0) { S.freezeT = FREEZE_TICKS; S.freezeStock--; S.freezesUsed++; if (boss.alive) S.bossBomb++; play(SFX.freeze); pop(160 * ONE, 100 * ONE, "TIME TO PAY", FX.freeze); }
         if (S.invuln > 0) S.invuln--;
         if (S.shieldT > 0 && --S.shieldT === 0) { S.shieldHits = 0; pop(drone.x, drone.y - 14 * ONE, "EXCUSE EXPIRED", PAL.dim); }
         if (S.chainT > 0 && --S.chainT === 0) { S.chain = 0; S.chainType = -1; }
@@ -1093,7 +1129,8 @@
         wing.state = 1; wing.x = e.x; wing.y = e.y; wing.type = e.type;
         leaveEnemy(e);
         S.captures++;
-        pop(wing.x, wing.y - 10 * ONE, "DISCLOSED", PAL.mint); play(SFX.capture);
+        pop(wing.x, wing.y - 10 * ONE, "DISCLOSED " + CAPTURE_BONUS, PAL.mint); play(SFX.capture);
+        addScore(CAPTURE_BONUS); S.hp = mn(HP_MAX, S.hp + CAPTURE_HEAL);
         S.beamOn = false; S.beamCd = BEAM_CD; S.beamT = 0; snd.silence(2);
       }
       function updateWing() {
@@ -1113,7 +1150,7 @@
          screen; a boss drawn from a grid wants the band as the palette file has it. */
       function loadBossBand(block) {
         const base = A.bossBand.base, n = A.bossBand.count, p = A.palette;
-        if (block >= 0) { const b = A.art.blocks[block]; for (let i = 0; i * 3 < b.length; i++) gfx.palSet(base + i, b[i * 3], b[i * 3 + 1], b[i * 3 + 2]); }
+        if (block >= 0) { const b = A.art.blocks[block], len = A.art.lens[block]; for (let i = 0; i * 3 < len; i++) gfx.palSet(base + i, b[i * 3], b[i * 3 + 1], b[i * 3 + 2]); }
         else for (let i = base; i < base + n; i++) gfx.palSet(i, p[i * 3], p[i * 3 + 1], p[i * 3 + 2]);
       }
       function startBoss(kind, phase) {
@@ -1121,16 +1158,17 @@
         const bs = BOSSES[kind];
         boss.kind = kind; boss.alive = true; boss.hp = bs.hp; boss.hpMax = bs.hp; boss.state = BS_SWEEP; boss.sub = 0; boss.t = 0; boss.dir = 1;
         boss.x = 160 * ONE; boss.baseY = bs.y * ONE; boss.y = boss.baseY; boss.timer = bs.openEvery; boss.spawnT = bs.spawnEvery; boss.fireT = bs.fireEvery; boss.shellT = bs.shellEvery;
-        boss.flash = 0; boss.ang = 0; boss.bobDa = bs.bobPeriod > 0 ? fx.div(256, bs.bobPeriod) : 0; boss.lane = 160; boss.sinkT = 0; boss.allOpen = false; boss.fired = false;
+        boss.rage = false; boss.rageT = 0; boss.flash = 0; boss.ang = 0; boss.bobDa = bs.bobPeriod > 0 ? fx.div(256, bs.bobPeriod) : 0; boss.lane = 160; boss.sinkT = 0; boss.allOpen = false; boss.fired = false;
         if (bs.move === 2) { boss.state = BS_SPECIAL; boss.sub = 0; boss.x = bs.sweepMin * ONE; boss.y = bs.lowY * ONE; boss.dir = 1; }
         if (bs.move === 3) { boss.state = BS_SPECIAL; boss.sub = 0; boss.lane = bs.sweepMin + rng.range(5) * ((bs.sweepMax - bs.sweepMin) >> 2); boss.x = boss.lane * ONE; boss.y = bs.lowY * ONE; }
-        S.bossPhase = phase; S.bossArriveT = S.tick; S.warnT = WARN_TICKS;
+        S.bossPhase = phase; S.bossArriveT = S.tick; S.warnT = WARN_TICKS; S.bossBomb = 0;
         play(SFX.warn);
         wantMusic(MS_BOSS);
         api.setStatus(bs.name);
       }
       function bossFiled(bs) {
         for (let i = 0; i < 3; i++) boom(boss.x + (i - 1) * 14 * ONE, boss.y + (i & 1) * 6 * ONE);
+        S.stopT = STOP_BOSS;
         clearBullets();
         for (let i = 0; i < enemies.length; i++) if (enemies[i].alive) leaveEnemy(enemies[i]);
         if (bs.phase2 >= 0) {
@@ -1140,13 +1178,23 @@
         }
         boss.state = BS_LANDING; boss.t = 0;
         const quick = (S.tick - S.bossArriveT) <= QUICK_TICKS;
-        addScore(bs.points); pop(boss.x, boss.y - 20 * ONE, "FILED " + bs.points, PAL.mint); play(SFX.filed);
+        const before = S.score;
+        addScore(bs.points); pop(boss.x, boss.y - 20 * ONE, "FILED " + bs.points, PAL.mint); play(bs.points > 0 ? SFX.fanfare : SFX.filed);
+        if (bs.points > 0) {
+          S.stopT = FILED_STOP; S.tallyT = TALLY_TICKS;
+          for (let i = 0; i < 6; i++) boom(boss.x + (i - 3) * 16 * ONE, boss.y + ((i * 5) & 7) * 3 * ONE - 8 * ONE);
+          for (let i = 0; i < 5; i++) pop(boss.x + (i - 2) * 20 * ONE, boss.y + (i & 1) * 8 * ONE, "=", i & 1 ? PAL.white : PAL.mint);
+        }
+        if (S.bossBomb === 0 && bs.points > 0) { addScore(NOBOMB_BONUS); S.nbT = 120; pop(boss.x, boss.y - 44 * ONE, "NO BOMB " + NOBOMB_BONUS, PAL.mint); }
         if (quick && bs.points > 0) { addScore(QUICK_BONUS); pop(boss.x, boss.y - 32 * ONE, "QUICK SERVE " + QUICK_BONUS, PAL.amber); }
+        S.tallyTo = S.score - before;
+        S.tallyRank = (S.bossBomb === 0 ? 1 : 0) + (quick ? 1 : 0);
       }
       function reform() {
         const bs = BOSSES[boss.kind], next = BOSSES[bs.phase2];
-        const x = boss.x, y = boss.y;
+        const x = boss.x, y = boss.y, bombs = S.bossBomb;
         startBoss(bs.phase2, S.bossPhase);
+        S.bossBomb = bombs;
         boss.x = x; boss.y = y; boss.baseY = next.y * ONE;
         pop(boss.x, boss.y - 20 * ONE, "RISES AGAIN", PAL.red);
       }
@@ -1158,6 +1206,35 @@
       function sweepX(bs, speed) {
         boss.x += speed * boss.dir;
         if ((boss.x >> 8) > bs.sweepMax) boss.dir = -1; else if ((boss.x >> 8) < bs.sweepMin) boss.dir = 1;
+      }
+      /* one new attack for each end boss, only once enraged. t counts ticks since the warning ended */
+      function rageAttack() {
+        const t = boss.rageT - RAGE_WARN, y = boss.y + BOSSES[boss.kind].hh * ONE;
+        if (boss.kind === BK_ZEP) {
+          /* a wall of notices across the whole screen with one 48 px gap, over where the drone stands */
+          if (t % 150 === 0) {
+            let gap = 0; while (gap < 7 && (gap + 1) * 40 <= (drone.x >> 8)) gap++;
+            for (let k = 0; k < 8; k++) if (k !== gap && k !== gap + 1) fireBullet(BK_NOTICE, (20 + k * 40) * ONE, y, 0, 224);
+            play(SFX.pellet);
+          }
+        } else if (boss.kind === BK_HELI) {
+          /* the rotor throws a sweeping stream of pellets: 60 ticks on, 80 off */
+          const c = t % 140;
+          if (c < 60 && (c & 3) === 0) { const a = 40 + c; fireBullet(BK_PELLET, boss.x, y, (256 * fx.cos(a)) >> 8, (256 * fx.sin(a)) >> 8); if (c === 0) play(SFX.pellet); }
+        } else if (boss.kind === BK_PHX2) {
+          /* a ring of twelve fireballs from the heart, the ring turning a step each time */
+          if (t % 110 === 0) {
+            const turn = t >> 3;
+            for (let k = 0; k < 12; k++) { const a = (turn + k * 21) & 255; fireBullet(BK_PELLET, boss.x, boss.y, (224 * fx.cos(a)) >> 8, (224 * fx.sin(a)) >> 8); }
+            play(SFX.pellet);
+          }
+        } else if (boss.kind === BK_JET) {
+          /* three Shell Cos at once, spread wide, every 100 ticks */
+          if (t % 100 === 0) {
+            fireBullet(BK_SHELL, boss.x, y, -SHELL_VX * 2, SHELL_VY); fireBullet(BK_SHELL, boss.x, y, 0, SHELL_VY); fireBullet(BK_SHELL, boss.x, y, SHELL_VX * 2, SHELL_VY);
+            play(SFX.dive);
+          }
+        }
       }
       function updateBoss() {
         if (!boss.alive) return;
@@ -1222,6 +1299,15 @@
             if (--boss.timer <= 0) { boss.state = BS_SWEEP; boss.timer = bs.openEvery; boss.y = boss.baseY; }
           }
         }
+        /* enraged phase: the end bosses at a quarter of their health clear the screen, flash, then add one attack */
+        if (!boss.rage && S.bossPhase === 2 && boss.hp > 0 && boss.hp * 4 <= boss.hpMax && (boss.kind === BK_ZEP || boss.kind === BK_HELI || boss.kind === BK_PHX2 || boss.kind === BK_JET)) {
+          boss.rage = true; boss.rageT = 0; clearBullets(); play(SFX.warn); pop(boss.x, boss.y - 20 * ONE, "ENRAGED", PAL.red);
+        }
+        if (boss.rage) {
+          boss.rageT++;
+          if (boss.rageT < RAGE_WARN) { if ((boss.rageT & 4) === 0) boss.flash = 2; return; }
+          rageAttack();
+        }
         /* attacks */
         const open = boss.state === BS_OPEN;
         if (bs.fireEvery > 0 && (!bs.fireOpen || open) && boss.state !== BS_SPECIAL) { if (--boss.fireT <= 0) { bossFire(bs); boss.fireT = bs.fireEvery; } }
@@ -1250,7 +1336,7 @@
         for (let i = 0; i < grounds.length; i++) grounds[i].alive = false;
         for (let i = 0; i < puffs.length; i++) puffs[i].alive = false;
         blast.alive = false; S.charge = 0; S.glowT = 0;
-        boss.alive = false; S.bossPhase = 0; S.beamOn = false; S.beamT = 0; S.beamCd = 0; S.freezeT = 0; S.textT = 0; S.warnT = 0; snd.silence(2);
+        boss.alive = false; S.bossPhase = 0; S.beamOn = false; S.beamT = 0; S.beamCd = 0; S.freezeT = 0; S.stopT = 0; S.textT = 0; S.warnT = 0; S.introT = 0; S.tallyT = 0; S.nbT = 0; snd.silence(2);
       }
       function startStage(n, fromPx) {
         S.stage = n; stage = STAGES[n];
@@ -1261,12 +1347,18 @@
         bgInit(fromPx);
         drone.x = DRONE_HOME_X; drone.y = DRONE_HOME_Y; S.respawnT = 0; S.invuln = INVULN_SPAWN; wing.state = 0;
         S.mode = MODE_PLAY;
+        if (S.gift > 0) {   // S rank: a full excuse and a full bomb stock; A rank: one hit of excuse
+          S.shieldHits = S.gift === 2 ? SHIELD_HITS : 1; S.shieldT = SHIELD_TICKS;
+          if (S.gift === 2) S.freezeStock = FREEZE_STOCK;
+          pop(drone.x, drone.y - 14 * ONE, S.gift === 2 ? "S RANK  FULL EXCUSE" : "A RANK  EXCUSE", PAL.mint); play(SFX.shieldUp);
+          S.gift = 0;
+        }
         api.setStatus("Q" + (n + 1) + "  " + stage.name);
       }
       function startGame(fromStage) {
         S.score = 0; S.chain = 0; S.chainType = -1; S.chainT = 0; S.bestChain = 0; S.clients = CLIENTS; S.lost = 0; S.appeals = 0;
-        S.hp = HP_MAX; S.shotLvl = 0; S.speedLvl = 0; S.shieldHits = 0; S.shieldT = 0; S.nextExtend = EXTEND_FIRST; S.sinceDrop = 0;
-        S.freezeStock = FREEZE_STOCK; S.shotsFired = 0; S.shotsHit = 0; S.freezesUsed = 0; S.captures = 0; S.pickups = 0; S.filed = 0; S.paused = false;
+        S.hp = HP_MAX; S.shotLvl = 0; S.speedLvl = 0; S.shieldHits = 0; S.shieldT = 0; S.nextExtend = EXTEND_FIRST; S.sinceDrop = PITY_FIRST;
+        S.freezeStock = FREEZE_STOCK; S.gift = 0; S.tabbed = 0; S.tabPos = -1; S.shotsFired = 0; S.shotsHit = 0; S.freezesUsed = 0; S.captures = 0; S.pickups = 0; S.filed = 0; S.paused = false;
         S.blasts = 0; S.cancelled = 0; S.assets = 0;
         rng.seed(S.seedArg || 0x1E5A7A);
         startStage(fromStage, 0);
@@ -1276,6 +1368,7 @@
         S.hold = CLEAR_HOLD; S.cleanBonus = 0;
         if (S.clean) { S.cleanBonus = CLEAN_BONUS * (S.stage + 1); addScore(S.cleanBonus); }
         if (S.stage + 1 >= STAGES.length) { S.mode = MODE_WON; S.hold = 0; saveRun(); play(SFX.won); api.setStatus("Tax year closed"); return; }
+        S.gift = S.tallyRank;   // the rank is paid out at the start of the next quarter
         S.mode = MODE_CLEAR; play(SFX.clear); api.setStatus("Q" + (S.stage + 1) + " filed");
       }
       function appeal() {
@@ -1310,6 +1403,12 @@
         for (let i = 0; i < pops.length; i++) if (pops[i].alive) { pops[i].y -= 96; if (--pops[i].t <= 0) pops[i].alive = false; }
         if (S.textT > 0) S.textT--;
         if (S.warnT > 0) S.warnT--;
+        if (S.introT > 0) S.introT--;
+        if (S.tallyT > 0) {
+          S.tallyT--;
+          if ((S.tallyT & 7) === 0 && S.tallyT > 40) boom(boss.x + (((S.tallyT * 13) & 63) - 32) * ONE, boss.y + (((S.tallyT * 7) & 15) - 8) * ONE);
+        }
+        if (S.nbT > 0) S.nbT--;
       }
       function updatePlay() {
         const frozen = S.freezeT > 0;
@@ -1343,7 +1442,8 @@
           if (take("a")) startPressed();
           if ((S.tick & 1) === 0) bgScroll(1);
           wantMusic(MS_TITLE);
-        } else if (S.mode === MODE_PLAY || S.mode === MODE_BOSS) updatePlay();
+        } else if ((S.mode === MODE_PLAY || S.mode === MODE_BOSS) && S.stopT > 0) { S.stopT--; decayFx(); }   // the hit stop: the world holds while the bursts play
+        else if (S.mode === MODE_PLAY || S.mode === MODE_BOSS) updatePlay();
         else if (S.mode === MODE_CLEAR) {
           decayFx();
           if (--S.hold <= 0) startStage(S.stage + 1, 0);
@@ -1374,7 +1474,7 @@
       function drawGrounds() {
         for (let i = 0; i < grounds.length; i++) {
           const g = grounds[i];
-          if (g.alive) gfx.blit(SPR[GROUNDS[g.kind].spr][0], g.x, groundY(g), false, g.flash > 0 ? FLASH : null);
+          if (g.alive) gfx.blit(GROUND_FR[g.kind][0], g.x, groundY(g), false, g.flash > 0 ? FLASH : null);
         }
         /* a filed asset lights the ground round it for a moment */
         if (S.glowT > 0) gfx.shade(SHADE.glows[S.glowT > 4 ? 1 : 0], S.glowX, S.glowY, false, LUT_LITE);
@@ -1427,9 +1527,9 @@
         if (!boss.alive) return;
         const bs = BOSSES[boss.kind];
         const open = boss.state === BS_OPEN;
-        const frames = SPR[bs.spr];
+        const frames = BOSS_FR[boss.kind];
         const fr = open ? ((S.tick >> 1) & 1) : ((S.tick >> 2) & 1);
-        const spr = frames[fr < frames.length ? fr : 0];        // a painted boss is one frame
+        const spr = frames[fr < BOSS_NF[boss.kind] ? fr : 0];        // a painted boss is one frame
         if (boss.sub === 99 && (S.tick & 2)) return;
         gfx.blit(spr, boss.x >> 8, boss.y >> 8, (bs.shells || bs.faces) && boss.dir < 0, boss.flash > 0 ? FLASH : (boss.sub === 99 ? FLASH : null));
         if (bs.rotor) drawRotor(bs, boss.x >> 8, (boss.y >> 8) - 2);
@@ -1521,7 +1621,10 @@
         gfx.hline(0, 0, W, PAL.shadow); gfx.hline(0, HUD_H - 1, W, PAL.greyD);
         gfx.vline(68, 3, 10, PAL.greyD); gfx.vline(144, 3, 10, PAL.greyD); gfx.vline(208, 3, 10, PAL.greyD); gfx.vline(280, 3, 10, PAL.greyD);
         gfx.text(pad(S.score, 7), 4, 4, PAL.white, 1);
-        if (S.chain > 1) gfx.text("X" + chainMult(S.chain), 50, 4, PAL.amber, 1);
+        if (S.chain > 1) {
+          gfx.text("X" + chainMult(S.chain), 50, 4, PAL.amber, 1);
+          gfx.rect(4, 12, 42, 2, PAL.greyD); gfx.rect(4, 12, fx.div(42 * S.chainT, CHAIN_IDLE) >> 8, 2, S.chainT < 40 && (S.tick & 4) ? PAL.red : PAL.amber);
+        }
         /* the bar */
         for (let i = 0; i < HP_MAX; i++) {
           const on = i < S.hp;
@@ -1547,7 +1650,26 @@
       }
       function drawTexts() {
         if (S.textT > 0 && S.textIdx >= 0) { const c = S.textT < 20 && (S.tick & 2) ? PAL.dim : PAL.white; gfx.textC(TEXTS[S.textIdx], 160, 40, c, 2); }
-        if (S.warnT > 0 && boss.alive && ((S.tick >> 3) & 1)) banner("WARNING  " + BOSSES[boss.kind].name, PAL.red, 60, 1);
+        if (S.nbT > 0 && ((S.tick >> 3) & 1) === 0) banner("NO BOMB BONUS  " + NOBOMB_BONUS, PAL.mint, 84, 1);
+        if (boss.rage && boss.rageT < RAGE_WARN && boss.alive && ((S.tick >> 2) & 1)) banner("ENRAGED  " + BOSSES[boss.kind].name, PAL.red, 60, 1);
+        if (S.introT > 0 && boss.alive) {
+          const nm = BOSSES[boss.kind].name, y = 112, h = S.introBig ? 46 : 30;
+          gfx.rect(0, y, W, h, PAL.panel); gfx.hline(0, y, W, PAL.red); gfx.hline(0, y + h - 1, W, PAL.red);
+          if (S.introBig) {
+            gfx.textC("END OF QUARTER AUDIT", 160, y + 6, PAL.dim, 1);
+            gfx.textC(nm, 160, y + 18, PAL.white, 2);
+            gfx.textC(TAUNTS[boss.kind], 160, y + 36, PAL.amber, 1);
+          } else {
+            gfx.textC(nm, 160, y + 6, PAL.white, 1);
+            gfx.textC(TAUNTS[boss.kind], 160, y + 18, PAL.amber, 1);
+          }
+        }
+        else if (S.tallyT > 0) {
+          const e = TALLY_TICKS - S.tallyT, k = e > 40 ? 40 : e;
+          banner("FILED  +" + (fx.div(S.tallyTo * k, 40) >> 8) + (e > 44 ? "   RANK " + RANKS[S.tallyRank] : ""), PAL.mint, 112, 2);
+          if (e > 52 && S.tallyRank > 0 && S.bossPhase === 2 && S.stage + 1 < STAGES.length) banner(S.tallyRank === 2 ? "NEXT QUARTER  FULL EXCUSE AND BOMBS" : "NEXT QUARTER  AN EXCUSE", PAL.amber, 140, 1);
+        }
+        if (S.introT === 0 && S.warnT > 0 && boss.alive && ((S.tick >> 3) & 1)) banner("WARNING  " + BOSSES[boss.kind].name, PAL.red, 60, 1);
       }
       /* The title: the logo over London going by at dawn, the eight schemes in a row with one named at a time,
          the pad's four buttons, the best score. The logo is a painting and its colours fill the boss band while
@@ -1570,6 +1692,11 @@
         gfx.textC("A AUTO   B DISCLOSE   C FREEZE   D CHARGE", 160, 170, PAL.greyL, 1);
         if ((S.tick >> 4) & 1) { gfx.rect(110, 190, 100, 15, PAL.panel); gfx.frame(110, 190, 100, 15, PAL.mint); gfx.textC("PRESS START", 160, 194, PAL.white, 1); }
         strip(224, 16);
+        if (tabScore(0) > 0) {
+          let row = "";
+          for (let i = 0; i < TAB_N; i++) if (tabScore(i) > 0) row += (i > 0 ? "  " : "") + (i + 1) + " " + pad(tabScore(i), 7) + " " + ((SAVE[SV_TAB + i * 5 + 4] & 128) ? "WON" : "Q" + (SAVE[SV_TAB + i * 5 + 4] & 127));
+          strip(207, 15); gfx.textC(row, 160, 211, PAL.greyL, 1);
+        }
         gfx.textC("HI SCORE " + pad(hiScore(), 7) + (SAVE[SV_STAGE] > 0 ? "   BEST Q" + SAVE[SV_STAGE] : ""), 160, 228, PAL.dim, 1);
       }
       function card(y0, h) { gfx.rect(24, y0, 272, h, PAL.panel); gfx.frame(24, y0, 272, h, PAL.greyD); }
@@ -1586,6 +1713,8 @@
           banner("ENQUIRY OPENED", PAL.red, 86, 2);
           gfx.textC("SCORE " + pad(S.score, 7), 160, 116, PAL.white, 1);
           gfx.textC("Q" + (S.stage + 1) + "  " + stage.quarter + "   AT " + S.dist + " OF " + stage.lengthPx, 160, 128, PAL.dim, 1);
+          if (S.tabPos >= 0) gfx.textC("NO. " + (S.tabPos + 1) + " ON THE TABLE", 160, 142, PAL.amber, 1);
+          else if (tabScore(TAB_N - 1) > 0) gfx.textC("NO. " + TAB_N + " TO BEAT  " + pad(tabScore(TAB_N - 1), 7), 160, 142, PAL.dim, 1);
           if (S.hold <= 0 && ((S.tick >> 4) & 1)) gfx.textC(S.appeals < APPEALS ? "PRESS START TO APPEAL  " + (APPEALS - S.appeals) + " LEFT" : "NO APPEALS LEFT  PRESS START", 160, 156, PAL.white, 1);
         } else if (S.mode === MODE_WON) {
           card(34, 182);

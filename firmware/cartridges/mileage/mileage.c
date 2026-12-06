@@ -73,6 +73,12 @@ struct mag_S {
     int32_t posHold;
     int32_t posT;
     int32_t posUp;
+    int32_t ovShown;
+    int32_t ovCand;
+    int32_t ovHold;
+    int32_t skStart;
+    int32_t skDrift;
+    int32_t skClean;
     int32_t flashT;
     int32_t assessEnd;
     int32_t auto_;
@@ -166,6 +172,7 @@ struct mag_race {
     int32_t limit;
     int32_t closeT;
     int32_t closeNow;
+    int32_t gasAt;
 };
 struct mag_CTL {
     int32_t steer;
@@ -226,6 +233,7 @@ struct mag_aiFor_ret {
     int32_t avoidT;
     int32_t avoidDir;
     int32_t shuntT;
+    int32_t aheadPrev;
     int32_t stillT;
     int32_t lastProg;
     int32_t backT;
@@ -246,6 +254,8 @@ struct mag_makeCar_ret {
     int32_t slickT;
     int32_t boostT;
     int32_t shield;
+    int32_t driftT;
+    int32_t draftT;
     int32_t lap;
     int32_t cp;
     int32_t cpRun;
@@ -332,15 +342,18 @@ static const char * const ma_K_MANUAL_HEADS_a0[7] = {
 
 const struct ma_K_MANUAL_HEADS_t ma_K_MANUAL_HEADS = { .items = ma_K_MANUAL_HEADS_a0, .items_len = 7 };
 
-static const char * const ma_K_MANUAL_a0[50] = {
+static const char * const ma_K_MANUAL_a0[53] = {
     "MILEAGE ALLOWANCE",
     "THE CAMERA FOLLOWS THE LEADER. IF YOU ARE NOT ON",
     "THE SCREEN, YOU ARE NOT IN THE RACE.",
     "CONTROLS",
     "LEFT RIGHT   STEER. TURNS TIGHTEN WITH SPEED.",
-    "UP OR A      ACCELERATE.",
+    "UP OR A      ACCELERATE. PRESS IT IN THE LAST SECOND",
+    "             BEFORE GO FOR A GOOD START. SIT IN A",
+    "             CAR'S WAKE TO BE PULLED ALONG.",
     "DOWN OR B    BRAKE, THEN REVERSE. HOLD IT INTO A",
-    "             TURN FOR THE HANDBRAKE.",
+    "             TURN FOR THE HANDBRAKE. SPARKS MEAN A",
+    "             TURBO WHEN YOU LET GO.",
     "C            USE THE PICKUP YOU ARE HOLDING.",
     "SELECT       SHOW OR HIDE THE RACING LINE.",
     "THE CLAIM",
@@ -385,7 +398,7 @@ static const char * const ma_K_MANUAL_a0[50] = {
     "IN A GRAND PRIX EVENT TO OPEN THE GRUDGE MATCH."
 };
 
-const struct ma_K_MANUAL_t ma_K_MANUAL = { .items = ma_K_MANUAL_a0, .items_len = 50 };
+const struct ma_K_MANUAL_t ma_K_MANUAL = { .items = ma_K_MANUAL_a0, .items_len = 53 };
 
 static const char * const ma_K_PU_LETTER_a0[6] = {
     " ",
@@ -617,87 +630,139 @@ static const int32_t * const ma_K_SFX_a44[6] = {
     ma_K_SFX_d50
 };
 static const int32_t ma_K_SFX_d52[6] = {
-    0,0,523,10,130,1,
+    0,1,1047,3,110,1,
 };
 static const int32_t ma_K_SFX_d53[6] = {
-    0,0,784,10,130,1,
+    3,1,1319,4,110,1,
 };
 static const int32_t * const ma_K_SFX_a51[2] = {
     ma_K_SFX_d52,
     ma_K_SFX_d53
 };
 static const int32_t ma_K_SFX_d55[6] = {
-    0,0,784,10,130,1,
+    0,0,330,4,120,0,
 };
 static const int32_t ma_K_SFX_d56[6] = {
-    0,0,523,10,130,1,
+    0,1,659,4,110,0,
 };
-static const int32_t * const ma_K_SFX_a54[2] = {
-    ma_K_SFX_d55,
-    ma_K_SFX_d56
+static const int32_t ma_K_SFX_d57[6] = {
+    4,0,494,4,120,0,
 };
 static const int32_t ma_K_SFX_d58[6] = {
-    0,0,523,6,130,1,
+    0,1,988,6,110,0,
 };
-static const int32_t ma_K_SFX_d59[6] = {
-    6,1,659,6,130,1,
+static const int32_t * const ma_K_SFX_a54[4] = {
+    ma_K_SFX_d55,
+    ma_K_SFX_d56,
+    ma_K_SFX_d57,
+    ma_K_SFX_d58
 };
 static const int32_t ma_K_SFX_d60[6] = {
-    6,0,784,6,130,1,
+    0,0,523,10,130,1,
 };
 static const int32_t ma_K_SFX_d61[6] = {
-    6,1,1047,10,140,1,
+    0,0,784,10,130,1,
 };
-static const int32_t ma_K_SFX_d62[6] = {
-    10,2,1319,16,140,1,
-};
-static const int32_t * const ma_K_SFX_a57[5] = {
-    ma_K_SFX_d58,
-    ma_K_SFX_d59,
+static const int32_t * const ma_K_SFX_a59[2] = {
     ma_K_SFX_d60,
-    ma_K_SFX_d61,
-    ma_K_SFX_d62
+    ma_K_SFX_d61
+};
+static const int32_t ma_K_SFX_d63[6] = {
+    0,0,784,10,130,1,
 };
 static const int32_t ma_K_SFX_d64[6] = {
-    0,1,330,8,140,0,
+    0,0,523,10,130,1,
 };
-static const int32_t ma_K_SFX_d65[6] = {
-    8,1,311,8,140,0,
+static const int32_t * const ma_K_SFX_a62[2] = {
+    ma_K_SFX_d63,
+    ma_K_SFX_d64
 };
 static const int32_t ma_K_SFX_d66[6] = {
-    8,1,294,8,140,0,
+    0,1,784,3,120,1,
 };
 static const int32_t ma_K_SFX_d67[6] = {
-    8,0,220,18,150,0,
+    3,1,1047,3,120,1,
 };
 static const int32_t ma_K_SFX_d68[6] = {
-    0,3,80,6,110,1,
+    3,1,1568,5,130,1,
 };
-static const int32_t * const ma_K_SFX_a63[5] = {
-    ma_K_SFX_d64,
-    ma_K_SFX_d65,
+static const int32_t * const ma_K_SFX_a65[3] = {
     ma_K_SFX_d66,
     ma_K_SFX_d67,
     ma_K_SFX_d68
 };
 static const int32_t ma_K_SFX_d70[6] = {
-    0,1,660,3,80,1,
+    0,1,392,4,120,0,
 };
-static const int32_t * const ma_K_SFX_a69[1] = {
-    ma_K_SFX_d70
+static const int32_t ma_K_SFX_d71[6] = {
+    4,1,294,6,120,0,
 };
-static const int32_t ma_K_SFX_d72[6] = {
-    0,1,880,3,100,1,
+static const int32_t * const ma_K_SFX_a69[2] = {
+    ma_K_SFX_d70,
+    ma_K_SFX_d71
 };
 static const int32_t ma_K_SFX_d73[6] = {
+    0,0,523,6,130,1,
+};
+static const int32_t ma_K_SFX_d74[6] = {
+    6,1,659,6,130,1,
+};
+static const int32_t ma_K_SFX_d75[6] = {
+    6,0,784,6,130,1,
+};
+static const int32_t ma_K_SFX_d76[6] = {
+    6,1,1047,10,140,1,
+};
+static const int32_t ma_K_SFX_d77[6] = {
+    10,2,1319,16,140,1,
+};
+static const int32_t * const ma_K_SFX_a72[5] = {
+    ma_K_SFX_d73,
+    ma_K_SFX_d74,
+    ma_K_SFX_d75,
+    ma_K_SFX_d76,
+    ma_K_SFX_d77
+};
+static const int32_t ma_K_SFX_d79[6] = {
+    0,1,330,8,140,0,
+};
+static const int32_t ma_K_SFX_d80[6] = {
+    8,1,311,8,140,0,
+};
+static const int32_t ma_K_SFX_d81[6] = {
+    8,1,294,8,140,0,
+};
+static const int32_t ma_K_SFX_d82[6] = {
+    8,0,220,18,150,0,
+};
+static const int32_t ma_K_SFX_d83[6] = {
+    0,3,80,6,110,1,
+};
+static const int32_t * const ma_K_SFX_a78[5] = {
+    ma_K_SFX_d79,
+    ma_K_SFX_d80,
+    ma_K_SFX_d81,
+    ma_K_SFX_d82,
+    ma_K_SFX_d83
+};
+static const int32_t ma_K_SFX_d85[6] = {
+    0,1,660,3,80,1,
+};
+static const int32_t * const ma_K_SFX_a84[1] = {
+    ma_K_SFX_d85
+};
+static const int32_t ma_K_SFX_d87[6] = {
+    0,1,880,3,100,1,
+};
+static const int32_t ma_K_SFX_d88[6] = {
     4,1,1320,5,110,1,
 };
-static const int32_t * const ma_K_SFX_a71[2] = {
-    ma_K_SFX_d72,
-    ma_K_SFX_d73
+static const int32_t * const ma_K_SFX_a86[2] = {
+    ma_K_SFX_d87,
+    ma_K_SFX_d88
 };
 
-const struct ma_root_2 ma_K_SFX = { .count = ma_K_SFX_a0, .count_len = 1, .go = ma_K_SFX_a2, .go_len = 1, .lap = ma_K_SFX_a4, .lap_len = 2, .final = ma_K_SFX_a7, .final_len = 4, .miles = ma_K_SFX_a12, .miles_len = 1, .pickup = ma_K_SFX_a14, .pickup_len = 3, .boost = ma_K_SFX_a18, .boost_len = 10, .penalty = ma_K_SFX_a29, .penalty_len = 2, .charge = ma_K_SFX_a32, .charge_len = 2, .collide = ma_K_SFX_a35, .collide_len = 3, .bump = ma_K_SFX_a39, .bump_len = 1, .rate = ma_K_SFX_a41, .rate_len = 2, .finish = ma_K_SFX_a44, .finish_len = 6, .light = ma_K_SFX_a51, .light_len = 2, .lost = ma_K_SFX_a54, .lost_len = 2, .refund = ma_K_SFX_a57, .refund_len = 5, .payable = ma_K_SFX_a63, .payable_len = 5, .move = ma_K_SFX_a69, .move_len = 1, .confirm = ma_K_SFX_a71, .confirm_len = 2 };
+const struct ma_root_2 ma_K_SFX = { .count = ma_K_SFX_a0, .count_len = 1, .go = ma_K_SFX_a2, .go_len = 1, .lap = ma_K_SFX_a4, .lap_len = 2, .final = ma_K_SFX_a7, .final_len = 4, .miles = ma_K_SFX_a12, .miles_len = 1, .pickup = ma_K_SFX_a14, .pickup_len = 3, .boost = ma_K_SFX_a18, .boost_len = 10, .penalty = ma_K_SFX_a29, .penalty_len = 2, .charge = ma_K_SFX_a32, .charge_len = 2, .collide = ma_K_SFX_a35, .collide_len = 3, .bump = ma_K_SFX_a39, .bump_len = 1, .rate = ma_K_SFX_a41, .rate_len = 2, .finish = ma_K_SFX_a44, .finish_len = 6, .ready = ma_K_SFX_a51, .ready_len = 2, .turbo = ma_K_SFX_a54, .turbo_len = 4, .light = ma_K_SFX_a59, .light_len = 2, .lost = ma_K_SFX_a62, .lost_len = 2, .pass = ma_K_SFX_a65, .pass_len = 3, .passed = ma_K_SFX_a69, .passed_len = 2, .refund = ma_K_SFX_a72, .refund_len = 5, .payable = ma_K_SFX_a78, .payable_len = 5, .move = ma_K_SFX_a84, .move_len = 1, .confirm = ma_K_SFX_a86, .confirm_len = 2 };
 
 static const int32_t ma_K_MUS_BASS_d1[5] = {
     0,110,1,84,0,
@@ -1294,10 +1359,10 @@ static const int32_t * const ma_K_MUS_HAT_a0[64] = {
 const struct ma_K_MUS_HAT_t ma_K_MUS_HAT = { .items = ma_K_MUS_HAT_a0, .items_len = 64 };
 
 static const struct ma_items ma_K_AI_KIND_a0[4] = {
-    { .name = "AUDITOR", .short_ = "AUDITOR", .look = 3, .cap = 250, .gain = 34, .avoid = 32, .mistake = 2, .bias = -1536, .shunt = 0 },
-    { .name = "COMPLIANCE OFFICER", .short_ = "COMPLIANCE", .look = 2, .cap = 244, .gain = 30, .avoid = 24, .mistake = 6, .bias = 1536, .shunt = 1 },
-    { .name = "FIELD OFFICER", .short_ = "FIELD OFFICER", .look = 2, .cap = 224, .gain = 24, .avoid = 30, .mistake = 4, .bias = -2560, .shunt = 0 },
-    { .name = "INFORMATION NOTICE", .short_ = "INFO NOTICE", .look = 1, .cap = 256, .gain = 40, .avoid = 16, .mistake = 14, .bias = 2560, .shunt = 0 }
+    { .name = "AUDITOR", .short_ = "AUDITOR", .look = 3, .cap = 250, .gain = 34, .avoid = 32, .mistake = 2, .bias = -1536, .shunt = 0, .drift = 0, .tag = "CLEAN LINE, NO MISTAKES" },
+    { .name = "COMPLIANCE OFFICER", .short_ = "COMPLIANCE", .look = 2, .cap = 244, .gain = 30, .avoid = 24, .mistake = 6, .bias = 1536, .shunt = 1, .drift = 0, .tag = "HITS BACK WHEN YOU PASS" },
+    { .name = "FIELD OFFICER", .short_ = "FIELD OFFICER", .look = 2, .cap = 224, .gain = 24, .avoid = 30, .mistake = 4, .bias = -2560, .shunt = 0, .drift = 0, .tag = "SLOW AND IMMOVABLE" },
+    { .name = "INFORMATION NOTICE", .short_ = "INFO NOTICE", .look = 1, .cap = 250, .gain = 40, .avoid = 16, .mistake = 14, .bias = 2560, .shunt = 0, .drift = 1, .tag = "DRIFTS THE BENDS" }
 };
 
 const struct ma_K_AI_KIND_t ma_K_AI_KIND = { .items = ma_K_AI_KIND_a0, .items_len = 4 };
@@ -1959,6 +2024,20 @@ static const int32_t KNOCK_MIN = 60;
 static const int32_t BOOST_TOP = 333;
 static const int32_t BOOST_ACC = 384;
 static const int32_t BOOST_TICKS = 90;
+static const int32_t DRIFT_MIN = 128;
+static const int32_t DRIFT_CHARGE = 36;
+static const int32_t DRIFT_BOOST = 54;
+static const int32_t START_WINDOW = 40;
+static const int32_t START_BOOST = 70;
+static const int32_t SK_START = 50;
+static const int32_t SK_DRIFT = 10;
+static const int32_t SK_DRIFT_MAX = 5;
+static const int32_t SK_CLEAN = 50;
+static const int32_t DRAFT_RANGE = 16384;
+static const int32_t DRAFT_WIDTH = 2304;
+static const int32_t DRAFT_TOP = 288;
+static const int32_t DRAFT_ACC = 320;
+static const int32_t DRAFT_HOLD = 8;
 static const int32_t ROUGH_DRAG = 384;
 static const int32_t ROUGH_TOP = 205;
 static const int32_t RED_TAPE_DRAG = 512;
@@ -2002,6 +2081,7 @@ static const int32_t CAR_LOOK = 7680;
 static const int32_t CAR_CLOSE = 4608;
 static const int32_t SHUNT_RANGE = 6144;
 static const int32_t SHUNT_TICKS = 12;
+static const int32_t AI_DRIFT_BEND = 30;
 static const int32_t AI_PICK_HOLD = 45;
 static const int32_t AI_PICK_BEND = 16;
 static const int32_t CORNER_SCALE = 4;
@@ -2210,24 +2290,26 @@ static void recordBest(void);
 static struct mag_computation_ret *computation(void);
 static void openEnvelope(struct mag_makeCar_ret *c_3);
 static void banner(const char *text, int32_t ticks);
+static void bankMiles(struct mag_makeCar_ret *c_4, int32_t n);
 static void stepCamera(void);
-static void stepCar(struct mag_makeCar_ret *c_4, struct mag_CTL *ctl);
-static struct mag_CTL *aiStep(struct mag_makeCar_ret *c_5);
+static void stepCar(struct mag_makeCar_ret *c_5, struct mag_CTL *ctl);
+static struct mag_CTL *aiStep(struct mag_makeCar_ret *c_6);
 static struct mag_CTL *playerCtl(void);
 static void bumpCars(void);
 static void stepPickups(void);
 static void stepProps(void);
 static void checkStalled(void);
 static void stepParts(void);
-static void carParts(struct mag_makeCar_ret *c_6);
+static void carParts(struct mag_makeCar_ret *c_7);
 static void trackStuck(void);
 static void sortOrder(void);
+static void watchOvertakes(void);
 static void closeTrack(void);
 static void checkOffScreen(void);
 static void fairness(void);
 static void closeEvent(void);
 static void saveNow(void);
-static int32_t placeOf(struct mag_makeCar_ret *c_7);
+static int32_t placeOf(struct mag_makeCar_ret *c_8);
 static void markRivalBeaten(int32_t k_2);
 static void musVoice(const int32_t *const *table, int32_t ch);
 static int32_t segCount(void);
@@ -2236,77 +2318,77 @@ static int32_t segY(int32_t i_4);
 static int32_t segH(int32_t i_5);
 static int32_t segL(int32_t i_6);
 static void drawPickup(int32_t kind, int32_t x_4, int32_t y_4);
-static void drawCar(struct mag_makeCar_ret *c_8);
+static void drawCar(struct mag_makeCar_ret *c_9);
+static void drawWake(struct mag_makeCar_ret *c_10);
 static void drawMeter(void);
 static int32_t liveRate(const struct ma_vehicles *V, int32_t miles_2);
-static const char *miles(int32_t n);
+static const char *miles(int32_t n_2);
 static void underBar(const char *text_2, int32_t colour);
 static const char *lapTime(int32_t ticks_2);
 static struct mag_makeCar_ret *leaderCar(void);
 static void drawAssessResult(void);
 static void drawCarIcon(int32_t vi_2, int32_t x_5, int32_t y_5);
 static int32_t claim(int32_t miles_3, int32_t rate);
-static void row(int32_t y_6, const char *label, const char *value);
-static const char *pence(int32_t n_2);
+static void row(int32_t y_6, const char *label, const char *value, int32_t col);
+static const char *pence(int32_t n_3);
 static void blit2x(const struct ma_spr *spr, int32_t x_6, int32_t y_7);
 static void arrow(int32_t x_7, int32_t y_8, int32_t dir);
 static int32_t bestLap(int32_t i_7);
 static int32_t *eventRivals(int32_t e, int32_t veh_2);
 static const char *driverName(int32_t i_8);
-static const char *shortName(const char *name_2, int32_t n_3);
+static const char *shortName(const char *name_2, int32_t n_4);
 static struct mag_bestClaim_ret *bestClaim(void);
 static int32_t rollPickup(void);
 static int32_t charge(const struct ma_vehicles *V_2, int32_t events);
 static int32_t rankOf(int32_t net, const struct ma_vehicles *veh_3, int32_t champion);
-static void bankMiles(struct mag_makeCar_ret *c_9, int32_t n_4);
-static void stepFall(struct mag_makeCar_ret *c_10);
+static void stepFall(struct mag_makeCar_ret *c_11);
 static int32_t idAt(int32_t cell);
 static int32_t aFlags(int32_t id);
 static int32_t aGrip(int32_t id_2);
 static int32_t aDrag(int32_t id_3);
 static int32_t scaleDrag(int32_t keep, int32_t k_3);
 static int32_t scaleGrip(int32_t keep_2, int32_t k_4);
-static int32_t boxWall(struct mag_makeCar_ret *c_11, const struct ma_vehicles *V_3);
-static int32_t boxFall(struct mag_makeCar_ret *c_12, const struct ma_vehicles *V_4);
-static void placeAtCheckpoint(struct mag_makeCar_ret *c_13, int32_t k_5);
-static void enterCell(struct mag_makeCar_ret *c_14, int32_t cell_2);
-static int32_t freeSide(struct mag_makeCar_ret *c_15);
-static int32_t steerToward(struct mag_makeCar_ret *c_16, int32_t tx, int32_t ty, int32_t gain);
-static int32_t flagsAt(int32_t x_8, int32_t y_9);
-static struct mag_makeCar_ret *nearestAhead(struct mag_makeCar_ret *c_17);
-static int32_t bandFor(struct mag_makeCar_ret *c_18);
-static void spawnPart(int32_t kind_2, int32_t x_9, int32_t y_10, int32_t vx, int32_t vy, int32_t life);
-static void takePickup(struct mag_makeCar_ret *c_19, int32_t kind_3);
-static void fireProp(struct mag_makeCar_ret *c_20, const struct ma_tracks_props *p);
+static void spawnPart(int32_t kind_2, int32_t x_8, int32_t y_9, int32_t vx, int32_t vy, int32_t life);
+static int32_t boxWall(struct mag_makeCar_ret *c_12, const struct ma_vehicles *V_3);
+static int32_t boxFall(struct mag_makeCar_ret *c_13, const struct ma_vehicles *V_4);
+static void placeAtCheckpoint(struct mag_makeCar_ret *c_14, int32_t k_5);
+static void enterCell(struct mag_makeCar_ret *c_15, int32_t cell_2);
+static int32_t freeSide(struct mag_makeCar_ret *c_16);
+static int32_t steerToward(struct mag_makeCar_ret *c_17, int32_t tx, int32_t ty, int32_t gain);
+static int32_t flagsAt(int32_t x_9, int32_t y_10);
+static struct mag_makeCar_ret *nearestAhead(struct mag_makeCar_ret *c_18, int32_t range);
+static int32_t bandFor(struct mag_makeCar_ret *c_19);
+static void takePickup(struct mag_makeCar_ret *c_20, int32_t kind_3);
+static void fireProp(struct mag_makeCar_ret *c_21, const struct ma_tracks_props *p);
 static int32_t wrapped(void);
 static int32_t ranksAhead(int32_t aPlace, int32_t aProg, int32_t bPlace, int32_t bProg);
-static int32_t offScreen(struct mag_makeCar_ret *c_21);
+static int32_t offScreen(struct mag_makeCar_ret *c_22);
 static void moveLight(int32_t d);
-static int32_t aheadOfAny(struct mag_makeCar_ret *c_22);
-static void placeAtProgress(struct mag_makeCar_ret *c_23, int32_t p0);
+static int32_t aheadOfAny(struct mag_makeCar_ret *c_23);
+static void placeAtProgress(struct mag_makeCar_ret *c_24, int32_t p0);
 static int32_t respawnProg(int32_t lap, int32_t leaderProg, int32_t pathLen_2);
-static void crossCheck(struct mag_makeCar_ret *c_24, int32_t cell_3);
-static void hitHazard(struct mag_makeCar_ret *c_25, int32_t id_4);
+static void crossCheck(struct mag_makeCar_ret *c_25, int32_t cell_3);
+static void hitHazard(struct mag_makeCar_ret *c_26, int32_t id_4);
 static int32_t aAux(int32_t id_5);
 static int32_t rubberBand(int32_t progGap);
 static int32_t solidProgress(int32_t p_2);
 static int32_t checkBefore(int32_t p_3);
 static int32_t carryPast(int32_t far, int32_t p_4);
-static void lineByHand(struct mag_makeCar_ret *c_26, int32_t cpHere);
+static void lineByHand(struct mag_makeCar_ret *c_27, int32_t cpHere);
 static int32_t lapStep(struct mag_makeCar_ret *state, int32_t cpIndex, int32_t cpCount, int32_t forward);
-static void completeLap(struct mag_makeCar_ret *c_27, int32_t carried);
-static void lineHold(struct mag_makeCar_ret *c_28, int32_t ruled, int32_t atLine, int32_t segHigh, int32_t len);
+static void completeLap(struct mag_makeCar_ret *c_28, int32_t carried);
+static void lineHold(struct mag_makeCar_ret *c_29, int32_t ruled, int32_t atLine, int32_t segHigh, int32_t len);
 static int32_t asr(int32_t a, int32_t n_5);
 static int32_t solidAt(int32_t x_10, int32_t y_11);
 static void setBestLap(int32_t i_9, int32_t ticks_3);
 static int32_t carryMiles(int32_t lapMiles, int32_t keep_3);
 static int32_t poolVoid(int32_t position);
-static void finishCar(struct mag_makeCar_ret *c_29);
+static void finishCar(struct mag_makeCar_ret *c_30);
 static int32_t stateDigest__retlen;
 static int32_t rivalsFor__retlen;
 static int32_t eventRivals__retlen;
 
-/* loadPalette, games/mileage/game.js:127 */
+/* loadPalette, games/mileage/game.js:130 */
 static void loadPalette(void)
 {
     int32_t idx = 0;
@@ -2317,7 +2399,7 @@ static void loadPalette(void)
     palDone = 1;
 }
 
-/* argInt, games/mileage/game.js:3422 */
+/* argInt, games/mileage/game.js:3557 */
 static int32_t argInt(const char *name)
 {
     const char *v = con_arg(name);
@@ -2335,7 +2417,7 @@ static int32_t argInt(const char *name)
     return n;
 }
 
-/* startRaceNow, games/mileage/game.js:2581 */
+/* startRaceNow, games/mileage/game.js:2695 */
 static void startRaceNow(int32_t demo, int32_t idx, int32_t seedArg)
 {
     S.paused = 0;
@@ -2361,7 +2443,7 @@ static void startRaceNow(int32_t demo, int32_t idx, int32_t seedArg)
     }
 }
 
-/* argTrack, games/mileage/game.js:3405 */
+/* argTrack, games/mileage/game.js:3540 */
 static int32_t argTrack(void)
 {
     const char *key = con_arg("track");
@@ -2376,7 +2458,7 @@ static int32_t argTrack(void)
     return 0;
 }
 
-/* argSeed, games/mileage/game.js:3411 */
+/* argSeed, games/mileage/game.js:3546 */
 static int32_t argSeed(void)
 {
     const char *v = con_arg("seed");
@@ -2394,7 +2476,7 @@ static int32_t argSeed(void)
     return n;
 }
 
-/* startAssessNow, games/mileage/game.js:1817 */
+/* startAssessNow, games/mileage/game.js:1873 */
 static void startAssessNow(int32_t rival, int32_t idx_2, int32_t seedArg_2)
 {
     S.assess = 1;
@@ -2422,7 +2504,7 @@ static void startAssessNow(int32_t rival, int32_t idx_2, int32_t seedArg_2)
     }
 }
 
-/* update, games/mileage/game.js:2406 */
+/* update, games/mileage/game.js:2520 */
 static void update(void)
 {
     S.tick++;
@@ -2509,7 +2591,7 @@ static void update(void)
     chipMusic((!quiet && !(S.paused)), (S.mode != 1));
 }
 
-/* draw, games/mileage/game.js:3352 */
+/* draw, games/mileage/game.js:3487 */
 static void draw(void)
 {
     if (S.mode == 1) {
@@ -2563,7 +2645,7 @@ static void draw(void)
     }
 }
 
-/* stateDigest, games/mileage/game.js:3071 */
+/* stateDigest, games/mileage/game.js:3205 */
 static int32_t *stateDigest(void)
 {
     int32_t n = 0;
@@ -2596,7 +2678,7 @@ static int32_t *stateDigest(void)
     return DIGEST;
 }
 
-/* drawCover, games/mileage/game.js:337 */
+/* drawCover, games/mileage/game.js:340 */
 static void drawCover(int32_t w, int32_t h, int32_t tick)
 {
     if (!palDone) {
@@ -2631,7 +2713,7 @@ static void drawCover(int32_t w, int32_t h, int32_t tick)
     }
 }
 
-/* startRace, games/mileage/game.js:1833 */
+/* startRace, games/mileage/game.js:1889 */
 static int32_t startRace(const char *key, int32_t vehIdx, const int32_t *rivalKinds, int32_t seed, int32_t headToHead)
 {
     struct mag_loadTrack_ret *t = loadTrack(key);
@@ -2670,7 +2752,7 @@ static int32_t startRace(const char *key, int32_t vehIdx, const int32_t *rivalKi
     FAIR.lastLeadProg = 0;
     int32_t grid = (headToHead ? 2 : 4);
     for (int32_t i = 0; i < grid; i++) {
-        int32_t sl = JSC_N(((int64_t)i * 3), 1847);
+        int32_t sl = JSC_N(((int64_t)i * 3), 1903);
         int32_t kind = ((i == 0) ? (-1) : rivalKinds[(i - 1)]);
         int32_t vi = ((i == 0) ? vehIdx : ma_K_RIVAL_ORDER.items[kind]);
         struct mag_makeCar_ret *c = makeCar(vi, t->spawn[sl], t->spawn[(sl + 1)], JSC_SHL(t->spawn[(sl + 2)], 8));
@@ -2682,9 +2764,9 @@ static int32_t startRace(const char *key, int32_t vehIdx, const int32_t *rivalKi
         c->seg = (t->segs - 1);
         c->ai = (((i == 0) && !((S.demo || S.auto_))) ? NULL : aiFor(((i == 0) ? S.profile : kind)));
         c->lastCell = cellOf(c->x, c->y);
-        (JSC_PUSH_CHECK(cars_len, 8, "cars (room 8)", 1875), cars[cars_len] = *c, c = &cars[cars_len], cars_len++);
+        (JSC_PUSH_CHECK(cars_len, 8, "cars (room 8)", 1931), cars[cars_len] = *c, c = &cars[cars_len], cars_len++);
         updateProgress(c);
-        c->lastWithin = JSC_N((c->prog - ((int64_t)(c->lap) * pathLen())), 1877);
+        c->lastWithin = JSC_N((c->prog - ((int64_t)(c->lap) * pathLen())), 1933);
     }
     spawnPickups();
     race.state = 0;
@@ -2694,6 +2776,7 @@ static int32_t startRace(const char *key, int32_t vehIdx, const int32_t *rivalKi
     race.hold = 0;
     race.closeT = 0;
     race.closeNow = 0;
+    race.gasAt = 0;
     race.limit = (headToHead ? 0 : TR.t->laps);
     S.raceBest = 0;
     S.lapShowT = 0;
@@ -2704,9 +2787,15 @@ static int32_t startRace(const char *key, int32_t vehIdx, const int32_t *rivalKi
     S.posT = 0;
     S.posUp = 0;
     S.flashT = 0;
+    S.ovShown = 0;
+    S.ovCand = 0;
+    S.ovHold = 0;
+    S.skStart = 0;
+    S.skDrift = 0;
+    S.skClean = 0;
     race.order_len = 0;
     for (int32_t i = 0; i < grid; i++) {
-        (JSC_PUSH_GUARD(race.order_len, 16, "mag_race.order (room 16; set capacity in tools/jsc/carts/mileage.json)", 1885), race.order[race.order_len] = i, race.order_len++);
+        (JSC_PUSH_GUARD(race.order_len, 16, "mag_race.order (room 16; set capacity in tools/jsc/carts/mileage.json)", 1943), race.order[race.order_len] = i, race.order_len++);
     }
     snapCamera();
     S.banT = 0;
@@ -2714,7 +2803,7 @@ static int32_t startRace(const char *key, int32_t vehIdx, const int32_t *rivalKi
     return 1;
 }
 
-/* rivalsFor, games/mileage/game.js:2609 */
+/* rivalsFor, games/mileage/game.js:2723 */
 static int32_t *rivalsFor(int32_t veh)
 {
     static int32_t out[16];
@@ -2723,16 +2812,16 @@ static int32_t *rivalsFor(int32_t veh)
         if (ma_K_RIVAL_ORDER.items[k] == veh) {
             continue;
         }
-        (JSC_PUSH_GUARD(out_len, 16, "out (room 16; set capacity in tools/jsc/carts/mileage.json)", 2613), out[out_len] = k, out_len++);
+        (JSC_PUSH_GUARD(out_len, 16, "out (room 16; set capacity in tools/jsc/carts/mileage.json)", 2727), out[out_len] = k, out_len++);
     }
     while (out_len < 3) {
-        (JSC_PUSH_GUARD(out_len, 16, "out (room 16; set capacity in tools/jsc/carts/mileage.json)", 2615), out[out_len] = out_len, out_len++);
+        (JSC_PUSH_GUARD(out_len, 16, "out (room 16; set capacity in tools/jsc/carts/mileage.json)", 2729), out[out_len] = out_len, out_len++);
     }
     rivalsFor__retlen = out_len;
     return out;
 }
 
-/* startPressed, games/mileage/game.js:2451 */
+/* startPressed, games/mileage/game.js:2565 */
 static void startPressed(void)
 {
     S.presses++;
@@ -2818,7 +2907,7 @@ static void startPressed(void)
     }
 }
 
-/* backPressed, games/mileage/game.js:2572 */
+/* backPressed, games/mileage/game.js:2686 */
 static void backPressed(void)
 {
     if (S.mode == 3) {
@@ -2833,7 +2922,7 @@ static void backPressed(void)
     }
 }
 
-/* usePickup, games/mileage/game.js:1948 */
+/* usePickup, games/mileage/game.js:2006 */
 static void usePickup(struct mag_makeCar_ret *c)
 {
     int32_t k = c->held;
@@ -2864,15 +2953,33 @@ static void usePickup(struct mag_makeCar_ret *c)
     }
 }
 
-/* updateRace, games/mileage/game.js:2355 */
+/* updateRace, games/mileage/game.js:2459 */
 static void updateRace(void)
 {
     race.tick++;
     if (race.state == 0) {
+        if (((jc->held & BTN_BIT(BTN_UP)) != 0) || ((jc->held & BTN_BIT(BTN_A)) != 0)) {
+            if (race.gasAt == 0) {
+                race.gasAt = race.count;
+            }
+        } else {
+            race.gasAt = 0;
+        }
         if (--race.count <= 0) {
             race.state = 1;
             banner("GO", 40);
             play(ma_K_SFX.go, 1);
+            if ((!((cars[0].ai != NULL)) && (race.gasAt > 0)) && (race.gasAt <= 40)) {
+                cars[0].boostT = 70;
+                play(ma_K_SFX.turbo, 4);
+                if (!(S.demo) && !(S.assess)) {
+                    S.skStart = 1;
+                    bankMiles((&cars[0]), 50);
+                    banner("GOOD START +50", 50);
+                } else {
+                    banner("GOOD START", 50);
+                }
+            }
         } else if ((race.count % 60) == 0) {
             banner(((race.count >= 120) ? "3" : ((race.count >= 60) ? "2" : "1")), 50);
             play(ma_K_SFX.count, 1);
@@ -2903,6 +3010,7 @@ static void updateRace(void)
         trackStuck();
     }
     sortOrder();
+    watchOvertakes();
     if (race.closeNow) {
         race.closeNow = 0;
         closeTrack();
@@ -2922,7 +3030,7 @@ static void updateRace(void)
     }
 }
 
-/* showResults, games/mileage/game.js:2619 */
+/* showResults, games/mileage/game.js:2733 */
 static void showResults(void)
 {
     S.banT = 0;
@@ -2957,13 +3065,13 @@ static void showResults(void)
     }
 }
 
-/* play, games/mileage/game.js:1062 */
+/* play, games/mileage/game.js:1113 */
 static void play(const int32_t *const *rows, int32_t rows__len)
 {
     jsc_seq(rows, rows__len);
 }
 
-/* wantMusic, games/mileage/game.js:2400 */
+/* wantMusic, games/mileage/game.js:2514 */
 static void wantMusic(int32_t on)
 {
     if (!0 || (on == musicOn)) {
@@ -2977,7 +3085,7 @@ static void wantMusic(int32_t on)
     }
 }
 
-/* engineVoice, games/mileage/game.js:1067 */
+/* engineVoice, games/mileage/game.js:1118 */
 static void engineVoice(void)
 {
     struct mag_makeCar_ret *you = (cars_len ? (&cars[0]) : NULL);
@@ -3001,7 +3109,7 @@ static void engineVoice(void)
     snd_engine(3, (240 + JSC_SHL(over, 2)), over, 0);
 }
 
-/* chipMusic, games/mileage/game.js:1150 */
+/* chipMusic, games/mileage/game.js:1201 */
 static void chipMusic(int32_t on_2, int32_t full)
 {
     if (0 || !on_2) {
@@ -3028,7 +3136,7 @@ static void chipMusic(int32_t on_2, int32_t full)
     }
 }
 
-/* drawTiles, games/mileage/game.js:2653 */
+/* drawTiles, games/mileage/game.js:2767 */
 static void drawTiles(void)
 {
     int32_t cx = (cam.x >> 8);
@@ -3039,7 +3147,7 @@ static void drawTiles(void)
     int32_t ty0 = (cy >> 4);
     for (int32_t ty = 0; ty < 16; ty++) {
         int32_t my = (ty0 + ty);
-        int32_t row = JSC_N(((int64_t)my * 64), 2658);
+        int32_t row = JSC_N(((int64_t)my * 64), 2772);
         for (int32_t tx = 0; tx < 21; tx++) {
             int32_t mx = (tx0 + tx);
             int32_t id = (((((mx < 0) || (my < 0)) || (mx >= 64)) || (my >= 48)) ? 0 : TR.t->map[(row + mx)]);
@@ -3048,7 +3156,7 @@ static void drawTiles(void)
     }
 }
 
-/* drawProps, games/mileage/game.js:2789 */
+/* drawProps, games/mileage/game.js:2903 */
 static void drawProps(void)
 {
     const struct ma_tracks_props *props = TR.t->props;
@@ -3068,7 +3176,7 @@ static void drawProps(void)
         }
         if (((((p->type == 0) && !(S.assess)) && cars_len) && (cars[0].state == 0)) && ((S.tick >> 2) & 1)) {
             struct mag_makeCar_ret *you = (&cars[0]);
-            int32_t ahead = JSC_N((p->prog - (you->prog - ((int64_t)(((you->lap + you->ahead) - you->back)) * pathLen()))), 2811);
+            int32_t ahead = JSC_N((p->prog - (you->prog - ((int64_t)(((you->lap + you->ahead) - you->back)) * pathLen()))), 2925);
             if ((!((you->propMask & JSC_SHL(1, i))) && (ahead >= 0)) && (ahead < 12288)) {
                 int32_t dx = ((you->x >> (8 & 31)) - (JSC_SHL(p->x, 4) + 8));
                 int32_t dy = ((you->y >> (8 & 31)) - (JSC_SHL(p->y, 4) + 8));
@@ -3088,7 +3196,7 @@ static void drawProps(void)
     }
 }
 
-/* drawParts, games/mileage/game.js:1694 */
+/* drawParts, games/mileage/game.js:1750 */
 static void drawParts(int32_t ground)
 {
     for (int32_t i = 0; i < PARTS_len; i++) {
@@ -3112,7 +3220,7 @@ static void drawParts(int32_t ground)
     }
 }
 
-/* drawLine, games/mileage/game.js:2674 */
+/* drawLine, games/mileage/game.js:2788 */
 static void drawLine(void)
 {
     int32_t n = segCount();
@@ -3134,7 +3242,7 @@ static void drawLine(void)
     }
 }
 
-/* drawPickups, games/mileage/game.js:2842 */
+/* drawPickups, games/mileage/game.js:2956 */
 static void drawPickups(void)
 {
     for (int32_t i = 0; i < pickups_len; i++) {
@@ -3151,13 +3259,13 @@ static void drawPickups(void)
     }
 }
 
-/* drawCars, games/mileage/game.js:2852 */
+/* drawCars, games/mileage/game.js:2966 */
 static void drawCars(void)
 {
     static struct mag_makeCar_ret *o[16];
     int32_t o_len = 0;
     for (int32_t i = 0; i < cars_len; i++) {
-        (JSC_PUSH_GUARD(o_len, 16, "o (room 16; set capacity in tools/jsc/carts/mileage.json)", 2854), o[o_len] = (&cars[i]), o_len++);
+        (JSC_PUSH_GUARD(o_len, 16, "o (room 16; set capacity in tools/jsc/carts/mileage.json)", 2968), o[o_len] = (&cars[i]), o_len++);
     }
     for (int32_t i = 1; i < o_len; i++) {
         struct mag_makeCar_ret *v = o[i];
@@ -3178,9 +3286,14 @@ static void drawCars(void)
             drawCar(o[i]);
         }
     }
+    for (int32_t i = 0; i < o_len; i++) {
+        if ((o[i]->draftT > 0) && (o[i]->state == 0)) {
+            drawWake(o[i]);
+        }
+    }
 }
 
-/* drawMarker, games/mileage/game.js:2717 */
+/* drawMarker, games/mileage/game.js:2831 */
 static void drawMarker(void)
 {
     struct mag_makeCar_ret *you = (&cars[0]);
@@ -3205,7 +3318,7 @@ static void drawMarker(void)
     con_rect(jc, sx, (y0 + 14), 1, 1, 2);
 }
 
-/* drawHud, games/mileage/game.js:2880 */
+/* drawHud, games/mileage/game.js:3010 */
 static void drawHud(void)
 {
     struct mag_makeCar_ret *you = (&cars[0]);
@@ -3282,7 +3395,7 @@ static void drawHud(void)
     }
 }
 
-/* drawResults, games/mileage/game.js:3008 */
+/* drawResults, games/mileage/game.js:3138 */
 static void drawResults(void)
 {
     if (S.assess) {
@@ -3294,7 +3407,7 @@ static void drawResults(void)
     con_text_c(jc, jsc_sval(&TR.t->name), 160, 30, 5, 1);
     for (int32_t i = 0; i < race.order_len; i++) {
         struct mag_makeCar_ret *c = (&cars[race.order[i]]);
-        int32_t y = JSC_N((48 + ((int64_t)i * 12)), 3015);
+        int32_t y = JSC_N((48 + ((int64_t)i * 12)), 3145);
         int32_t you = (c == (&cars[0]));
         con_text(jc, jsc_fmt("%d", (int)((i + 1))), 40, y, 4, 1);
         drawCarIcon(c->veh, 50, y);
@@ -3308,43 +3421,55 @@ static void drawResults(void)
     int32_t gross = claim(S.miles, ((V != NULL) ? V->rate : 0));
     int32_t ded = ((S.penalty + S.gantry) + S.zone);
     con_hline(jc, 30, 100, 260, 11);
-    int32_t y = 108;
+    int32_t y = 105;
+    if (S.skStart) {
+        row(y, "GOOD START", "+50 MI", 3);
+        y += 11;
+    }
+    if (S.skClean) {
+        row(y, jsc_fmt("%d%s", (int)(S.skClean), ((S.skClean == 1) ? " CLEAN LAP" : " CLEAN LAPS")), jsc_fmt("+%lld MI", (long long)(((int64_t)(S.skClean) * 50))), 3);
+        y += 11;
+    }
+    if (S.skDrift) {
+        row(y, jsc_fmt("%d%s", (int)(S.skDrift), ((S.skDrift == 1) ? " DRIFT TURBO" : " DRIFT TURBOS")), jsc_fmt("+%lld MI", (long long)(((int64_t)(S.skDrift) * 10))), 3);
+        y += 11;
+    }
     if ((V != NULL) && V->rate) {
-        row(y, jsc_fmt("%s MILES AT %dP", miles(S.miles), (int)(V->rate)), pence(gross));
-        y += 12;
+        row(y, jsc_fmt("%s MILES AT %dP", miles(S.miles), (int)(V->rate)), pence(gross), 0);
+        y += 11;
     } else {
-        row(y, jsc_fmt("%s MILES AT 45P", miles(at45)), pence(JSC_N(((int64_t)at45 * 45), 3035)));
-        y += 12;
+        row(y, jsc_fmt("%s MILES AT 45P", miles(at45)), pence(JSC_N(((int64_t)at45 * 45), 3169)), 0);
+        y += 11;
         if (at25 > 0) {
-            row(y, jsc_fmt("%s MILES AT 25P", miles(at25)), pence(JSC_N(((int64_t)at25 * 25), 3036)));
-            y += 12;
+            row(y, jsc_fmt("%s MILES AT 25P", miles(at25)), pence(JSC_N(((int64_t)at25 * 25), 3170)), 0);
+            y += 11;
         }
     }
-    row(y, "MILEAGE CLAIM", pence(gross));
-    y += 14;
+    row(y, "MILEAGE CLAIM", pence(gross), 0);
+    y += 13;
     if (S.gantry) {
-        row(y, "LESS ULEZ GANTRIES", pence(S.gantry));
-        y += 12;
+        row(y, "LESS ULEZ GANTRIES", pence(S.gantry), 0);
+        y += 11;
     }
     if (S.penalty) {
-        row(y, "LESS SPEED CAMERAS", pence(S.penalty));
-        y += 12;
+        row(y, "LESS SPEED CAMERAS", pence(S.penalty), 0);
+        y += 11;
     }
     if (S.zone) {
-        row(y, "LESS CONGESTION CHARGE", pence(S.zone));
-        y += 12;
+        row(y, "LESS CONGESTION CHARGE", pence(S.zone), 0);
+        y += 11;
     }
     con_hline(jc, 30, (y - 3), 260, 11);
-    row((y + 2), "CLAIM SO FAR", pence((gross - ded)));
+    row((y + 1), "CLAIM SO FAR", pence((gross - ded)), 0);
     if (S.raceBest) {
-        row((y + 18), "BEST LAP", lapTime(S.raceBest));
+        row((y + 13), "BEST LAP", lapTime(S.raceBest), 0);
     }
     if ((S.tick >> 4) & 1) {
-        con_text_c(jc, "PRESS START", 160, 224, 2, 1);
+        con_text_c(jc, "PRESS START", 160, 231, 2, 1);
     }
 }
 
-/* drawModeSelect, games/mileage/game.js:3241 */
+/* drawModeSelect, games/mileage/game.js:3376 */
 static void drawModeSelect(void)
 {
     con_clear(jc, 6);
@@ -3353,7 +3478,7 @@ static void drawModeSelect(void)
     for (int32_t i = 0; i < 3; i++) {
         int32_t on = (i == S.modeRow);
         int32_t live = ((i != 2) ? (i != 2) : open);
-        int32_t y = JSC_N((80 + ((int64_t)i * 34)), 3247);
+        int32_t y = JSC_N((80 + ((int64_t)i * 34)), 3382);
         if (on) {
             con_frame(jc, 60, (y - 8), 200, 26, (live ? 3 : 11));
         }
@@ -3367,7 +3492,7 @@ static void drawModeSelect(void)
     con_text_c(jc, "START TO CHOOSE", 160, 216, 5, 1);
 }
 
-/* drawVehSelect, games/mileage/game.js:3258 */
+/* drawVehSelect, games/mileage/game.js:3393 */
 static void drawVehSelect(void)
 {
     con_clear(jc, 6);
@@ -3396,7 +3521,7 @@ static void drawVehSelect(void)
     }
     static const char *const BARS[4] = { "TOP", "ACC", "GRIP", "TURN" };
     for (int32_t i = 0; i < 4; i++) {
-        int32_t y = JSC_N((66 + ((int64_t)i * 16)), 3285);
+        int32_t y = JSC_N((66 + ((int64_t)i * 16)), 3420);
         con_text(jc, BARS[i], 124, y, 5, 1);
         for (int32_t c = 0; c < 10; c++) {
             con_rect(jc, JSC_I32((158 + ((int64_t)c * 12))), y, 10, 7, ((c < V->bars[i]) ? 3 : 11));
@@ -3411,7 +3536,7 @@ static void drawVehSelect(void)
     con_text_c(jc, "START TO CONFIRM   B TO GO BACK", 160, 216, 5, 1);
 }
 
-/* drawTrackSelect, games/mileage/game.js:3332 */
+/* drawTrackSelect, games/mileage/game.js:3467 */
 static void drawTrackSelect(void)
 {
     con_clear(jc, 6);
@@ -3419,7 +3544,7 @@ static void drawTrackSelect(void)
     for (int32_t i = 0; i < 8; i++) {
         const struct ma_tracks *t = (&MILEAGE_ASSETS.tracks[i]);
         int32_t on = (i == S.track);
-        int32_t y = JSC_N((32 + ((int64_t)i * 21)), 3336);
+        int32_t y = JSC_N((32 + ((int64_t)i * 21)), 3471);
         int32_t seen = trackSeen(i);
         if (on) {
             con_rect(jc, 10, (y - 4), 300, 20, 15);
@@ -3437,7 +3562,7 @@ static void drawTrackSelect(void)
     con_text_c(jc, "START TO RACE   B TO GO BACK", 160, 216, 5, 1);
 }
 
-/* drawRivalSelect, games/mileage/game.js:3310 */
+/* drawRivalSelect, games/mileage/game.js:3445 */
 static void drawRivalSelect(void)
 {
     con_clear(jc, 6);
@@ -3445,7 +3570,7 @@ static void drawRivalSelect(void)
     for (int32_t i = 0; i < 4; i++) {
         int32_t on = (i == S.rival);
         int32_t open = rivalBeaten(i);
-        int32_t y = JSC_N((44 + ((int64_t)i * 30)), 3314);
+        int32_t y = JSC_N((44 + ((int64_t)i * 30)), 3449);
         if (on) {
             con_frame(jc, 30, (y - 8), 260, 26, (open ? 3 : 11));
         }
@@ -3463,7 +3588,7 @@ static void drawRivalSelect(void)
     con_text_c(jc, "START TO CHOOSE   B TO GO BACK", 160, 216, 5, 1);
 }
 
-/* drawEventCard, games/mileage/game.js:3095 */
+/* drawEventCard, games/mileage/game.js:3229 */
 static void drawEventCard(void)
 {
     con_clear(jc, 6);
@@ -3480,8 +3605,9 @@ static void drawEventCard(void)
     int32_t riv__len = jsc_t14__len;
     con_text(jc, "IN THIS EVENT", 14, 108, 5, 1);
     for (int32_t i = 0; i < riv__len; i++) {
-        drawCarIcon(ma_K_RIVAL_ORDER.items[riv[i]], 14, JSC_N((122 + ((int64_t)i * 13)), 3108));
-        con_text(jc, ma_K_AI_KIND.items[riv[i]].name, 34, JSC_I32((122 + ((int64_t)i * 13))), 9, 1);
+        drawCarIcon(ma_K_RIVAL_ORDER.items[riv[i]], 14, JSC_N((122 + ((int64_t)i * 20)), 3242));
+        con_text(jc, ma_K_AI_KIND.items[riv[i]].name, 34, JSC_I32((122 + ((int64_t)i * 20))), 9, 1);
+        con_text(jc, ma_K_AI_KIND.items[riv[i]].tag, 34, JSC_I32((131 + ((int64_t)i * 20))), 5, 1);
     }
     con_vline(jc, 178, 100, 96, 11);
     con_text(jc, "STANDINGS", 190, 108, 5, 1);
@@ -3503,7 +3629,7 @@ static void drawEventCard(void)
     }
     for (int32_t i = 0; i < order_len; i++) {
         int32_t k = order[i];
-        int32_t y = JSC_N((122 + ((int64_t)i * 13)), 3122);
+        int32_t y = JSC_N((122 + ((int64_t)i * 13)), 3257);
         drawCarIcon(((k == 4) ? veh : ma_K_RIVAL_ORDER.items[k]), 184, y);
         con_text(jc, driverName(k), 204, y, ((k == 4) ? 2 : 5), 1);
         con_text_r(jc, jsc_fmt("%d", (int)(PTS[k])), 306, y, ((k == 4) ? 4 : 10), 1);
@@ -3513,7 +3639,7 @@ static void drawEventCard(void)
     }
 }
 
-/* drawTable, games/mileage/game.js:3140 */
+/* drawTable, games/mileage/game.js:3275 */
 static void drawTable(void)
 {
     con_clear(jc, 6);
@@ -3525,7 +3651,7 @@ static void drawTable(void)
     con_text_r(jc, "CLAIM", 306, 32, 5, 1);
     con_hline(jc, 14, 42, 292, 11);
     for (int32_t i = 0; i < 8; i++) {
-        int32_t y = JSC_N((48 + ((int64_t)i * 20)), 3150);
+        int32_t y = JSC_N((48 + ((int64_t)i * 20)), 3285);
         int32_t done = (i < EVENT_ROWS_len);
         const struct ma_tracks *t = (&MILEAGE_ASSETS.tracks[i]);
         struct mag_EVENT_ROWS *r = (done ? (&EVENT_ROWS[i]) : NULL);
@@ -3543,7 +3669,7 @@ static void drawTable(void)
     }
 }
 
-/* drawComputation, games/mileage/game.js:3166 */
+/* drawComputation, games/mileage/game.js:3301 */
 static void drawComputation(void)
 {
     con_clear(jc, 6);
@@ -3554,26 +3680,26 @@ static void drawComputation(void)
     int32_t at45 = ((S.miles < 10000) ? S.miles : 10000);
     int32_t at25 = (S.miles - at45);
     int32_t y = 48;
-    row(y, "BUSINESS MILES", miles(S.miles));
+    row(y, "BUSINESS MILES", miles(S.miles), 0);
     y += 12;
     if (c->V->rate) {
-        row(y, jsc_fmt("%s MILES AT %dP", miles(S.miles), (int)(c->V->rate)), pence(c->gross));
+        row(y, jsc_fmt("%s MILES AT %dP", miles(S.miles), (int)(c->V->rate)), pence(c->gross), 0);
         y += 12;
     } else {
-        row(y, jsc_fmt("%s AT 45P", miles(at45)), pence(JSC_N(((int64_t)at45 * 45), 3180)));
+        row(y, jsc_fmt("%s AT 45P", miles(at45)), pence(JSC_N(((int64_t)at45 * 45), 3315)), 0);
         y += 12;
-        row(y, jsc_fmt("%s AT 25P", miles(at25)), pence(JSC_N(((int64_t)at25 * 25), 3181)));
+        row(y, jsc_fmt("%s AT 25P", miles(at25)), pence(JSC_N(((int64_t)at25 * 25), 3316)), 0);
         y += 12;
     }
-    row(y, "MILEAGE CLAIM", pence(c->gross));
+    row(y, "MILEAGE CLAIM", pence(c->gross), 0);
     y += 14;
-    row(y, (c->V->flat ? "LESS VAN BENEFIT CHARGE" : "LESS BENEFIT IN KIND"), pence(c->bik));
+    row(y, (c->V->flat ? "LESS VAN BENEFIT CHARGE" : "LESS BENEFIT IN KIND"), pence(c->bik), 0);
     y += 12;
-    row(y, "LESS CHARGES AND PENALTIES", pence(c->ded));
+    row(y, "LESS CHARGES AND PENALTIES", pence(c->ded), 0);
     y += 12;
     con_hline(jc, 14, (y - 3), 292, 11);
     int32_t payable = (c->net < 0);
-    row((y + 2), (payable ? "PAYABLE BY 31 JANUARY" : "REFUND DUE"), pence((payable ? (-(c->net)) : c->net)));
+    row((y + 2), (payable ? "PAYABLE BY 31 JANUARY" : "REFUND DUE"), pence((payable ? (-(c->net)) : c->net)), 0);
     y += 22;
     con_text(jc, "CHAMPIONSHIP", 14, y, 5, 1);
     con_text_r(jc, ((c->place == 1) ? "CHAMPION" : jsc_fmt("PLACED %d", (int)(c->place))), 306, y, 2, 1);
@@ -3593,14 +3719,14 @@ static void drawComputation(void)
     }
 }
 
-/* drawTitle, games/mileage/game.js:3209 */
+/* drawTitle, games/mileage/game.js:3344 */
 static void drawTitle(void)
 {
     con_clear(jc, 6);
     con_text_c(jc, "MILEAGE ALLOWANCE", 160, 88, 3, 2);
     con_text_c(jc, "45P A MILE FOR THE FIRST TEN THOUSAND", 160, 112, 4, 1);
     for (int32_t i = 0; i < PICKABLE_len; i++) {
-        int32_t x = JSC_N(((((S.tick >> 1) + ((int64_t)i * 44)) % 440) - 60), 3216);
+        int32_t x = JSC_N(((((S.tick >> 1) + ((int64_t)i * 44)) % 440) - 60), 3351);
         const struct ma_spr *set = MILEAGE_ASSETS.sprites.veh[PICKABLE[i]];
         const struct ma_spr *spr = ((set != NULL) ? (&set[0]) : NULL);
         if (!((spr != NULL))) {
@@ -3622,7 +3748,7 @@ static void drawTitle(void)
     }
 }
 
-/* drawBanner, games/mileage/game.js:2983 */
+/* drawBanner, games/mileage/game.js:3113 */
 static void drawBanner(void)
 {
     if ((S.banT <= 0) || !(jsc_truthy_s(jsc_sval(&S.banText)))) {
@@ -3633,37 +3759,37 @@ static void drawBanner(void)
     con_text_c(jc, jsc_sval(&S.banText), 160, 35, 2, 2);
 }
 
-/* drawDev, games/mileage/game.js:3055 */
+/* drawDev, games/mileage/game.js:3189 */
 static void drawDev(void)
 {
     con_rect(jc, 0, 176, 320, 64, 1);
     con_text(jc, jsc_fmt("SEED %d%s", (int)(S.seed), (S.demo ? "  DEMO" : "")), 4, 180, 4, 1);
     for (int32_t i = 0; i < cars_len; i++) {
         struct mag_makeCar_ret *c = (&cars[i]);
-        int32_t y = JSC_N((192 + ((int64_t)i * 10)), 3059);
+        int32_t y = JSC_N((192 + ((int64_t)i * 10)), 3193);
         con_text(jc, jsc_fmt("%d L%d P%d STILL %d/%d STUCK %d", (int)((i + 1)), (int)(c->lap), (int)((c->prog >> 12)), (int)(c->still), (int)(c->stillMax), (int)(c->stuck)), 4, y, ((i == 0) ? 2 : 5), 1);
     }
 }
 
-/* gpMoney, games/mileage/game.js:3447 */
+/* gpMoney, games/mileage/game.js:3582 */
 static int32_t gpMoney(void)
 {
     return ((cars_len && (S.mode == 8)) ? computation()->net : 0);
 }
 
-/* gpPlacing, games/mileage/game.js:3448 */
+/* gpPlacing, games/mileage/game.js:3583 */
 static int32_t gpPlacing(void)
 {
     return ((cars_len && (S.mode == 8)) ? computation()->place : 0);
 }
 
-/* gpRank, games/mileage/game.js:3449 */
+/* gpRank, games/mileage/game.js:3584 */
 static int32_t gpRank(void)
 {
     return ((cars_len && (S.mode == 8)) ? computation()->rank : 0);
 }
 
-/* coverCar, games/mileage/game.js:374 */
+/* coverCar, games/mileage/game.js:377 */
 static void coverCar(int32_t x, int32_t y, int32_t base, int32_t lamps)
 {
     if ((x < (-10)) || (x > 60)) {
@@ -3678,7 +3804,7 @@ static void coverCar(int32_t x, int32_t y, int32_t base, int32_t lamps)
     }
 }
 
-/* loadTrack, games/mileage/game.js:631 */
+/* loadTrack, games/mileage/game.js:646 */
 static struct mag_loadTrack_ret *loadTrack(const char *key_2)
 {
     const struct ma_tracks *t = NULL;
@@ -3697,41 +3823,41 @@ static struct mag_loadTrack_ret *loadTrack(const char *key_2)
     for (int32_t i = 0; i < t->checkTiles_len; i++) {
         checkOf[t->checkTiles[i]] = (int16_t)(uint16_t)(t->checkIndex[i]);
     }
-    static struct mag_loadTrack_ret *jsc_ret637;
-    static int32_t jsc_ret637_i;
-    if (!jsc_ret637) jsc_ret637 = (struct mag_loadTrack_ret *)jsc_alloc_zero(16 * sizeof(struct mag_loadTrack_ret));
-    struct mag_loadTrack_ret *jsc_ret637_p = &jsc_ret637[jsc_ret637_i];
-    jsc_ret637_i = (jsc_ret637_i + 1) % 16;
-    *jsc_ret637_p = (struct mag_loadTrack_ret){ .key = jsc_str(t->key), .name = jsc_str(t->name), .date = jsc_str(t->date), .event = jsc_str(t->event), .surface = jsc_str(t->surface), .laps = (t->laps | 0), .map = t->map, .map_len = t->map_len, .attr = MILEAGE_ASSETS.tiles.attr, .attr_len = 1024, .path = t->path, .path_len = t->path_len, .head = t->segHead, .head_len = t->segHead_len, .len = t->segLen, .len_len = t->segLen_len, .recip = t->segRecip, .recip_len = t->segRecip_len, .segs = t->segHead_len, .pathLen = t->pathLen, .checkOf = checkOf, .checkOf_len = 3072, .checkProg = t->checkProg, .checkProg_len = t->checkProg_len, .checkCount = t->checkCount, .spawn = t->spawn, .spawn_len = t->spawn_len, .props = t->props, .props_len = t->props_len, .spawnTiles = t->spawnTiles, .spawnTiles_len = t->spawnTiles_len };
-    return jsc_ret637_p;
+    static struct mag_loadTrack_ret *jsc_ret652;
+    static int32_t jsc_ret652_i;
+    if (!jsc_ret652) jsc_ret652 = (struct mag_loadTrack_ret *)jsc_alloc_zero(16 * sizeof(struct mag_loadTrack_ret));
+    struct mag_loadTrack_ret *jsc_ret652_p = &jsc_ret652[jsc_ret652_i];
+    jsc_ret652_i = (jsc_ret652_i + 1) % 16;
+    *jsc_ret652_p = (struct mag_loadTrack_ret){ .key = jsc_str(t->key), .name = jsc_str(t->name), .date = jsc_str(t->date), .event = jsc_str(t->event), .surface = jsc_str(t->surface), .laps = (t->laps | 0), .map = t->map, .map_len = t->map_len, .attr = MILEAGE_ASSETS.tiles.attr, .attr_len = 1024, .path = t->path, .path_len = t->path_len, .head = t->segHead, .head_len = t->segHead_len, .len = t->segLen, .len_len = t->segLen_len, .recip = t->segRecip, .recip_len = t->segRecip_len, .segs = t->segHead_len, .pathLen = t->pathLen, .checkOf = checkOf, .checkOf_len = 3072, .checkProg = t->checkProg, .checkProg_len = t->checkProg_len, .checkCount = t->checkCount, .spawn = t->spawn, .spawn_len = t->spawn_len, .props = t->props, .props_len = t->props_len, .spawnTiles = t->spawnTiles, .spawnTiles_len = t->spawnTiles_len };
+    return jsc_ret652_p;
 }
 
-/* makeCar, games/mileage/game.js:793 */
+/* makeCar, games/mileage/game.js:808 */
 static struct mag_makeCar_ret *makeCar(int32_t vi, int32_t x_2, int32_t y_2, int32_t h_2)
 {
     const struct ma_vehicles *V = (&MILEAGE_ASSETS.vehicles[vi]);
-    static struct mag_makeCar_ret *jsc_ret795;
-    static int32_t jsc_ret795_i;
-    if (!jsc_ret795) jsc_ret795 = (struct mag_makeCar_ret *)jsc_alloc_zero(16 * sizeof(struct mag_makeCar_ret));
-    struct mag_makeCar_ret *jsc_ret795_p = &jsc_ret795[jsc_ret795_i];
-    jsc_ret795_i = (jsc_ret795_i + 1) % 16;
-    *jsc_ret795_p = (struct mag_makeCar_ret){ .veh = vi, .perf = vi, .x = x_2, .y = y_2, .vx = 0, .vy = 0, .h = h_2, .z = 0, .vz = 0, .mass = ((V != NULL) ? V->mass : 5), .slickT = 0, .boostT = 0, .shield = 0, .lap = 0, .cp = 0, .cpRun = 0, .seg = 0, .prog = 0, .miles = 0, .state = 0, .stateT = 0, .offT = 0, .lastCell = (-1), .band = 256, .held = 0, .place = 0, .ai = NULL, .corner = 0, .lat = 0, .fwd = 0, .slowT = 0, .spinT = 0, .hazT = 0, .safeT = 0, .markT = 0, .pickCool = 0, .propMask = 0, .lastWithin = 0, .back = 0, .ahead = 0, .moved = 0, .carriedLen = 0, .far = 0, .whole = 0, .lastProg = 0, .prevProg = 0, .lapStart = 0, .still = 0, .stillMax = 0, .stuck = 0, .winT = 0, .winProg = 0, .bestProg = 0, .stallT = 0, .ported = 0, .winPorted = 0 };
-    return jsc_ret795_p;
+    static struct mag_makeCar_ret *jsc_ret810;
+    static int32_t jsc_ret810_i;
+    if (!jsc_ret810) jsc_ret810 = (struct mag_makeCar_ret *)jsc_alloc_zero(16 * sizeof(struct mag_makeCar_ret));
+    struct mag_makeCar_ret *jsc_ret810_p = &jsc_ret810[jsc_ret810_i];
+    jsc_ret810_i = (jsc_ret810_i + 1) % 16;
+    *jsc_ret810_p = (struct mag_makeCar_ret){ .veh = vi, .perf = vi, .x = x_2, .y = y_2, .vx = 0, .vy = 0, .h = h_2, .z = 0, .vz = 0, .mass = ((V != NULL) ? V->mass : 5), .slickT = 0, .boostT = 0, .shield = 0, .driftT = 0, .draftT = 0, .lap = 0, .cp = 0, .cpRun = 0, .seg = 0, .prog = 0, .miles = 0, .state = 0, .stateT = 0, .offT = 0, .lastCell = (-1), .band = 256, .held = 0, .place = 0, .ai = NULL, .corner = 0, .lat = 0, .fwd = 0, .slowT = 0, .spinT = 0, .hazT = 0, .safeT = 0, .markT = 0, .pickCool = 0, .propMask = 0, .lastWithin = 0, .back = 0, .ahead = 0, .moved = 0, .carriedLen = 0, .far = 0, .whole = 0, .lastProg = 0, .prevProg = 0, .lapStart = 0, .still = 0, .stillMax = 0, .stuck = 0, .winT = 0, .winProg = 0, .bestProg = 0, .stallT = 0, .ported = 0, .winPorted = 0 };
+    return jsc_ret810_p;
 }
 
-/* aiFor, games/mileage/game.js:2136 */
+/* aiFor, games/mileage/game.js:2194 */
 static struct mag_aiFor_ret *aiFor(int32_t i)
 {
-    static struct mag_aiFor_ret *jsc_ret2137;
-    static int32_t jsc_ret2137_i;
-    if (!jsc_ret2137) jsc_ret2137 = (struct mag_aiFor_ret *)jsc_alloc_zero(16 * sizeof(struct mag_aiFor_ret));
-    struct mag_aiFor_ret *jsc_ret2137_p = &jsc_ret2137[jsc_ret2137_i];
-    jsc_ret2137_i = (jsc_ret2137_i + 1) % 16;
-    *jsc_ret2137_p = (struct mag_aiFor_ret){ .k = (&ma_K_AI_KIND.items[(i % 4)]), .kind = (i % 4), .misT = 0, .misDir = 0, .avoidT = 0, .avoidDir = 0, .shuntT = 0, .stillT = 0, .lastProg = 0, .backT = 0, .backDir = 1, .pickT = 0 };
-    return jsc_ret2137_p;
+    static struct mag_aiFor_ret *jsc_ret2195;
+    static int32_t jsc_ret2195_i;
+    if (!jsc_ret2195) jsc_ret2195 = (struct mag_aiFor_ret *)jsc_alloc_zero(16 * sizeof(struct mag_aiFor_ret));
+    struct mag_aiFor_ret *jsc_ret2195_p = &jsc_ret2195[jsc_ret2195_i];
+    jsc_ret2195_i = (jsc_ret2195_i + 1) % 16;
+    *jsc_ret2195_p = (struct mag_aiFor_ret){ .k = (&ma_K_AI_KIND.items[(i % 4)]), .kind = (i % 4), .misT = 0, .misDir = 0, .avoidT = 0, .avoidDir = 0, .shuntT = 0, .aheadPrev = 0, .stillT = 0, .lastProg = 0, .backT = 0, .backDir = 1, .pickT = 0 };
+    return jsc_ret2195_p;
 }
 
-/* cellOf, games/mileage/game.js:758 */
+/* cellOf, games/mileage/game.js:773 */
 static int32_t cellOf(int32_t x_3, int32_t y_3)
 {
     int32_t tx = ((x_3 >> (8 & 31)) >> (4 & 31));
@@ -3739,10 +3865,10 @@ static int32_t cellOf(int32_t x_3, int32_t y_3)
     if ((((tx < 0) || (ty < 0)) || (tx >= 64)) || (ty >= 48)) {
         return (-1);
     }
-    return JSC_N((((int64_t)ty * 64) + tx), 761);
+    return JSC_N((((int64_t)ty * 64) + tx), 776);
 }
 
-/* updateProgress, games/mileage/game.js:1186 */
+/* updateProgress, games/mileage/game.js:1237 */
 static void updateProgress(struct mag_makeCar_ret *c_2)
 {
     int32_t n = segCount();
@@ -3793,20 +3919,20 @@ static void updateProgress(struct mag_makeCar_ret *c_2)
     if (within < 0) {
         within = 0;
     }
-    c_2->prog = JSC_N(((((int64_t)(((c_2->lap + c_2->ahead) - c_2->back)) * pathLen()) + ((int64_t)i * 4096)) + within), 1207);
-    int32_t fw = JSC_N((c_2->prog - ((int64_t)(c_2->lap) * pathLen())), 1210);
+    c_2->prog = JSC_N(((((int64_t)(((c_2->lap + c_2->ahead) - c_2->back)) * pathLen()) + ((int64_t)i * 4096)) + within), 1258);
+    int32_t fw = JSC_N((c_2->prog - ((int64_t)(c_2->lap) * pathLen())), 1261);
     if (fw > c_2->far) {
         c_2->far = fw;
     }
 }
 
-/* pathLen, games/mileage/game.js:1168 */
+/* pathLen, games/mileage/game.js:1219 */
 static int32_t pathLen(void)
 {
     return ((TR.t != NULL) ? TR.t->pathLen : 4096);
 }
 
-/* spawnPickups, games/mileage/game.js:1897 */
+/* spawnPickups, games/mileage/game.js:1955 */
 static void spawnPickups(void)
 {
     pickups_len = 0;
@@ -3821,14 +3947,14 @@ static void spawnPickups(void)
         step = 1;
     }
     for (int32_t i = 0; i < want; i++) {
-        int32_t cell = tiles[JSC_N((((int64_t)i * step) % tiles__len), 1906)];
+        int32_t cell = tiles[JSC_N((((int64_t)i * step) % tiles__len), 1964)];
         int32_t tx = (cell % 64);
         int32_t ty = fx_floor(fx_div((cell - tx), 64));
-        (JSC_PUSH_CHECK(pickups_len, 8, "pickups (room 8; set capacity in tools/jsc/carts/mileage.json)", 1908), pickups[pickups_len] = (struct mag_pickups){ .cell = cell, .x = JSC_N(((int64_t)((JSC_SHL(tx, 4) + 8)) * 256), 1910), .y = JSC_N(((int64_t)((JSC_SHL(ty, 4) + 8)) * 256), 1911), .kind = rollPickup(), .backT = 0 }, pickups_len++);
+        (JSC_PUSH_CHECK(pickups_len, 8, "pickups (room 8; set capacity in tools/jsc/carts/mileage.json)", 1966), pickups[pickups_len] = (struct mag_pickups){ .cell = cell, .x = JSC_N(((int64_t)((JSC_SHL(tx, 4) + 8)) * 256), 1968), .y = JSC_N(((int64_t)((JSC_SHL(ty, 4) + 8)) * 256), 1969), .kind = rollPickup(), .backT = 0 }, pickups_len++);
     }
 }
 
-/* snapCamera, games/mileage/game.js:1524 */
+/* snapCamera, games/mileage/game.js:1577 */
 static void snapCamera(void)
 {
     struct mag_makeCar_ret *lead = leaderCar();
@@ -3836,13 +3962,13 @@ static void snapCamera(void)
     cam.y = fx_clamp((lead->y - 30720), 0, 135168);
 }
 
-/* anyRivalBeaten, games/mileage/game.js:730 */
+/* anyRivalBeaten, games/mileage/game.js:745 */
 static int32_t anyRivalBeaten(void)
 {
     return (con_dev() || (SAVE[1] != 0));
 }
 
-/* startGrandPrix, games/mileage/game.js:2503 */
+/* startGrandPrix, games/mileage/game.js:2617 */
 static void startGrandPrix(void)
 {
     S.gp = 1;
@@ -3866,25 +3992,25 @@ static void startGrandPrix(void)
     S.mode = 6;
 }
 
-/* rivalBeaten, games/mileage/game.js:729 */
+/* rivalBeaten, games/mileage/game.js:744 */
 static int32_t rivalBeaten(int32_t k)
 {
     return (con_dev() || ((SAVE[1] & JSC_SHL(1, k)) != 0));
 }
 
-/* trackSeen, games/mileage/game.js:731 */
+/* trackSeen, games/mileage/game.js:746 */
 static int32_t trackSeen(int32_t i_2)
 {
     return ((con_dev() || ((SAVE[2] & JSC_SHL(1, i_2)) != 0)) || (i_2 == 0));
 }
 
-/* startAssessment, games/mileage/game.js:1812 */
+/* startAssessment, games/mileage/game.js:1868 */
 static void startAssessment(void)
 {
     startAssessNow(0, 0, 0);
 }
 
-/* startEvent, games/mileage/game.js:2528 */
+/* startEvent, games/mileage/game.js:2642 */
 static void startEvent(void)
 {
     int32_t veh = (PICKABLE_len ? PICKABLE[S.veh] : 0);
@@ -3900,7 +4026,7 @@ static void startEvent(void)
     }
 }
 
-/* recordBest, games/mileage/game.js:707 */
+/* recordBest, games/mileage/game.js:722 */
 static void recordBest(void)
 {
     struct mag_computation_ret *c = computation();
@@ -3918,7 +4044,7 @@ static void recordBest(void)
     saveNow();
 }
 
-/* computation, games/mileage/game.js:2560 */
+/* computation, games/mileage/game.js:2674 */
 static struct mag_computation_ret *computation(void)
 {
     const struct ma_vehicles *V = (&MILEAGE_ASSETS.vehicles[(cars_len ? cars[0].veh : 0)]);
@@ -3933,16 +4059,16 @@ static struct mag_computation_ret *computation(void)
         }
     }
     int32_t rank = rankOf(net, V, (place == 1));
-    static struct mag_computation_ret *jsc_ret2569;
-    static int32_t jsc_ret2569_i;
-    if (!jsc_ret2569) jsc_ret2569 = (struct mag_computation_ret *)jsc_alloc_zero(16 * sizeof(struct mag_computation_ret));
-    struct mag_computation_ret *jsc_ret2569_p = &jsc_ret2569[jsc_ret2569_i];
-    jsc_ret2569_i = (jsc_ret2569_i + 1) % 16;
-    *jsc_ret2569_p = (struct mag_computation_ret){ .gross = gross, .bik = bik, .ded = ded, .net = net, .place = place, .rank = rank, .V = V };
-    return jsc_ret2569_p;
+    static struct mag_computation_ret *jsc_ret2683;
+    static int32_t jsc_ret2683_i;
+    if (!jsc_ret2683) jsc_ret2683 = (struct mag_computation_ret *)jsc_alloc_zero(16 * sizeof(struct mag_computation_ret));
+    struct mag_computation_ret *jsc_ret2683_p = &jsc_ret2683[jsc_ret2683_i];
+    jsc_ret2683_i = (jsc_ret2683_i + 1) % 16;
+    *jsc_ret2683_p = (struct mag_computation_ret){ .gross = gross, .bik = bik, .ded = ded, .net = net, .place = place, .rank = rank, .V = V };
+    return jsc_ret2683_p;
 }
 
-/* openEnvelope, games/mileage/game.js:1958 */
+/* openEnvelope, games/mileage/game.js:2016 */
 static void openEnvelope(struct mag_makeCar_ret *c_3)
 {
     int32_t roll = con_range(jc, 6);
@@ -3993,14 +4119,34 @@ static void openEnvelope(struct mag_makeCar_ret *c_3)
     c_3->shield = 1;
 }
 
-/* banner, games/mileage/game.js:1644 */
+/* banner, games/mileage/game.js:1697 */
 static void banner(const char *text, int32_t ticks)
 {
     S.banText = jsc_str(text);
     S.banT = ticks;
 }
 
-/* stepCamera, games/mileage/game.js:1514 */
+/* bankMiles, games/mileage/game.js:1028 */
+static void bankMiles(struct mag_makeCar_ret *c_4, int32_t n)
+{
+    if (S.assess) {
+        return;
+    }
+    const struct ma_vehicles *V = (&MILEAGE_ASSETS.vehicles[c_4->veh]);
+    c_4->miles = (c_4->miles + n);
+    if (c_4 != (&cars[0])) {
+        return;
+    }
+    int32_t before = S.miles;
+    S.miles = (S.miles + n);
+    play(ma_K_SFX.miles, 1);
+    if ((!(((V != NULL) && V->rate)) && (before < 10000)) && (S.miles >= 10000)) {
+        S.stampT = 30;
+        play(ma_K_SFX.rate, 2);
+    }
+}
+
+/* stepCamera, games/mileage/game.js:1567 */
 static void stepCamera(void)
 {
     struct mag_makeCar_ret *lead = leaderCar();
@@ -4015,19 +4161,19 @@ static void stepCamera(void)
     cam.y = fx_clamp(cam.y, 0, 135168);
 }
 
-/* stepCar, games/mileage/game.js:822 */
-static void stepCar(struct mag_makeCar_ret *c_4, struct mag_CTL *ctl)
+/* stepCar, games/mileage/game.js:837 */
+static void stepCar(struct mag_makeCar_ret *c_5, struct mag_CTL *ctl)
 {
-    const struct ma_vehicles *V = (&MILEAGE_ASSETS.vehicles[c_4->veh]);
-    const struct ma_vehicles *P = (&MILEAGE_ASSETS.vehicles[c_4->perf]);
+    const struct ma_vehicles *V = (&MILEAGE_ASSETS.vehicles[c_5->veh]);
+    const struct ma_vehicles *P = (&MILEAGE_ASSETS.vehicles[c_5->perf]);
     if ((!((V != NULL)) || !((P != NULL))) || !((TR.t != NULL))) {
         return;
     }
-    if (c_4->state == 1) {
-        stepFall(c_4);
+    if (c_5->state == 1) {
+        stepFall(c_5);
         return;
     }
-    int32_t cell = cellOf(c_4->x, c_4->y);
+    int32_t cell = cellOf(c_5->x, c_5->y);
     int32_t id = idAt(cell);
     int32_t fl = ((cell < 0) ? 2 : aFlags(id));
     int32_t keep = fx_mul(aGrip(id), P->latKeep);
@@ -4035,54 +4181,102 @@ static void stepCar(struct mag_makeCar_ret *c_4, struct mag_CTL *ctl)
     if (fl & 8) {
         drag = scaleDrag(drag, 384);
     }
-    if (c_4->slickT > 0) {
-        c_4->slickT--;
+    if (c_5->slickT > 0) {
+        c_5->slickT--;
         keep = 252;
     }
-    if (c_4->hazT > 0) {
-        c_4->hazT--;
+    if (c_5->hazT > 0) {
+        c_5->hazT--;
     }
     if (fl & 16) {
-        c_4->slickT = 30;
+        c_5->slickT = 30;
     }
-    int32_t speed = fx_dist(c_4->vx, c_4->vy);
+    int32_t speed = fx_dist(c_5->vx, c_5->vy);
     int32_t ref = ((speed < 1024) ? speed : 1024);
     int32_t turn = (JSC_I32(((int64_t)(P->turn) * ref)) >> 10);
     if (ctl->brake && (ctl->steer != 0)) {
         turn = fx_mul(turn, 427);
         keep = scaleGrip(keep, 85);
     }
-    if (c_4->spinT > 0) {
-        c_4->spinT--;
-        c_4->h = ((c_4->h + 1024) & 65535);
-    } else if (ctl->steer != 0) {
-        c_4->h = (JSC_I32((c_4->h + ((int64_t)turn * ctl->steer))) & 65535);
+    if (!((c_5->ai != NULL))) {
+        if ((ctl->brake && (ctl->steer != 0)) && (speed > fx_mul(P->top, 128))) {
+            if (++c_5->driftT == 36) {
+                play(ma_K_SFX.ready, 2);
+            }
+        } else {
+            if (c_5->driftT >= 36) {
+                if (c_5->boostT < 54) {
+                    c_5->boostT = 54;
+                }
+                play(ma_K_SFX.turbo, 4);
+                if (((c_5 == (&cars[0])) && !(S.demo)) && (S.skDrift < 5)) {
+                    S.skDrift++;
+                    bankMiles(c_5, 10);
+                }
+                spawnPart(3, c_5->x, c_5->y, (-((c_5->vx >> (1 & 31)))), (-((c_5->vy >> (1 & 31)))), 18);
+            }
+            c_5->driftT = 0;
+        }
     }
-    int32_t hh = ((c_4->h >> 8) & 255);
+    if (c_5->spinT > 0) {
+        c_5->spinT--;
+        c_5->h = ((c_5->h + 1024) & 65535);
+    } else if (ctl->steer != 0) {
+        c_5->h = (JSC_I32((c_5->h + ((int64_t)turn * ctl->steer))) & 65535);
+    }
+    int32_t hh = ((c_5->h >> 8) & 255);
     int32_t s = fx_sin(hh);
     int32_t co = fx_cos(hh);
-    int32_t fwd = (JSC_I32((((int64_t)(c_4->vx) * co) + ((int64_t)(c_4->vy) * s))) >> (8 & 31));
-    int32_t lat = (JSC_I32((((int64_t)((-(c_4->vx))) * s) + ((int64_t)(c_4->vy) * co))) >> (8 & 31));
+    int32_t fwd = (JSC_I32((((int64_t)(c_5->vx) * co) + ((int64_t)(c_5->vy) * s))) >> (8 & 31));
+    int32_t lat = (JSC_I32((((int64_t)((-(c_5->vx))) * s) + ((int64_t)(c_5->vy) * co))) >> (8 & 31));
     int32_t top = P->top;
     int32_t acc = P->accel;
     if (fl & 8) {
         top = fx_mul(top, 205);
     }
-    if (c_4->boostT > 0) {
-        c_4->boostT--;
+    if (c_5->boostT > 0) {
+        c_5->boostT--;
         top = fx_mul(top, 333);
         acc = fx_mul(acc, 384);
     }
-    if (c_4->slowT > 0) {
-        c_4->slowT--;
+    int32_t wake = 0;
+    for (int32_t i = 0; i < cars_len; i++) {
+        struct mag_makeCar_ret *o = (&cars[i]);
+        if (((o == c_5) || (o->state != 0)) || (o->z > 0)) {
+            continue;
+        }
+        int32_t wx = (o->x - c_5->x);
+        int32_t wy = (o->y - c_5->y);
+        if (fx_dist(wx, wy) >= 16384) {
+            continue;
+        }
+        if ((JSC_I32((((int64_t)co * wx) + ((int64_t)s * wy))) >> (8 & 31)) <= 0) {
+            continue;
+        }
+        int32_t side = (JSC_I32((((int64_t)co * wy) - ((int64_t)s * wx))) >> (8 & 31));
+        if (((side < 0) ? (-side) : side) < 2304) {
+            wake = 1;
+        }
+    }
+    if (wake) {
+        c_5->draftT = 8;
+    } else if (c_5->draftT > 0) {
+        c_5->draftT--;
+    }
+    if ((c_5->draftT > 0) && ctl->throttle) {
+        top = fx_mul(top, 288);
+        acc = fx_mul(acc, 320);
+    }
+    if (c_5->slowT > 0) {
+        c_5->slowT--;
         top = fx_mul(top, 205);
     }
-    top = fx_mul(top, c_4->band);
+    top = fx_mul(top, c_5->band);
     if (ctl->throttle) {
         fwd += acc;
     }
     if (ctl->brake) {
-        fwd -= P->brake;
+        fwd -= (((!((c_5->ai != NULL)) && ctl->throttle) && (ctl->steer != 0)) ? (P->brake >> (2 & 31)) : P->brake);
     }
     if (fwd > top) {
         fwd = top;
@@ -4093,72 +4287,72 @@ static void stepCar(struct mag_makeCar_ret *c_4, struct mag_CTL *ctl)
     }
     lat = fx_mul(lat, keep);
     fwd = fx_mul(fwd, drag);
-    c_4->lat = lat;
-    c_4->fwd = fwd;
-    c_4->vx = (JSC_I32((((int64_t)fwd * co) - ((int64_t)lat * s))) >> (8 & 31));
-    c_4->vy = (JSC_I32((((int64_t)fwd * s) + ((int64_t)lat * co))) >> (8 & 31));
-    if ((c_4->z > 0) || (c_4->vz != 0)) {
-        c_4->vz = (c_4->vz - 24);
-        c_4->z = (c_4->z + c_4->vz);
-        if (c_4->z <= 0) {
-            c_4->z = 0;
-            c_4->vz = 0;
-            if (c_4 == (&cars[0])) {
+    c_5->lat = lat;
+    c_5->fwd = fwd;
+    c_5->vx = (JSC_I32((((int64_t)fwd * co) - ((int64_t)lat * s))) >> (8 & 31));
+    c_5->vy = (JSC_I32((((int64_t)fwd * s) + ((int64_t)lat * co))) >> (8 & 31));
+    if ((c_5->z > 0) || (c_5->vz != 0)) {
+        c_5->vz = (c_5->vz - 24);
+        c_5->z = (c_5->z + c_5->vz);
+        if (c_5->z <= 0) {
+            c_5->z = 0;
+            c_5->vz = 0;
+            if (c_5 == (&cars[0])) {
                 play(ma_K_SFX.bump, 1);
             }
         }
     } else if ((fl & 4) && (fwd > 320)) {
-        c_4->vz = fx_clamp((fx_div(540672, JSC_SHL(fwd, 1)) >> 8), 300, 900);
-        c_4->z = 1;
+        c_5->vz = fx_clamp((fx_div(540672, JSC_SHL(fwd, 1)) >> 8), 300, 900);
+        c_5->z = 1;
     }
-    int32_t ox = c_4->x;
+    int32_t ox = c_5->x;
     int32_t hit = 0;
-    c_4->x = (c_4->x + c_4->vx);
-    if ((c_4->z == 0) && boxWall(c_4, V)) {
-        c_4->x = ox;
-        c_4->vx = ((-(c_4->vx)) >> (2 & 31));
+    c_5->x = (c_5->x + c_5->vx);
+    if ((c_5->z == 0) && boxWall(c_5, V)) {
+        c_5->x = ox;
+        c_5->vx = ((-(c_5->vx)) >> (2 & 31));
         hit++;
     }
-    int32_t oy = c_4->y;
-    c_4->y = (c_4->y + c_4->vy);
-    if ((c_4->z == 0) && boxWall(c_4, V)) {
-        c_4->y = oy;
-        c_4->vy = ((-(c_4->vy)) >> (2 & 31));
+    int32_t oy = c_5->y;
+    c_5->y = (c_5->y + c_5->vy);
+    if ((c_5->z == 0) && boxWall(c_5, V)) {
+        c_5->y = oy;
+        c_5->vy = ((-(c_5->vy)) >> (2 & 31));
         hit++;
     }
     if (hit == 2) {
-        c_4->vx = (-(fx_mul(co, 128)));
-        c_4->vy = (-(fx_mul(s, 128)));
-        c_4->corner = 1;
+        c_5->vx = (-(fx_mul(co, 128)));
+        c_5->vy = (-(fx_mul(s, 128)));
+        c_5->corner = 1;
     }
-    if (c_4->markT > 0) {
-        c_4->markT--;
+    if (c_5->markT > 0) {
+        c_5->markT--;
     }
-    if (c_4->pickCool > 0) {
-        c_4->pickCool--;
+    if (c_5->pickCool > 0) {
+        c_5->pickCool--;
     }
-    if (c_4->safeT > 0) {
-        c_4->safeT--;
-    } else if ((c_4->z == 0) && boxFall(c_4, V)) {
-        if (c_4->place > 0) {
-            placeAtCheckpoint(c_4, c_4->cp);
+    if (c_5->safeT > 0) {
+        c_5->safeT--;
+    } else if ((c_5->z == 0) && boxFall(c_5, V)) {
+        if (c_5->place > 0) {
+            placeAtCheckpoint(c_5, c_5->cp);
             return;
         }
-        c_4->state = 1;
-        c_4->stateT = 45;
+        c_5->state = 1;
+        c_5->stateT = 45;
         return;
     }
-    int32_t now = cellOf(c_4->x, c_4->y);
-    if (now != c_4->lastCell) {
-        c_4->lastCell = now;
-        enterCell(c_4, now);
+    int32_t now = cellOf(c_5->x, c_5->y);
+    if (now != c_5->lastCell) {
+        c_5->lastCell = now;
+        enterCell(c_5, now);
     }
 }
 
-/* aiStep, games/mileage/game.js:2194 */
-static struct mag_CTL *aiStep(struct mag_makeCar_ret *c_5)
+/* aiStep, games/mileage/game.js:2273 */
+static struct mag_CTL *aiStep(struct mag_makeCar_ret *c_6)
 {
-    struct mag_aiFor_ret *a = c_5->ai;
+    struct mag_aiFor_ret *a = c_6->ai;
     CTL.steer = 0;
     CTL.throttle = 1;
     CTL.brake = 0;
@@ -4167,10 +4361,10 @@ static struct mag_CTL *aiStep(struct mag_makeCar_ret *c_5)
     }
     const struct ma_items *k = a->k;
     int32_t n = segCount();
-    if (c_5->corner) {
-        c_5->corner = 0;
+    if (c_6->corner) {
+        c_6->corner = 0;
         a->stillT = 21;
-    } else if (fx_dist(c_5->vx, c_5->vy) > 48) {
+    } else if (fx_dist(c_6->vx, c_6->vy) > 48) {
         a->stillT = 0;
     } else {
         a->stillT++;
@@ -4178,7 +4372,7 @@ static struct mag_CTL *aiStep(struct mag_makeCar_ret *c_5)
     if (a->stillT > 20) {
         a->stillT = 0;
         a->backT = 40;
-        a->backDir = freeSide(c_5);
+        a->backDir = freeSide(c_6);
     }
     if (a->backT > 0) {
         a->backT--;
@@ -4191,37 +4385,40 @@ static struct mag_CTL *aiStep(struct mag_makeCar_ret *c_5)
         }
         return (&CTL);
     }
-    int32_t speedNow = fx_dist(c_5->vx, c_5->vy);
-    int32_t ti = ((c_5->seg + k->look) % n);
+    int32_t speedNow = fx_dist(c_6->vx, c_6->vy);
+    int32_t ti = ((c_6->seg + k->look) % n);
     int32_t side = ((segH(ti) + 64) & 255);
     int32_t tx = (segX(ti) + fx_mul(fx_cos(side), k->bias));
     int32_t ty = (segY(ti) + fx_mul(fx_sin(side), k->bias));
-    if (k->shunt && (c_5 != (&cars[0]))) {
+    if (k->shunt && (c_6 != (&cars[0]))) {
         struct mag_makeCar_ret *you = (&cars[0]);
+        int32_t ah = ((c_6->prog > you->prog) ? 1 : 0);
+        if ((a->aheadPrev && !ah) && (fx_dist((you->x - c_6->x), (you->y - c_6->y)) < 12288)) {
+            a->shuntT = 24;
+        }
+        a->aheadPrev = ah;
         if (a->shuntT > 0) {
             a->shuntT--;
             tx = you->x;
             ty = you->y;
-        } else if (fx_dist((you->x - c_5->x), (you->y - c_5->y)) < 6144) {
-            a->shuntT = 12;
         }
     }
-    int32_t steer = steerToward(c_5, tx, ty, k->gain);
+    int32_t steer = steerToward(c_6, tx, ty, k->gain);
     int32_t hole = 0;
     if (a->avoidT > 0) {
         a->avoidT--;
         steer = a->avoidDir;
     }
-    int32_t hh = ((c_5->h >> 8) & 255);
+    int32_t hh = ((c_6->h >> 8) & 255);
     int32_t fxh = fx_cos(hh);
     int32_t fyh = fx_sin(hh);
-    int32_t near = flagsAt(JSC_N((c_5->x + ((int64_t)fxh * k->avoid)), 2247), JSC_N((c_5->y + ((int64_t)fyh * k->avoid)), 2247));
-    int32_t far = flagsAt(JSC_N((c_5->x + ((int64_t)fxh * JSC_SHL(k->avoid, 1))), 2248), JSC_N((c_5->y + ((int64_t)fyh * JSC_SHL(k->avoid, 1))), 2248));
+    int32_t near = flagsAt(JSC_N((c_6->x + ((int64_t)fxh * k->avoid)), 2330), JSC_N((c_6->y + ((int64_t)fyh * k->avoid)), 2330));
+    int32_t far = flagsAt(JSC_N((c_6->x + ((int64_t)fxh * JSC_SHL(k->avoid, 1))), 2331), JSC_N((c_6->y + ((int64_t)fyh * JSC_SHL(k->avoid, 1))), 2331));
     int32_t ramp = ((near | far) & 4);
     int32_t block = (ramp ? 0 : ((near | far) & 35));
     if (block) {
         if (a->avoidT <= 0) {
-            a->avoidDir = steerToward(c_5, tx, ty, 64);
+            a->avoidDir = steerToward(c_6, tx, ty, 64);
             if (a->avoidDir == 0) {
                 a->avoidDir = 1;
             }
@@ -4232,16 +4429,28 @@ static struct mag_CTL *aiStep(struct mag_makeCar_ret *c_5)
             hole = 1;
         }
     }
-    struct mag_makeCar_ret *ahead = nearestAhead(c_5);
+    struct mag_makeCar_ret *ahead = nearestAhead(c_6, 7680);
     if (ahead != NULL) {
         int32_t hx = fx_cos(hh);
         int32_t hy = fx_sin(hh);
-        int32_t cx = (ahead->x - c_5->x);
-        int32_t cy = (ahead->y - c_5->y);
+        int32_t cx = (ahead->x - c_6->x);
+        int32_t cy = (ahead->y - c_6->y);
         int32_t side = (JSC_I32((((int64_t)hx * cy) - ((int64_t)hy * cx))) >> (8 & 31));
         steer = ((side > 0) ? (-1) : 1);
         if (fx_dist(cx, cy) < 4608) {
             CTL.throttle = 0;
+        }
+    } else {
+        struct mag_makeCar_ret *lure = nearestAhead(c_6, 16384);
+        if ((((lure != NULL) && (a->avoidT <= 0)) && (steer == 0)) && !block) {
+            int32_t lx = (lure->x - c_6->x);
+            int32_t ly = (lure->y - c_6->y);
+            int32_t lside = (JSC_I32((((int64_t)(fx_cos(hh)) * ly) - ((int64_t)(fx_sin(hh)) * lx))) >> (8 & 31));
+            if (lside > 1152) {
+                steer = 1;
+            } else if (lside < (-1152)) {
+                steer = (-1);
+            }
         }
     }
     if (a->misT > 0) {
@@ -4253,10 +4462,10 @@ static struct mag_CTL *aiStep(struct mag_makeCar_ret *c_5)
     }
     int32_t bend = 0;
     for (int32_t j = 1; j <= 3; j++) {
-        int32_t d = ((((segH((((c_5->seg + j) + 1) % n)) - segH(((c_5->seg + j) % n))) + 128) & 255) - 128);
+        int32_t d = ((((segH((((c_6->seg + j) + 1) % n)) - segH(((c_6->seg + j) % n))) + 128) & 255) - 128);
         bend += ((d < 0) ? (-d) : d);
     }
-    const struct ma_vehicles *V = (&MILEAGE_ASSETS.vehicles[c_5->perf]);
+    const struct ma_vehicles *V = (&MILEAGE_ASSETS.vehicles[c_6->perf]);
     int32_t cap = fx_mul(V->top, (S.assess ? 256 : k->cap));
     int32_t effBend = fx_floor(fx_div(JSC_I32(((int64_t)bend * ((1024 + V->turn) >> 1))), V->turn));
     int32_t grip = fx_clamp((256 + JSC_SHL((256 - V->latKeep), 1)), 256, 384);
@@ -4265,20 +4474,31 @@ static struct mag_CTL *aiStep(struct mag_makeCar_ret *c_5)
     if (hole) {
         allow = (allow >> 1);
     }
+    if (k->drift) {
+        if (((bend >= 30) && (speed > (cap >> 1))) && !hole) {
+            c_6->driftT++;
+            allow += (allow >> 2);
+        } else {
+            if ((c_6->driftT >= 36) && (c_6->boostT < 27)) {
+                c_6->boostT = 27;
+            }
+            c_6->driftT = 0;
+        }
+    }
     if (speed > allow) {
         CTL.throttle = 0;
         CTL.brake = 1;
     } else if (speed > cap) {
         CTL.throttle = 0;
     }
-    c_5->band = bandFor(c_5);
+    c_6->band = bandFor(c_6);
     CTL.steer = steer;
-    if (c_5->held) {
-        if ((++a->pickT >= 45) && (c_5->state == 0)) {
-            int32_t boost = ((c_5->held == 1) || (c_5->held == 4));
+    if (c_6->held) {
+        if ((++a->pickT >= 45) && (c_6->state == 0)) {
+            int32_t boost = ((c_6->held == 1) || (c_6->held == 4));
             if ((!boost || ((bend < 16) && (CTL.throttle > 0))) || (a->pickT >= 360)) {
                 FAIR.pickUsed++;
-                usePickup(c_5);
+                usePickup(c_6);
             }
         }
     } else {
@@ -4287,7 +4507,7 @@ static struct mag_CTL *aiStep(struct mag_makeCar_ret *c_5)
     return (&CTL);
 }
 
-/* playerCtl, games/mileage/game.js:2347 */
+/* playerCtl, games/mileage/game.js:2451 */
 static struct mag_CTL *playerCtl(void)
 {
     CTL.steer = (((jc->held & BTN_BIT(BTN_LEFT)) != 0) ? (-1) : (((jc->held & BTN_BIT(BTN_RIGHT)) != 0) ? 1 : 0));
@@ -4296,7 +4516,7 @@ static struct mag_CTL *playerCtl(void)
     return (&CTL);
 }
 
-/* bumpCars, games/mileage/game.js:997 */
+/* bumpCars, games/mileage/game.js:1044 */
 static void bumpCars(void)
 {
     for (int32_t i = 0; i < cars_len; i++) {
@@ -4343,7 +4563,7 @@ static void bumpCars(void)
     }
 }
 
-/* stepPickups, games/mileage/game.js:1919 */
+/* stepPickups, games/mileage/game.js:1977 */
 static void stepPickups(void)
 {
     for (int32_t i = 0; i < pickups_len; i++) {
@@ -4369,7 +4589,7 @@ static void stepPickups(void)
     }
 }
 
-/* stepProps, games/mileage/game.js:1994 */
+/* stepProps, games/mileage/game.js:2052 */
 static void stepProps(void)
 {
     const struct ma_tracks_props *props = TR.t->props;
@@ -4382,7 +4602,7 @@ static void stepProps(void)
         if (c->state != 0) {
             continue;
         }
-        int32_t within = JSC_N((c->prog - ((int64_t)(c->lap) * pathLen())), 2000);
+        int32_t within = JSC_N((c->prog - ((int64_t)(c->lap) * pathLen())), 2058);
         for (int32_t j = 0; j < props__len; j++) {
             const struct ma_tracks_props *p = (&props[j]);
             int32_t bit = JSC_SHL(1, j);
@@ -4403,7 +4623,7 @@ static void stepProps(void)
     }
 }
 
-/* checkStalled, games/mileage/game.js:1558 */
+/* checkStalled, games/mileage/game.js:1611 */
 static void checkStalled(void)
 {
     for (int32_t i = 0; i < cars_len; i++) {
@@ -4449,7 +4669,7 @@ static void checkStalled(void)
     }
 }
 
-/* stepParts, games/mileage/game.js:1666 */
+/* stepParts, games/mileage/game.js:1719 */
 static void stepParts(void)
 {
     for (int32_t i = 0; i < PARTS_len; i++) {
@@ -4465,26 +4685,29 @@ static void stepParts(void)
     }
 }
 
-/* carParts, games/mileage/game.js:1679 */
-static void carParts(struct mag_makeCar_ret *c_6)
+/* carParts, games/mileage/game.js:1732 */
+static void carParts(struct mag_makeCar_ret *c_7)
 {
-    if ((c_6->state != 0) || (c_6->z > 0)) {
+    if ((c_7->state != 0) || (c_7->z > 0)) {
         return;
     }
-    int32_t fl = flagsAt(c_6->x, c_6->y);
-    int32_t lat = fx_abs(c_6->lat);
+    int32_t fl = flagsAt(c_7->x, c_7->y);
+    int32_t lat = fx_abs(c_7->lat);
+    if ((c_7->driftT >= 36) && ((S.tick & 3) == 0)) {
+        spawnPart(3, c_7->x, c_7->y, (-((c_7->vx >> (2 & 31)))), (-((c_7->vy >> (2 & 31)))), 18);
+    }
     if ((lat > 90) && ((S.tick & 3) == 0)) {
-        spawnPart(1, c_6->x, c_6->y, 0, 0, 90);
+        spawnPart(1, c_7->x, c_7->y, 0, 0, 90);
     }
-    if (((fl & 8) && (fx_abs(c_6->fwd) > 128)) && ((S.tick & 7) == 0)) {
-        spawnPart(0, c_6->x, c_6->y, (-((c_6->vx >> (2 & 31)))), (-((c_6->vy >> (2 & 31)))), 40);
+    if (((fl & 8) && (fx_abs(c_7->fwd) > 128)) && ((S.tick & 7) == 0)) {
+        spawnPart(0, c_7->x, c_7->y, (-((c_7->vx >> (2 & 31)))), (-((c_7->vy >> (2 & 31)))), 40);
     }
-    if (((fl & 16) && (fx_abs(c_6->fwd) > 128)) && ((S.tick & 7) == 4)) {
-        spawnPart(2, c_6->x, c_6->y, (-((c_6->vx >> (2 & 31)))), (-((c_6->vy >> (2 & 31)))), 40);
+    if (((fl & 16) && (fx_abs(c_7->fwd) > 128)) && ((S.tick & 7) == 4)) {
+        spawnPart(2, c_7->x, c_7->y, (-((c_7->vx >> (2 & 31)))), (-((c_7->vy >> (2 & 31)))), 40);
     }
 }
 
-/* trackStuck, games/mileage/game.js:1787 */
+/* trackStuck, games/mileage/game.js:1843 */
 static void trackStuck(void)
 {
     for (int32_t i = 0; i < cars_len; i++) {
@@ -4504,7 +4727,7 @@ static void trackStuck(void)
     }
 }
 
-/* sortOrder, games/mileage/game.js:2107 */
+/* sortOrder, games/mileage/game.js:2165 */
 static void sortOrder(void)
 {
     for (int32_t i = 0; i < race.order_len; i++) {
@@ -4521,7 +4744,42 @@ static void sortOrder(void)
     }
 }
 
-/* closeTrack, games/mileage/game.js:2083 */
+/* watchOvertakes, games/mileage/game.js:2255 */
+static void watchOvertakes(void)
+{
+    struct mag_makeCar_ret *you = (&cars[0]);
+    if (((you->ai != NULL) || (race.state != 1)) || (race.tick <= 240)) {
+        return;
+    }
+    int32_t place = placeOf(you);
+    if (place != S.ovCand) {
+        S.ovCand = place;
+        S.ovHold = 0;
+        return;
+    }
+    if (S.ovHold < 12) {
+        S.ovHold++;
+        return;
+    }
+    if (place == S.ovShown) {
+        return;
+    }
+    int32_t was = S.ovShown;
+    S.ovShown = place;
+    if ((was == 0) || (you->state != 0)) {
+        return;
+    }
+    int32_t gained = (place < was);
+    int32_t o = (gained ? race.order[place] : race.order[(place - 2)]);
+    struct mag_makeCar_ret *other = ((o == 0) ? NULL : (&cars[o]));
+    const char *who = (((other != NULL) && (other->ai != NULL)) ? other->ai->k->short_ : "");
+    play((gained ? ma_K_SFX.pass : ma_K_SFX.passed), (gained ? 3 : 2));
+    if (S.banT <= 0) {
+        banner(jsc_fmt("%s%s", (gained ? "PASSED " : "PASSED BY "), who), 40);
+    }
+}
+
+/* closeTrack, games/mileage/game.js:2141 */
 static void closeTrack(void)
 {
     race.closeT = 0;
@@ -4541,7 +4799,7 @@ static void closeTrack(void)
     race.hold = 0;
 }
 
-/* checkOffScreen, games/mileage/game.js:1617 */
+/* checkOffScreen, games/mileage/game.js:1670 */
 static void checkOffScreen(void)
 {
     struct mag_makeCar_ret *lead = leaderCar();
@@ -4576,7 +4834,7 @@ static void checkOffScreen(void)
     }
 }
 
-/* fairness, games/mileage/game.js:1732 */
+/* fairness, games/mileage/game.js:1788 */
 static void fairness(void)
 {
     struct mag_makeCar_ret *you = (&cars[0]);
@@ -4625,7 +4883,7 @@ static void fairness(void)
     }
 }
 
-/* closeEvent, games/mileage/game.js:2540 */
+/* closeEvent, games/mileage/game.js:2654 */
 static void closeEvent(void)
 {
     const struct ma_vehicles *V = (&MILEAGE_ASSETS.vehicles[cars[0].veh]);
@@ -4635,35 +4893,35 @@ static void closeEvent(void)
         PTS[((c == (&cars[0])) ? 4 : c->ai->kind)] = (PTS[((c == (&cars[0])) ? 4 : c->ai->kind)] + p);
     }
     int32_t place = placeOf((&cars[0]));
-    (JSC_PUSH_CHECK(EVENT_ROWS_len, 8, "EVENT_ROWS (room 8; set capacity in tools/jsc/carts/mileage.json)", 2550), EVENT_ROWS[EVENT_ROWS_len] = (struct mag_EVENT_ROWS){ .track = S.track, .place = place, .pts = ma_K_POINTS.items[(((place - 1) < 4) ? (place - 1) : 3)], .claim = (((claim(S.miles, ((V != NULL) ? V->rate : 0)) - S.penalty) - S.gantry) - S.zone) }, EVENT_ROWS_len++);
+    (JSC_PUSH_CHECK(EVENT_ROWS_len, 8, "EVENT_ROWS (room 8; set capacity in tools/jsc/carts/mileage.json)", 2664), EVENT_ROWS[EVENT_ROWS_len] = (struct mag_EVENT_ROWS){ .track = S.track, .place = place, .pts = ma_K_POINTS.items[(((place - 1) < 4) ? (place - 1) : 3)], .claim = (((claim(S.miles, ((V != NULL) ? V->rate : 0)) - S.penalty) - S.gantry) - S.zone) }, EVENT_ROWS_len++);
     S.event++;
 }
 
-/* saveNow, games/mileage/game.js:698 */
+/* saveNow, games/mileage/game.js:713 */
 static void saveNow(void)
 {
     jsc_save_write(jc, SAVE);
 }
 
-/* placeOf, games/mileage/game.js:2117 */
-static int32_t placeOf(struct mag_makeCar_ret *c_7)
+/* placeOf, games/mileage/game.js:2175 */
+static int32_t placeOf(struct mag_makeCar_ret *c_8)
 {
     for (int32_t i = 0; i < race.order_len; i++) {
-        if ((&cars[race.order[i]]) == c_7) {
+        if ((&cars[race.order[i]]) == c_8) {
             return (i + 1);
         }
     }
     return race.order_len;
 }
 
-/* markRivalBeaten, games/mileage/game.js:1778 */
+/* markRivalBeaten, games/mileage/game.js:1834 */
 static void markRivalBeaten(int32_t k_2)
 {
     SAVE[1] = (uint8_t)((SAVE[1] | JSC_SHL(1, k_2)));
     saveNow();
 }
 
-/* musVoice, games/mileage/game.js:1139 */
+/* musVoice, games/mileage/game.js:1190 */
 static void musVoice(const int32_t *const *table, int32_t ch)
 {
     const int32_t *n = table[musStep];
@@ -4673,43 +4931,43 @@ static void musVoice(const int32_t *const *table, int32_t ch)
     MUS_ROW[0] = 0;
     MUS_ROW[1] = ch;
     MUS_ROW[2] = n[1];
-    MUS_ROW[3] = JSC_N((((int64_t)(n[2]) * musLen) - 1), 1143);
+    MUS_ROW[3] = JSC_N((((int64_t)(n[2]) * musLen) - 1), 1194);
     MUS_ROW[4] = n[3];
     MUS_ROW[5] = n[4];
     jsc_seq(((const int32_t *const[1]){ MUS_ROW }), 1);
 }
 
-/* segCount, games/mileage/game.js:1167 */
+/* segCount, games/mileage/game.js:1218 */
 static int32_t segCount(void)
 {
     return ((TR.t != NULL) ? TR.t->segs : 1);
 }
 
-/* segX, games/mileage/game.js:654 */
+/* segX, games/mileage/game.js:669 */
 static int32_t segX(int32_t i_3)
 {
     return TR.t->path[JSC_SHL(i_3, 1)];
 }
 
-/* segY, games/mileage/game.js:655 */
+/* segY, games/mileage/game.js:670 */
 static int32_t segY(int32_t i_4)
 {
     return TR.t->path[(JSC_SHL(i_4, 1) + 1)];
 }
 
-/* segH, games/mileage/game.js:656 */
+/* segH, games/mileage/game.js:671 */
 static int32_t segH(int32_t i_5)
 {
     return TR.t->head[i_5];
 }
 
-/* segL, games/mileage/game.js:657 */
+/* segL, games/mileage/game.js:672 */
 static int32_t segL(int32_t i_6)
 {
     return TR.t->len[i_6];
 }
 
-/* drawPickup, games/mileage/game.js:2834 */
+/* drawPickup, games/mileage/game.js:2948 */
 static void drawPickup(int32_t kind, int32_t x_4, int32_t y_4)
 {
     const struct ma_spr *spr = ma_K_PU_SPR.items[kind];
@@ -4722,16 +4980,16 @@ static void drawPickup(int32_t kind, int32_t x_4, int32_t y_4)
     con_text(jc, ma_K_PU_LETTER.items[kind], (x_4 - 2), (y_4 - 3), 1, 1);
 }
 
-/* drawCar, games/mileage/game.js:2696 */
-static void drawCar(struct mag_makeCar_ret *c_8)
+/* drawCar, games/mileage/game.js:2810 */
+static void drawCar(struct mag_makeCar_ret *c_9)
 {
-    const struct ma_vehicles *V = (&MILEAGE_ASSETS.vehicles[c_8->veh]);
-    int32_t gy = ((c_8->y - cam.y) >> (8 & 31));
-    int32_t lift = (c_8->z >> 8);
-    int32_t sx = ((c_8->x - cam.x) >> (8 & 31));
+    const struct ma_vehicles *V = (&MILEAGE_ASSETS.vehicles[c_9->veh]);
+    int32_t gy = ((c_9->y - cam.y) >> (8 & 31));
+    int32_t lift = (c_9->z >> 8);
+    int32_t sx = ((c_9->x - cam.x) >> (8 & 31));
     int32_t sy = (gy - lift);
-    const struct ma_spr *set = MILEAGE_ASSETS.sprites.veh[c_8->veh];
-    const struct ma_spr *spr = ((set != NULL) ? (&set[((((c_8->h >> 8) + 8) >> 4) & 15)]) : NULL);
+    const struct ma_spr *set = MILEAGE_ASSETS.sprites.veh[c_9->veh];
+    const struct ma_spr *spr = ((set != NULL) ? (&set[((((c_9->h >> 8) + 8) >> 4) & 15)]) : NULL);
     con_blit(jc, (const con_sprite_t *)((&MILEAGE_ASSETS.sprites.shadow)), sx, (gy + 1), 0, NULL);
     if (spr != NULL) {
         con_blit(jc, (const con_sprite_t *)(spr), sx, sy, 0, NULL);
@@ -4744,18 +5002,35 @@ static void drawCar(struct mag_makeCar_ret *c_8)
     con_rect(jc, (sx - hw), (sy - hh2), V->colW, V->colH, (b + 1));
 }
 
-/* drawMeter, games/mileage/game.js:2870 */
+/* drawWake, games/mileage/game.js:2982 */
+static void drawWake(struct mag_makeCar_ret *c_10)
+{
+    int32_t hh = ((c_10->h >> 8) & 255);
+    int32_t bx = fx_cos(hh);
+    int32_t by = fx_sin(hh);
+    int32_t sx = ((c_10->x - cam.x) >> (8 & 31));
+    int32_t sy = (((c_10->y - cam.y) >> (8 & 31)) - (c_10->z >> 8));
+    for (int32_t k = 0; k < 3; k++) {
+        int32_t back = JSC_N((9 + ((((int64_t)k * 7) + S.tick) % 14)), 2987);
+        int32_t off = ((k & 1) ? 6 : (-6));
+        int32_t px = (sx - (JSC_I32((((int64_t)bx * back) + ((int64_t)by * off))) >> (8 & 31)));
+        int32_t py = (sy - (JSC_I32((((int64_t)by * back) - ((int64_t)bx * off))) >> (8 & 31)));
+        con_rect(jc, px, py, 2, 1, 2);
+    }
+}
+
+/* drawMeter, games/mileage/game.js:3000 */
 static void drawMeter(void)
 {
     for (int32_t i = 0; i < 8; i++) {
-        int32_t x = JSC_N((6 + ((int64_t)i * 11)), 2873);
+        int32_t x = JSC_N((6 + ((int64_t)i * 11)), 3003);
         int32_t lit = ((i < 4) ? (i >= S.lights) : (S.lights > i));
         con_rect(jc, x, 3, 10, 10, (lit ? ((i < 4) ? 7 : 8) : 11));
         con_frame(jc, x, 3, 10, 10, 1);
     }
 }
 
-/* liveRate, games/mileage/game.js:164 */
+/* liveRate, games/mileage/game.js:167 */
 static int32_t liveRate(const struct ma_vehicles *V, int32_t miles_2)
 {
     if ((V != NULL) && V->rate) {
@@ -4764,10 +5039,10 @@ static int32_t liveRate(const struct ma_vehicles *V, int32_t miles_2)
     return ((miles_2 < 10000) ? 45 : 25);
 }
 
-/* miles, games/mileage/game.js:2968 */
-static const char *miles(int32_t n)
+/* miles, games/mileage/game.js:3098 */
+static const char *miles(int32_t n_2)
 {
-    const char *s = jsc_fmt("%d", (int)((n | 0)));
+    const char *s = jsc_fmt("%d", (int)((n_2 | 0)));
     const char *out = "";
     int32_t k = 0;
     for (int32_t i = (jsc_strlen(s) - 1); i >= 0; i--) {
@@ -4780,7 +5055,7 @@ static const char *miles(int32_t n)
     return out;
 }
 
-/* underBar, games/mileage/game.js:2961 */
+/* underBar, games/mileage/game.js:3091 */
 static void underBar(const char *text_2, int32_t colour)
 {
     int32_t w = (con_text_w(jc, text_2, 1) + 8);
@@ -4788,17 +5063,17 @@ static void underBar(const char *text_2, int32_t colour)
     con_text_c(jc, text_2, 160, 19, colour, 1);
 }
 
-/* lapTime, games/mileage/game.js:724 */
+/* lapTime, games/mileage/game.js:739 */
 static const char *lapTime(int32_t ticks_2)
 {
     int32_t tenths = fx_floor(fx_div(ticks_2, 6));
     int32_t m = fx_floor(fx_div(tenths, 600));
-    int32_t sec = JSC_N((fx_floor(fx_div(tenths, 10)) - ((int64_t)m * 60)), 726);
-    int32_t t = JSC_N((tenths - ((int64_t)(fx_floor(fx_div(tenths, 10))) * 10)), 726);
+    int32_t sec = JSC_N((fx_floor(fx_div(tenths, 10)) - ((int64_t)m * 60)), 741);
+    int32_t t = JSC_N((tenths - ((int64_t)(fx_floor(fx_div(tenths, 10))) * 10)), 741);
     return jsc_fmt("%d:%s%d.%d", (int)m, ((sec < 10) ? "0" : ""), (int)sec, (int)t);
 }
 
-/* leaderCar, games/mileage/game.js:1508 */
+/* leaderCar, games/mileage/game.js:1561 */
 static struct mag_makeCar_ret *leaderCar(void)
 {
     struct mag_makeCar_ret *best = (&cars[0]);
@@ -4810,7 +5085,7 @@ static struct mag_makeCar_ret *leaderCar(void)
     return best;
 }
 
-/* drawAssessResult, games/mileage/game.js:2994 */
+/* drawAssessResult, games/mileage/game.js:3124 */
 static void drawAssessResult(void)
 {
     con_clear(jc, 6);
@@ -4828,7 +5103,7 @@ static void drawAssessResult(void)
     }
 }
 
-/* drawCarIcon, games/mileage/game.js:2738 */
+/* drawCarIcon, games/mileage/game.js:2852 */
 static void drawCarIcon(int32_t vi_2, int32_t x_5, int32_t y_5)
 {
     const struct ma_spr *set = MILEAGE_ASSETS.sprites.veh[vi_2];
@@ -4843,30 +5118,30 @@ static void drawCarIcon(int32_t vi_2, int32_t x_5, int32_t y_5)
     }
 }
 
-/* claim, games/mileage/game.js:148 */
+/* claim, games/mileage/game.js:151 */
 static int32_t claim(int32_t miles_3, int32_t rate)
 {
     if (rate) {
-        return JSC_N(((int64_t)miles_3 * rate), 149);
+        return JSC_N(((int64_t)miles_3 * rate), 152);
     }
     int32_t first = ((miles_3 < 10000) ? miles_3 : 10000);
-    return JSC_N((((int64_t)first * 45) + ((int64_t)((miles_3 - first)) * 25)), 151);
+    return JSC_N((((int64_t)first * 45) + ((int64_t)((miles_3 - first)) * 25)), 154);
 }
 
-/* row, games/mileage/game.js:3048 */
-static void row(int32_t y_6, const char *label, const char *value)
+/* row, games/mileage/game.js:3182 */
+static void row(int32_t y_6, const char *label, const char *value, int32_t col)
 {
     con_text(jc, label, 30, y_6, 5, 1);
-    con_text_r(jc, value, 290, y_6, 2, 1);
+    con_text_r(jc, value, 290, y_6, ((col == 0) ? 2 : col), 1);
 }
 
-/* pence, games/mileage/game.js:2991 */
-static const char *pence(int32_t n_2)
+/* pence, games/mileage/game.js:3121 */
+static const char *pence(int32_t n_3)
 {
-    return jsc_fmt("%sP", miles(n_2));
+    return jsc_fmt("%sP", miles(n_3));
 }
 
-/* blit2x, games/mileage/game.js:2749 */
+/* blit2x, games/mileage/game.js:2863 */
 static void blit2x(const struct ma_spr *spr, int32_t x_6, int32_t y_7)
 {
     int32_t w = spr->w;
@@ -4875,7 +5150,7 @@ static void blit2x(const struct ma_spr *spr, int32_t x_6, int32_t y_7)
     int32_t x0 = (x_6 - JSC_SHL(spr->ax, 1));
     int32_t y0 = (y_7 - JSC_SHL(spr->ay, 1));
     for (int32_t j = 0; j < h; j++) {
-        int32_t row = JSC_N(((int64_t)j * w), 2753);
+        int32_t row = JSC_N(((int64_t)j * w), 2867);
         for (int32_t i = 0; i < w; i++) {
             int32_t v = d[(row + i)];
             if (v) {
@@ -4885,7 +5160,7 @@ static void blit2x(const struct ma_spr *spr, int32_t x_6, int32_t y_7)
     }
 }
 
-/* arrow, games/mileage/game.js:3304 */
+/* arrow, games/mileage/game.js:3439 */
 static void arrow(int32_t x_7, int32_t y_8, int32_t dir)
 {
     for (int32_t i = 0; i < 5; i++) {
@@ -4893,13 +5168,13 @@ static void arrow(int32_t x_7, int32_t y_8, int32_t dir)
     }
 }
 
-/* bestLap, games/mileage/game.js:717 */
+/* bestLap, games/mileage/game.js:732 */
 static int32_t bestLap(int32_t i_7)
 {
     return (SAVE[(9 + JSC_SHL(i_7, 1))] | JSC_SHL(SAVE[((9 + JSC_SHL(i_7, 1)) + 1)], 8));
 }
 
-/* eventRivals, games/mileage/game.js:2520 */
+/* eventRivals, games/mileage/game.js:2634 */
 static int32_t *eventRivals(int32_t e, int32_t veh_2)
 {
     static int32_t out[3];
@@ -4917,57 +5192,57 @@ static int32_t *eventRivals(int32_t e, int32_t veh_2)
     return out;
 }
 
-/* driverName, games/mileage/game.js:3091 */
+/* driverName, games/mileage/game.js:3225 */
 static const char *driverName(int32_t i_8)
 {
     return ((i_8 == 4) ? "TALLY MARSH" : ma_K_AI_KIND.items[i_8].short_);
 }
 
-/* shortName, games/mileage/game.js:3133 */
-static const char *shortName(const char *name_2, int32_t n_3)
+/* shortName, games/mileage/game.js:3268 */
+static const char *shortName(const char *name_2, int32_t n_4)
 {
-    int32_t end = ((jsc_strlen(name_2) < n_3) ? jsc_strlen(name_2) : n_3);
+    int32_t end = ((jsc_strlen(name_2) < n_4) ? jsc_strlen(name_2) : n_4);
     while ((end > 0) && (jsc_streq(jsc_char_at(name_2, (end - 1)), ",") || jsc_streq(jsc_char_at(name_2, (end - 1)), " "))) {
         end--;
     }
     return jsc_slice(name_2, 0, end);
 }
 
-/* bestClaim, games/mileage/game.js:699 */
+/* bestClaim, games/mileage/game.js:714 */
 static struct mag_bestClaim_ret *bestClaim(void)
 {
     if (!(SAVE[7])) {
         return NULL;
     }
     int32_t net = ((((SAVE[3] | JSC_SHL(SAVE[4], 8)) | JSC_SHL(SAVE[5], 16)) | JSC_SHL(SAVE[6], 24)) | 0);
-    static struct mag_bestClaim_ret *jsc_ret702;
-    static int32_t jsc_ret702_i;
-    if (!jsc_ret702) jsc_ret702 = (struct mag_bestClaim_ret *)jsc_alloc_zero(16 * sizeof(struct mag_bestClaim_ret));
-    struct mag_bestClaim_ret *jsc_ret702_p = &jsc_ret702[jsc_ret702_i];
-    jsc_ret702_i = (jsc_ret702_i + 1) % 16;
-    *jsc_ret702_p = (struct mag_bestClaim_ret){ .net = net, .veh = (SAVE[7] - 1), .rank = (SAVE[8] & 3) };
-    return jsc_ret702_p;
+    static struct mag_bestClaim_ret *jsc_ret717;
+    static int32_t jsc_ret717_i;
+    if (!jsc_ret717) jsc_ret717 = (struct mag_bestClaim_ret *)jsc_alloc_zero(16 * sizeof(struct mag_bestClaim_ret));
+    struct mag_bestClaim_ret *jsc_ret717_p = &jsc_ret717[jsc_ret717_i];
+    jsc_ret717_i = (jsc_ret717_i + 1) % 16;
+    *jsc_ret717_p = (struct mag_bestClaim_ret){ .net = net, .veh = (SAVE[7] - 1), .rank = (SAVE[8] & 3) };
+    return jsc_ret717_p;
 }
 
-/* rollPickup, games/mileage/game.js:1917 */
+/* rollPickup, games/mileage/game.js:1975 */
 static int32_t rollPickup(void)
 {
     return (1 + con_range(jc, 5));
 }
 
-/* charge, games/mileage/game.js:157 */
+/* charge, games/mileage/game.js:160 */
 static int32_t charge(const struct ma_vehicles *V_2, int32_t events)
 {
     if (!((V_2 != NULL))) {
         return 0;
     }
     if (V_2->flat) {
-        return JSC_N(((int64_t)(V_2->flat) * events), 159);
+        return JSC_N(((int64_t)(V_2->flat) * events), 162);
     }
-    return JSC_N(((int64_t)(((int64_t)(V_2->band) * 400)) * events), 160);
+    return JSC_N(((int64_t)(((int64_t)(V_2->band) * 400)) * events), 163);
 }
 
-/* rankOf, games/mileage/game.js:185 */
+/* rankOf, games/mileage/game.js:188 */
 static int32_t rankOf(int32_t net, const struct ma_vehicles *veh_3, int32_t champion)
 {
     if (net <= 0) {
@@ -4985,71 +5260,51 @@ static int32_t rankOf(int32_t net, const struct ma_vehicles *veh_3, int32_t cham
     return 3;
 }
 
-/* bankMiles, games/mileage/game.js:981 */
-static void bankMiles(struct mag_makeCar_ret *c_9, int32_t n_4)
+/* stepFall, games/mileage/game.js:986 */
+static void stepFall(struct mag_makeCar_ret *c_11)
 {
-    if (S.assess) {
+    c_11->vx = 0;
+    c_11->vy = 0;
+    c_11->z = 0;
+    c_11->vz = 0;
+    if (--c_11->stateT > 0) {
         return;
     }
-    const struct ma_vehicles *V = (&MILEAGE_ASSETS.vehicles[c_9->veh]);
-    c_9->miles = (c_9->miles + n_4);
-    if (c_9 != (&cars[0])) {
-        return;
-    }
-    int32_t before = S.miles;
-    S.miles = (S.miles + n_4);
-    play(ma_K_SFX.miles, 1);
-    if ((!(((V != NULL) && V->rate)) && (before < 10000)) && (S.miles >= 10000)) {
-        S.stampT = 30;
-        play(ma_K_SFX.rate, 2);
-    }
+    c_11->state = 0;
+    placeAtCheckpoint(c_11, c_11->cp);
 }
 
-/* stepFall, games/mileage/game.js:939 */
-static void stepFall(struct mag_makeCar_ret *c_10)
-{
-    c_10->vx = 0;
-    c_10->vy = 0;
-    c_10->z = 0;
-    c_10->vz = 0;
-    if (--c_10->stateT > 0) {
-        return;
-    }
-    c_10->state = 0;
-    placeAtCheckpoint(c_10, c_10->cp);
-}
-
-/* idAt, games/mileage/game.js:763 */
+/* idAt, games/mileage/game.js:778 */
 static int32_t idAt(int32_t cell)
 {
     return (((cell < 0) || !((TR.t != NULL))) ? 0 : TR.t->map[cell]);
 }
 
-/* aFlags, games/mileage/game.js:766 */
+/* aFlags, games/mileage/game.js:781 */
 static int32_t aFlags(int32_t id)
 {
     return ((TR.t != NULL) ? TR.t->attr[(JSC_SHL(id, 2) + 2)] : 0);
 }
 
-/* aGrip, games/mileage/game.js:764 */
+/* aGrip, games/mileage/game.js:779 */
 static int32_t aGrip(int32_t id_2)
 {
     return ((TR.t != NULL) ? TR.t->attr[JSC_SHL(id_2, 2)] : 0);
 }
 
-/* aDrag, games/mileage/game.js:765 */
+/* aDrag, games/mileage/game.js:780 */
 static int32_t aDrag(int32_t id_3)
 {
     return ((TR.t != NULL) ? TR.t->attr[(JSC_SHL(id_3, 2) + 1)] : 0);
 }
 
-/* scaleDrag, games/mileage/game.js:791 */
+/* scaleDrag, games/mileage/game.js:806 */
 static int32_t scaleDrag(int32_t keep, int32_t k_3)
 {
     return scaleGrip(keep, k_3);
 }
 
-/* scaleGrip, games/mileage/game.js:783 */
+/* scaleGrip, games/mileage/game.js:798 */
 static int32_t scaleGrip(int32_t keep_2, int32_t k_4)
 {
     int32_t loss = (256 - keep_2);
@@ -5064,31 +5319,44 @@ static int32_t scaleGrip(int32_t keep_2, int32_t k_4)
     return v;
 }
 
-/* boxWall, games/mileage/game.js:926 */
-static int32_t boxWall(struct mag_makeCar_ret *c_11, const struct ma_vehicles *V_3)
+/* spawnPart, games/mileage/game.js:1713 */
+static void spawnPart(int32_t kind_2, int32_t x_8, int32_t y_9, int32_t vx, int32_t vy, int32_t life)
+{
+    struct mag_PARTS *p = (&PARTS[partNext]);
+    partNext = (((partNext + 1) >= PARTS_len) ? 0 : (partNext + 1));
+    p->kind = kind_2;
+    p->x = x_8;
+    p->y = y_9;
+    p->vx = vx;
+    p->vy = vy;
+    p->t = life;
+}
+
+/* boxWall, games/mileage/game.js:973 */
+static int32_t boxWall(struct mag_makeCar_ret *c_12, const struct ma_vehicles *V_3)
 {
     int32_t hw = (JSC_I32(((int64_t)(V_3->colW) * 256)) >> 1);
     int32_t hh = (JSC_I32(((int64_t)(V_3->colH) * 256)) >> 1);
-    return (((((flagsAt((c_11->x - hw), (c_11->y - hh)) | flagsAt((c_11->x + hw), (c_11->y - hh))) | flagsAt((c_11->x - hw), (c_11->y + hh))) | flagsAt((c_11->x + hw), (c_11->y + hh))) & 1) != 0);
+    return (((((flagsAt((c_12->x - hw), (c_12->y - hh)) | flagsAt((c_12->x + hw), (c_12->y - hh))) | flagsAt((c_12->x - hw), (c_12->y + hh))) | flagsAt((c_12->x + hw), (c_12->y + hh))) & 1) != 0);
 }
 
-/* boxFall, games/mileage/game.js:931 */
-static int32_t boxFall(struct mag_makeCar_ret *c_12, const struct ma_vehicles *V_4)
+/* boxFall, games/mileage/game.js:978 */
+static int32_t boxFall(struct mag_makeCar_ret *c_13, const struct ma_vehicles *V_4)
 {
     int32_t hw = (JSC_I32(((int64_t)(V_4->colW) * 256)) >> 1);
     int32_t hh = (JSC_I32(((int64_t)(V_4->colH) * 256)) >> 1);
-    return (((((flagsAt((c_12->x - hw), (c_12->y - hh)) & flagsAt((c_12->x + hw), (c_12->y - hh))) & flagsAt((c_12->x - hw), (c_12->y + hh))) & flagsAt((c_12->x + hw), (c_12->y + hh))) & 2) != 0);
+    return (((((flagsAt((c_13->x - hw), (c_13->y - hh)) & flagsAt((c_13->x + hw), (c_13->y - hh))) & flagsAt((c_13->x - hw), (c_13->y + hh))) & flagsAt((c_13->x + hw), (c_13->y + hh))) & 2) != 0);
 }
 
-/* placeAtCheckpoint, games/mileage/game.js:1487 */
-static void placeAtCheckpoint(struct mag_makeCar_ret *c_13, int32_t k_5)
+/* placeAtCheckpoint, games/mileage/game.js:1540 */
+static void placeAtCheckpoint(struct mag_makeCar_ret *c_14, int32_t k_5)
 {
-    placeAtProgress(c_13, TR.t->checkProg[k_5]);
-    c_13->cp = k_5;
+    placeAtProgress(c_14, TR.t->checkProg[k_5]);
+    c_14->cp = k_5;
 }
 
-/* enterCell, games/mileage/game.js:946 */
-static void enterCell(struct mag_makeCar_ret *c_14, int32_t cell_2)
+/* enterCell, games/mileage/game.js:993 */
+static void enterCell(struct mag_makeCar_ret *c_15, int32_t cell_2)
 {
     if (cell_2 < 0) {
         return;
@@ -5096,21 +5364,21 @@ static void enterCell(struct mag_makeCar_ret *c_14, int32_t cell_2)
     int32_t id = idAt(cell_2);
     int32_t fl = aFlags(id);
     if (fl & 128) {
-        crossCheck(c_14, cell_2);
+        crossCheck(c_15, cell_2);
     }
     if (fl & 32) {
-        hitHazard(c_14, aAux(id));
+        hitHazard(c_15, aAux(id));
     }
 }
 
-/* freeSide, games/mileage/game.js:2166 */
-static int32_t freeSide(struct mag_makeCar_ret *c_15)
+/* freeSide, games/mileage/game.js:2224 */
+static int32_t freeSide(struct mag_makeCar_ret *c_16)
 {
-    int32_t h = ((c_15->h >> 8) & 255);
+    int32_t h = ((c_16->h >> 8) & 255);
     int32_t rr = ((h + 64) & 255);
     int32_t ll = ((h - 64) & 255);
-    int32_t right = (flagsAt(JSC_N((c_15->x + ((int64_t)(fx_cos(rr)) * 14)), 2170), JSC_N((c_15->y + ((int64_t)(fx_sin(rr)) * 14)), 2170)) & 3);
-    int32_t left = (flagsAt(JSC_N((c_15->x + ((int64_t)(fx_cos(ll)) * 14)), 2171), JSC_N((c_15->y + ((int64_t)(fx_sin(ll)) * 14)), 2171)) & 3);
+    int32_t right = (flagsAt(JSC_N((c_16->x + ((int64_t)(fx_cos(rr)) * 14)), 2228), JSC_N((c_16->y + ((int64_t)(fx_sin(rr)) * 14)), 2228)) & 3);
+    int32_t left = (flagsAt(JSC_N((c_16->x + ((int64_t)(fx_cos(ll)) * 14)), 2229), JSC_N((c_16->y + ((int64_t)(fx_sin(ll)) * 14)), 2229)) & 3);
     if (right && !left) {
         return (-1);
     }
@@ -5120,14 +5388,14 @@ static int32_t freeSide(struct mag_makeCar_ret *c_15)
     return ((con_range(jc, 2) == 0) ? (-1) : 1);
 }
 
-/* steerToward, games/mileage/game.js:2150 */
-static int32_t steerToward(struct mag_makeCar_ret *c_16, int32_t tx, int32_t ty, int32_t gain)
+/* steerToward, games/mileage/game.js:2208 */
+static int32_t steerToward(struct mag_makeCar_ret *c_17, int32_t tx, int32_t ty, int32_t gain)
 {
-    int32_t hh = ((c_16->h >> 8) & 255);
+    int32_t hh = ((c_17->h >> 8) & 255);
     int32_t fxc = fx_cos(hh);
     int32_t fys = fx_sin(hh);
-    int32_t dx = (tx - c_16->x);
-    int32_t dy = (ty - c_16->y);
+    int32_t dx = (tx - c_17->x);
+    int32_t dy = (ty - c_17->y);
     int32_t cross = (JSC_I32((((int64_t)fxc * dy) - ((int64_t)fys * dx))) >> (8 & 31));
     int32_t dot = (JSC_I32((((int64_t)fxc * dx) + ((int64_t)fys * dy))) >> (8 & 31));
     if (dot < 0) {
@@ -5141,28 +5409,28 @@ static int32_t steerToward(struct mag_makeCar_ret *c_16, int32_t tx, int32_t ty,
     return ((cross > 0) ? 1 : (-1));
 }
 
-/* flagsAt, games/mileage/game.js:768 */
-static int32_t flagsAt(int32_t x_8, int32_t y_9)
+/* flagsAt, games/mileage/game.js:783 */
+static int32_t flagsAt(int32_t x_9, int32_t y_10)
 {
-    int32_t cell = cellOf(x_8, y_9);
+    int32_t cell = cellOf(x_9, y_10);
     return ((cell < 0) ? 2 : aFlags(TR.t->map[cell]));
 }
 
-/* nearestAhead, games/mileage/game.js:2178 */
-static struct mag_makeCar_ret *nearestAhead(struct mag_makeCar_ret *c_17)
+/* nearestAhead, games/mileage/game.js:2236 */
+static struct mag_makeCar_ret *nearestAhead(struct mag_makeCar_ret *c_18, int32_t range)
 {
-    int32_t hh = ((c_17->h >> 8) & 255);
+    int32_t hh = ((c_18->h >> 8) & 255);
     int32_t hx = fx_cos(hh);
     int32_t hy = fx_sin(hh);
     struct mag_makeCar_ret *best = NULL;
-    int32_t bestD = 7680;
+    int32_t bestD = range;
     for (int32_t i = 0; i < cars_len; i++) {
         struct mag_makeCar_ret *o = (&cars[i]);
-        if ((o == c_17) || (o->state != 0)) {
+        if ((o == c_18) || (o->state != 0)) {
             continue;
         }
-        int32_t dx = (o->x - c_17->x);
-        int32_t dy = (o->y - c_17->y);
+        int32_t dx = (o->x - c_18->x);
+        int32_t dy = (o->y - c_18->y);
         int32_t d = fx_dist(dx, dy);
         if (d >= bestD) {
             continue;
@@ -5176,56 +5444,43 @@ static struct mag_makeCar_ret *nearestAhead(struct mag_makeCar_ret *c_17)
     return best;
 }
 
-/* bandFor, games/mileage/game.js:2340 */
-static int32_t bandFor(struct mag_makeCar_ret *c_18)
+/* bandFor, games/mileage/game.js:2444 */
+static int32_t bandFor(struct mag_makeCar_ret *c_19)
 {
-    return rubberBand((cars[0].prog - c_18->prog));
+    return rubberBand((cars[0].prog - c_19->prog));
 }
 
-/* spawnPart, games/mileage/game.js:1660 */
-static void spawnPart(int32_t kind_2, int32_t x_9, int32_t y_10, int32_t vx, int32_t vy, int32_t life)
+/* takePickup, games/mileage/game.js:1995 */
+static void takePickup(struct mag_makeCar_ret *c_20, int32_t kind_3)
 {
-    struct mag_PARTS *p = (&PARTS[partNext]);
-    partNext = (((partNext + 1) >= PARTS_len) ? 0 : (partNext + 1));
-    p->kind = kind_2;
-    p->x = x_9;
-    p->y = y_10;
-    p->vx = vx;
-    p->vy = vy;
-    p->t = life;
-}
-
-/* takePickup, games/mileage/game.js:1937 */
-static void takePickup(struct mag_makeCar_ret *c_19, int32_t kind_3)
-{
-    c_19->pickCool = 45;
-    if (c_19->ai != NULL) {
-        c_19->ai->pickT = 0;
+    c_20->pickCool = 45;
+    if (c_20->ai != NULL) {
+        c_20->ai->pickT = 0;
     }
     FAIR.pickTaken++;
-    if (c_19 == (&cars[0])) {
+    if (c_20 == (&cars[0])) {
         FAIR.pickYou++;
     }
     if (kind_3 == 2) {
-        bankMiles(c_19, 300);
+        bankMiles(c_20, 300);
         return;
     }
-    c_19->held = kind_3;
-    if (c_19 == (&cars[0])) {
+    c_20->held = kind_3;
+    if (c_20 == (&cars[0])) {
         banner(ma_K_PU_NAME.items[kind_3], 60);
         play(ma_K_SFX.pickup, 3);
     }
 }
 
-/* fireProp, games/mileage/game.js:2014 */
-static void fireProp(struct mag_makeCar_ret *c_20, const struct ma_tracks_props *p)
+/* fireProp, games/mileage/game.js:2072 */
+static void fireProp(struct mag_makeCar_ret *c_21, const struct ma_tracks_props *p)
 {
-    const struct ma_vehicles *V = (&MILEAGE_ASSETS.vehicles[c_20->veh]);
+    const struct ma_vehicles *V = (&MILEAGE_ASSETS.vehicles[c_21->veh]);
     if (p->type == 0) {
-        if (fx_dist(c_20->vx, c_20->vy) <= p->speed) {
+        if (fx_dist(c_21->vx, c_21->vy) <= p->speed) {
             return;
         }
-        if (c_20 != (&cars[0])) {
+        if (c_21 != (&cars[0])) {
             return;
         }
         S.penalty = (S.penalty + 10000);
@@ -5238,7 +5493,7 @@ static void fireProp(struct mag_makeCar_ret *c_20, const struct ma_tracks_props 
         if (V->exempt & 1) {
             return;
         }
-        if (c_20 != (&cars[0])) {
+        if (c_21 != (&cars[0])) {
             return;
         }
         S.gantry = (S.gantry + 1250);
@@ -5249,7 +5504,7 @@ static void fireProp(struct mag_makeCar_ret *c_20, const struct ma_tracks_props 
     if (V->exempt & 2) {
         return;
     }
-    if (c_20 != (&cars[0])) {
+    if (c_21 != (&cars[0])) {
         return;
     }
     S.zone = (S.zone + 1800);
@@ -5257,13 +5512,13 @@ static void fireProp(struct mag_makeCar_ret *c_20, const struct ma_tracks_props 
     play(ma_K_SFX.charge, 2);
 }
 
-/* wrapped, games/mileage/game.js:1556 */
+/* wrapped, games/mileage/game.js:1609 */
 static int32_t wrapped(void)
 {
     return (-((pathLen() >> 1)));
 }
 
-/* ranksAhead, games/mileage/game.js:288 */
+/* ranksAhead, games/mileage/game.js:291 */
 static int32_t ranksAhead(int32_t aPlace, int32_t aProg, int32_t bPlace, int32_t bProg)
 {
     if ((aPlace > 0) && (bPlace > 0)) {
@@ -5278,15 +5533,15 @@ static int32_t ranksAhead(int32_t aPlace, int32_t aProg, int32_t bPlace, int32_t
     return (aProg > bProg);
 }
 
-/* offScreen, games/mileage/game.js:1538 */
-static int32_t offScreen(struct mag_makeCar_ret *c_21)
+/* offScreen, games/mileage/game.js:1591 */
+static int32_t offScreen(struct mag_makeCar_ret *c_22)
 {
-    int32_t sx = ((c_21->x - cam.x) >> (8 & 31));
-    int32_t sy = ((c_21->y - cam.y) >> (8 & 31));
+    int32_t sx = ((c_22->x - cam.x) >> (8 & 31));
+    int32_t sy = ((c_22->y - cam.y) >> (8 & 31));
     return ((((sx < (-8)) || (sx > 328)) || (sy < (-8))) || (sy > 248));
 }
 
-/* moveLight, games/mileage/game.js:1767 */
+/* moveLight, games/mileage/game.js:1823 */
 static void moveLight(int32_t d)
 {
     S.lights = fx_clamp((S.lights + d), 0, 8);
@@ -5303,19 +5558,19 @@ static void moveLight(int32_t d)
     S.assessEnd = (race.tick - 180);
 }
 
-/* aheadOfAny, games/mileage/game.js:1727 */
-static int32_t aheadOfAny(struct mag_makeCar_ret *c_22)
+/* aheadOfAny, games/mileage/game.js:1783 */
+static int32_t aheadOfAny(struct mag_makeCar_ret *c_23)
 {
     for (int32_t i = 0; i < cars_len; i++) {
-        if (((&cars[i]) != c_22) && (c_22->prog > cars[i].prog)) {
+        if (((&cars[i]) != c_23) && (c_23->prog > cars[i].prog)) {
             return 1;
         }
     }
     return 0;
 }
 
-/* placeAtProgress, games/mileage/game.js:1355 */
-static void placeAtProgress(struct mag_makeCar_ret *c_23, int32_t p0)
+/* placeAtProgress, games/mileage/game.js:1408 */
+static void placeAtProgress(struct mag_makeCar_ret *c_24, int32_t p0)
 {
     int32_t n = segCount();
     int32_t p = solidProgress(p0);
@@ -5329,32 +5584,32 @@ static void placeAtProgress(struct mag_makeCar_ret *c_23, int32_t p0)
     int32_t within = (p & 4095);
     int32_t d = (JSC_I32(((int64_t)(segL(seg)) * within)) >> 12);
     int32_t h = segH(seg);
-    c_23->x = (segX(seg) + fx_mul(fx_cos(h), d));
-    c_23->y = (segY(seg) + fx_mul(fx_sin(h), d));
-    c_23->h = JSC_SHL(h, 8);
-    c_23->vx = 0;
-    c_23->vy = 0;
-    c_23->z = 0;
-    c_23->vz = 0;
-    c_23->seg = seg;
-    c_23->slickT = 0;
-    c_23->state = ((c_23->place > 0) ? 2 : 0);
-    c_23->safeT = 20;
-    c_23->markT = 90;
-    c_23->stallT = 0;
-    c_23->winPorted = 1;
-    c_23->lastCell = cellOf(c_23->x, c_23->y);
+    c_24->x = (segX(seg) + fx_mul(fx_cos(h), d));
+    c_24->y = (segY(seg) + fx_mul(fx_sin(h), d));
+    c_24->h = JSC_SHL(h, 8);
+    c_24->vx = 0;
+    c_24->vy = 0;
+    c_24->z = 0;
+    c_24->vz = 0;
+    c_24->seg = seg;
+    c_24->slickT = 0;
+    c_24->state = ((c_24->place > 0) ? 2 : 0);
+    c_24->safeT = 20;
+    c_24->markT = 90;
+    c_24->stallT = 0;
+    c_24->winPorted = 1;
+    c_24->lastCell = cellOf(c_24->x, c_24->y);
     int32_t cpHere = checkBefore(p);
     int32_t len0 = pathLen();
-    int32_t fw = JSC_N((c_23->prog - ((int64_t)(c_23->lap) * len0)), 1391);
-    int32_t far = ((c_23->far > fw) ? c_23->far : fw);
-    if (c_23->lap < 0) {
-        c_23->lap = 0;
-        c_23->cpRun = 0;
-        c_23->ported = cpHere;
+    int32_t fw = JSC_N((c_24->prog - ((int64_t)(c_24->lap) * len0)), 1444);
+    int32_t far = ((c_24->far > fw) ? c_24->far : fw);
+    if (c_24->lap < 0) {
+        c_24->lap = 0;
+        c_24->cpRun = 0;
+        c_24->ported = cpHere;
         int32_t farGrid = (far - len0);
-        c_23->carriedLen = carryPast(farGrid, p);
-        c_23->far = ((p > farGrid) ? p : farGrid);
+        c_24->carriedLen = carryPast(farGrid, p);
+        c_24->far = ((p > farGrid) ? p : farGrid);
         if (cpHere > 0) {
             FAIR.carries++;
             if (cpHere == 1) {
@@ -5365,18 +5620,18 @@ static void placeAtProgress(struct mag_makeCar_ret *c_23, int32_t p0)
                 FAIR.carryMore++;
             }
         }
-    } else if (cpHere < c_23->cp) {
-        c_23->carriedLen = (c_23->carriedLen + carryPast(far, len0));
-        lineByHand(c_23, cpHere);
+    } else if (cpHere < c_24->cp) {
+        c_24->carriedLen = (c_24->carriedLen + carryPast(far, len0));
+        lineByHand(c_24, cpHere);
         int32_t farNew = ((far > len0) ? (far - len0) : 0);
-        c_23->carriedLen = carryPast(farNew, p);
-        c_23->far = ((p > farNew) ? p : farNew);
+        c_24->carriedLen = carryPast(farNew, p);
+        c_24->far = ((p > farNew) ? p : farNew);
     } else {
-        c_23->carriedLen = (c_23->carriedLen + carryPast(far, p));
-        c_23->far = ((p > far) ? p : far);
-        if (cpHere > c_23->cp) {
-            int32_t skipped = (cpHere - c_23->cp);
-            c_23->ported = (c_23->ported + skipped);
+        c_24->carriedLen = (c_24->carriedLen + carryPast(far, p));
+        c_24->far = ((p > far) ? p : far);
+        if (cpHere > c_24->cp) {
+            int32_t skipped = (cpHere - c_24->cp);
+            c_24->ported = (c_24->ported + skipped);
             FAIR.carries++;
             if (skipped == 1) {
                 FAIR.carry1++;
@@ -5387,34 +5642,34 @@ static void placeAtProgress(struct mag_makeCar_ret *c_23, int32_t p0)
             }
         }
     }
-    c_23->cp = cpHere;
-    if (c_23->cpRun > cpHere) {
-        c_23->cpRun = cpHere;
+    c_24->cp = cpHere;
+    if (c_24->cpRun > cpHere) {
+        c_24->cpRun = cpHere;
     }
-    c_23->back = 0;
-    c_23->ahead = 0;
-    c_23->moved = 1;
-    updateProgress(c_23);
-    c_23->lastWithin = JSC_N((c_23->prog - ((int64_t)(c_23->lap) * pathLen())), 1463);
-    c_23->bestProg = c_23->prog;
-    c_23->winT = 0;
-    c_23->winProg = c_23->prog;
+    c_24->back = 0;
+    c_24->ahead = 0;
+    c_24->moved = 1;
+    updateProgress(c_24);
+    c_24->lastWithin = JSC_N((c_24->prog - ((int64_t)(c_24->lap) * pathLen())), 1516);
+    c_24->bestProg = c_24->prog;
+    c_24->winT = 0;
+    c_24->winProg = c_24->prog;
 }
 
-/* respawnProg, games/mileage/game.js:314 */
+/* respawnProg, games/mileage/game.js:317 */
 static int32_t respawnProg(int32_t lap, int32_t leaderProg, int32_t pathLen_2)
 {
     int32_t p = ((leaderProg % pathLen_2) - 2048);
     if (p < 0) {
         p = 0;
     }
-    return JSC_N((((int64_t)lap * pathLen_2) + p), 317);
+    return JSC_N((((int64_t)lap * pathLen_2) + p), 320);
 }
 
-/* crossCheck, games/mileage/game.js:1218 */
-static void crossCheck(struct mag_makeCar_ret *c_24, int32_t cell_3)
+/* crossCheck, games/mileage/game.js:1269 */
+static void crossCheck(struct mag_makeCar_ret *c_25, int32_t cell_3)
 {
-    if (c_24->state == 2) {
+    if (c_25->state == 2) {
         return;
     }
     int32_t k = TR.t->checkOf[cell_3];
@@ -5425,76 +5680,76 @@ static void crossCheck(struct mag_makeCar_ret *c_24, int32_t cell_3)
     int32_t forward = 1;
     if (k == 0) {
         int32_t h0 = segH(0);
-        forward = ((((int64_t)(c_24->vx) * fx_cos(h0)) + ((int64_t)(c_24->vy) * fx_sin(h0))) > 0);
+        forward = ((((int64_t)(c_25->vx) * fx_cos(h0)) + ((int64_t)(c_25->vy) * fx_sin(h0))) > 0);
     }
-    int32_t atLine = ((((k == 0) ? forward : (k == 0)) ? (c_24->cp != 0) : ((k == 0) ? forward : (k == 0))) ? (c_24->lap >= 0) : (((k == 0) ? forward : (k == 0)) ? (c_24->cp != 0) : ((k == 0) ? forward : (k == 0))));
-    int32_t carried = c_24->ported;
-    int32_t lapBefore = c_24->lap;
-    int32_t credited = lapStep(c_24, k, n, forward);
+    int32_t atLine = ((((k == 0) ? forward : (k == 0)) ? (c_25->cp != 0) : ((k == 0) ? forward : (k == 0))) ? (c_25->lap >= 0) : (((k == 0) ? forward : (k == 0)) ? (c_25->cp != 0) : ((k == 0) ? forward : (k == 0))));
+    int32_t carried = c_25->ported;
+    int32_t lapBefore = c_25->lap;
+    int32_t credited = lapStep(c_25, k, n, forward);
     if (credited) {
-        completeLap(c_24, carried);
+        completeLap(c_25, carried);
     } else if (atLine) {
         if (carried) {
             FAIR.deniedCarried++;
         } else {
             FAIR.deniedShort++;
         }
-        if (c_24 == (&cars[0])) {
+        if (c_25 == (&cars[0])) {
             FAIR.deniedYou++;
         }
-        c_24->moved = 0;
+        c_25->moved = 0;
     }
-    int32_t ruled = (credited ? credited : ((lapBefore < 0) && (c_24->lap == 0)));
-    if ((lapBefore < 0) && (c_24->lap == 0)) {
-        c_24->lapStart = race.tick;
+    int32_t ruled = (credited ? credited : ((lapBefore < 0) && (c_25->lap == 0)));
+    if ((lapBefore < 0) && (c_25->lap == 0)) {
+        c_25->lapStart = race.tick;
     }
-    lineHold(c_24, ruled, atLine, (c_24->seg > (segCount() >> 1)), pathLen());
+    lineHold(c_25, ruled, atLine, (c_25->seg > (segCount() >> 1)), pathLen());
 }
 
-/* hitHazard, games/mileage/game.js:956 */
-static void hitHazard(struct mag_makeCar_ret *c_25, int32_t id_4)
+/* hitHazard, games/mileage/game.js:1003 */
+static void hitHazard(struct mag_makeCar_ret *c_26, int32_t id_4)
 {
-    if (c_25->hazT > 0) {
+    if (c_26->hazT > 0) {
         return;
     }
-    c_25->hazT = 45;
-    if (c_25->shield) {
-        c_25->shield = 0;
-        if (c_25 == (&cars[0])) {
+    c_26->hazT = 45;
+    if (c_26->shield) {
+        c_26->shield = 0;
+        if (c_26 == (&cars[0])) {
             banner("TAX DISC SPENT", 50);
         }
         return;
     }
     if (id_4 == 1) {
-        int32_t hh = ((c_25->h >> 8) & 255);
-        c_25->vx = (-(fx_mul(fx_cos(hh), 192)));
-        c_25->vy = (-(fx_mul(fx_sin(hh), 192)));
-        if (c_25 == (&cars[0])) {
+        int32_t hh = ((c_26->h >> 8) & 255);
+        c_26->vx = (-(fx_mul(fx_cos(hh), 192)));
+        c_26->vy = (-(fx_mul(fx_sin(hh), 192)));
+        if (c_26 == (&cars[0])) {
             banner("REF ERROR", 50);
             play(ma_K_SFX.collide, 3);
         }
     } else if (id_4 == 2) {
-        c_25->spinT = 40;
-        if (c_25 == (&cars[0])) {
+        c_26->spinT = 40;
+        if (c_26 == (&cars[0])) {
             banner("CIRCULAR REFERENCE", 60);
         }
     }
 }
 
-/* aAux, games/mileage/game.js:767 */
+/* aAux, games/mileage/game.js:782 */
 static int32_t aAux(int32_t id_5)
 {
     return ((TR.t != NULL) ? TR.t->attr[(JSC_SHL(id_5, 2) + 3)] : 0);
 }
 
-/* rubberBand, games/mileage/game.js:307 */
+/* rubberBand, games/mileage/game.js:310 */
 static int32_t rubberBand(int32_t progGap)
 {
     int32_t v = (256 + asr(progGap, 9));
     return ((v < 241) ? 241 : ((v > 271) ? 271 : v));
 }
 
-/* solidProgress, games/mileage/game.js:1320 */
+/* solidProgress, games/mileage/game.js:1373 */
 static int32_t solidProgress(int32_t p_2)
 {
     int32_t n = segCount();
@@ -5518,13 +5773,13 @@ static int32_t solidProgress(int32_t p_2)
             if (solidAt(x, y)) {
                 return q;
             }
-            q = JSC_N((q + ((int64_t)dir * 4096)), 1339);
+            q = JSC_N((q + ((int64_t)dir * 4096)), 1392);
         }
     }
     return p0;
 }
 
-/* checkBefore, games/mileage/game.js:1493 */
+/* checkBefore, games/mileage/game.js:1546 */
 static int32_t checkBefore(int32_t p_3)
 {
     const int32_t *cp = TR.t->checkProg;
@@ -5538,20 +5793,20 @@ static int32_t checkBefore(int32_t p_3)
     return k;
 }
 
-/* carryPast, games/mileage/game.js:299 */
+/* carryPast, games/mileage/game.js:302 */
 static int32_t carryPast(int32_t far, int32_t p_4)
 {
     return ((p_4 > far) ? (p_4 - far) : 0);
 }
 
-/* lineByHand, games/mileage/game.js:1476 */
-static void lineByHand(struct mag_makeCar_ret *c_26, int32_t cpHere)
+/* lineByHand, games/mileage/game.js:1529 */
+static void lineByHand(struct mag_makeCar_ret *c_27, int32_t cpHere)
 {
     int32_t n = TR.t->checkCount;
-    int32_t carried = (((c_26->ported | 0) + ((n - 1) - c_26->cp)) + 1);
-    int32_t cpRun = c_26->cpRun;
-    c_26->ported = cpHere;
-    c_26->cpRun = 0;
+    int32_t carried = (((c_27->ported | 0) + ((n - 1) - c_27->cp)) + 1);
+    int32_t cpRun = c_27->cpRun;
+    c_27->ported = cpHere;
+    c_27->cpRun = 0;
     FAIR.carries++;
     int32_t skipped = (carried + cpHere);
     if (skipped == 1) {
@@ -5562,17 +5817,17 @@ static void lineByHand(struct mag_makeCar_ret *c_26, int32_t cpHere)
         FAIR.carryMore++;
     }
     if ((((int64_t)cpRun * 2) >= n) && (((int64_t)((cpRun + carried)) * 4) >= ((int64_t)n * 3))) {
-        completeLap(c_26, carried);
+        completeLap(c_27, carried);
     } else {
         FAIR.deniedCarried++;
-        if (c_26 == (&cars[0])) {
+        if (c_27 == (&cars[0])) {
             FAIR.deniedYou++;
         }
-        c_26->moved = 0;
+        c_27->moved = 0;
     }
 }
 
-/* lapStep, games/mileage/game.js:203 */
+/* lapStep, games/mileage/game.js:206 */
 static int32_t lapStep(struct mag_makeCar_ret *state, int32_t cpIndex, int32_t cpCount, int32_t forward)
 {
     if (cpIndex != 0) {
@@ -5604,23 +5859,23 @@ static int32_t lapStep(struct mag_makeCar_ret *state, int32_t cpIndex, int32_t c
     return 1;
 }
 
-/* completeLap, games/mileage/game.js:1258 */
-static void completeLap(struct mag_makeCar_ret *c_27, int32_t carried)
+/* completeLap, games/mileage/game.js:1309 */
+static void completeLap(struct mag_makeCar_ret *c_28, int32_t carried)
 {
-    c_27->lap++;
-    c_27->propMask = 0;
-    int32_t carriedLen = c_27->carriedLen;
-    c_27->carriedLen = 0;
+    c_28->lap++;
+    c_28->propMask = 0;
+    int32_t carriedLen = c_28->carriedLen;
+    c_28->carriedLen = 0;
     if (S.assess) {
-        c_27->lapStart = race.tick;
-        c_27->moved = 0;
+        c_28->lapStart = race.tick;
+        c_28->moved = 0;
         return;
     }
-    int32_t lapT = (race.tick - c_27->lapStart);
-    c_27->lapStart = race.tick;
-    int32_t clean = ((!carried && !(c_27->moved)) ? c_27->whole : (!carried && !(c_27->moved)));
-    c_27->moved = 0;
-    if (((((c_27 == (&cars[0])) && clean) && !(S.demo)) && !(S.assess)) && (lapT > 0)) {
+    int32_t lapT = (race.tick - c_28->lapStart);
+    c_28->lapStart = race.tick;
+    int32_t clean = ((!carried && !(c_28->moved)) ? c_28->whole : (!carried && !(c_28->moved)));
+    c_28->moved = 0;
+    if (((((c_28 == (&cars[0])) && clean) && !(S.demo)) && !(S.assess)) && (lapT > 0)) {
         S.lastLap = lapT;
         S.lapShowT = 150;
         if (!(S.raceBest) || (lapT < S.raceBest)) {
@@ -5633,74 +5888,79 @@ static void completeLap(struct mag_makeCar_ret *c_27, int32_t carried)
             saveNow();
         }
     }
-    const struct ma_vehicles *V = (&MILEAGE_ASSETS.vehicles[c_27->veh]);
+    const struct ma_vehicles *V = (&MILEAGE_ASSETS.vehicles[c_28->veh]);
     int32_t len = pathLen();
     int32_t keepRaw = ((carriedLen <= 0) ? 256 : ((carriedLen >= len) ? 0 : fx_div(((len - carriedLen) + (len >> 9)), len)));
     int32_t keep = ((keepRaw > 256) ? 256 : keepRaw);
     int32_t amt = carryMiles(600, keep);
     int32_t voided = 0;
-    if (((V != NULL) && V->pool) && poolVoid(placeOf(c_27))) {
+    if (((V != NULL) && V->pool) && poolVoid(placeOf(c_28))) {
         voided = 1;
-        if (c_27 == (&cars[0])) {
+        if (c_28 == (&cars[0])) {
             banner("NOT RETURNED", 80);
         }
     } else {
         if (amt < 600) {
             FAIR.partialLaps++;
         }
-        bankMiles(c_27, amt);
+        bankMiles(c_28, amt);
     }
-    if (c_27 == (&cars[0])) {
-        const char *text = (((c_27->lap + 1) == TR.t->laps) ? "FINAL LAP" : jsc_fmt("LAP %d", (int)(c_27->lap)));
-        banner((((amt < 600) && !voided) ? jsc_fmt("%s %d MI", text, (int)amt) : text), 70);
-        play((((c_27->lap + 1) == TR.t->laps) ? ma_K_SFX.final : ma_K_SFX.lap), (((c_27->lap + 1) == TR.t->laps) ? 4 : 2));
+    int32_t skill = (((((((c_28 == (&cars[0])) && !((c_28->ai != NULL))) && !(S.demo)) && !(S.assess)) ? clean : ((((c_28 == (&cars[0])) && !((c_28->ai != NULL))) && !(S.demo)) && !(S.assess))) ? !voided : (((((c_28 == (&cars[0])) && !((c_28->ai != NULL))) && !(S.demo)) && !(S.assess)) ? clean : ((((c_28 == (&cars[0])) && !((c_28->ai != NULL))) && !(S.demo)) && !(S.assess)))) ? (amt >= 600) : ((((((c_28 == (&cars[0])) && !((c_28->ai != NULL))) && !(S.demo)) && !(S.assess)) ? clean : ((((c_28 == (&cars[0])) && !((c_28->ai != NULL))) && !(S.demo)) && !(S.assess))) ? !voided : (((((c_28 == (&cars[0])) && !((c_28->ai != NULL))) && !(S.demo)) && !(S.assess)) ? clean : ((((c_28 == (&cars[0])) && !((c_28->ai != NULL))) && !(S.demo)) && !(S.assess)))));
+    if (skill) {
+        S.skClean++;
+        bankMiles(c_28, 50);
     }
-    if ((race.limit > 0) && (c_27->lap >= race.limit)) {
-        finishCar(c_27);
+    if (c_28 == (&cars[0])) {
+        const char *text = (((c_28->lap + 1) == TR.t->laps) ? "FINAL LAP" : jsc_fmt("LAP %d", (int)(c_28->lap)));
+        banner((((amt < 600) && !voided) ? jsc_fmt("%s %d MI", text, (int)amt) : (skill ? jsc_fmt("%s CLEAN +50", text) : text)), 70);
+        play((((c_28->lap + 1) == TR.t->laps) ? ma_K_SFX.final : ma_K_SFX.lap), (((c_28->lap + 1) == TR.t->laps) ? 4 : 2));
+    }
+    if ((race.limit > 0) && (c_28->lap >= race.limit)) {
+        finishCar(c_28);
     }
 }
 
-/* lineHold, games/mileage/game.js:268 */
-static void lineHold(struct mag_makeCar_ret *c_28, int32_t ruled, int32_t atLine, int32_t segHigh, int32_t len)
+/* lineHold, games/mileage/game.js:271 */
+static void lineHold(struct mag_makeCar_ret *c_29, int32_t ruled, int32_t atLine, int32_t segHigh, int32_t len)
 {
-    int32_t hold = (segHigh ? (c_28->back == 0) : segHigh);
+    int32_t hold = (segHigh ? (c_29->back == 0) : segHigh);
     if (ruled) {
-        if (c_28->ahead > 0) {
-            c_28->ahead = 0;
-            c_28->far = JSC_N((c_28->prog - ((int64_t)(c_28->lap) * len)), 275);
+        if (c_29->ahead > 0) {
+            c_29->ahead = 0;
+            c_29->far = JSC_N((c_29->prog - ((int64_t)(c_29->lap) * len)), 278);
         } else if (hold) {
-            c_28->back++;
-            c_28->far = JSC_N((c_28->prog - ((int64_t)(c_28->lap) * len)), 276);
+            c_29->back++;
+            c_29->far = JSC_N((c_29->prog - ((int64_t)(c_29->lap) * len)), 279);
         } else {
-            c_28->far = JSC_N((c_28->prog - ((int64_t)((c_28->lap - 1)) * len)), 277);
+            c_29->far = JSC_N((c_29->prog - ((int64_t)((c_29->lap - 1)) * len)), 280);
         }
     } else if (atLine) {
-        if (c_28->ahead > 0) {
-            c_28->ahead = 0;
-            c_28->far = JSC_N((c_28->prog - ((int64_t)((c_28->lap + 1)) * len)), 279);
+        if (c_29->ahead > 0) {
+            c_29->ahead = 0;
+            c_29->far = JSC_N((c_29->prog - ((int64_t)((c_29->lap + 1)) * len)), 282);
         } else if (hold) {
-            c_28->back++;
-            c_28->far = JSC_N((c_28->prog - ((int64_t)((c_28->lap + 1)) * len)), 280);
+            c_29->back++;
+            c_29->far = JSC_N((c_29->prog - ((int64_t)((c_29->lap + 1)) * len)), 283);
         } else {
-            c_28->far = JSC_N((c_28->prog - ((int64_t)(c_28->lap) * len)), 281);
+            c_29->far = JSC_N((c_29->prog - ((int64_t)(c_29->lap) * len)), 284);
         }
-        c_28->carriedLen = 0;
+        c_29->carriedLen = 0;
     }
 }
 
-/* asr, games/mileage/game.js:180 */
+/* asr, games/mileage/game.js:183 */
 static int32_t asr(int32_t a, int32_t n_5)
 {
     return JSC_SHR((a | 0), (n_5 | 0));
 }
 
-/* solidAt, games/mileage/game.js:1348 */
+/* solidAt, games/mileage/game.js:1401 */
 static int32_t solidAt(int32_t x_10, int32_t y_11)
 {
     return !(((((flagsAt((x_10 - 1536), (y_11 - 1536)) | flagsAt((x_10 + 1536), (y_11 - 1536))) | flagsAt((x_10 - 1536), (y_11 + 1536))) | flagsAt((x_10 + 1536), (y_11 + 1536))) & 3));
 }
 
-/* setBestLap, games/mileage/game.js:718 */
+/* setBestLap, games/mileage/game.js:733 */
 static void setBestLap(int32_t i_9, int32_t ticks_3)
 {
     int32_t t = ((ticks_3 > 65535) ? 65535 : ticks_3);
@@ -5708,39 +5968,39 @@ static void setBestLap(int32_t i_9, int32_t ticks_3)
     SAVE[((9 + JSC_SHL(i_9, 1)) + 1)] = (uint8_t)(((t >> 8) & 255));
 }
 
-/* carryMiles, games/mileage/game.js:248 */
+/* carryMiles, games/mileage/game.js:251 */
 static int32_t carryMiles(int32_t lapMiles, int32_t keep_3)
 {
     int32_t k = ((keep_3 < 0) ? 0 : ((keep_3 > 256) ? 256 : (keep_3 | 0)));
     return (JSC_I32(((int64_t)lapMiles * k)) >> 8);
 }
 
-/* poolVoid, games/mileage/game.js:303 */
+/* poolVoid, games/mileage/game.js:306 */
 static int32_t poolVoid(int32_t position)
 {
     return (position >= 4);
 }
 
-/* finishCar, games/mileage/game.js:2045 */
-static void finishCar(struct mag_makeCar_ret *c_29)
+/* finishCar, games/mileage/game.js:2103 */
+static void finishCar(struct mag_makeCar_ret *c_30)
 {
-    if (c_29->state == 2) {
+    if (c_30->state == 2) {
         return;
     }
-    c_29->state = 2;
-    c_29->place = ++race.done;
+    c_30->state = 2;
+    c_30->place = ++race.done;
     int32_t waitForAll = (S.auto_ ? S.auto_ : S.demo);
     if (race.done == 1) {
         race.closeT = 1800;
-        if ((c_29 != (&cars[0])) && (cars[0].state == 0)) {
+        if ((c_30 != (&cars[0])) && (cars[0].state == 0)) {
             banner("30 SECONDS TO FILE", 90);
         }
     }
-    if (c_29 == (&cars[0])) {
+    if (c_30 == (&cars[0])) {
         play(ma_K_SFX.finish, 6);
     }
-    bankMiles(c_29, MILEAGE_ASSETS.rates.posBonus[(((c_29->place - 1) < 4) ? (c_29->place - 1) : 3)]);
-    if ((c_29 == (&cars[0])) && !waitForAll) {
+    bankMiles(c_30, MILEAGE_ASSETS.rates.posBonus[(((c_30->place - 1) < 4) ? (c_30->place - 1) : 3)]);
+    if ((c_30 == (&cars[0])) && !waitForAll) {
         race.closeNow = 1;
     } else if (race.done >= cars_len) {
         race.state = 2;
@@ -5764,9 +6024,9 @@ static void jsc_init(con_t *c)
     loadPalette();
     TILE_SPR_len = 0;
     for (int32_t i = 0; i < 63; i++) {
-        (JSC_PUSH_CHECK(TILE_SPR_len, 63, "TILE_SPR (room 63; set capacity in tools/jsc/carts/mileage.json)", 621), TILE_SPR[TILE_SPR_len] = (struct ma_spr){ .w = 16, .h = 16, .ax = 0, .ay = 0, .data = (MILEAGE_ASSETS.tiles.pix + JSC_SHL(i, 8)), .data_len = (JSC_SHL((i + 1), 8)) - (JSC_SHL(i, 8)) }, TILE_SPR_len++);
+        (JSC_PUSH_CHECK(TILE_SPR_len, 63, "TILE_SPR (room 63; set capacity in tools/jsc/carts/mileage.json)", 636), TILE_SPR[TILE_SPR_len] = (struct ma_spr){ .w = 16, .h = 16, .ax = 0, .ay = 0, .data = (MILEAGE_ASSETS.tiles.pix + JSC_SHL(i, 8)), .data_len = (JSC_SHL((i + 1), 8)) - (JSC_SHL(i, 8)) }, TILE_SPR_len++);
     }
-    S = (struct mag_S){ .tick = 0, .mode = 0, .presses = 0, .paused = 0, .line = 0, .banText = jsc_str(""), .banT = 0, .idle = 0, .demo = 0, .over = 0, .seed = 0, .pence = 0, .modeRow = 0, .veh = 0, .track = 0, .gp = 0, .events = 1, .event = 0, .gpTicks = 0, .assess = 0, .rival = 0, .lights = 4, .miles = 0, .penalty = 0, .gantry = 0, .zone = 0, .stampT = 0, .demoBack = 0, .lastLap = 0, .lapShowT = 0, .lapBest = 0, .raceBest = 0, .posShown = 0, .posCand = 0, .posHold = 0, .posT = 0, .posUp = 0, .flashT = 0, .assessEnd = 0, .auto_ = 0 };
+    S = (struct mag_S){ .tick = 0, .mode = 0, .presses = 0, .paused = 0, .line = 0, .banText = jsc_str(""), .banT = 0, .idle = 0, .demo = 0, .over = 0, .seed = 0, .pence = 0, .modeRow = 0, .veh = 0, .track = 0, .gp = 0, .events = 1, .event = 0, .gpTicks = 0, .assess = 0, .rival = 0, .lights = 4, .miles = 0, .penalty = 0, .gantry = 0, .zone = 0, .stampT = 0, .demoBack = 0, .lastLap = 0, .lapShowT = 0, .lapBest = 0, .raceBest = 0, .posShown = 0, .posCand = 0, .posHold = 0, .posT = 0, .posUp = 0, .ovShown = 0, .ovCand = 0, .ovHold = 0, .skStart = 0, .skDrift = 0, .skClean = 0, .flashT = 0, .assessEnd = 0, .auto_ = 0 };
     S.auto_ = (con_dev() && jsc_streq(con_arg("auto"), "1"));
     S.profile = 0;
     if (con_dev()) {
@@ -5797,7 +6057,7 @@ static void jsc_init(con_t *c)
     PICKABLE_len = 0;
     for (int32_t i = 0; i < 8; i++) {
         if (!(MILEAGE_ASSETS.vehicles[i].rival)) {
-            (JSC_PUSH_CHECK(PICKABLE_len, 8, "PICKABLE (room 8; set capacity in tools/jsc/carts/mileage.json)", 742), PICKABLE[PICKABLE_len] = i, PICKABLE_len++);
+            (JSC_PUSH_CHECK(PICKABLE_len, 8, "PICKABLE (room 8; set capacity in tools/jsc/carts/mileage.json)", 757), PICKABLE[PICKABLE_len] = i, PICKABLE_len++);
         }
     }
     TR = (struct mag_TR){ .t = NULL };
@@ -5820,13 +6080,13 @@ static void jsc_init(con_t *c)
     cam = (struct mag_cam){ .x = 0, .y = 0 };
     PARTS_len = 0;
     for (int32_t i = 0; i < 32; i++) {
-        (JSC_PUSH_CHECK(PARTS_len, 32, "PARTS (room 32; set capacity in tools/jsc/carts/mileage.json)", 1657), PARTS[PARTS_len] = (struct mag_PARTS){ .kind = 0, .x = 0, .y = 0, .vx = 0, .vy = 0, .t = 0 }, PARTS_len++);
+        (JSC_PUSH_CHECK(PARTS_len, 32, "PARTS (room 32; set capacity in tools/jsc/carts/mileage.json)", 1710), PARTS[PARTS_len] = (struct mag_PARTS){ .kind = 0, .x = 0, .y = 0, .vx = 0, .vy = 0, .t = 0 }, PARTS_len++);
     }
     partNext = 0;
     FAIR = (struct mag_FAIR){ .edgeTicks = 0, .unfairRespawns = 0, .trailTicks = 0, .respawns = 0, .carries = 0, .deniedCarried = 0, .deniedShort = 0, .deniedYou = 0, .carry1 = 0, .carry2 = 0, .carryMore = 0, .partialLaps = 0, .pickTaken = 0, .pickYou = 0, .pickUsed = 0, .rule2 = 0, .stalls = 0, .leadChanges = 0, .leadBlips = 0, .leadFar = 0, .leadFarRuled = 0, .leadFarBack = 0, .leadFarJump = 0, .lastLead = (-1), .prevLead = (-1), .leadTick = 0, .lastLeadProg = 0 };
     cars_len = 0;
     pickups_len = 0;
-    race = (struct mag_race){ .state = 0, .count = 180, .tick = 0, .order_len = 0, .done = 0, .hold = 0, .limit = 3, .closeT = 0, .closeNow = 0 };
+    race = (struct mag_race){ .state = 0, .count = 180, .tick = 0, .order_len = 0, .done = 0, .hold = 0, .limit = 3, .closeT = 0, .closeNow = 0, .gasAt = 0 };
     CTL = (struct mag_CTL){ .steer = 0, .throttle = 0, .brake = 0 };
     musicOn = 0;
     engineOn = 0;

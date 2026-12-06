@@ -1017,6 +1017,53 @@ function loadCartridge(sourceOverride) {
   })();
 })();
 
+/* ===== SCRIPTED TAPES: the drift turbo and the slipstream ===== */
+
+(function () {
+  section("scripted tapes");
+  const sm = require("./sim-mileage.js");
+  function drive(tape, ticks, onTick, seed) {
+    const dig = new Int32Array(256);
+    const g = { name: "tape", args: { start: "race", track: "desk", seed: seed || "5" }, tape: tape, ticks: ticks, sample: 1e6, drawEvery: 0 };
+    sm.replay(g, function (t, inst) {
+      const d = inst.cap.digest(dig), b = (typeof d === "number") ? dig : d;
+      onTick(t, b, Math.hypot(b[3], b[4]));
+    });
+  }
+  // up from tick 150 (a good start), then down and left held from 330 to 385: a slide
+  const drift = [];
+  for (let t = 0; t < 520; t++) drift.push((t >= 150 ? 1 : 0) | ((t >= 330 && t < 385) ? 6 : 0));
+  let before = 0, after = 0, peak = 0, m200 = -1, m383 = -1, m400 = -1;
+  drive(drift, 520, function (t, b, sp) {
+    if (t === 200) m200 = b[30];
+    if (t === 383) m383 = b[30];
+    if (t === 400) m400 = b[30];
+    if (t === 384) before = b[35];
+    if (t >= 386 && b[35] > after) after = b[35];
+    if (t >= 386 && sp > peak) peak = sp;
+  });
+  ok("a held slide with the throttle down does not boost until it is let go", before === 0);
+  ok("letting go of a charged slide gives a boost of 54 ticks (got " + after + ")", after >= 50 && after <= 54);
+  ok("the drift boost takes the car past its top speed of 601 (peak " + Math.round(peak) + ")", peak > 700);
+  ok("a good start banks 50 miles at the gun (got " + m200 + ")", m200 === 50);
+  ok("a drift turbo banks 10 more on release (" + m383 + " to " + m400 + ")", m400 - m383 === 10);
+  // a short slide never charges
+  const shortSlide = [];
+  for (let t = 0; t < 420; t++) shortSlide.push((t >= 150 ? 1 : 0) | ((t >= 330 && t < 345) ? 6 : 0));
+  let shortBoost = 0;
+  drive(shortSlide, 420, function (t, b) { if (t >= 346 && b[35] > shortBoost) shortBoost = b[35]; });
+  ok("a short slide does not charge", shortBoost === 0);
+  // flat out from tick 200 (after GO, so no good start): the wake lifts a car above 601 with no boost
+  const flat = [];
+  for (let t = 0; t < 1500; t++) flat.push(t >= 200 ? 1 : 0);
+  let wakeTicks = 0, wakePeak = 0;
+  drive(flat, 1500, function (t, b, sp) {
+    if (b[35] === 0 && sp > 612) { wakeTicks++; if (sp > wakePeak) wakePeak = sp; }
+  }, "1");
+  ok("sitting in a rival's wake lifts the car above its top speed (" + wakeTicks + " ticks, peak " + Math.round(wakePeak) + ")",
+    wakeTicks > 20 && wakePeak < 700);
+})();
+
 /* ===== SUMMARY ===== */
 
 console.log("test-mileage: " + passed + " passed" +

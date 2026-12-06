@@ -246,10 +246,18 @@ struct ma_root_2 {
     int32_t rate_len;
     const int32_t * const *finish;
     int32_t finish_len;
+    const int32_t * const *ready;
+    int32_t ready_len;
+    const int32_t * const *turbo;
+    int32_t turbo_len;
     const int32_t * const *light;
     int32_t light_len;
     const int32_t * const *lost;
     int32_t lost_len;
+    const int32_t * const *pass;
+    int32_t pass_len;
+    const int32_t * const *passed;
+    int32_t passed_len;
     const int32_t * const *refund;
     int32_t refund_len;
     const int32_t * const *payable;
@@ -285,6 +293,8 @@ struct ma_items {
     int32_t mistake;
     int32_t bias;
     int32_t shunt;
+    int32_t drift;
+    const char *tag;
 };
 struct ma_K_AI_KIND_t {
     const struct ma_items *items;

@@ -106,6 +106,21 @@ module.exports = {
         tailZ: [68, 92], plateR: [46, 59], tailDark: 44, tailDepth: 8,
         boxes: [["amber", -4, 26, 17, 15, 177, 189, 2, 2, 0]]                // the FOR HIRE light
       }
+    },
+    {
+      /* the second year's collector on two wheels: weight 0, traffic never draws one, only the chase does */
+      key: "bike", name: "TAX-FREE MOPED", paint: 1, weight: 0, mass: 4,
+      top: 600, accel: 14, brake: 22, turn: 230, keep: 168, radius: 520,
+      shape: {
+        rear: -105, front: 110, half: 32, sill: 14, tumble: 6, round: [30, 36],
+        deck: [[-105, 40], [-100, 66], [-30, 72], [55, 70], [92, 62], [110, 46]],
+        roof: [[-75, 72, "paint"], [-45, 128, "paint"], [0, 132, "paint"], [40, 76, ""]],
+        wheels: [[68, 30], [-68, 30]],
+        pillars: [[-75, 40]],
+        doors: [],
+        lampZ: [58, 72], grilleZ: [50, 64], plateZ: [30, 42], noseDark: 30,
+        tailZ: [50, 66], plateR: [34, 46], tailDark: 34, tailDepth: 6
+      }
     }
   ]
 };

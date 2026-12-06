@@ -22,7 +22,7 @@ static void mazeRect(int x, int y, int w, int h, int idx)
 static int solid(int cc, int rr)
 {
     if (rr < 0 || rr >= ROWS) return 1;
-    return tm_maze_src[rr][wrapCol(cc)] == '#';
+    return grid[rr][wrapCol(cc)] == '#';
 }
 
 static void renderMaze(int flash)
@@ -32,11 +32,11 @@ static void renderMaze(int flash)
     const int edge = flash ? TM_C_wallFlash : TM_C_wallEdge;
 
     for (int r = 0; r < ROWS; r++) for (int c = 0; c < COLS; c++) {
-        if (tm_maze_src[r][c] != '#') continue;
+        if (grid[r][c] != '#') continue;
         mazeRect(c * T, r * T, T, T, fill);
     }
     for (int r = 0; r < ROWS; r++) for (int c = 0; c < COLS; c++) {
-        if (tm_maze_src[r][c] != '#') continue;
+        if (grid[r][c] != '#') continue;
         const int x = c * T, y = r * T;
         if (!solid(c, r - 1)) mazeRect(x, y, T, 1, edge);
         if (!solid(c, r + 1)) mazeRect(x, y + T - 1, T, 1, edge);
@@ -123,15 +123,22 @@ static void drawLifeIcon(int x, int y) { blit(pacSprite(DOWN, 1), x, y); }
 static void drawHUD(void)
 {
     char buf[32], sc[24];
+    const int sur = S.mode == M_PLAY && surcharge() > 0;
     drawText("OWED", 4, 6, TM_C_dim);
     money(buf, sizeof buf, S.owed);
-    drawText(buf, 4 + textW("OWED "), 6, S.owed <= 200 ? TM_C_pac : TM_C_amber);
+    drawText(buf, 4 + textW("OWED "), 6, sur ? ((S.tick / 10) % 2 ? TM_C_red : TM_C_pac) : (S.owed <= 200 ? TM_C_pac : TM_C_amber));
+    if (sur) drawTextC("SURCHARGE", 160, 6, (S.tick / 10) % 2 ? TM_C_red : TM_C_dim);
 
     pad(sc, sizeof sc, S.score, 6);
     drawTextR(sc, 316, 6, TM_C_white);
     snprintf(buf, sizeof buf, "%s ", sc);
     drawTextR("SCORE", 316 - textW(buf), 6, TM_C_dim);
 
+    if (S.mode == M_PLAY && S.frightT > 0 && S.frightChain > 0 && S.frightChain < 4) {
+        char nx[16];
+        snprintf(nx, sizeof nx, "NEXT %d", 200 << S.frightChain);
+        drawTextC(nx, 160, 229, (S.tick / 8) % 2 ? TM_C_cyan : TM_C_white);
+    }
     for (int i = 0; i < (S.lives - 1 > 0 ? S.lives - 1 : 0); i++) drawLifeIcon(10 + i * 13, 231);
     char ty[24], yr[32];
     taxYear(ty, sizeof ty);
@@ -165,7 +172,8 @@ static void draw(void)
     for (int i = 0; i < S.npopups; i++) {
         const popup_t *p = &S.popups[i];
         char txt[12];
-        snprintf(txt, sizeof txt, "%d", p->text);
+        if (p->text == -2) snprintf(txt, sizeof txt, "ALL 4");
+        else if (p->text < 0) snprintf(txt, sizeof txt, "1UP"); else snprintf(txt, sizeof txt, "%d", p->text);
         drawTextC(txt, OX + p->x, OY + p->y - 4, p->col);
     }
 
@@ -173,7 +181,10 @@ static void draw(void)
         banner("DEADLINE 31 JAN", TM_C_dim, 118);
         if (S.t > 40) banner("READY!", TM_C_pac, 130);
     }
-    if (S.mode == M_CLEARED) banner("RETURN FILED", TM_C_pac, 124);
+    if (S.mode == M_CLEARED) {
+        banner("RETURN FILED", TM_C_pac, 124);
+        if (!S.lost) banner("CLEAN YEAR +1000", TM_C_cyan, 138);
+    }
     if (S.mode == M_OVER) {
         banner("GAME OVER", TM_C_red, 116);
         banner("PENALTY NOTICE ISSUED", TM_C_dim, 130);

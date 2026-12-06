@@ -39,7 +39,7 @@ After changing a cartridge: run `npm run jsc -- <id>`, then its host replay (`np
 | `defaultCapacity` | that 16, for the whole cartridge |
 | `objectRing` | how many objects one `return { ... }` keeps alive before reusing the oldest; 16 by default |
 | `arrayRing` | how many arrays one `xs.push([a, b, c])` keeps alive before reusing the oldest; 64 by default |
-| `screenSurface` | a 320 x 240 `gfx.surface` laid whole at 0, 0 is the framebuffer itself, which saves a 77 KB copy a frame. The host replay is what proves this is safe for a given game. |
+| `screenSurface` | a 320 x 240 `gfx.surface` laid whole at 0, 0 is the framebuffer itself, which saves a 77 KB copy a frame. The host replay is what proves this is safe for a given game. With it on, never write into that surface after its `gfx.layer` in a frame: the browser has already copied it, so the write is lost there, but in C it lands on the screen (Tax Patrol's first wind sock, drawn into its frame inside `hud()`, failed the host replay on pixels this way). Draw HUD and screens with `gfx` calls. |
 | `verify` | the command that holds this cartridge's C to its browser golden, run by `npm run firmware` |
 | `bigArray` | typed arrays of this many bytes or more go to big memory (PSRAM); 4096 by default |
 | `stats` | `false` leaves the game's `stats()` out of the C, for a game whose stats are a report of changing shape rather than an object literal of numbers |

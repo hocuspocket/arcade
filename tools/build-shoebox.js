@@ -374,6 +374,8 @@ function emit(copy, manual, cover) {
   h.push("\n/* MAZE_SRC, GHOST_DEFS (corner, releaseDots), DESK_PLAN, FRIGHT_SECS, BONUS_VALUE */");
   h.push("extern const char tm_maze_src[TM_ROWS][TM_COLS + 1];");
   c.push("const char tm_maze_src[TM_ROWS][TM_COLS + 1] = {\n" + T.MAZE_SRC.map(function (r) { return "    " + cstr(r) + ","; }).join("\n") + "\n};\n");
+  h.push("extern const char tm_maze_b[TM_ROWS][TM_COLS + 1];");
+  c.push("const char tm_maze_b[TM_ROWS][TM_COLS + 1] = {\n" + T.MAZE_B.map(function (r) { return "    " + cstr(r) + ","; }).join("\n") + "\n};\n");
   h.push("typedef struct { int8_t corner[2]; int16_t releaseDots; } tm_ghost_def_t;\nextern const tm_ghost_def_t tm_ghost_defs[4];");
   c.push("const tm_ghost_def_t tm_ghost_defs[4] = {\n" + T.GHOST_DEFS.map(function (d) { return "    { { " + d.corner[0] + ", " + d.corner[1] + " }, " + d.releaseDots + " },"; }).join("\n") + "\n};\n");
   [["desk_plan", T.DESK_PLAN], ["fright_secs", T.FRIGHT_SECS], ["bonus_value", T.BONUS_VALUE]].forEach(function (t) {

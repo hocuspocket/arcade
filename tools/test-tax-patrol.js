@@ -202,6 +202,8 @@ ok("wrapDelta takes the short way round", R.wrapDelta(10 << 8) === 10 << 8 && R.
   ok("a missile reaches a target off to one side", t < 300, "ticks " + t);
 })();
 ok("more daylight left is never a worse grade", (function () { let prev = 9; for (let l = 0; l <= 6000; l += 100) { const g = R.gradeOf(l, 6000, fx); if (g > prev) return false; prev = g; } return true; })());
+ok("medals: none below bronze, gold needs the most daylight left, and more is never worse", (function () { let prev = 0; for (let l = 0; l <= 6000; l += 50) { const m = R.medalOf(l, 6000, 0); if (m < prev) return false; prev = m; } return R.medalOf(0, 6000, 0) === 0 && R.medalOf(6000, 6000, 0) === 3 && R.medalOf(R.parOf(6000, 0, 0), 6000, 0) === 1 && R.medalOf(R.parOf(6000, 1, 0), 6000, 0) === 2 && R.medalOf(R.parOf(6000, 2, 0), 6000, 0) === 3; })());
+ok("medals: the windy day asks for less daylight than a calm one, and the others are unchanged", R.medalAt(3, 0) < R.medalAt(0, 0) && R.medalAt(3, 2) < R.medalAt(0, 2) && R.medalAt(1, 1) === R.medalAt(0, 1));
 ok("all the daylight left is an S, none a C", R.gradeOf(6000, 6000, fx) === 0 && R.gradeOf(0, 6000, fx) === 3);
 ok("the light starts at the first hour and ends on the last", R.lightAt(0, 6000, 4, fx) === 0 && R.lightAt(6000, 6000, 4, fx) === ((2 << 9) | 256));
 

@@ -218,6 +218,30 @@ struct ga_K_MSGS_t {
     const char * const *items;
     int32_t items_len;
 };
+struct ga_K_JX_t {
+    const int32_t *items;
+    int32_t items_len;
+};
+struct ga_K_JY_t {
+    const int32_t *items;
+    int32_t items_len;
+};
+struct ga_K_JXN_t {
+    const char * const *items;
+    int32_t items_len;
+};
+struct ga_K_JYN_t {
+    const char * const *items;
+    int32_t items_len;
+};
+struct ga_K_FARES_t {
+    const char * const *items;
+    int32_t items_len;
+};
+struct ga_K_CARGO_t {
+    const char * const *items;
+    int32_t items_len;
+};
 extern const struct ga_root LEDGER_ON_SEA_ASSETS;
 extern const struct ga_K_MANUAL_HEADS_t ga_K_MANUAL_HEADS;
 extern const struct ga_K_MANUAL_t ga_K_MANUAL;
@@ -225,5 +249,11 @@ extern const struct ga_K_DX_t ga_K_DX;
 extern const struct ga_K_DY_t ga_K_DY;
 extern const struct ga_K_DIR_A_t ga_K_DIR_A;
 extern const struct ga_K_MSGS_t ga_K_MSGS;
+extern const struct ga_K_JX_t ga_K_JX;
+extern const struct ga_K_JY_t ga_K_JY;
+extern const struct ga_K_JXN_t ga_K_JXN;
+extern const struct ga_K_JYN_t ga_K_JYN;
+extern const struct ga_K_FARES_t ga_K_FARES;
+extern const struct ga_K_CARGO_t ga_K_CARGO;
 
 #endif

@@ -493,7 +493,10 @@ static void drawHUD(void)
     money(m, sizeof m, S.penalties); snprintf(buf, sizeof buf, "PENALTIES %s", m); drawTextR(buf, W - 6, 13, S.penalties ? C_RED : C_DIM, 1);
     snprintf(buf, sizeof buf, "%s  %d/%d", LV()->name, S.zone + 1, ZONES); drawTextR(buf, W - 6, 22, C_DIM, 1);
 
-    if (S.combo > 1 && S.mode == MODE_PLAY) { snprintf(buf, sizeof buf, "%d HITS", S.combo); drawTextR(buf, W - 6, 40, C_CYAN, 1); }
+    if (S.combo > 1 && S.mode == MODE_PLAY) {
+        snprintf(buf, sizeof buf, "%d HITS", S.combo);
+        if (S.combo >= 5) drawTextR(buf, W - 6, 38, C_AMBER, 2); else drawTextR(buf, W - 6, 40, C_CYAN, 1);
+    }
     /* GO prompt */
     if (!S.camLocked && S.mode == MODE_PLAY && (S.tick / 16) % 2 == 0) {
         drawText("GO", W - 34, 100, C_AMBER, 2);

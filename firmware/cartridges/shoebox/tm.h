@@ -66,6 +66,7 @@ static struct {
     popup_t popups[POPUP_MAX];
     int npopups;
     int freeze, flash, paused;
+    int lost;                      /* 1 once this year has cost a life */
 } S;
 
 static con_t *con;                 /* the console, set by every entry point */
@@ -109,6 +110,11 @@ static void blit(const con_sprite_t *s, double cx, double cy);
 static int frightSecs(void);
 static int bonusValue(void);
 static double ghostSpeed(void);
+static int surcharge(void);
+static void addScore(int v);
+static void steer(void);
+static int mazeCacheFlash;      /* tm_draw.c: -1 makes the next draw rebuild the maze */
+static void pushPopup(double x, double y, int t, int value, int col);
 static void taxYear(char *out, size_t n);
 static int wrapCol(int c);
 static char at(int c, int r);

@@ -212,6 +212,9 @@ struct tp_days {
     int32_t high;
     int32_t clouds;
     int32_t seed;
+    int32_t drift;
+    int32_t bob;
+    int32_t rings;
     int32_t world;
     const char *where;
 };
@@ -251,6 +254,18 @@ struct tp_K_GRADES_t {
     const char * const *items;
     int32_t items_len;
 };
+struct tp_K_MEDAL_AT_t {
+    const int32_t *items;
+    int32_t items_len;
+};
+struct tp_K_MEDALS_t {
+    const char * const *items;
+    int32_t items_len;
+};
+struct tp_K_WIND_DAY_t {
+    const int32_t *items;
+    int32_t items_len;
+};
 struct tp_K_CLOUD_NAMES_t {
     const char * const *items;
     int32_t items_len;
@@ -267,6 +282,14 @@ struct tp_K_SFX_CLEAR_t {
     const int32_t * const *items;
     int32_t items_len;
 };
+struct tp_K_SFX_SWEEP_t {
+    const int32_t * const *items;
+    int32_t items_len;
+};
+struct tp_K_SFX_BEST_t {
+    const int32_t * const *items;
+    int32_t items_len;
+};
 struct tp_K_SFX_SUNSET_t {
     const int32_t * const *items;
     int32_t items_len;
@@ -276,6 +299,10 @@ struct tp_K_SFX_DAY_t {
     int32_t items_len;
 };
 struct tp_K_HAZE_EDGE_t {
+    const int32_t *items;
+    int32_t items_len;
+};
+struct tp_K_SL_ANG_t {
     const int32_t *items;
     int32_t items_len;
 };
@@ -289,13 +316,19 @@ extern const struct tp_K_MANUAL_HEADS_t tp_K_MANUAL_HEADS;
 extern const struct tp_K_MANUAL_t tp_K_MANUAL;
 extern const struct tp_K_BAY_t tp_K_BAY;
 extern const struct tp_K_GRADES_t tp_K_GRADES;
+extern const struct tp_K_MEDAL_AT_t tp_K_MEDAL_AT;
+extern const struct tp_K_MEDALS_t tp_K_MEDALS;
+extern const struct tp_K_WIND_DAY_t tp_K_WIND_DAY;
 extern const struct tp_K_CLOUD_NAMES_t tp_K_CLOUD_NAMES;
 extern const struct tp_K_SFX_GRAB_t tp_K_SFX_GRAB;
 extern const struct tp_K_SFX_FETCH_t tp_K_SFX_FETCH;
 extern const struct tp_K_SFX_CLEAR_t tp_K_SFX_CLEAR;
+extern const struct tp_K_SFX_SWEEP_t tp_K_SFX_SWEEP;
+extern const struct tp_K_SFX_BEST_t tp_K_SFX_BEST;
 extern const struct tp_K_SFX_SUNSET_t tp_K_SFX_SUNSET;
 extern const struct tp_K_SFX_DAY_t tp_K_SFX_DAY;
 extern const struct tp_K_HAZE_EDGE_t tp_K_HAZE_EDGE;
+extern const struct tp_K_SL_ANG_t tp_K_SL_ANG;
 extern const struct tp_K_BOUNCE_t tp_K_BOUNCE;
 
 #endif

@@ -1,0 +1,27 @@
+{
+  "id": "paper-storm",
+  "source": "games/paper-storm/game.js",
+  "assets": [
+    "games/paper-storm/assets.js",
+    "games/paper-storm/banks/*.js"
+  ],
+  "assetGlobals": {
+    "PAPER_STORM_ASSETS": "assets.c",
+    "PAPER_STORM_BANKS": "banks.c"
+  },
+  "capacity": {"COVER_SRC": 32},
+  "dicts": ["PAPER_STORM_BANKS"],
+  "card": {
+    "PAPER_STORM_BANKS": "paper-storm/banks"
+  },
+  "prefix": "ps",
+  "out": "firmware/cartridges/paper-storm-jsc",
+  "game": "paper_storm.c",
+  "header": "paper_storm.h",
+  "symbol": "PAPER_STORM_CART",
+  "manual": "MANUAL",
+  "screenSurface": false,
+  "bigArray": 4096,
+  "stats": false,
+  "verify": ["node", "tools/host-replay-paper-storm-jsc.js"]
+}

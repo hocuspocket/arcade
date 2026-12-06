@@ -24,7 +24,7 @@
 
 /* the copy, and HOW TO PLAY from manual() */
 extern const char tm_id[], tm_title[], tm_tagline[], tm_blurb[], tm_theme[];
-#define TM_MANUAL_N 21
+#define TM_MANUAL_N 33
 extern const char *const tm_manual[TM_MANUAL_N];
 
 /* The palette: 65 entries from 1, the cover's 10 from 230, 0 black and unused.
@@ -140,6 +140,7 @@ extern const uint8_t tm_veil_attract[256], tm_veil_sheen[256];
 
 /* MAZE_SRC, GHOST_DEFS (corner, releaseDots), DESK_PLAN, FRIGHT_SECS, BONUS_VALUE */
 extern const char tm_maze_src[TM_ROWS][TM_COLS + 1];
+extern const char tm_maze_b[TM_ROWS][TM_COLS + 1];
 typedef struct { int8_t corner[2]; int16_t releaseDots; } tm_ghost_def_t;
 extern const tm_ghost_def_t tm_ghost_defs[4];
 #define TM_DESK_PLAN_N 8

@@ -42,9 +42,12 @@
     "THE SCREEN, YOU ARE NOT IN THE RACE.",
     "CONTROLS",
     "LEFT RIGHT   STEER. TURNS TIGHTEN WITH SPEED.",
-    "UP OR A      ACCELERATE.",
+    "UP OR A      ACCELERATE. PRESS IT IN THE LAST SECOND",
+    "             BEFORE GO FOR A GOOD START. SIT IN A",
+    "             CAR'S WAKE TO BE PULLED ALONG.",
     "DOWN OR B    BRAKE, THEN REVERSE. HOLD IT INTO A",
-    "             TURN FOR THE HANDBRAKE.",
+    "             TURN FOR THE HANDBRAKE. SPARKS MEAN A",
+    "             TURBO WHEN YOU LET GO.",
     "C            USE THE PICKUP YOU ARE HOLDING.",
     "SELECT       SHOW OR HIDE THE RACING LINE.",
     "THE CLAIM",
@@ -423,6 +426,17 @@
   /* Pickups, as 24.8 multipliers and tick counts. */
   const BOOST_TOP = 333, BOOST_ACC = 384, BOOST_TICKS = 90;
 
+  /* Play rounds. A drift held for DRIFT_CHARGE ticks at speed pays a short
+     turbo when the handbrake is let go; a good start (the throttle first
+     pressed in the last START_WINDOW ticks of the countdown) pays one at
+     GO; and a car that sits behind another, in its wake, is pulled along. */
+  const DRIFT_MIN = 128, DRIFT_CHARGE = 36, DRIFT_BOOST = 54;
+  const START_WINDOW = 40, START_BOOST = 70;
+  /* skill pays: miles added to the claim for a good start, a drift turbo (the
+     first five a race) and a clean lap, itemised on the result card */
+  const SK_START = 50, SK_DRIFT = 10, SK_DRIFT_MAX = 5, SK_CLEAN = 50;
+  const DRAFT_RANGE = 64 * ONE, DRAFT_WIDTH = 9 * ONE, DRAFT_TOP = 288, DRAFT_ACC = 320, DRAFT_HOLD = 8;
+
   /* Surfaces. ROUGH and the red tape act on the loss, not on the survivor, so
      doubling the drag really does double what a tick takes away. SLICK_KEEP is
      what a puddle leaves of the sideways speed, which is nearly all of it. */
@@ -479,6 +493,7 @@
   const AI_STUCK = 20, AI_BACK = 40, AI_CREEP = 48;   // 0.19 px/tick counts as not moving
   const CAR_LOOK = 30 * ONE, CAR_CLOSE = 18 * ONE;   // how far a rival reads the car in front
   const SHUNT_RANGE = 24 * ONE, SHUNT_TICKS = 12;
+  const AI_DRIFT_BEND = 30;
   const AI_PICK_HOLD = 45, AI_PICK_BEND = 16;  // a rival holds a pickup this long, and boosts only on a straight
   const CORNER_SCALE = 4, CORNER_MIN = 96, BAND_SHIFT = 9;
   const AGILE_MAX = 384;                       // the most grip alone adds in a corner
@@ -672,7 +687,7 @@
         /* the place readout: the place it shows, the place the race says
            and how long it has said it, and the flash when the shown one
            changes. Draw side only, like the lap board timers. */
-        posShown: 0, posCand: 0, posHold: 0, posT: 0, posUp: 0,
+        posShown: 0, posCand: 0, posHold: 0, posT: 0, posUp: 0, ovShown: 0, ovCand: 0, ovHold: 0, skStart: 0, skDrift: 0, skClean: 0,
         flashT: 0,                                    // the speed camera's flash, frames left
         assessEnd: 0,                                 // the duel's racing ticks to its last light
         /* The draw side owns stampT, lapShowT, lapBest, the pos fields and
@@ -799,7 +814,7 @@
              head, where the rival is given the player's. */
           veh: vi, perf: vi, x: x, y: y, vx: 0, vy: 0, h: h, z: 0, vz: 0,
           mass: V ? V.mass : 5,
-          slickT: 0, boostT: 0, shield: 0,
+          slickT: 0, boostT: 0, shield: 0, driftT: 0, draftT: 0,
           lap: 0, cp: 0, cpRun: 0, seg: 0, prog: 0, miles: 0,
           state: ST_RACE, stateT: 0, offT: 0, lastCell: -1,
           band: ONE, held: PU_NONE, place: 0, ai: null, corner: 0, lat: 0, fwd: 0,
@@ -846,6 +861,22 @@
           turn = fx.mul(turn, HANDBRAKE_TURN);
           keep = scaleGrip(keep, HANDBRAKE_GRIP);
         }
+        /* the drift turbo: a person's car only, so the rivals' corners stay as
+           they were. Held long enough it throws sparks (carParts) and the
+           release pays. */
+        if (!c.ai) {
+          if (ctl.brake && ctl.steer !== 0 && speed > fx.mul(P.top, DRIFT_MIN)) {
+            if (++c.driftT === DRIFT_CHARGE) play(SFX.ready);
+          } else {
+            if (c.driftT >= DRIFT_CHARGE) {
+              if (c.boostT < DRIFT_BOOST) c.boostT = DRIFT_BOOST;
+              play(SFX.turbo);
+              if (c === cars[0] && !S.demo && S.skDrift < SK_DRIFT_MAX) { S.skDrift++; bankMiles(c, SK_DRIFT); }
+              spawnPart(P_SPARK, c.x, c.y, -fx.asr(c.vx, 1), -fx.asr(c.vy, 1), SPARK_LIFE);
+            }
+            c.driftT = 0;
+          }
+        }
         if (c.spinT > 0) { c.spinT--; c.h = (c.h + SPIN_RATE) & 65535; }
         else if (ctl.steer !== 0) c.h = (c.h + turn * ctl.steer) & 65535;
         const hh = (c.h >> 8) & 255;
@@ -859,10 +890,26 @@
         let top = P.top, acc = P.accel;
         if (fl & F_ROUGH) top = fx.mul(top, ROUGH_TOP);
         if (c.boostT > 0) { c.boostT--; top = fx.mul(top, BOOST_TOP); acc = fx.mul(acc, BOOST_ACC); }
+        /* the wake: a car in front, close and near enough dead ahead */
+        let wake = 0;
+        for (let i = 0; i < cars.length; i++) {
+          const o = cars[i];
+          if (o === c || o.state !== ST_RACE || o.z > 0) continue;
+          const wx = o.x - c.x, wy = o.y - c.y;
+          if (fx.dist(wx, wy) >= DRAFT_RANGE) continue;
+          if (fx.asr(co * wx + s * wy, 8) <= 0) continue;
+          const side = fx.asr(co * wy - s * wx, 8);
+          if ((side < 0 ? -side : side) < DRAFT_WIDTH) wake = 1;
+        }
+        if (wake) c.draftT = DRAFT_HOLD; else if (c.draftT > 0) c.draftT--;
+        if (c.draftT > 0 && ctl.throttle) { top = fx.mul(top, DRAFT_TOP); acc = fx.mul(acc, DRAFT_ACC); }
         if (c.slowT > 0) { c.slowT--; top = fx.mul(top, SLOW_MUL); }
         top = fx.mul(top, c.band);
         if (ctl.throttle) fwd += acc;
-        if (ctl.brake) fwd -= P.brake;
+        /* a slide with the foot still down is a drift, not a stop: the brake
+           bites a quarter as hard, so a person can hold the slide long enough
+           for it to charge. Without it the car is at a crawl in ten ticks. */
+        if (ctl.brake) fwd -= (!c.ai && ctl.throttle && ctl.steer !== 0) ? fx.asr(P.brake, 2) : P.brake;
         if (fwd > top) fwd = top;
         const rev = -fx.mul(top, REVERSE_CAP);
         if (fwd < rev) fwd = rev;
@@ -1049,8 +1096,12 @@
         rate:    [[0, 1, 659, 6, 130, 1], [8, 1, 622, 8, 130, 1]],
         finish:  [[0, 0, 523, 6, 140, 1], [6, 1, 659, 6, 140, 1], [6, 0, 784, 6, 140, 1],
                   [6, 1, 1047, 6, 140, 1], [6, 2, 880, 8, 140, 1], [8, 0, 1047, 20, 150, 1]],
+        ready:   [[0, 1, 1047, 3, 110, 1], [3, 1, 1319, 4, 110, 1]],
+        turbo:   [[0, 0, 330, 4, 120, 0], [0, 1, 659, 4, 110, 0], [4, 0, 494, 4, 120, 0], [0, 1, 988, 6, 110, 0]],
         light:   [[0, 0, 523, 10, 130, 1], [0, 0, 784, 10, 130, 1]],
         lost:    [[0, 0, 784, 10, 130, 1], [0, 0, 523, 10, 130, 1]],
+        pass:    [[0, 1, 784, 3, 120, 1], [3, 1, 1047, 3, 120, 1], [3, 1, 1568, 5, 130, 1]],
+        passed:  [[0, 1, 392, 4, 120, 0], [4, 1, 294, 6, 120, 0]],
         /* the two ways a computation ends: a refund climbs, a payable sinks */
         refund:  [[0, 0, 523, 6, 130, 1], [6, 1, 659, 6, 130, 1], [6, 0, 784, 6, 130, 1],
                   [6, 1, 1047, 10, 140, 1], [10, 2, 1319, 16, 140, 1]],
@@ -1303,11 +1354,13 @@
           if (amt < RATES.lapMiles) FAIR.partialLaps++;  // banked short: the measure the AI check reports
           bankMiles(c, amt);
         }
+        const skill = c === cars[0] && !c.ai && !S.demo && !S.assess && clean && !voided && amt >= RATES.lapMiles;
+        if (skill) { S.skClean++; bankMiles(c, SK_CLEAN); }
         if (c === cars[0]) {
           /* a lap banked short says how much it banked, so the counter's
              jump is explained on the spot */
           const text = c.lap + 1 === TR.t.laps ? "FINAL LAP" : "LAP " + c.lap;
-          banner(amt < RATES.lapMiles && !voided ? text + " " + amt + " MI" : text, 70);
+          banner(amt < RATES.lapMiles && !voided ? text + " " + amt + " MI" : skill ? text + " CLEAN +" + SK_CLEAN : text, 70);
           play(c.lap + 1 === TR.t.laps ? SFX.final : SFX.lap);
         }
         if (race.limit > 0 && c.lap >= race.limit) finishCar(c);
@@ -1680,6 +1733,9 @@
         if (c.state !== ST_RACE || c.z > 0) return;
         const fl = flagsAt(c.x, c.y);
         const lat = fx.abs(c.lat);
+        if (c.driftT >= DRIFT_CHARGE && (S.tick & 3) === 0) {
+          spawnPart(P_SPARK, c.x, c.y, -fx.asr(c.vx, 2), -fx.asr(c.vy, 2), SPARK_LIFE);
+        }
         if (lat > SKID_MIN && (S.tick & 3) === 0) {
           spawnPart(P_SKID, c.x, c.y, 0, 0, SKID_LIFE);
         }
@@ -1804,7 +1860,7 @@
          ================================================================= */
       const cars = [];
       const pickups = [];                       // {cell, x, y, kind, backT}
-      const race = { state: RS_COUNT, count: COUNT_TICKS, tick: 0, order: [], done: 0, hold: 0, limit: 3, closeT: 0, closeNow: 0 };
+      const race = { state: RS_COUNT, count: COUNT_TICKS, tick: 0, order: [], done: 0, hold: 0, limit: 3, closeT: 0, closeNow: 0, gasAt: 0 };
 
       /* Assessment: one rival, one track, no laps. The meter starts level and the
          first side to hold all eight lights ends it. This is where the tug of war
@@ -1877,10 +1933,12 @@
           c.lastWithin = c.prog - c.lap * pathLen();
         }
         spawnPickups();
-        race.state = RS_COUNT; race.count = COUNT_TICKS; race.tick = 0; race.done = 0; race.hold = 0; race.closeT = 0; race.closeNow = 0;
+        race.state = RS_COUNT; race.count = COUNT_TICKS; race.tick = 0; race.done = 0; race.hold = 0; race.closeT = 0; race.closeNow = 0; race.gasAt = 0;
         race.limit = headToHead ? 0 : TR.t.laps;      // no lap limit in a head to head
         S.raceBest = 0; S.lapShowT = 0; S.lapBest = 0;
         S.posShown = 0; S.posCand = 0; S.posHold = 0; S.posT = 0; S.posUp = 0; S.flashT = 0;
+        S.ovShown = 0; S.ovCand = 0; S.ovHold = 0;
+        S.skStart = 0; S.skDrift = 0; S.skClean = 0;
         race.order = [];
         for (let i = 0; i < grid; i++) race.order.push(i);
         snapCamera();
@@ -2128,16 +2186,16 @@
          ================================================================= */
       const CTL = { steer: 0, throttle: 0, brake: 0 };
       const AI_KIND = [
-        { name: "AUDITOR", short: "AUDITOR", look: 3, cap: 250, gain: 34, avoid: 32, mistake: 2, bias: -6 * ONE, shunt: 0 },
-        { name: "COMPLIANCE OFFICER", short: "COMPLIANCE", look: 2, cap: 244, gain: 30, avoid: 24, mistake: 6, bias: 6 * ONE, shunt: 1 },
-        { name: "FIELD OFFICER", short: "FIELD OFFICER", look: 2, cap: 224, gain: 24, avoid: 30, mistake: 4, bias: -10 * ONE, shunt: 0 },
-        { name: "INFORMATION NOTICE", short: "INFO NOTICE", look: 1, cap: 256, gain: 40, avoid: 16, mistake: 14, bias: 10 * ONE, shunt: 0 }
+        { name: "AUDITOR", short: "AUDITOR", look: 3, cap: 250, gain: 34, avoid: 32, mistake: 2, bias: -6 * ONE, shunt: 0, drift: 0, tag: "CLEAN LINE, NO MISTAKES" },
+        { name: "COMPLIANCE OFFICER", short: "COMPLIANCE", look: 2, cap: 244, gain: 30, avoid: 24, mistake: 6, bias: 6 * ONE, shunt: 1, drift: 0, tag: "HITS BACK WHEN YOU PASS" },
+        { name: "FIELD OFFICER", short: "FIELD OFFICER", look: 2, cap: 224, gain: 24, avoid: 30, mistake: 4, bias: -10 * ONE, shunt: 0, drift: 0, tag: "SLOW AND IMMOVABLE" },
+        { name: "INFORMATION NOTICE", short: "INFO NOTICE", look: 1, cap: 250, gain: 40, avoid: 16, mistake: 14, bias: 10 * ONE, shunt: 0, drift: 1, tag: "DRIFTS THE BENDS" }
       ];
       function aiFor(i) {
         return {
           k: AI_KIND[i % AI_KIND.length], kind: i % AI_KIND.length,
           misT: 0, misDir: 0, avoidT: 0, avoidDir: 0,
-          shuntT: 0, stillT: 0, lastProg: 0, backT: 0, backDir: 1,
+          shuntT: 0, aheadPrev: 0, stillT: 0, lastProg: 0, backT: 0, backDir: 1,
           pickT: 0                                     // ticks the held pickup has been held
         };
       }
@@ -2175,10 +2233,10 @@
       }
 
       /* The closest car in front of this one, inside the reaction box. */
-      function nearestAhead(c) {
+      function nearestAhead(c, range) {
         const hh = (c.h >> 8) & 255;
         const hx = fx.cos(hh), hy = fx.sin(hh);
-        let best = null, bestD = CAR_LOOK;
+        let best = null, bestD = range;
         for (let i = 0; i < cars.length; i++) {
           const o = cars[i];
           if (o === c || o.state !== ST_RACE) continue;
@@ -2189,6 +2247,27 @@
           best = o; bestD = d;
         }
         return best;
+      }
+
+      /* A pass is an event. The place has to hold for twelve ticks, as the bar
+         does, so a bump and a swap back make no noise; then a banner names the
+         rival and a chip sound goes up for a place won or down for one lost. */
+      function watchOvertakes() {
+        const you = cars[0];
+        if (you.ai || race.state !== RS_RACE || race.tick <= COUNT_TICKS + 60) return;
+        const place = placeOf(you);
+        if (place !== S.ovCand) { S.ovCand = place; S.ovHold = 0; return; }
+        if (S.ovHold < POS_HOLD) { S.ovHold++; return; }
+        if (place === S.ovShown) return;
+        const was = S.ovShown;
+        S.ovShown = place;
+        if (was === 0 || you.state !== ST_RACE) return;
+        const gained = place < was;
+        const o = gained ? race.order[place] : race.order[place - 2];
+        const other = o === undefined ? null : cars[o];
+        const who = other && other.ai ? other.ai.k.short : "";
+        play(gained ? SFX.pass : SFX.passed);
+        if (S.banT <= 0) banner((gained ? "PASSED " : "PASSED BY ") + who, 40);
       }
 
       function aiStep(c) {
@@ -2230,8 +2309,12 @@
            itself and drove in circles when the check put this profile there. */
         if (k.shunt && c !== cars[0]) {
           const you = cars[0];
+          /* it hits back: the tick the player gets past it, and close, it aims
+             at the player for a longer burst than the old alongside shove */
+          const ah = c.prog > you.prog ? 1 : 0;
+          if (a.aheadPrev && !ah && fx.dist(you.x - c.x, you.y - c.y) < (SHUNT_RANGE << 1)) a.shuntT = SHUNT_TICKS << 1;
+          a.aheadPrev = ah;
           if (a.shuntT > 0) { a.shuntT--; tx = you.x; ty = you.y; }
-          else if (fx.dist(you.x - c.x, you.y - c.y) < SHUNT_RANGE) a.shuntT = SHUNT_TICKS;
         }
 
         let steer = steerToward(c, tx, ty, k.gain);
@@ -2269,13 +2352,24 @@
            the same piece of road, and without this they shuffle along in a scrum
            rather than overtaking. The steer is away from whichever side the other
            car is on, and a car right in front is also a reason to lift. */
-        const ahead = nearestAhead(c);
+        const ahead = nearestAhead(c, CAR_LOOK);
         if (ahead) {
           const hx = fx.cos(hh), hy = fx.sin(hh);
           const cx = ahead.x - c.x, cy = ahead.y - c.y;
           const side = fx.asr(hx * cy - hy * cx, 8);
           steer = side > 0 ? -1 : 1;
           if (fx.dist(cx, cy) < CAR_CLOSE) CTL.throttle = 0;
+        } else {
+          /* a car further ahead, inside the wake's reach: tuck in behind it,
+             and the steer away above takes over once the gap has closed, which
+             is the slingshot a person plays by hand */
+          const lure = nearestAhead(c, DRAFT_RANGE);
+          if (lure && a.avoidT <= 0 && steer === 0 && !block) {
+            const lx = lure.x - c.x, ly = lure.y - c.y;
+            const lside = fx.asr(fx.cos(hh) * ly - fx.sin(hh) * lx, 8);
+            if (lside > (DRAFT_WIDTH >> 1)) steer = 1;
+            else if (lside < -(DRAFT_WIDTH >> 1)) steer = -1;
+          }
         }
 
         /* mistakes, the only source of rival imperfection */
@@ -2308,6 +2402,16 @@
         let allow = fx.mul(fx.mul(cap, grip), fx.clamp(ONE - effBend * CORNER_SCALE, CORNER_MIN, ONE));
         const speed = speedNow;
         if (hole) allow = allow >> 1;
+        /* the drifter: through a hard bend it keeps its speed up in a slide
+           (sparks from carParts once it has held it a while) and the exit pays
+           a half turbo, which is how it gets round faster and looser */
+        if (k.drift) {
+          if (bend >= AI_DRIFT_BEND && speed > (cap >> 1) && !hole) { c.driftT++; allow += allow >> 2; }
+          else {
+            if (c.driftT >= DRIFT_CHARGE && c.boostT < (DRIFT_BOOST >> 1)) c.boostT = DRIFT_BOOST >> 1;
+            c.driftT = 0;
+          }
+        }
         if (speed > allow) { CTL.throttle = 0; CTL.brake = 1; }
         else if (speed > cap) CTL.throttle = 0;
 
@@ -2355,7 +2459,16 @@
       function updateRace() {
         race.tick++;
         if (race.state === RS_COUNT) {
-          if (--race.count <= 0) { race.state = RS_RACE; banner("GO", 40); play(SFX.go); }
+          const hd = con.input.held;
+          if (hd.up || hd.a) { if (race.gasAt === 0) race.gasAt = race.count; } else race.gasAt = 0;
+          if (--race.count <= 0) {
+            race.state = RS_RACE; banner("GO", 40); play(SFX.go);
+            if (!cars[0].ai && race.gasAt > 0 && race.gasAt <= START_WINDOW) {
+              cars[0].boostT = START_BOOST; play(SFX.turbo);
+              if (!S.demo && !S.assess) { S.skStart = 1; bankMiles(cars[0], SK_START); banner("GOOD START +" + SK_START, 50); }
+              else banner("GOOD START", 50);
+            }
+          }
           else if (race.count % 60 === 0) {
             banner(race.count >= 120 ? "3" : (race.count >= 60 ? "2" : "1"), 50);
             play(SFX.count);
@@ -2377,6 +2490,7 @@
         for (let i = 0; i < cars.length; i++) carParts(cars[i]);
         if (con.dev) trackStuck();
         sortOrder();
+        watchOvertakes();
         if (race.closeNow) { race.closeNow = 0; closeTrack(); }
         else if (race.closeT > 0 && --race.closeT === 0) closeTrack();
         stepCamera();
@@ -2860,6 +2974,22 @@
         }
         for (let i = 0; i < o.length; i++) if (o[i].z === 0) drawCar(o[i]);
         for (let i = 0; i < o.length; i++) if (o[i].z > 0) drawCar(o[i]);
+        for (let i = 0; i < o.length; i++) if (o[i].draftT > 0 && o[i].state === ST_RACE) drawWake(o[i]);
+      }
+
+      /* Streaks beside a car in another's wake: a decoration, not read by the
+         simulation. */
+      function drawWake(c) {
+        const hh = (c.h >> 8) & 255;
+        const bx = fx.cos(hh), by = fx.sin(hh);
+        const sx = fx.asr(c.x - cam.x, 8), sy = fx.asr(c.y - cam.y, 8) - (c.z >> 8);
+        for (let k = 0; k < 3; k++) {
+          const back = 9 + ((k * 7 + S.tick) % 14);
+          const off = (k & 1) ? 6 : -6;
+          const px = sx - fx.asr(bx * back + by * off, 8);
+          const py = sy - fx.asr(by * back - bx * off, 8);
+          gfx.rect(px, py, 2, 1, PAL.white);
+        }
       }
 
       /* The eight light meter, filled from the middle outward: red toward a
@@ -3028,26 +3158,30 @@
         const gross = claim(S.miles, V ? V.rate : 0);
         const ded = S.penalty + S.gantry + S.zone;
         gfx.hline(30, 100, 260, PAL.greyD);
-        let y = 108;
+        let y = 105;
+        /* the skill miles, itemised: these are already inside the miles below */
+        if (S.skStart) { row(y, "GOOD START", "+" + SK_START + " MI", PAL.mint); y += 11; }
+        if (S.skClean) { row(y, S.skClean + (S.skClean === 1 ? " CLEAN LAP" : " CLEAN LAPS"), "+" + S.skClean * SK_CLEAN + " MI", PAL.mint); y += 11; }
+        if (S.skDrift) { row(y, S.skDrift + (S.skDrift === 1 ? " DRIFT TURBO" : " DRIFT TURBOS"), "+" + S.skDrift * SK_DRIFT + " MI", PAL.mint); y += 11; }
         if (V && V.rate) {
-          row(y, miles(S.miles) + " MILES AT " + V.rate + "P", pence(gross)); y += 12;
+          row(y, miles(S.miles) + " MILES AT " + V.rate + "P", pence(gross)); y += 11;
         } else {
-          row(y, miles(at45) + " MILES AT " + R_FIRST + "P", pence(at45 * R_FIRST)); y += 12;
-          if (at25 > 0) { row(y, miles(at25) + " MILES AT " + R_AFTER + "P", pence(at25 * R_AFTER)); y += 12; }
+          row(y, miles(at45) + " MILES AT " + R_FIRST + "P", pence(at45 * R_FIRST)); y += 11;
+          if (at25 > 0) { row(y, miles(at25) + " MILES AT " + R_AFTER + "P", pence(at25 * R_AFTER)); y += 11; }
         }
-        row(y, "MILEAGE CLAIM", pence(gross)); y += 14;
-        if (S.gantry) { row(y, "LESS ULEZ GANTRIES", pence(S.gantry)); y += 12; }
-        if (S.penalty) { row(y, "LESS SPEED CAMERAS", pence(S.penalty)); y += 12; }
-        if (S.zone) { row(y, "LESS CONGESTION CHARGE", pence(S.zone)); y += 12; }
+        row(y, "MILEAGE CLAIM", pence(gross)); y += 13;
+        if (S.gantry) { row(y, "LESS ULEZ GANTRIES", pence(S.gantry)); y += 11; }
+        if (S.penalty) { row(y, "LESS SPEED CAMERAS", pence(S.penalty)); y += 11; }
+        if (S.zone) { row(y, "LESS CONGESTION CHARGE", pence(S.zone)); y += 11; }
         gfx.hline(30, y - 3, 260, PAL.greyD);
-        row(y + 2, "CLAIM SO FAR", pence(gross - ded));
-        if (S.raceBest) row(y + 18, "BEST LAP", lapTime(S.raceBest));
-        if ((S.tick >> 4) & 1) gfx.textC("PRESS START", 160, 224, PAL.white, 1);
+        row(y + 1, "CLAIM SO FAR", pence(gross - ded));
+        if (S.raceBest) row(y + 13, "BEST LAP", lapTime(S.raceBest));
+        if ((S.tick >> 4) & 1) gfx.textC("PRESS START", 160, 231, PAL.white, 1);
       }
 
-      function row(y, label, value) {
+      function row(y, label, value, col) {
         gfx.text(label, 30, y, PAL.dim, 1);
-        gfx.textR(value, 290, y, PAL.white, 1);
+        gfx.textR(value, 290, y, col === undefined ? PAL.white : col, 1);
       }
 
       /* The dev overlay: the seed, and per car the place, the lap, the progress
@@ -3105,8 +3239,9 @@
         const riv = eventRivals(S.event, veh);
         gfx.text("IN THIS EVENT", 14, 108, PAL.dim, 1);
         for (let i = 0; i < riv.length; i++) {
-          drawCarIcon(RIVAL_ORDER[riv[i]], 14, 122 + i * 13);
-          gfx.text(AI_KIND[riv[i]].name, 34, 122 + i * 13, PAL.greyL, 1);
+          drawCarIcon(RIVAL_ORDER[riv[i]], 14, 122 + i * 20);
+          gfx.text(AI_KIND[riv[i]].name, 34, 122 + i * 20, PAL.greyL, 1);
+          gfx.text(AI_KIND[riv[i]].tag, 34, 131 + i * 20, PAL.dim, 1);
         }
 
         gfx.vline(178, 100, 96, PAL.greyD);

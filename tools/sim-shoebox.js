@@ -228,13 +228,13 @@ class Ctx2D {
    game.js as it is, plus the HOOK line before create()'s init block.
    ===================================================================== */
 const HOOK_AT = "\n  loadBest();\n  buildGrid();\n  resetActors();\n";
-const HOOK = "\n  if (typeof __TM_HOOK === \"function\") __TM_HOOK({ S: S, MAZE_SRC: MAZE_SRC, COLS: COLS, ROWS: ROWS, T: T, OX: OX, OY: OY, MW: MW," +
+const HOOK = "\n  if (typeof __TM_HOOK === \"function\") __TM_HOOK({ S: S, MAZE_SRC: MAZE_SRC, MAZE_B: MAZE_B, COLS: COLS, ROWS: ROWS, T: T, OX: OX, OY: OY, MW: MW," +
   " DOOR_X: DOOR_X, DOOR_Y: DOOR_Y, HOUSE_Y: HOUSE_Y, UP: UP, LEFT: LEFT, DOWN: DOWN, RIGHT: RIGHT, C: C, HEAD: HEAD, BODY_PAC: BODY_PAC," +
   " BODY_INS: BODY_INS, BODY_FRIGHT: BODY_FRIGHT, BODY_CASE: BODY_CASE, PAL_PAC: PAL_PAC, PAL_INS: PAL_INS, PAL_FRIGHT: PAL_FRIGHT, PAL_CASE: PAL_CASE," +
   " G: G, GHOST_DEFS: GHOST_DEFS, DESK_PLAN: DESK_PLAN, FRIGHT_SECS: FRIGHT_SECS, BONUS_VALUE: BONUS_VALUE, LOGO_FONT: LOGO_FONT, GOLD: GOLD," +
   " LOGO_SC: LOGO_SC, LOGO_W: LOGO_W, LOGO_H: LOGO_H, Snd: Snd, Bgm: Bgm, pacSprite: pacSprite, insSprite: insSprite, frightSprite: frightSprite," +
   " caseSprite: caseSprite, renderMaze: renderMaze, buildLogo: buildLogo, drawEnvelope: drawEnvelope, drawText: drawText, money: money, pad: pad," +
-  " taxYear: taxYear, ghostSpeed: ghostSpeed, get grid() { return grid; }, get mazeCache() { return mazeCache; }," +
+  " taxYear: taxYear, ghostSpeed: ghostSpeed, buildGrid: buildGrid, get grid() { return grid; }, get mazeCache() { return mazeCache; }," +
   " get logoCache() { return logoCache; }, get logoPixels() { return logoPixels; } });";
 let GAME_SRC = null;
 function gameSource() {
@@ -403,7 +403,7 @@ function boot(opts) {
 const MODES = ["attract", "ready", "play", "dying", "cleared", "over"];
 const GSTATES = ["house", "leave", "out", "eyes", "enter"];
 const SLOT_NAMES = ["mode", "t", "tick", "score", "best", "lives", "level", "owed", "dots", "dotsEaten", "frightT", "frightChain",
-  "modeIdx", "modeT", "bonusT", "bonusShownAt", "bonusFlash", "freeze", "flash", "paused",
+  "modeIdx", "modeT", "bonusT", "bonusShownAt", "bonusFlash", "freeze", "flash", "paused", "lost",
   "pac.x hi", "pac.x lo", "pac.y hi", "pac.y lo", "pac.dir", "pac.want", "pac.speed hi", "pac.speed lo", "pac.anim", "pac.dead"];
 for (let i = 0; i < 4; i++) ["x hi", "x lo", "y hi", "y lo", "dir", "want", "state", "releaseDots", "houseT", "bob hi", "bob lo", "fright", "eaten", "phase"]
   .forEach(function (k) { SLOT_NAMES.push("ghost" + i + "." + k); });
@@ -418,7 +418,7 @@ function dbl(out, v) { F64[0] = v; out.push(U32[1] | 0, U32[0] | 0); }
 function digest(T) {
   const S = T.S, out = [];
   const head = [MODES.indexOf(S.mode), S.t, S.tick, S.score, S.best, S.lives, S.level, S.owed, S.dots, S.dotsEaten, S.frightT, S.frightChain,
-    S.modeIdx, S.modeT, S.bonusT, S.bonusShownAt, S.bonusFlash, S.freeze, S.flash, S.paused];
+    S.modeIdx, S.modeT, S.bonusT, S.bonusShownAt, S.bonusFlash, S.freeze, S.flash, S.paused, S.lost];
   head.forEach(function (v, i) { out.push(int(v, SLOT_NAMES[i])); });
   const p = S.pac;
   dbl(out, p.x); dbl(out, p.y); out.push(int(p.dir, "pac.dir"), int(p.want, "pac.want")); dbl(out, p.speed); out.push(int(p.anim, "pac.anim"), int(p.dead, "pac.dead"));
@@ -429,7 +429,7 @@ function digest(T) {
     out.push(int(g.fright, "fright"), int(g.eaten, "eaten"), int(g.phase, "phase"));
   });
   out.push(S.popups.length);
-  S.popups.forEach(function (q) { dbl(out, q.x); dbl(out, q.y); out.push(int(q.t, "popup.t"), int(parseInt(q.text, 10), "popup.text"), q.col === T.C.cyan ? 1 : 0); });
+  S.popups.forEach(function (q) { dbl(out, q.x); dbl(out, q.y); out.push(int(q.t, "popup.t"), int(q.text === "1UP" ? -1 : q.text === "ALL 4" ? -2 : parseInt(q.text, 10), "popup.text"), q.col === T.C.cyan ? 1 : 0); });
   let h = 0x811c9dc5;
   const grid = T.grid;
   for (let r = 0; r < grid.length; r++) for (let c = 0; c < grid[r].length; c++) h = Math.imul(h ^ grid[r][c].charCodeAt(0), 0x01000193) >>> 0;
@@ -490,7 +490,7 @@ function run(inst, ticks, tape, opts) {
     const was = inst.T.S.mode;
     inst.game.update();
     /* opts.level: every new game starts in that year, as ?dev&level=N does in the C */
-    if (o.level && (was === "attract" || was === "over") && inst.T.S.mode === "ready") inst.T.S.level = o.level;
+    if (o.level && (was === "attract" || was === "over") && inst.T.S.mode === "ready") { inst.T.S.level = o.level; inst.T.buildGrid(); }
     inst.game.draw();
     const ph = hashRGB(inst.screen.px);
     const d = digest(inst.T);
@@ -662,7 +662,7 @@ function makeTape(spec, seed, ticks, level) {
     feed(inst.input, v);
     const was = S.mode;
     inst.game.update();
-    if (level && (was === "attract" || was === "over") && inst.T.S.mode === "ready") inst.T.S.level = level;
+    if (level && (was === "attract" || was === "over") && inst.T.S.mode === "ready") { inst.T.S.level = level; inst.T.buildGrid(); }
   }
   return tape;
 }

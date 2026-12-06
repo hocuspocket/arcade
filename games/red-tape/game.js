@@ -77,6 +77,7 @@
     staggerRecover: 0.35,   // fraction of health they get back up with
     serveRange: 22, serveTicks: 18, serveHitAt: 9,
     hitstop: 3, hitstopHeavy: 6,
+    lull: 60,               // ticks without a swing before a waiting agent skips his cooldown
     grabBreak: 105,         // ticks before a held agent breaks free
     maxAttackers: 2,        // agents allowed to swing at once
     playerHitstun: 12, playerKnockLie: 40, playerGetup: 16, playerInvuln: 24
@@ -935,7 +936,7 @@
     returns: 0, penalties: 0, continues: 0,
     zone: 0, camX: 0, camLocked: true, waveSpawned: false, waveQueue: [],
     player: null, enemies: [], served: [], projectiles: [], pickups: [], bins: [], popups: [],
-    freeze: 0, shake: 0, combo: 0, comboT: 0, paused: false, showBoxes: false,
+    freeze: 0, shake: 0, combo: 0, comboT: 0, streakNext: 8, chain: 0, chainT: 0, lull: 0, paused: false, showBoxes: false,
     hitsLanded: 0, hitsTaken: 0,
     // story, season card, celebration and the final sign-out (see STORY AND CELEBRATION)
     story: null, snap: { hitsLanded: 0, hitsTaken: 0, penalties: 0 }, season: null, papers: [], flecks: [],
@@ -963,7 +964,7 @@
     S.days = LV().days; S.dayAcc = 0; S.returns = 0;
     S.zone = 0; S.camX = 0; S.camLocked = true; S.waveSpawned = false; S.waveQueue = [];
     S.enemies = []; S.served = []; S.projectiles = []; S.pickups = []; S.popups = [];
-    S.freeze = 0; S.shake = 0; S.combo = 0; S.comboT = 0;
+    S.freeze = 0; S.shake = 0; S.combo = 0; S.comboT = 0; S.streakNext = 8; S.chain = 0; S.chainT = 0; S.lull = 0;
     S.lightT = LV().dark ? 420 : 0; S.lightOff = 0;
     S.windT = LV().wind ? 360 : 0; S.gust = 0; S.edgeT = 0; SNOW.length = 0;
     S.papers.length = 0; S.flecks.length = 0; S.signOut = false; S.signT = 0; S.season = null;
@@ -979,7 +980,7 @@
   }
   function queueWave(i) {
     S.waveQueue = LV().waves[i].map(function (e) { return { type: e[0], side: e[1], t: e[2] }; });
-    S.waveSpawned = true; S.waveT = 0;
+    S.waveSpawned = true; S.waveT = 0; S.lull = 0;
     if (LV().bossTrack && i === ZONES - 1 && S.mode === "play") Bgm.play(LV().bossTrack);
   }
   function newGame() {
@@ -1225,12 +1226,20 @@
   }
   function serve(e) {
     if (!e.summoned) S.returns++;
-    S.combo = 0;
+    S.comboT = 90;   // serving keeps the flow going
     Snd.serve(); hitstop(4);
     if (e.T.boss && e.servesLeft > 1) {
       e.servesLeft--; e.phase++; e.hp = e.maxhp; e.state = "reboot"; e.st = 0; e.timer = 110; e.bursts = 0;
       popup(e.x, e.y - e.h - 8, "YEAR CLOSED  " + e.servesLeft + " OPEN", C.green, 60);
       return;
+    }
+    if (!e.T.boss) {   // two kneelers filed inside four seconds: a chain, and the calendar pays for it
+      S.chain = S.tick - S.chainT <= 240 && S.chain > 0 ? S.chain + 1 : 1; S.chainT = S.tick;
+      if (S.chain > 1) {
+        const bonus = units(Math.min(S.chain - 1, 3));
+        S.days = Math.min(LV().days, S.days + bonus);
+        popup(S.player.x, S.player.y - S.player.h - 8, "CHAIN x" + S.chain + "  +" + bonus + " " + unitName(), C.amber, 60);
+      }
     }
     e.state = "served"; e.st = 0; e.face = S.player.face * -1;
     popup(e.x, e.y - e.h - 8, e.T.boss ? "NO FURTHER ACTION" : "FILED", C.green, 55);
@@ -1411,13 +1420,14 @@
           });
         }
         if (T.thrower) {
-          if (e.cd <= 0 && Math.abs(p.y - e.y) < 9 && Math.abs(p.x - e.x) > 50) { e.state = "windup"; e.st = 0; }
-        } else if (dist <= 6 && e.cd <= 0 && Math.abs(p.y - e.y) < 9 && attackersActive() < attackLimit() && p.state !== "lie" && p.state !== "getup") {
+          if ((e.cd <= 0 || S.lull > TUNE.lull) && Math.abs(p.y - e.y) < 9 && Math.abs(p.x - e.x) > 50) { e.state = "windup"; e.st = 0; }
+        } else if (dist <= 6 && (e.cd <= 0 || S.lull > TUNE.lull) && Math.abs(p.y - e.y) < 9 && attackersActive() < attackLimit() && p.state !== "lie" && p.state !== "getup") {
           e.state = "windup"; e.st = 0;
         }
         break;
       }
       case "windup": {
+        S.lull = 0;
         e.face = p.x > e.x ? 1 : -1;
         if (e.st >= T.windup) { e.state = "strike"; e.st = 0; e.hitDone = false; }
         break;
@@ -1621,9 +1631,18 @@
 
     S.popups = S.popups.filter(function (q) { q.t--; q.y += q.vy; return q.t > 0; });
     if (S.comboT > 0) { S.comboT--; if (S.comboT === 0) S.combo = 0; }
+    if (S.combo === 0) S.streakNext = 8;
+    else if (S.combo >= S.streakNext) {   // every eighth hit of a streak hands back a day
+      S.streakNext += 8;
+      const gain = units(1);
+      S.days = Math.min(LV().days, S.days + gain);
+      popup(S.player.x, S.player.y - S.player.h - 8, S.combo + " HIT STREAK  +" + gain + " " + unitName(), C.cyan, 60);
+      Snd.pickup(); shake(1);
+    }
     if (S.shake > 0) S.shake = Math.max(0, S.shake - 0.25);
 
     if (S.freeze > 0) { S.freeze--; return; }
+    S.lull++;
 
     // calendar
     S.dayAcc++;
@@ -2718,7 +2737,8 @@
     drawTextR(ctx, LV().name + "  " + (S.zone + 1) + "/" + ZONES, W - 6, 22, C.dim, 1);
 
     if (S.combo > 1 && S.mode === "play") {
-      drawTextR(ctx, S.combo + " HITS", W - 6, 40, C.cyan, 1);
+      if (S.combo >= 5) drawTextR(ctx, S.combo + " HITS", W - 6, 38, C.amber, 2);
+      else drawTextR(ctx, S.combo + " HITS", W - 6, 40, C.cyan, 1);
     }
     // GO prompt
     if (!S.camLocked && S.mode === "play" && Math.floor(S.tick / 16) % 2 === 0) {

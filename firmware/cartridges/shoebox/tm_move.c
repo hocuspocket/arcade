@@ -39,30 +39,55 @@ static void pacCentre(mover_t *e, int c, int r)
     if (e->want != e->dir && !isWall(c + DX[e->want], r + DY[e->want])) e->dir = e->want;
 }
 
+/* a reversal takes effect at once, and a turn pressed up to 3 px late still takes the corner */
+static void steer(void)
+{
+    mover_t *p = &S.pac.m;
+    if (p->want == p->dir) return;
+    if (p->want == OPP[p->dir]) { p->dir = p->want; return; }
+    const int tc = (int)floor(p->x / T), tr = (int)floor(p->y / T);
+    const int cx = tc * T + T / 2, cy = tr * T + T / 2;
+    const double past = (p->x - cx) * DX[p->dir] + (p->y - cy) * DY[p->dir];
+    if (past > 0 && past <= 3 && !isWall(tc + DX[p->want], tr + DY[p->want])) { p->x = cx; p->y = cy; p->dir = p->want; }
+}
+
+/* Each inspector hunts differently: Assessor straight at you; Algorithm four
+   tiles ahead (the ambush); Junior dawdles at his corner until you are close,
+   then lunges; Compliance patrols the lower left and breaks off to chase when
+   you come near. */
+static const int PATROL[2][2] = { { 2, 11 }, { 9, 15 } };
+static int farFrom(const ghost_t *g, int n)
+{
+    int p[2], gt[2];
+    tileOf(&S.pac.m, p);
+    tileOf(&g->m, gt);
+    return (gt[0] - p[0]) * (gt[0] - p[0]) + (gt[1] - p[1]) * (gt[1] - p[1]) > n;
+}
+
 static void chaseTarget(const ghost_t *g, int out[2])
 {
     int p[2];
     tileOf(&S.pac.m, p);
     const int pd = S.pac.m.dir;
-    if (g->idx == 0) { out[0] = p[0] - DX[pd] * 3; out[1] = p[1] - DY[pd] * 3; return; }
-    if (g->idx == 1) { out[0] = COLS - 1 - p[0]; out[1] = ROWS - 1 - p[1]; return; }
-    int gt[2];
-    tileOf(&g->m, gt);
+    if (g->idx == 0) { out[0] = p[0]; out[1] = p[1]; return; }
+    if (g->idx == 1) { out[0] = p[0] + DX[pd] * 4; out[1] = p[1] + DY[pd] * 4; return; }
     if (g->idx == 2) {
-        if (gt[0] - p[0] > 2 || p[0] - gt[0] > 2) { out[0] = p[0]; out[1] = gt[1]; }
+        if (farFrom(g, 64)) { out[0] = g->corner[0]; out[1] = g->corner[1]; }
         else { out[0] = p[0]; out[1] = p[1]; }
         return;
     }
-    const int dd = (gt[0] - p[0]) * (gt[0] - p[0]) + (gt[1] - p[1]) * (gt[1] - p[1]);
-    if (dd <= 36) { out[0] = p[0]; out[1] = p[1]; }
-    else { out[0] = g->corner[0]; out[1] = g->corner[1]; }
+    if (farFrom(g, 36)) { const int *w = PATROL[(S.modeT / 360) & 1]; out[0] = w[0]; out[1] = w[1]; }
+    else { out[0] = p[0]; out[1] = p[1]; }
 }
 
 static int atDesk(void)
 {
     int64_t acc = 0;
     for (int i = 0; i < TM_DESK_PLAN_N; i++) {
-        acc += (int64_t)tm_desk_plan[i] * 60;
+        /* each year the inspectors leave their desks a second sooner, never below two seconds */
+        int64_t secs = tm_desk_plan[i];
+        if (i % 2 == 0) { secs -= S.level - 1; if (secs < 2) secs = 2; }
+        acc += secs * 60;
         if (S.modeT < acc) return i % 2 == 0;
     }
     return 0;
@@ -81,7 +106,7 @@ static void ghostCentre(mover_t *e, int c, int r)
     if (g->state != G_OUT) return;
     if (g->fright) { pickDir(g, NULL, 1); return; }
     int target[2];
-    if (atDesk()) { target[0] = g->corner[0]; target[1] = g->corner[1]; }
+    if (atDesk() && !(g->idx == 0 && surcharge() > 0)) { target[0] = g->corner[0]; target[1] = g->corner[1]; }
     else chaseTarget(g, target);
     pickDir(g, target, 0);
 }
@@ -141,6 +166,8 @@ static void stepGhost(ghost_t *g)
     else if (g->fright) sp = 0.86;
     else {
         sp = ghostSpeed();
+        if (g->idx == 0) sp += surcharge() * 0.08;
+        if (g->idx == 2) sp += farFrom(g, 64) ? -0.2 : 0.12;   /* dawdle, then lunge */
         int tl[2];
         tileOf(&g->m, tl);
         if (tl[1] == 8 && (tl[0] <= 5 || tl[0] >= 20)) sp = 0.72;

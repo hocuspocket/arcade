@@ -72,6 +72,18 @@ static double ghostSpeed(void)
     const double v = 1.34 + (S.level - 1) * 0.05;
     return v < 1.70 ? v : 1.70;
 }
+/* the last receipts of a return carry a surcharge: the Assessor stops going back to his desk and speeds up */
+static int surcharge(void) { return S.owed <= 150 ? 2 : (S.owed <= 400 ? 1 : 0); }
+static void addScore(int v)
+{
+    const int was = S.score;
+    S.score += v;
+    if ((was < 5000 && S.score >= 5000) || (was < 15000 && S.score >= 15000)) {
+        S.lives++;
+        pushPopup(S.pac.m.x, S.pac.m.y - 10, 80, -1, TM_C_pac);   /* text -1 is "1UP" */
+        Snd_clear();
+    }
+}
 static void taxYear(char *out, size_t n)
 {
     const int a = 24 + (S.level - 1);
@@ -91,7 +103,9 @@ static int isWall(int c, int r) { const char ch = at(c, r); return ch == '#' || 
 
 static void buildGrid(void)
 {
-    for (int r = 0; r < ROWS; r++) memcpy(grid[r], tm_maze_src[r], COLS);
+    const char (*src)[TM_COLS + 1] = (S.level >= 3 && S.level % 2 == 1) ? tm_maze_b : tm_maze_src;
+    for (int r = 0; r < ROWS; r++) memcpy(grid[r], src[r], COLS);
+    mazeCacheFlash = -1;
     grid[12][13] = ' ';                          /* player start tile carries no receipt */
     S.dots = 0; S.owed = 0;
     for (int r = 0; r < ROWS; r++) for (int c = 0; c < COLS; c++) {
@@ -139,6 +153,7 @@ static void startLevel(void)
     buildGrid();
     resetActors();
     S.bonusT = 0; S.bonusShownAt = 0;
+    S.lost = 0;
     S.mode = M_READY; S.t = 0;
 }
 

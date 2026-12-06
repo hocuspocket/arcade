@@ -95,6 +95,34 @@ static int bestPass(const gs_player_s *p, int32_t face)
     V.y = bs;
     return best;
 }
+/* B with a direction held: the mate best lined up with the stick (a cone by dot product), or -1 */
+static int stickPass(const gs_player_s *p, int32_t sx, int32_t sy)
+{
+    const gs_team_s *t = &TM[p->team];
+    const int diag = sx != 0 && sy != 0;
+    int best = -1;
+    int32_t bs = -100000;
+    for (int i = p->team * 6; i < p->team * 6 + 6; i++) {
+        const gs_player_s *q = &PL[i];
+        if (q == p || q->off || isDown(q)) continue;
+        const int32_t dx = q->x - p->x, dy = q->y - p->y, d = fx_dist(dx, dy) >> 8;
+        if (d < 28 || d > 330) continue;
+        const int32_t qx = q->x >> 8, qy = q->y >> 8;
+        if (qx < LEFT_X + 6 || qx > RIGHT_X - 6 || qy < TOP_Y + 4 || qy > BOT_Y - 4) continue;
+        const int32_t dot = (dx >> 8) * sx + (dy >> 8) * sy;
+        if (dot <= 0) continue;
+        const int32_t cosv = diag ? ((fx_div(dot, d) * 181) >> 8) : fx_div(dot, d);
+        if (cosv < 150) continue;
+        nearestOpp(q, 64 * ONE);
+        const int32_t open = V.x >> 8;
+        int32_t score = cosv * 2 + open * 2 - (d >> 2);
+        if (q->pos == POS_GK) score -= 160;
+        if (laneBlocked(p, q)) score -= 120;
+        if (q->captain && t->human) score += 24;
+        if (score > bs) { bs = score; best = i; }
+    }
+    return best;
+}
 static void passTo(gs_player_s *p, gs_player_s *q, int forceLob)
 {
     const int32_t d = fx_dist(q->x - p->x, q->y - p->y);

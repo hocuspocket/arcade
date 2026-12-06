@@ -32,7 +32,7 @@ ok("every building wears a wall texture, and its blank wall follows it", (functi
 ok("no building is lower than the camera can see over (two storeys at least)", (function () { for (let i = 0; i < N * N; i++) if (M.bh[i] === 1) return false; return true; })());
 eq("the sine: 1024 steps", A.sin.length, 1024);
 eq("the sine: a quarter turn is one", A.sin[256], 16384);
-eq("five vehicles", A.vehicles.length, 5);
+eq("six vehicles", A.vehicles.length, 6);
 A.vehicles.forEach(function (v) { eq(v.name + ": a sprite for every heading at every size", v.sprites.length, A.carHeadings * A.carSizes.length); });
 ok("every vehicle is drawn in the first paint, for the game to recolour", A.vehicles.every(function (v) {
   return v.sprites.every(function (sp) { for (let i = 0; i < sp.data.length; i++) if (sp.data[i] >= A.idx.paint + 4 && sp.data[i] < A.idx.paint + 24) return false; return true; });
@@ -141,7 +141,7 @@ ok("the sea lies to the south and the pier runs into it", M.floor[120 * N + 10] 
 {
   const kinds = Array.from(M.prop).map(function (v) { return v & 63; });
   ok("every tile's street furniture is a kind there is", kinds.every(function (k) { return k <= A.propCount; }));
-  A.props.forEach(function (p, k) { ok("the town has a " + p.name + " somewhere", kinds.indexOf(k + 1) >= 0); });
+  A.props.forEach(function (p, k) { if (p.name === "roadBar") return; /* the flood puts these up at run time */ ok("the town has a " + p.name + " somewhere", kinds.indexOf(k + 1) >= 0); });
   /* on the pavements: lamps at their steady pace, benches with their backs to the road, nothing on a lane */
   const F = A.floorId, toStreet = {}, id = function (n) { return A.props.findIndex(function (p) { return p.name === n; }) + 1; };
   toStreet[F.kerb0] = 0; toStreet[F.kerb1] = 1; toStreet[F.kerb2] = 2; toStreet[F.kerb3] = 3;
@@ -170,38 +170,38 @@ ok("the manual's lines fit the console's screen and its font", P.manualLines.eve
 ok("a building is solid, a road is not, the sea is", P.solidAt(4 << TS, 4 << TS) && !P.solidAt(40 << TS, 101 << TS) && P.solidAt(10 << TS, 120 << TS));
 {
   const c = car(20, 101, 0);
-  for (let t = 0; t < 400; t++) P.carStep(c, K.GAS, V, fx);
+  for (let t = 0; t < 400; t++) P.carStep(c, K.GAS, V, fx, 0);
   ok("flat out on the quay road the car reaches its top speed and no more", c.speed > V.top - 12 && c.speed <= V.top, "speed " + c.speed);
   ok("and has gone east in a straight line", (c.y >> TS) === 101 && (c.x >> TS) > 40);
   const x0 = c.x;
   let t = 0;
-  while (c.speed > 4 && t < 300) { P.carStep(c, K.BRAKE, V, fx); t++; }
+  while (c.speed > 4 && t < 300) { P.carStep(c, K.BRAKE, V, fx, 0); t++; }
   ok("the brake stops it inside two seconds and thirty metres", t < 120 && c.x - x0 < (8 << TS), t + " ticks, " + ((c.x - x0) >> TS) + " tiles");
-  for (let k = 0; k < 120; k++) P.carStep(c, K.BRAKE, V, fx);
+  for (let k = 0; k < 120; k++) P.carStep(c, K.BRAKE, V, fx, 0);
   ok("held, the brake reverses, slowly", c.speed < -20 && c.speed > -(V.top >> 1), "speed " + c.speed);
 }
 {
   const c = car(20, 101, 0);
-  for (let t = 0; t < 30; t++) P.carStep(c, K.LEFT, V, fx);
+  for (let t = 0; t < 30; t++) P.carStep(c, K.LEFT, V, fx, 0);
   eq("a car that is not moving cannot be steered", c.h, 0);
-  for (let t = 0; t < 60; t++) P.carStep(c, K.GAS, V, fx);
+  for (let t = 0; t < 60; t++) P.carStep(c, K.GAS, V, fx, 0);
   const h0 = c.h;
-  for (let t = 0; t < 30; t++) P.carStep(c, K.GAS | K.RIGHT, V, fx);
+  for (let t = 0; t < 30; t++) P.carStep(c, K.GAS | K.RIGHT, V, fx, 0);
   ok("steering right turns the heading clockwise", P.wrapA(c.h - h0) > 2000, "turned " + P.wrapA(c.h - h0));
 }
 {
   /* into the terrace north of the quay road: it stops at the wall and is not inside it */
   const c = car(20, 101, 49152);
   let worst = 0;
-  for (let t = 0; t < 200; t++) { const hit = P.carStep(c, K.GAS, V, fx); if (hit > worst) worst = hit; }
+  for (let t = 0; t < 200; t++) { const hit = P.carStep(c, K.GAS, V, fx, 0); if (hit > worst) worst = hit; }
   ok("driven at a wall the car stops outside it", !P.boxHits(c.x, c.y, V.radius) && (c.y >> TS) >= 99, "tile " + (c.x >> TS) + ", " + (c.y >> TS));
   ok("and the hit is felt", worst > 60, "hardest " + worst);
 }
 {
   const a = car(40, 54, 0), b = car(40, 54, 0);
-  for (let t = 0; t < 150; t++) { P.carStep(a, K.GAS, V, fx); P.carStep(b, K.GAS, V, fx); }
+  for (let t = 0; t < 150; t++) { P.carStep(a, K.GAS, V, fx, 0); P.carStep(b, K.GAS, V, fx, 0); }
   let slideA = 0, slideB = 0;
-  for (let t = 0; t < 40; t++) { P.carStep(a, K.GAS | K.RIGHT, V, fx); P.carStep(b, K.RIGHT | K.HAND, V, fx); slideA = Math.max(slideA, a.slide); slideB = Math.max(slideB, b.slide); }
+  for (let t = 0; t < 40; t++) { P.carStep(a, K.GAS | K.RIGHT, V, fx, 0); P.carStep(b, K.RIGHT | K.HAND, V, fx, 0); slideA = Math.max(slideA, a.slide); slideB = Math.max(slideB, b.slide); }
   ok("the handbrake lets the back step out further than steering alone", slideB > slideA * 2, "slide " + slideA + " against " + slideB);
 }
 eq("the dial: top speed reads in the sixties", P.mphOf(V.top) > 55 && P.mphOf(V.top) < 70, true);
@@ -318,7 +318,7 @@ const press = function (k) { return (1 << SG.KEY[k]) << 16; }, hold = function (
 /* ---------- headless drives ---------- */
 function drive(cfg, ticks, bot) {
   const inst = SIM.boot(Object.assign({ start: "drive" }, cfg));
-  let worstWall = 0, worstFloor = 0, worstSprite = 0, worstSteps = 0, far = 0;
+  let worstWall = 0, worstFloor = 0, worstSprite = 0, worstSteps = 0, worstFlood = 0, far = 0;
   const x0 = inst.cap.stats().x, y0 = inst.cap.stats().y;
   for (let t = 0; t < ticks; t++) {
     SG.feed(inst.input, bot ? SIM.botKeys(inst, t) : (1 << SG.KEY.a));
@@ -326,11 +326,11 @@ function drive(cfg, ticks, bot) {
     if ((t % 15) === 0) {
       inst.game.draw();
       const s = inst.cap.stats();
-      worstWall = Math.max(worstWall, s.wallPx); worstFloor = Math.max(worstFloor, s.floor); worstSprite = Math.max(worstSprite, s.spritePx); worstSteps = Math.max(worstSteps, s.steps);
+      worstWall = Math.max(worstWall, s.wallPx); worstFloor = Math.max(worstFloor, s.floor); worstSprite = Math.max(worstSprite, s.spritePx); worstSteps = Math.max(worstSteps, s.steps); worstFlood = Math.max(worstFlood, s.floodPx);
       far = Math.max(far, Math.abs(s.x - x0) + Math.abs(s.y - y0));
     }
   }
-  return { inst: inst, wall: worstWall, floor: worstFloor, sprite: worstSprite, steps: worstSteps, far: far, stats: inst.cap.stats() };
+  return { inst: inst, wall: worstWall, floor: worstFloor, sprite: worstSprite, steps: worstSteps, flood: worstFlood, far: far, stats: inst.cap.stats() };
 }
 {
   const r = drive({}, 1800, true);
@@ -358,5 +358,224 @@ function drive(cfg, ticks, bot) {
   ok("start=race from the smoke test's URL is not read as anything", SIM.boot({ start: "race" }).cap.stats().mode === 0);
 }
 
+/* ---------- errands ---------- */
+{
+  /* put the car three tiles short of the errand's target and drive on: the pickup collects, then the drop pays */
+  const inst = town({});
+  function reach() {
+    const t = inst.cap.stats(), c = inst.game.__bot().car;
+    c.x = (t.tx << 12) + 2048 - 12000; c.y = (t.ty << 12) + 2048; c.h = 0; c.speed = 0; c.vx = 0; c.vy = 0;
+    for (let n = 0; n < 120; n++) { SG.feed(inst.input, 1 << SG.KEY.a); inst.game.update(); }
+  }
+  const s0 = inst.cap.stats();
+  ok("a new drive has no cash, a pickup to make and a clock", s0.cash === 0 && s0.jobs === 0 && s0.phase === 0);
+  reach();
+  const s1 = inst.cap.stats();
+  ok("driving through the pickup collects", s1.phase === 1 && s1.jobs === 0, JSON.stringify([s1.phase, s1.jobs]));
+  reach();
+  const s2 = inst.cap.stats();
+  ok("driving through the drop pays and starts the next errand", s2.jobs === 1 && s2.cash > 100 && s2.streak === 1 && s2.phase === 0, JSON.stringify([s2.jobs, s2.cash, s2.streak, s2.phase]));
+  reach(); reach();
+  const s3 = inst.cap.stats();
+  ok("every third errand is a passenger", s3.jobs === 2 && s3.kind === 1 && s3.phase === 0, JSON.stringify([s3.jobs, s3.kind, s3.phase]));
+  reach(); inst.game.draw();
+  ok("a passenger aboard draws its patience", inst.cap.stats().phase === 1);
+  /* the fifth errand is the HMRC getaway: a collector's saloon is set on you once the books are collected */
+  reach(); reach(); reach();
+  const g0 = inst.cap.stats();
+  ok("the fifth errand is the getaway", g0.jobs === 4 && g0.kind === 2 && g0.phase === 0 && g0.hm < 0, JSON.stringify([g0.jobs, g0.kind, g0.phase, g0.hm]));
+  reach(); inst.game.draw();
+  const g1 = inst.cap.stats(), B1 = inst.game.__bot();
+  ok("collecting the books sets the collector after you", g1.phase === 1 && g1.hm >= 0 && B1.cars[g1.hm].hm === 1 && B1.cars[g1.hm].on === 1, JSON.stringify([g1.phase, g1.hm]));
+  /* sit still: it closes up and clamps on, and you are caught */
+  const cashBefore = g1.cash;
+  /* the collector is dropped on the road behind (the test cannot lay a real trail), and the car sits still */
+  { const h = B1.cars[g1.hm], me = B1.car; h.x = me.x - 6000; h.y = me.y; h.h = 0; h.speed = 0; h.vx = 0; h.vy = 0; }
+  for (let n = 0; n < 900; n++) { SG.feed(inst.input, 0); inst.game.update(); }
+  const g2 = inst.cap.stats();
+  ok("sitting still, the collector catches you: the streak ends and a new errand starts", g2.streak === 0 && g2.hm < 0 && g2.phase === 0 && g2.cash === cashBefore, JSON.stringify([g2.streak, g2.hm, g2.phase, g2.cash, cashBefore]));
+}
+{
+  /* and a collector left far behind is shaken off for a bonus */
+  const inst = town({});
+  function reach() {
+    const t = inst.cap.stats(), c = inst.game.__bot().car;
+    c.x = (t.tx << 12) + 2048 - 12000; c.y = (t.ty << 12) + 2048; c.h = 0; c.speed = 0; c.vx = 0; c.vy = 0;
+    for (let n = 0; n < 120; n++) { SG.feed(inst.input, 1 << SG.KEY.a); inst.game.update(); }
+  }
+  for (let n = 0; n < 8; n++) reach();
+  reach();
+  const s = inst.cap.stats(), B = inst.game.__bot();
+  ok("the getaway is on again", s.kind === 2 && s.phase === 1 && s.hm >= 0, JSON.stringify([s.kind, s.phase, s.hm]));
+  const c0 = s.cash, hm = B.cars[s.hm];
+  hm.x += 40 * 4096; hm.speed = 0; hm.vx = 0; hm.vy = 0; hm.dmg = 100;
+  for (let n = 0; n < 200; n++) inst.game.update();
+  const s2 = inst.cap.stats();
+  ok("a collector out of the picture for three seconds is shaken off for a bonus", s2.hm < 0 && s2.cash === c0 + 60, JSON.stringify([s2.hm, s2.cash, c0]));
+}
+{
+  /* a handbrake turn with the collector close behind spins him out, once, and the catch counter eases */
+  const inst = town({});
+  function reach() {
+    const t = inst.cap.stats(), c = inst.game.__bot().car;
+    c.x = (t.tx << 12) + 2048 - 12000; c.y = (t.ty << 12) + 2048; c.h = 0; c.speed = 0; c.vx = 0; c.vy = 0;
+    for (let n = 0; n < 120; n++) { SG.feed(inst.input, 1 << SG.KEY.a); inst.game.update(); }
+  }
+  for (let n = 0; n < 8; n++) reach();
+  reach();
+  const s = inst.cap.stats(), B = inst.game.__bot(), me = B.car, hm = B.cars[s.hm];
+  hm.x = me.x - 5 * 4096; hm.y = me.y; hm.h = 0; hm.speed = 0; hm.vx = 0; hm.vy = 0;
+  let spun = 0;
+  for (let n = 0; n < 60 && !spun; n++) {
+    SG.feed(inst.input, (1 << SG.KEY.a) | (1 << SG.KEY.c) | (1 << SG.KEY.left)); inst.game.update();
+    hm.x = me.x - 5 * 4096; hm.y = me.y;
+    if (inst.cap.stats().hmS > 0) spun = n + 1;
+  }
+  ok("a handbrake turn with him close spins the collector out", spun > 0 && inst.cap.stats().hm >= 0, String(spun));
+  for (let n = 0; n < 100; n++) { SG.feed(inst.input, 0); inst.game.update(); }
+  ok("the spin wears off", inst.cap.stats().hmS === 0);
+}
+{
+  /* a squall comes at fifty seconds, makes the tyres let go, and clears after twenty */
+  const inst = town({});
+  for (let n = 0; n < 2990; n++) inst.game.update();
+  ok("dry before the squall", inst.cap.stats().wet === 0);
+  for (let n = 0; n < 20; n++) inst.game.update();
+  const r = inst.cap.stats();
+  ok("the squall wets the road for about twenty seconds", r.wet > 0 && r.rainT > 1100 && r.rainT <= 1200, JSON.stringify([r.wet, r.rainT]));
+  inst.game.draw();
+  for (let n = 0; n < 1200; n++) inst.game.update();
+  ok("and it clears", inst.cap.stats().wet === 0);
+}
+{
+  /* the goods yard gate: the collector cannot drive into it, and shaking him there pays once */
+  const inst = town({});
+  function reach() {
+    const t = inst.cap.stats(), c = inst.game.__bot().car;
+    c.x = (t.tx << 12) + 2048 - 12000; c.y = (t.ty << 12) + 2048; c.h = 0; c.speed = 0; c.vx = 0; c.vy = 0;
+    for (let n = 0; n < 120; n++) { SG.feed(inst.input, 1 << SG.KEY.a); inst.game.update(); }
+  }
+  for (let n = 0; n < 8; n++) reach();
+  reach();
+  const s = inst.cap.stats(), B = inst.game.__bot(), me = B.car, hm = B.cars[s.hm];
+  /* you in the yard heading east, him at the west mouth, aimed straight in */
+  me.x = (50 << 12) + 2048; me.y = (90 << 12) + 2048; me.h = 0; me.speed = 0; me.vx = 0; me.vy = 0;
+  hm.x = (32 << 12) + 2048; hm.y = (90 << 12) + 2048; hm.h = 0; hm.speed = 0; hm.vx = 0; hm.vy = 0;
+  let inYard = 0;
+  for (let n = 0; n < 150; n++) {
+    inst.game.update();
+    const tx = hm.x >> 12, ty = hm.y >> 12;
+    if (tx >= 36 && tx <= 56 && ty >= 88 && ty <= 93) inYard++;
+    me.x = (50 << 12) + 2048; me.y = (90 << 12) + 2048; me.speed = 0; me.vx = 0; me.vy = 0;
+  }
+  ok("the collector never gets into the goods yard", inYard === 0 && inst.cap.stats().hmG > 0, JSON.stringify([inYard, inst.cap.stats().hmG]));
+  const c0 = inst.cap.stats().cash;
+  me.x += 30 * 4096; hm.dmg = 0;
+  for (let n = 0; n < 260; n++) { me.speed = 0; inst.game.update(); }
+  const s2 = inst.cap.stats();
+  ok("shaking him off after the yard pays the gate bonus once", s2.hm < 0 && s2.hmY === 1 && s2.cash === c0 + 100, JSON.stringify([s2.hm, s2.hmY, s2.cash, c0]));
+}
+{
+  /* the first squall floods the road to the client: the beacon moves and the clock gets ten seconds */
+  const inst = town({});
+  for (let n = 0; n < 2990; n++) inst.game.update();
+  const a = inst.cap.stats();
+  for (let n = 0; n < 20; n++) inst.game.update();
+  const b = inst.cap.stats();
+  ok("the flood moves the client's junction", a.kind === 2 || b.tx !== a.tx || b.ty !== a.ty, JSON.stringify([a.tx, a.ty, b.tx, b.ty]));
+  ok("and adds ten seconds to the clock", a.kind === 2 || b.jt > a.jt + 500, JSON.stringify([a.jt, b.jt]));
+}
+
+{
+  /* the flood marks the shut junction, and the rain's end clears it */
+  const inst = town({});
+  for (let n = 0; n < 3010; n++) inst.game.update();
+  const a = inst.cap.stats();
+  ok("the flooded junction is recorded while it rains", a.kind === 2 || (a.flX !== 0 && a.rainT > 0), JSON.stringify([a.flX, a.flY, a.rainT]));
+  for (let n = 0; n < 1300; n++) inst.game.update();
+  ok("and cleared when the rain stops", inst.cap.stats().flX === 0, String(inst.cap.stats().flX));
+}
+{
+  /* the run arc: a debt to clear within the year, with milestones on the way */
+  const inst = town({ x: "60", y: "54", h: "0" });
+  const s0 = inst.cap.stats();
+  eq("the year starts on day 0, running, no milestone", s0.day + "," + s0.end + "," + s0.mile, "0,0,0");
+  inst.game.bank(2000);
+  for (let n = 0; n < 5; n++) inst.game.update();
+  eq("a quarter of the debt earns the first milestone", inst.cap.stats().mile, 1);
+  inst.game.bank(2000);
+  for (let n = 0; n < 5; n++) inst.game.update();
+  eq("half earns the second, and the sports car is lent", inst.cap.stats().mile, 2);
+  ok("the loan is a car the game keeps", inst.game.__bot().cars.some(function (c) { return c.on && c.veh === 2 && c.keep; }));
+  inst.game.bank(2000);
+  for (let n = 0; n < 5; n++) inst.game.update();
+  eq("three quarters earns the third", inst.cap.stats().mile, 3);
+  inst.game.bank(2000);
+  for (let n = 0; n < 5; n++) inst.game.update();
+  eq("clearing the debt ends the run as a win", inst.cap.stats().end, 1);
+  eq("and the days it took are kept as the best year", inst.cap.stats().bestDays, inst.cap.stats().day + 1);
+}
+{
+  const inst = town({});
+  for (let n = 0; n < 73100; n++) inst.game.update();
+  const s = inst.cap.stats();
+  ok("a year with the debt unpaid ends the run as a loss", s.end === 2 && s.day >= 365, JSON.stringify([s.end, s.day]));
+}
+
+{
+  /* the flood's post-pass is dear when you stand beside it: find the worst frame from every side and distance */
+  const inst = town({});
+  for (let n = 0; n < 3010; n++) { SG.feed(inst.input, 0); inst.game.update(); }
+  const st = inst.cap.stats(), me = inst.game.__bot().car;
+  let w = 0, rows = 0;
+  [1, 2, 3, 5, 8].forEach(function (d) {
+    for (let a = 0; a < 65536; a += 16384) for (let h = 0; h < 65536; h += 8192) {
+      const px = (st.flX << 12) + 2048 + Math.round(Math.cos(a * Math.PI / 32768) * d * 4096), py = (st.flY << 12) + 2048 + Math.round(Math.sin(a * Math.PI / 32768) * d * 4096);
+      for (let n = 0; n < 12; n++) { SG.feed(inst.input, 0); inst.game.update(); me.x = px; me.y = py; me.h = h; me.speed = 0; me.vx = 0; me.vy = 0; }
+      inst.game.draw();
+      const t = inst.cap.stats(); w = Math.max(w, t.floodPx); rows = Math.max(rows, t.floodRows);
+    }
+  });
+  ok("the water patch writes at most 16,000 pixels in any frame", w > 0 && w <= 16000, "worst " + w);
+  ok("and walks at most 21,000 pixel pairs", rows <= 21000, "worst " + rows);
+  console.log("flood cost, worst frame: " + w + " pixels written, " + rows + " pairs walked");
+}
+{
+  /* year two: clearing the debt leads to a bigger one, kept milestones, the furthest year saved, and a moped on the collector job */
+  const inst = town({ x: "60", y: "54", h: "0" });
+  eq("year one asks 8000", inst.cap.stats().debt, 8000);
+  inst.game.bank(8000);
+  for (let n = 0; n < 5; n++) inst.game.update();
+  eq("year one cleared", inst.cap.stats().end, 1);
+  SG.feed(inst.input, (1 << SG.KEY.start) << 16); inst.game.update();
+  let t = inst.cap.stats();
+  eq("start moves on to year two, a fresh day zero", t.yr + "," + t.end + "," + t.day + "," + t.cash, "2,0,0,0");
+  eq("which asks for more", t.debt, 11000);
+  eq("and is saved as the furthest year", t.bestYr, 2);
+  inst.game.bank(2750);
+  for (let n = 0; n < 5; n++) inst.game.update();
+  eq("the milestones still come, a quarter of the new debt", inst.cap.stats().mile, 1);
+  for (let n = 0; n < 410; n++) inst.game.update();
+  inst.game.bank(8250);
+  for (let n = 0; n < 5; n++) inst.game.update();
+  eq("year two clears too", inst.cap.stats().end, 1);
+  ok("and the best year days stay year one's, not year two's slower clear", inst.cap.stats().bestDays === 1 && inst.cap.stats().day >= 2, JSON.stringify([inst.cap.stats().bestDays, inst.cap.stats().day]));
+  SG.feed(inst.input, (1 << SG.KEY.start) << 16); inst.game.update();
+  eq("year three asks 14000", inst.cap.stats().debt, 14000);
+  /* the collector job in year three sends the moped */
+  function reach() {
+    const q = inst.cap.stats(), c = inst.game.__bot().car;
+    c.x = (q.tx << 12) + 2048 - 12000; c.y = (q.ty << 12) + 2048; c.h = 0; c.speed = 0; c.vx = 0; c.vy = 0;
+    for (let n = 0; n < 120; n++) { SG.feed(inst.input, 1 << SG.KEY.a); inst.game.update(); }
+  }
+  for (let n = 0; n < 9; n++) reach();
+  const q = inst.cap.stats(), B = inst.game.__bot();
+  ok("the collector in year three is on a moped", q.hm >= 0 && B.cars[q.hm].veh === 5 && q.hmB === 1, JSON.stringify([q.hm, q.hmB, q.kind]));
+  if (q.hm >= 0) {
+    const hm = B.cars[q.hm];
+    const d0 = Math.abs(hm.x - B.car.x) + Math.abs(hm.y - B.car.y);
+    ok("he starts a good way off", d0 > 0);
+  }
+}
 console.log("test-ledger-on-sea: " + passed + " passed, " + failed + " failed");
 process.exit(failed ? 1 : 0);

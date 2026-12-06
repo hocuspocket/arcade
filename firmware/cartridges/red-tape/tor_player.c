@@ -206,7 +206,7 @@ static void serve(int ei)
     tor_enemy_t *e = &S.enemies[ei];
     const tor_type_t *T = &TOR_TYPES[e->kind];
     if (!e->summoned) S.returns++;
-    S.combo = 0;
+    S.comboT = 90;   /* serving keeps the flow going */
     Snd_serve(); hitstop(4);
     if (T->boss && e->servesLeft > 1) {
         char t[POPUP_TEXT];
@@ -214,6 +214,17 @@ static void serve(int ei)
         snprintf(t, sizeof t, "YEAR CLOSED  %d OPEN", e->servesLeft);
         popup(e->x, e->y - e->h - 8, t, C_GREEN, 60);
         return;
+    }
+    if (!T->boss) {   /* two kneelers filed inside four seconds: a chain, and the calendar pays for it */
+        S.chain = S.tick - S.chainT <= 240 && S.chain > 0 ? S.chain + 1 : 1; S.chainT = S.tick;
+        if (S.chain > 1) {
+            char t[POPUP_TEXT], num[8];
+            const double bonus = units(S.chain - 1 < 3 ? S.chain - 1 : 3);
+            S.days = js_min(LV()->days, S.days + bonus);
+            js_num(num, sizeof num, bonus);
+            snprintf(t, sizeof t, "CHAIN x%d  +%s %s", S.chain, num, unitName());
+            popup(S.player.x, S.player.y - S.player.h - 8, t, C_AMBER, 60);
+        }
     }
     e->state = ES_SERVED; e->st = 0; e->face = S.player.face * -1;
     popup(e->x, e->y - e->h - 8, T->boss ? "NO FURTHER ACTION" : "FILED", C_GREEN, 55);

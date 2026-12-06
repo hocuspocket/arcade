@@ -471,7 +471,7 @@ function loadCartridge(sourceOverride) {
   }
   if (typeof P.nextEvent === "function") {
     const E = A.stages[0].events;
-    eq("nothing is due before dist 50 but the three at 0", P.nextEvent(E, 0, 49), 3);
+    eq("nothing is due before dist 50 but the three at 0 and the first umbrellas at 16", P.nextEvent(E, 0, 49), 4);
     eq("the cursor does not move backwards", P.nextEvent(E, 3, 0), 3);
   }
 

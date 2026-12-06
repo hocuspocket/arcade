@@ -156,9 +156,9 @@ static int digest(con_t *c, int32_t *out)
 {
     (void)c;
     int k = 0;
-    const int head[20] = { S.mode, S.t, S.tick, S.score, S.best, S.lives, S.level, S.owed, S.dots, S.dotsEaten, S.frightT, S.frightChain,
-                           S.modeIdx, S.modeT, S.bonusT, S.bonusShownAt, S.bonusFlash, S.freeze, S.flash, S.paused };
-    for (int i = 0; i < 20; i++) out[k++] = head[i];
+    const int head[21] = { S.mode, S.t, S.tick, S.score, S.best, S.lives, S.level, S.owed, S.dots, S.dotsEaten, S.frightT, S.frightChain,
+                           S.modeIdx, S.modeT, S.bonusT, S.bonusShownAt, S.bonusFlash, S.freeze, S.flash, S.paused, S.lost };
+    for (int i = 0; i < 21; i++) out[k++] = head[i];
     k = dbl(out, k, S.pac.m.x); k = dbl(out, k, S.pac.m.y);
     out[k++] = S.pac.m.dir; out[k++] = S.pac.m.want;
     k = dbl(out, k, S.pac.speed);

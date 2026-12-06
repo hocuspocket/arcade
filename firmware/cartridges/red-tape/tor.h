@@ -102,7 +102,7 @@ typedef struct {
     tor_pickup_t pickups[MAX_PICKUPS]; int pickupN;
     tor_popup_t popups[MAX_POPUPS]; int popupN;
     tor_bin_t bins[ZONES]; int binN;
-    int freeze; double shake; int combo, comboT, paused, showBoxes;
+    int freeze; double shake; int combo, comboT, streakNext, chain, chainT, lull, paused, showBoxes;
     int hitsLanded, hitsTaken, god;
     /* story, season card, celebration and the final sign-out (tor_story.c) */
     tor_story_t story;

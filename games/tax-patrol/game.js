@@ -60,6 +60,15 @@
     "OVER THE WATER, SOME HIGH IN THE CLOUD.",
     "THE SOONER THE LAST ONE IS IN, THE BETTER THE",
     "GRADE. FIVE DAYS, THE LAST ONE 31 JANUARY.",
+    "A BRACKET MARKS THE NEAREST RETURN; OFF SCREEN, AN",
+    "ARROW AT THE EDGE POINTS THE WAY. TAKE ANOTHER",
+    "WITHIN FIVE SECONDS TO BUILD A CHAIN: EACH LINK",
+    "PUTS DAYLIGHT BACK ON THE CLOCK. SKIM A RETURN LOW",
+    "OVER THE WATER FOR TWO SECONDS MORE, AND FLY THE",
+    "GOLD RINGS LOW OVER THE WATER FOR THREE. LATER",
+    "DAYS HAVE RETURNS THAT CIRCLE OR BOB. THE GAUGE",
+    "UNDER SPD IS THE BURNER'S HEAT: LET IT RUN OUT AND",
+    "THE BURNER COOLS FOR A FEW SECONDS.",
     "MISSILES",
     "FOUR ON THE RAILS. A MISSILE FLIES TO THE",
     "NEAREST RETURN AHEAD OF THE NOSE AND BRINGS IT",
@@ -122,7 +131,7 @@
   const ONE = 256;
   const HU = PJ.hu, UH = PJ.uh;             // texels to height units and back, out of 256: FOCAL over VS
   const SPD_CRUISE = 140, SPD_BURN = 260, SPD_ACCEL = 3;
-  const BANK_MAX = 10240, BANK_RATE = 400, TURN = 430;
+  const AUTO_BANK = 2400, BANK_MAX = 10240, BANK_RATE = 400, TURN = 430;
   const PITCH_MAX = 4600, PITCH_RATE = 220;
   const CLEAR = 16, FLOOR = 8, PULL = 640, CEIL = 300 << 8;
   const ROLL_TICKS = 40, ROLL_STEP = 1638;
@@ -191,6 +200,13 @@
     return f >= 90 ? 0 : (f >= 58 ? 1 : (f >= 26 ? 2 : 3));
   }
   const GRADES = ["S", "A", "B", "C"];
+  /* medals: the daylight left, out of 256, that earns bronze, silver and gold; bronze is the old S par */
+  const MEDAL_AT = [90, 150, 205], MEDALS = ["", "BRONZE", "SILVER", "GOLD"];
+  /* a windy day asks for less daylight left, out of 256 */
+  const WIND_DAY = [0, 0, 0, 1, 0], WIND_EASE = 18, WIND_PUSH = 28, WIND_GUST = 16;
+  function medalAt(day, m) { return MEDAL_AT[m] - (WIND_DAY[day] ? WIND_EASE : 0); }
+  function parOf(total, m, day) { return (total * medalAt(day, m)) >> 8; }
+  function medalOf(left, total, day) { return left >= parOf(total, 2, day) ? 3 : (left >= parOf(total, 1, day) ? 2 : (left >= parOf(total, 0, day) ? 1 : 0)); }
   /* where the day's light is: which two hours and how far between them, out of 256 */
   function lightAt(elapsed, total, keys, fx) {
     let e = elapsed < 0 ? 0 : (elapsed > total ? total : elapsed);
@@ -261,11 +277,14 @@
   const SUN_YAW = 32768;                    // the sun is in the west
   const RE_ARM = 300, RAILS = 4, MSL_LIFE = 150, MSL_POOL = 6;
   const PART_POOL = 72, TRAIL_N = 20, BB_MAX = 200;
-  const CARD_TICKS = 150, LOW_TIME = 600, VIEW_FADE = 14;
+  const CARD_TICKS = 150, LOW_TIME = 1200, VIEW_FADE = 14;
+  const CHAIN_TICKS = 300, CHAIN_BONUS = 60, CHAIN_CAP = 4;
+  const SKIM_SEC = 2, RING_SEC = 3, RSTREAK_TICKS = 600, RSTREAK_CAP = 3, SWEEP_SEC = 10, MIX_TICKS = 300, MIX_SEC = 3, RING_MAX = 6, RING_R = 6, DRIFT_R = 10, BOB_R = 9;
+  const HEAT_MAX = 420, COOL_TICKS = 150;
   const MODE_TITLE = 0, MODE_CARD = 1, MODE_FLY = 2, MODE_CLEAR = 3, MODE_SUNSET = 4, MODE_END = 5;
   const VIEW_CHASE = 0, VIEW_TOP = 1;
   const PT_SMOKE = 1, PT_SPARK = 2, PT_SPRAY = 3;
-  const SAVE_MARK = 0xA7, SV_MARK = 0, SV_UNLOCK = 1, SV_INVERT = 2, SV_DONE = 3, SV_BEST = 4, SV_HAZE = 14, SV_CLOUDS = 15;
+  const SAVE_MARK = 0xA7, SV_MARK = 0, SV_UNLOCK = 1, SV_INVERT = 2, SV_DONE = 3, SV_BEST = 4, SV_HAZE = 14, SV_CLOUDS = 15, SV_CHAIN = 16, SV_CSIG = 17, CHAIN_SIG = 0xC5, SV_MEDAL = 18, SV_MSIG = 23, MEDAL_SIG = 0xD3;
   const RET_MAX = 20, PUFF_MAX = 160, HI_MAX = 24;
   /* the clouds setting: which layers are drawn. The low cumulus are placed either way, so the returns that hide
      in them land where they always did; a save from before the setting reads 0, the high layer alone */
@@ -283,7 +302,7 @@
     cover: HOCUS.cover(drawCover),
     manual: manualHTML,
     pure: { sinA: sinA, cosA: cosA, wrapDelta: wrapDelta, groundAt: groundAt, clearanceAt: clearanceAt, flightStep: flightStep,
-      grabbed: grabbed, homingStep: homingStep, gradeOf: gradeOf, lightAt: lightAt,
+      grabbed: grabbed, homingStep: homingStep, gradeOf: gradeOf, parOf: parOf, medalOf: medalOf, medalAt: medalAt, lightAt: lightAt,
       K: { UP: K_UP, DOWN: K_DOWN, LEFT: K_LEFT, RIGHT: K_RIGHT, BURN: K_BURN }, FLOOR: FLOOR, CEIL: CEIL, CLEAR: CLEAR },
 
     create: function (api) {
@@ -321,10 +340,13 @@
         mode: MODE_TITLE, view: VIEW_CHASE, nextView: VIEW_CHASE, viewT: 0, tick: 0, t: 0, day: 0, pickDay: 0,
         elapsed: 0, got: 0, need: 0, missiles: RAILS, armT: 0, autopilot: 1, invert: 0, clouds: 0, setOpen: 0, setRow: 0, paused: 0, god: 0, over: 0,
         fired: 0, fetched: 0, flown: 0, result: 0, grade: 0, best: 0, unlocked: 1, allDone: 0, lightKey: -1, flash: 0,
+        chain: 0, chainT: 0, chainBest: 0, popT: 0, popN: 0, popB: 0, pop2T: 0, pop2K: 0, pop2B: 0, pop2N: 0, rstreak: 0, rstreakT: 0, rstreakBest: 0, sweep: 0, medal: 0, newMedal: 0, mixK: 0, mixT: 0, mix3T: 0, newBest: 0, newChain: 0, prevBest: 0, skims: 0, ringGot: 0, nRings: 0, heat: 0, cool: 0, savedChain: 0,
         haze: 0                                 // the distant haze, dithered; off by default so the picture stays crisp
       };
       const jet = { x: 0, y: 0, z: 0, yaw: 0, pitch: 0, bank: 0, speed: SPD_CRUISE, roll: 0, rollT: 0, rollDir: 1, pulling: 0 };
       const cam = { x: 0, y: 0, z: 0, yaw: 0, pitch: 0, bank: 0 };
+      const ringX = new Int32Array(RING_MAX), ringY = new Int32Array(RING_MAX), ringZ = new Int32Array(RING_MAX), ringOn = new Uint8Array(RING_MAX);
+      const bx = new Int32Array(RET_MAX), by = new Int32Array(RET_MAX), bz = new Int32Array(RET_MAX);
       const rets = []; for (let i = 0; i < RET_MAX; i++) rets.push({ alive: false, x: 0, y: 0, z: 0, ph: 0 });
       const puffs = []; for (let i = 0; i < PUFF_MAX; i++) puffs.push({ x: 0, y: 0, z: 0, r: 0 });
       let nPuffs = 0;
@@ -349,11 +371,15 @@
         S.allDone = b[SV_DONE] & 1;
         S.haze = b[SV_HAZE] & 1;                // a save from before the setting reads 0: off
         S.clouds = b[SV_CLOUDS] & 3;
+        if (b[SV_CSIG] === CHAIN_SIG) S.savedChain = b[SV_CHAIN];
       }
+      function medalSaved(d) { const b = con.save.read(); return b[SV_MSIG] === MEDAL_SIG ? b[SV_MEDAL + d] : 0; }
       function bestOf(d) { const b = con.save.read(); return b[SV_MARK] === SAVE_MARK ? (b[SV_BEST + d * 2] | (b[SV_BEST + d * 2 + 1] << 8)) : 0; }
-      function writeSave(bestDay, bestLeft) {
+      function writeSave(bestDay, bestLeft, medalDay, medal) {
         const b = con.save.read();
         b[SV_MARK] = SAVE_MARK; b[SV_UNLOCK] = S.unlocked; b[SV_INVERT] = S.invert; b[SV_DONE] = S.allDone; b[SV_HAZE] = S.haze; b[SV_CLOUDS] = S.clouds;
+        if (S.savedChain > 0) { b[SV_CHAIN] = S.savedChain; b[SV_CSIG] = CHAIN_SIG; }
+        if (medalDay >= 0 && medal > (b[SV_MSIG] === MEDAL_SIG ? b[SV_MEDAL + medalDay] : 0)) { b[SV_MSIG] = MEDAL_SIG; b[SV_MEDAL + medalDay] = medal; }
         if (bestDay >= 0) { b[SV_BEST + bestDay * 2] = bestLeft & 255; b[SV_BEST + bestDay * 2 + 1] = (bestLeft >> 8) & 255; }
         con.save.write(b);
       }
@@ -386,6 +412,8 @@
       const SFX_FETCH = [[0, 1, 1568, 5, 130, 1], [5, 1, 2093, 10, 140, 1], [0, 2, 523, 12, 110, 1]];
       const SFX_CLEAR = [[0, 1, 784, 8, 140, 2], [8, 1, 988, 8, 140, 2], [8, 1, 1175, 8, 140, 2], [8, 1, 1568, 24, 150, 1],
         [0, 2, 392, 24, 120, 1], [24, 2, 523, 30, 120, 1]];
+      const SFX_SWEEP = [[0, 1, 1319, 5, 130, 1], [5, 1, 1568, 5, 130, 1], [5, 1, 1976, 5, 130, 1], [5, 1, 2637, 20, 140, 1], [0, 2, 659, 20, 110, 1]];
+      const SFX_BEST = [[50, 1, 1568, 6, 130, 1], [6, 1, 1976, 6, 130, 1], [6, 1, 2349, 6, 130, 1], [6, 1, 3136, 30, 140, 1]];
       const SFX_SUNSET = [[0, 1, 784, 14, 120, 1], [14, 1, 659, 14, 120, 1], [14, 1, 523, 14, 120, 1], [14, 1, 392, 40, 120, 1], [0, 2, 196, 40, 100, 1]];
       const SFX_DAY = [[0, 1, 659, 6, 110, 2], [8, 1, 880, 6, 110, 2], [8, 1, 1319, 14, 120, 1]];
       /* the day's track on the stream channel; the title plays the first day's. A track already
@@ -460,6 +488,20 @@
             for (let k = 0; k < i && ok; k++) if (fx.abs(wrapDelta(rets[k].x - r.x)) < (40 << 8) && fx.abs(wrapDelta(rets[k].y - r.y)) < (40 << 8)) ok = false;
           }
           r.alive = true; r.ph = rng.range(65536);
+          bx[i] = r.x; by[i] = r.y; bz[i] = r.z;
+        }
+        /* rings to thread low over the water, from a small generator of their own so the day's dice are untouched */
+        S.nRings = 0;
+        for (let i = 0; i < RING_MAX; i++) ringOn[i] = 0;
+        let rs = (D.seed * 53 + 7) % 65521;
+        for (let n = 0, tries = 0; n < D.rings && tries < 80; tries++) {
+          rs = (rs * 75 + 74) % 65537; const ang = rs;
+          rs = (rs * 75 + 74) % 65537; const dist = 40 + rs % (D.spread - 40);
+          const x = wrapQ(sx + ((cosA(ang) * dist) >> 6)), y = wrapQ(sy + ((sinA(ang) * dist) >> 6));
+          let wet = groundAt(HM, x, y) <= A.world.water;
+          for (let q = 0; q < 8 && wet; q++) if (groundAt(HM, x + (cosA(q * 8192) >> 6) * RING_R, y + (sinA(q * 8192) >> 6) * RING_R) > A.world.water) wet = false;
+          if (!wet) continue;
+          ringX[n] = x; ringY[n] = y; ringZ[n] = (A.world.water + 16) << 8; ringOn[n] = 1; n++; S.nRings = n;
         }
         S.need = D.returns; S.got = 0;
       }
@@ -475,7 +517,7 @@
       }
       function startDay(d) {
         S.day = d; S.mode = MODE_CARD; S.t = 0; S.elapsed = 0; S.missiles = RAILS; S.armT = 0; S.autopilot = 1;
-        S.fired = 0; S.fetched = 0; S.paused = 0;
+        S.fired = 0; S.fetched = 0; S.paused = 0; S.chain = 0; S.chainT = 0; S.chainBest = 0; S.popT = 0; S.pop2T = 0; S.rstreak = 0; S.rstreakT = 0; S.rstreakBest = 0; S.sweep = 0; S.mixK = 0; S.mixT = 0; S.mix3T = 0; S.skims = 0; S.ringGot = 0; S.heat = 0; S.cool = 0;
         place(d); resetJet(); applyLight(0, DAYS[d].ticks);
         snd.seq(SFX_DAY);
         music(d);
@@ -502,9 +544,27 @@
         return k;
       }
       function autoKeys() {
-        /* lazy S-turns until the pilot takes the stick, and keep away from the ceiling and the floor */
-        const s = sinA(S.tick * 90);
-        let k = s > 6000 ? K_RIGHT : (s < -6000 ? K_LEFT : 0);
+        /* a calm pilot: wings nearly level, gentle turns toward the nearest return (and away from it once close,
+           so a hands-off day circles the returns instead of filing them), clear of the ceiling and the floor */
+        let want = 0, bd = 2147483647, tdx = 0, tdy = 0;
+        for (let i = 0; i < RET_MAX; i++) {
+          if (!rets[i].alive) continue;
+          const dx = wrapDelta(rets[i].x - jet.x) >> 4, dy = wrapDelta(rets[i].y - jet.y) >> 4, d = fx.dist(dx, dy);
+          if (d < bd) { bd = d; tdx = dx; tdy = dy; }
+        }
+        if (bd < 2147483647) {
+          const c = cosA(jet.yaw), sn = sinA(jet.yaw), cross = c * tdy - sn * tdx, dot = c * tdx + sn * tdy;
+          if (bd < 720) want = cross >= 0 ? -1 : 1;
+          else if (cross > bd * 600) want = 1;
+          else if (cross < -bd * 600) want = -1;
+          else if (dot < 0) want = 1;
+        } else {
+          const w = sinA(S.tick * 90);
+          want = w > 6000 ? 1 : (w < -6000 ? -1 : 0);
+        }
+        let k = 0;
+        if (want > 0 && jet.bank < AUTO_BANK) k = K_RIGHT;
+        else if (want < 0 && jet.bank > -AUTO_BANK) k = K_LEFT;
         const g = groundAt(HM, jet.x, jet.y) << 8;
         if (jet.z < g + (70 << 8)) k |= K_UP;
         else if (jet.z > g + (140 << 8)) k |= K_DOWN;
@@ -584,6 +644,15 @@
           if (--S.armT <= 0) { S.missiles++; S.armT = S.missiles < RAILS ? RE_ARM : 0; }
         }
       }
+      /* a return and a ring within five seconds of each other, either order, put three seconds back */
+      function mixed(kind) {
+        if (S.mixT > 0 && S.mixK !== kind) {
+          S.elapsed = S.elapsed > MIX_SEC * 60 ? S.elapsed - MIX_SEC * 60 : 0;
+          S.mix3T = 90;
+          snd.note(2, 1760, 8, 110, 1);
+        }
+        S.mixK = kind; S.mixT = MIX_TICKS;
+      }
       function collect(k, byMissile) {
         const r = rets[k];
         r.alive = false; S.got++;
@@ -591,6 +660,23 @@
         for (let i = 0; i < 3; i++) spawn(PT_SPARK, r.x, r.y, r.z + ((i - 1) << 10), 24 + i * 6);
         snd.seq(byMissile ? SFX_FETCH : SFX_GRAB);
         S.flash = 40;
+        mixed(1);
+        /* returns taken inside five seconds of each other make a chain; each link past the first puts daylight back */
+        S.chain = S.chainT > 0 ? S.chain + 1 : 1;
+        S.chainT = CHAIN_TICKS;
+        if (S.chain > S.chainBest) S.chainBest = S.chain;
+        if (S.chain > 1) {
+          const links = S.chain - 1 < CHAIN_CAP ? S.chain - 1 : CHAIN_CAP, add = links * CHAIN_BONUS;
+          S.elapsed = S.elapsed > add ? S.elapsed - add : 0;
+          S.popT = 90; S.popN = S.chain; S.popB = links;
+          snd.note(2, 1100 + S.chain * 140, 10, 110, 1);
+        }
+        /* a return taken low over the water, the jet skimming it, puts daylight back */
+        if (!byMissile && groundAt(HM, jet.x, jet.y) <= A.world.water && jet.z < ((A.world.water + 24) << 8)) {
+          S.skims++;
+          S.elapsed = S.elapsed > SKIM_SEC * 60 ? S.elapsed - SKIM_SEC * 60 : 0;
+          S.pop2T = 90; S.pop2K = 1; S.pop2B = SKIM_SEC;
+        }
         if (S.got >= S.need && S.mode === MODE_FLY) dayClear();
       }
 
@@ -639,10 +725,15 @@
         S.mode = MODE_CLEAR; S.t = 0; S.result = left; S.grade = gradeOf(left, D.ticks, fx);
         const best = bestOf(S.day);
         S.best = left > best ? left : best;
+        S.prevBest = best; S.newBest = best > 0 && left > best ? 1 : 0;
+        S.newChain = S.savedChain > 1 && S.chainBest > S.savedChain ? 1 : 0;
         if (S.day + 1 < DAYS.length && S.unlocked < S.day + 2) S.unlocked = S.day + 2;
         if (S.day + 1 >= DAYS.length) S.allDone = 1;
-        if (left > best) writeSave(S.day, left); else writeSave(-1, 0);
+        if (S.chainBest > S.savedChain) S.savedChain = S.chainBest > 255 ? 255 : S.chainBest;
+        S.medal = medalOf(left, D.ticks, S.day); S.newMedal = S.medal > medalSaved(S.day) ? 1 : 0;
+        if (left > best) writeSave(S.day, left, S.day, S.medal); else writeSave(-1, 0, S.day, S.medal);
         snd.seq(SFX_CLEAR);
+        if (S.newBest || S.newChain) snd.seq(SFX_BEST);
       }
       function sunset() {
         S.mode = MODE_SUNSET; S.t = 0;
@@ -652,6 +743,12 @@
       function update() {
         S.tick++; S.t++;
         if (S.flash > 0) S.flash--;
+        if (S.popT > 0) S.popT--;
+        if (S.pop2T > 0) S.pop2T--;
+        if (S.mix3T > 0) S.mix3T--;
+        if (S.mixT > 0 && S.mode === MODE_FLY) S.mixT--;
+        if (S.rstreakT > 0 && S.mode === MODE_FLY && --S.rstreakT === 0) S.rstreak = 0;
+        if (S.chainT > 0 && S.mode === MODE_FLY && --S.chainT === 0) S.chain = 0;
         const inp = con.input;
         if (S.viewT > 0) { S.viewT--; if (S.viewT === VIEW_FADE) S.view = S.nextView; }
         if (S.mode === MODE_FLY && inp.take("start")) { S.paused ^= 1; S.setOpen = 0; if (S.paused) snd.musicPause(); else snd.musicResume(); }
@@ -690,13 +787,52 @@
           if (inp.take("b")) fire();
           if (inp.take("d") && jet.rollT === 0) { jet.rollT = ROLL_TICKS; jet.rollDir = (keys & K_LEFT) ? -1 : 1; snd.note(3, 420, 22, 60, 1); }
         } else keys = autoKeys();
+        if (S.mode === MODE_FLY) {
+          if (S.cool > 0) { S.cool--; S.heat = S.heat > 3 ? S.heat - 3 : 0; keys &= ~K_BURN; }
+          else if (keys & K_BURN) { if (++S.heat >= HEAT_MAX) { S.cool = COOL_TICKS; keys &= ~K_BURN; } }
+          else if (S.heat > 0) S.heat -= S.heat > 1 ? 2 : 1;
+        }
         flightStep(jet, keys, HM);
+        if (S.mode === MODE_FLY && WIND_DAY[S.day]) {
+          /* a cross-wind from the east, in gusts: it pushes the jet west, the way the cirrus lies */
+          const g = WIND_PUSH + ((sinA(S.tick * 37) * WIND_GUST) >> 14);
+          jet.x = wrapQ(jet.x - g); jet.y = wrapQ(jet.y + ((sinA(S.tick * 23) * (WIND_GUST >> 1)) >> 14));
+        }
         camStep();
         stepParts();
         if (S.mode === MODE_FLY || S.mode === MODE_CLEAR || S.mode === MODE_SUNSET) stepMissiles();
 
         if (S.mode === MODE_FLY) {
           S.flown++;
+          const Dd = DAYS[S.day];
+          for (let k = 0; k < S.need; k++) {
+            const r = rets[k];
+            if (!r.alive) continue;
+            const m = (r.ph >> 4) & 255, a = S.tick * 300 + r.ph;
+            if (m < Dd.drift) { r.x = wrapQ(bx[k] + ((cosA(a) * DRIFT_R) >> 6)); r.y = wrapQ(by[k] + ((sinA(a) * DRIFT_R) >> 6)); }
+            if (((r.ph >> 8) & 255) < Dd.bob) { r.z = bz[k] + ((sinA(S.tick * 220 + r.ph) * BOB_R) >> 6); const lo = (groundAt(HM, r.x, r.y) + 20) << 8; if (r.z < lo) r.z = lo; }
+          }
+          for (let k = 0; k < S.nRings; k++) {
+            if (!ringOn[k]) continue;
+            if (fx.dist(wrapDelta(ringX[k] - jet.x), wrapDelta(ringY[k] - jet.y)) < (5 << 8) && fx.abs(ringZ[k] - jet.z) < (9 << 8)) {
+              ringOn[k] = 0; S.ringGot++;
+              S.rstreak = S.rstreakT > 0 ? S.rstreak + 1 : 1;
+              S.rstreakT = RSTREAK_TICKS;
+              mixed(2);
+              if (S.rstreak > S.rstreakBest) S.rstreakBest = S.rstreak;
+              const rb = RING_SEC + (S.rstreak - 1 < RSTREAK_CAP ? S.rstreak - 1 : RSTREAK_CAP);
+              S.elapsed = S.elapsed > rb * 60 ? S.elapsed - rb * 60 : 0;
+              S.pop2T = 90; S.pop2K = 2; S.pop2B = rb; S.pop2N = S.rstreak;
+              snd.seq(SFX_GRAB); S.flash = 40;
+              if (S.rstreak > 1) snd.note(2, 900 + S.rstreak * 200, 10, 110, 1);
+              if (S.ringGot === S.nRings) {
+                S.sweep = 1;
+                S.elapsed = S.elapsed > SWEEP_SEC * 60 ? S.elapsed - SWEEP_SEC * 60 : 0;
+                S.pop2T = 150; S.pop2K = 3; S.pop2B = SWEEP_SEC; S.flash = 80;
+                snd.seq(SFX_SWEEP);
+              }
+            }
+          }
           for (let k = 0; k < S.need; k++) {
             const r = rets[k];
             if (r.alive && grabbed(wrapDelta(r.x - jet.x), wrapDelta(r.y - jet.y), r.z - jet.z)) collect(k, false);
@@ -704,7 +840,7 @@
           if (S.mode === MODE_FLY && !S.god) {
             S.elapsed++;
             const left = DAYS[S.day].ticks - S.elapsed;
-            if (left <= LOW_TIME && left > 0 && (left % 60) === 0) snd.note(1, 1760, 3, 70, 1);
+            if (left <= LOW_TIME && left > 0 && (left % 60) === 0) { if (left > 600) snd.note(1, 880, 3, 50, 1); else snd.note(1, 1760, 4, 90, 1); }
             if (left <= 0) sunset();
           }
         }
@@ -998,13 +1134,37 @@
           }
         }
       }
+      /* the rings to thread: a circle of twelve strokes standing in the air, hidden where the land is in front */
+      function ringsChase() {
+        for (let k = 0; k < S.nRings; k++) {
+          if (!ringOn[k] || !project(ringX[k], ringY[k], ringZ[k] + (RING_R << 8))) continue;
+          const cx = PX, cy = PY, bin = binOf(PZ);
+          let R = pxSize(RING_R << 8, PZ);
+          if (R > 90) continue;
+          if (R < 3) R = 3;
+          const c = ((S.tick >> 3) + k) & 1 ? IX.gold : IX.cream;
+          /* a pole down to the water, with a foot, so a ring far off is easy to spot and to line up */
+          if (project(ringX[k], ringY[k], A.world.water << 8)) {
+            const by0 = PY, bx0 = PX;
+            lineOcc(bx0, by0, cx, cy + R, c, bin);
+            lineOcc(bx0 - 3, by0, bx0 + 3, by0, c, bin);
+          }
+          let lx = 0, ly = 0;
+          for (let q = 0; q <= 12; q++) {
+            const a = q * 5461, x = cx + ((cosA(a) * R) >> 14), y = cy + ((sinA(a) * R) >> 14);
+            if (q > 0) { lineOcc(lx, ly, x, y, c, bin); lineOcc(lx, ly + 1, x, y + 1, c, bin); }
+            lx = x; ly = y;
+          }
+        }
+      }
       function trails() {
         for (let w = 0; w < 2; w++) {
           let lx = 0, ly = 0, have = false;
-          for (let n = 1; n <= TRAIL_N; n++) {
+          for (let n = 1; n <= 10; n++) {
             const idx = (trailHead - n + TRAIL_N * 2) % TRAIL_N, o = (w * TRAIL_N + idx) * 4;
             if (!trail[o + 3] || !project(trail[o], trail[o + 1], trail[o + 2])) { have = false; continue; }
-            if (have && fx.abs(PX - lx) < 120 && fx.abs(PY - ly) < 120) line(lx, ly, PX, PY, n < 8 ? IX.white : IX.cloud + 4);
+            /* dashes, short and kept clear of the bottom of the picture: whole trails read as wires */
+            if (have && (n & 1) === 0 && PY < H - 70 && ly < H - 70 && fx.abs(PX - lx) < 60 && fx.abs(PY - ly) < 60) line(lx, ly, PX, PY, n < 5 ? IX.white : IX.cloud + 4);
             lx = PX; ly = PY; have = true;
           }
         }
@@ -1044,9 +1204,21 @@
         sky();
         highCloud();
         billboards();
+        ringsChase();
         trails();
         jetChase();
         cloudFog();
+        if (jet.speed > SPD_CRUISE + 60) speedLines();
+      }
+      /* the burner: streaks fly out past the edges of the picture, in the sides so the jet stays clear */
+      const SL_ANG = [-30, -12, 12, 30, 150, 168, 192, 210];
+      function speedLines() {
+        for (let i = 0; i < 8; i++) {
+          const a = SL_ANG[i] * 182, r0 = 110 + (((S.tick * 9 + i * 41) & 63) << 1), ln = 6 + ((jet.speed - SPD_CRUISE) >> 5);
+          const cx = cosA(a), sy = sinA(a);
+          const x0 = 160 + ((cx * r0) >> 14), y0 = 120 - ((sy * r0) >> 14);
+          line(x0, y0, 160 + ((cx * (r0 + ln)) >> 14), 120 - ((sy * (r0 + ln)) >> 14), IX.cloud + 4);
+        }
       }
 
       /* =================================================================
@@ -1084,6 +1256,17 @@
           sshade(A.shadow.small, x + (alt >> 3), y + 2);
           sblit(A.returns[10 + ((S.tick + i * 7) >> 4 & 1)], x, y + ((sinA(S.tick * 400 + r.ph) * 2) >> 14), -1, 0);
           if (((S.tick + i * 5) & 31) < 4) sblit(A.spark[1], x + 7, y - 8, -1, 0);
+        }
+        for (let k = 0; k < S.nRings; k++) {
+          if (!ringOn[k]) continue;
+          const x = sx(ringX[k]), y = sy(ringY[k]);
+          if (x < -10 || x > W + 10 || y < -10 || y > H + 10) continue;
+          for (let q = 0; q < 12; q++) {
+            const px = x + ((cosA(q * 5461) * RING_R) >> 14), py = y + ((sinA(q * 5461) * RING_R) >> 14);
+            if (px >= 0 && px < W && py >= 0 && py < H) F[py * W + px] = ((S.tick >> 3) + k) & 1 ? IX.gold : IX.cream;
+            const qx = x + ((cosA(q * 5461) * (RING_R - 1)) >> 14), qy = y + ((sinA(q * 5461) * (RING_R - 1)) >> 14);
+            if (qx >= 0 && qx < W && qy >= 0 && qy < H) F[qy * W + qx] = ((S.tick >> 3) + k) & 1 ? IX.gold : IX.cream;
+          }
         }
         for (let i = 0; i < PART_POOL; i++) {
           const p = parts[i];
@@ -1223,6 +1406,44 @@
           gfx.rect(RX + side, RY - ahead, 2, 2, hiRet ? IX.cream : (loRet ? IX.gold : IX.radar));
         }
       }
+      /* where the nearest return is: a bracket round it on screen, else an arrow at the edge it lies toward */
+      /* a marker for one thing in the world: brackets and its distance when it is on screen, else an arrow at
+         the edge it lies toward; `ey` is the arrow's row, so two markers do not sit on each other */
+      function marker(wx, wy, wz, d, col, ey) {
+        const dx = wrapDelta(wx - jet.x), dy = wrapDelta(wy - jet.y);
+        const c = cosA(jet.yaw), s = sinA(jet.yaw);
+        const ahead = (dx * c + dy * s) >> 14, side = (dy * c - dx * s) >> 14;
+        const dz = (wz - jet.z) >> 8, txt = "" + (d >> 8);
+        if (ahead > 0 && project(wx, wy, wz) && PX > 14 && PX < W - 14 && PY > 18 && PY < H - 20) {
+          const x = PX, y = PY;
+          gfx.rect(x - 10, y - 10, 4, 1, col); gfx.rect(x - 10, y - 10, 1, 4, col);
+          gfx.rect(x + 7, y - 10, 4, 1, col); gfx.rect(x + 10, y - 10, 1, 4, col);
+          gfx.rect(x - 10, y + 10, 4, 1, col); gfx.rect(x - 10, y + 7, 1, 4, col);
+          gfx.rect(x + 7, y + 10, 4, 1, col); gfx.rect(x + 10, y + 7, 1, 4, col);
+          textCS(txt, x, y + 13, col, 1);
+        } else {
+          const right = side >= 0, x = right ? W - 12 : 12;
+          tri(x + (right ? 5 : -5), ey, right ? 1 : -1, col);
+          textCS(txt, x, ey + 8, col, 1);
+          if (dz > 25) textCS("HIGH", x, ey + 18, IX.dim, 1); else if (dz < -25) textCS("LOW", x, ey + 18, IX.dim, 1);
+        }
+      }
+      function pointer() {
+        let best = -1, bd = 1 << 30;
+        for (let i = 0; i < S.need; i++) {
+          if (!rets[i].alive) continue;
+          const d = fx.dist(wrapDelta(rets[i].x - jet.x), wrapDelta(rets[i].y - jet.y));
+          if (d < bd) { bd = d; best = i; }
+        }
+        if (best >= 0) marker(rets[best].x, rets[best].y, rets[best].z, bd, (S.tick & 16) ? IX.gold : IX.cream, 104);
+        let rb = -1, rd = 1 << 30;
+        for (let k = 0; k < S.nRings; k++) {
+          if (!ringOn[k]) continue;
+          const d = fx.dist(wrapDelta(ringX[k] - jet.x), wrapDelta(ringY[k] - jet.y));
+          if (d < rd) { rd = d; rb = k; }
+        }
+        if (rb >= 0) marker(ringX[rb], ringY[rb], ringZ[rb] + (RING_R << 8), rd, (S.tick & 16) ? IX.neon : IX.radar, 150);
+      }
       function hud() {
         const D = DAYS[S.day];
         gfx.rect(0, 0, W, 12, IX.panel); gfx.hline(0, 12, W, IX.panelHi);
@@ -1232,15 +1453,49 @@
         const left = D.ticks - S.elapsed, bw = 70, fill = (fx.div(left < 0 ? 0 : left, D.ticks) * bw) >> 8;
         gfx.rect(W - bw - 6, 3, bw + 2, 7, IX.ink);
         gfx.rect(W - bw - 5, 4, fill, 5, left <= LOW_TIME ? ((S.tick & 16) ? IX.red : IX.radar) : IX.gold);
+        for (let m = 0; m < 3; m++) {
+          const tx = W - bw - 5 + ((medalAt(S.day, m) * bw) >> 8);
+          gfx.rect(tx, 2, 1, 9, fill >= tx - (W - bw - 5) ? (m === 0 ? IX.red : (m === 1 ? IX.white : IX.cream)) : IX.dim);
+        }
         gfx.textR(clockText(left < 0 ? 0 : left), W - bw - 10, 3, left <= LOW_TIME ? IX.red : IX.white, 1);
         /* speed, altitude, missiles */
         textS("SPD " + pad3((jet.speed * 3) >> 1), 4, 216, TXT, 1);
         textS("ALT " + ((jet.z >> 8) * 10), 4, 226, TXT, 1);
+        gfx.rect(4, 208, 62, 5, IX.ink);
+        if (S.cool > 0) { if (S.tick & 8) gfx.rect(5, 209, 60, 3, IX.red); }
+        else gfx.rect(5, 209, (fx.div(S.heat, HEAT_MAX) * 60) >> 8, 3, S.heat * 4 > HEAT_MAX * 3 ? IX.red : IX.gold);
         for (let k = 0; k < RAILS; k++) gfx.blit(A.pip[k < S.missiles ? 1 : 0], 76 + k * 5, 222, false);
         if (S.missiles < RAILS) gfx.rect(76, 231, (fx.div(RE_ARM - S.armT, RE_ARM) * 19) >> 8, 1, IX.dim);
-        if (S.view === VIEW_CHASE) radar();
+        if (S.view === VIEW_CHASE) { radar(); if (S.mode === MODE_FLY) pointer(); }
+        if (S.chain > 1 && S.chainT > 0) {
+          textRS("CHAIN X" + S.chain, W - 6, 16, IX.gold, 1);
+          gfx.rect(W - 6 - ((fx.div(S.chainT, CHAIN_TICKS) * 50) >> 8), 26, (fx.div(S.chainT, CHAIN_TICKS) * 50) >> 8, 2, IX.gold);
+        }
+        if (S.rstreak > 1 && S.rstreakT > 0) {
+          textRS("RING X" + S.rstreak, W - 6, 32, IX.cream, 1);
+          gfx.rect(W - 6 - ((fx.div(S.rstreakT, RSTREAK_TICKS) * 50) >> 8), 42, (fx.div(S.rstreakT, RSTREAK_TICKS) * 50) >> 8, 2, IX.cream);
+        }
+        if (left <= LOW_TIME && left > 0 && S.mode === MODE_FLY) {
+          /* the last twenty seconds: a red edge that swells on each second's tick, wider in the last ten */
+          const ph = left % 60, wd = ph < 14 ? (left <= 600 ? 4 : 2) : 1;
+          gfx.rect(0, 13, wd, H - 13, IX.red); gfx.rect(W - wd, 13, wd, H - 13, IX.red); gfx.rect(0, H - wd, W, wd, IX.red);
+        }
+        if (S.pop2T > 0) textCS(S.pop2K === 3 ? "RING SWEEP  +" + S.pop2B + " SEC DAYLIGHT" : (S.pop2K === 2 ? (S.pop2N > 1 ? "RING X" + S.pop2N + "  +" : "RING  +") : "SKIM  +") + S.pop2B + " SEC DAYLIGHT", 160, 54, S.pop2K === 3 ? ((S.pop2T & 4) ? IX.gold : IX.white) : ((S.pop2T & 4) ? IX.cream : IX.gold), 1);
+        if (S.mix3T > 0) textCS("RING + RETURN  +" + MIX_SEC + " SEC DAYLIGHT", 160, 64, (S.mix3T & 4) ? IX.cream : IX.radar, 1);
+        if (S.popT > 0) textCS("CHAIN X" + S.popN + "  +" + S.popB + " SEC DAYLIGHT", 160, 44, (S.popT & 4) ? IX.gold : IX.white, 1);
         else textRS("TOP", W - 6, 226, IX.dim, 1);
+        if (WIND_DAY[S.day] && S.mode === MODE_FLY) {
+          /* the wind sock: a streamer from a post, pointing where the wind blows (west), turned by the jet's heading */
+          const wa = (32768 - jet.yaw) & 65535, ax = 24 + ((sinA(wa) * 16) >> 14), ay = 40 - ((cosA(wa) * 16) >> 14);
+          textS("WIND", 4, 16, IX.cream, 1);
+          gfx.rect(22, 38, 5, 5, IX.panelHi); for (let k = 1; k < 8; k++) gfx.rect(24 + (((ax - 24) * k) >> 3), 40 + (((ay - 40) * k) >> 3), 2, 2, IX.cream); gfx.rect(ax - 1, ay - 1, 4, 4, IX.gold);
+        }
         if (jet.pulling && (S.tick & 8)) textCS("PULL UP", 160, 30, IX.radar, 1);
+        /* the first minute of the first day: say what to do until the first return is in */
+        if (S.day === 0 && S.got === 0 && S.mode === MODE_FLY && S.elapsed < 1500) {
+          textCS("FLY INTO THE PAPERS", 160, 196, IX.cream, 1);
+          textCS("THE SUN IS YOUR CLOCK", 160, 206, IX.cream, 1);
+        }
         if (S.autopilot && S.mode === MODE_FLY && (S.tick & 32)) textCS("AUTOPILOT - TAKE THE STICK", 160, 30, IX.cream, 1);
       }
       /* the settings: up and down pick a row, left, right or A change it, B, Select or Start close it */
@@ -1254,7 +1509,7 @@
           if (S.setRow === 0) S.clouds = (S.clouds + 4 + d) & 3;
           else if (S.setRow === 1) S.haze ^= 1;
           else S.invert ^= 1;
-          writeSave(-1, 0);
+          writeSave(-1, 0, -1, 0);
         }
         if (inp.take("b") || inp.take("select") || inp.take("start")) S.setOpen = 0;
       }
@@ -1283,25 +1538,37 @@
           textCS(dt, 160, 168, IX.gold, 1);
           if (S.pickDay > 0) tri(160 - (dw >> 1) - 10, 168, -1, IX.gold);
           if (S.pickDay + 1 < S.unlocked) tri(160 + (dw >> 1) + 10, 168, 1, IX.gold);
-          const best = bestOf(S.pickDay);
-          if (best) textCS("BEST: " + clockText(best) + " OF DAYLIGHT LEFT", 160, 178, IX.dim, 1);
+          const best = bestOf(S.pickDay), mw = medalSaved(S.pickDay);
+          if (S.savedChain > 1 || best) textCS((best ? "BEST " + clockText(best) + (mw > 0 ? " " + MEDALS[mw] : "") : "") + (S.savedChain > 1 && best ? "   " : "") + (S.savedChain > 1 ? "BEST CHAIN " + S.savedChain : ""), 160, 206, IX.dim, 1);
+          textCS("B " + clockText(parOf(d.ticks, 0, S.pickDay)) + "   S " + clockText(parOf(d.ticks, 1, S.pickDay)) + "   G " + clockText(parOf(d.ticks, 2, S.pickDay)), 160, 178, mw > 0 ? IX.gold : IX.dim, 1);
           if ((S.t & 32) === 0) textCS("PRESS START", 160, 194, IX.white, 2);
           textCS("SELECT: SETTINGS", 160, 218, IX.dim, 1);
           if (S.setOpen) settingsPanel();
         } else if (S.mode === MODE_CARD) {
-          panel(70, 76);
+          panel(70, WIND_DAY[S.day] ? 104 : 92);
           gfx.textC("DAY " + (S.day + 1) + "  " + D.name, 160, 80, IX.gold, 2);
           gfx.textC(D.where, 160, 100, IX.cream, 1);
           gfx.textC(S.need + " RETURNS BEFORE SUNSET", 160, 116, IX.white, 1);
           gfx.textC(clockText(D.ticks) + " OF DAYLIGHT", 160, 128, IX.dim, 1);
+          if (S.nRings > 0) gfx.textC(S.nRings + " RINGS: THREAD THEM LOW FOR DAYLIGHT", 160, 138, IX.gold, 1);
+          if (WIND_DAY[S.day]) gfx.textC("CROSS-WIND FROM THE EAST: MEDALS EASED", 160, S.nRings > 0 ? 158 : 150, IX.radar, 1);
+          gfx.textC("MEDALS  B " + clockText(parOf(D.ticks, 0, S.day)) + "  S " + clockText(parOf(D.ticks, 1, S.day)) + "  G " + clockText(parOf(D.ticks, 2, S.day)), 160, S.nRings > 0 ? 148 : 140, IX.cream, 1);
         } else if (S.mode === MODE_CLEAR) {
-          panel(56, 104);
+          panel(56, 118);
           gfx.textC("DAY FILED", 160, 66, IX.gold, 3);
           gfx.textC(S.need + " RETURNS IN", 160, 96, IX.white, 1);
-          gfx.textC(clockText(S.result) + " OF DAYLIGHT LEFT", 160, 108, IX.white, 1);
+          gfx.textC(S.medal > 0 ? clockText(S.result) + " LEFT  " + (S.newMedal ? "NEW " : "") + MEDALS[S.medal] + " MEDAL" : clockText(S.result) + " OF DAYLIGHT LEFT  (BRONZE " + clockText(parOf(D.ticks, 0, S.day)) + ")", 160, 108, S.medal > 0 ? ((S.newMedal && (S.t & 8)) ? IX.white : IX.gold) : IX.white, 1);
           gfx.textC(S.fetched + " FETCHED BY MISSILE OF " + S.fired + " FIRED", 160, 120, IX.dim, 1);
-          gfx.textC("GRADE " + GRADES[S.grade] + "   BEST " + clockText(S.best), 160, 134, IX.cream, 1);
-          if (S.t > 60 && (S.t & 32) === 0) gfx.textC(S.day + 1 < DAYS.length ? "START: NEXT DAY" : "START", 160, 148, IX.white, 1);
+          const fl = (S.t & 8) ? IX.gold : IX.white;
+          gfx.textC((S.newChain ? "NEW BEST CHAIN " : "CHAIN ") + S.chainBest + (!S.newChain && S.savedChain > 1 ? " (BEST " + S.savedChain + ")" : "") + (S.nRings > 0 ? "   " + (S.sweep ? "SWEEP " : "RINGS ") + S.ringGot + "/" + S.nRings + (S.rstreakBest > 1 ? " X" + S.rstreakBest : "") : "") + (S.skims > 0 ? "   SKIMS " + S.skims : ""), 160, 146, S.newChain || S.sweep ? fl : IX.dim, 1);
+          gfx.textC("GRADE " + GRADES[S.grade] + (S.newBest ? "   NEW BEST " : "   BEST ") + clockText(S.best), 160, 132, S.newBest ? fl : IX.cream, 1);
+          if (S.newBest || S.newChain || S.sweep) {
+            for (let k = 0; k < 8; k++) {
+              const sxp = k < 4 ? 28 + k * 6 : 292 - (k - 4) * 6, syp = 62 + ((k * 37) & 15) * 6;
+              if (((S.t + k * 5) & 15) < 8) { gfx.rect(sxp - 2, syp, 5, 1, IX.gold); gfx.rect(sxp, syp - 2, 1, 5, IX.gold); }
+            }
+          }
+          if (S.t > 60 && (S.t & 32) === 0) gfx.textC(S.day + 1 < DAYS.length ? "START: NEXT DAY" : "START", 160, 160, IX.white, 1);
         } else if (S.mode === MODE_SUNSET) {
           panel(64, 86);
           gfx.textC("THE SUN HAS SET", 160, 74, IX.red, 2);
@@ -1392,7 +1659,7 @@
         gesture: function () { snd.poke(); },
         stateDigest: stateDigest,
         /* read only, for tools/sim-tax-patrol.js's pilot and the tests */
-        __bot: function () { return { jet: jet, rets: rets.slice(0, S.need), mode: S.mode, map: MAP }; },
+        __bot: function () { return { jet: jet, rets: rets.slice(0, S.need), mode: S.mode, map: MAP, S: S, ringX: ringX, ringY: ringY, ringZ: ringZ, ringOn: ringOn }; },
         key: function (e) {
           if (!con.dev) return;
           if ((e.key === "n" || e.key === "N") && S.day + 1 < DAYS.length) startDay(S.day + 1);

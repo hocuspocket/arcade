@@ -199,7 +199,18 @@ For the owner's eye and ear:
 
 ## 02 Paper Storm
 
-**Behind the JavaScript since 2026-11-14.** The cartridge is being reworked
+**The console plays the jsc build since 6 December 2026.** The firmware's
+slot 02 is now `firmware/cartridges/paper-storm-jsc`, written by jsc from
+today's `game.js` (`tools/jsc/carts/paper-storm.json`) and held to the
+browser goldens, `evaders-stage`, `evaders-boss` and four boss quarters by
+`tools/host-replay-paper-storm-jsc.js`. Its four quarter backdrops are on
+the SD card (`hocus/paper-storm/banks/0..3.b32`, put there by
+`npm run sd-sync`). On the ES3N28P all four slots' frames were checked: draw
+about 5 ms, 43 to 49 fps in play, 75 ms once at launch while the first
+quarter's bank is read. The hand port below is kept, frozen, for its
+evaders-c check; it is no longer built into the firmware.
+
+**Behind the JavaScript since 2026-11-14 (the hand port).** The cartridge is being reworked
 on the web first (new backdrops, sprites, light and play; `docs/DESIGN.md`,
 cartridge 02), and the C stays a translation of `games/paper-storm/game.js`
 as it stood at commit `5fb6a9a`, so the console plays the game as it was.
@@ -277,6 +288,9 @@ harmless while the mixer drains it every few milliseconds, as it does.
 **For the port pass.** The rework changes what the C has to do, and this
 list grows as it lands:
 
+- Play round 1 (6 December 2026) changed `game.js` only: `PITY_LOW`, `PITY_FIRST`, the shot-level-1 drop rule in `dropFrom`, `CAPTURE_BONUS` and `CAPTURE_HEAL` in `captureEnemy`, the wingman's two shots in `fire`, the `stopT` hit stop in `update`, and the chain bar in `drawHUD`. See DESIGN.md, cartridge 02.
+- Play round 2 (6 December 2026) also changed `game.js` and `src/stages.js` only (still unmirrored in the C). Opening events at `at: 16` and `110` and a crypto trio at `850` in Q1, one crypto fewer and later in Q2. `rageAttack()`, the `boss.rage`/`boss.rageT` fields and the `RAGE_WARN`, `NOBOMB_BONUS`, `BK_ZEP`, `BK_HELI`, `BK_PHX2`, `BK_JET` constants add the enraged phase; the boss is told apart by its index in `bosses`, so a reorder of `src/bosses.js` breaks it (the jsc port should compare the key or add an `enrage` field). `S.bossBomb` counts D blasts and C freezes while a boss is alive (kept across the Phoenix re-form), `S.nbT` times the banner. All integer: no division by a non power of two, only `%`, shifts and a small while loop. Port notes: nothing here uses a string compare, a float or a new browser call, so it compiles the same way as the rest; `tools/bot-paper-storm.js` is a node tool and need not port.
+- Play round 3 (6 December 2026) is the jsc port: `tools/jsc/carts/paper-storm.json` compiles `game.js` to `firmware/cartridges/paper-storm-jsc/` (paper_storm.c 258 KB, assets.c 305 KB, banks.c 2 KB). The hand C in `firmware/cartridges/paper-storm` stays frozen, with its evaders-c check, until the firmware slot is switched after an ESP-IDF build. The four stage backdrops (1.3 MB) are not in the C: `card` makes `PAPER_STORM_BANKS` four images on the SD card (`firmware/sdcard/hocus/paper-storm/banks/0..3.b32`, written by `npm run jsc`, ignored by git, put on the card with `tools/sd-sync.py`). `game.js` changes for jsc, all behaviour preserving (goldens unmoved): ground and boss frame lists as static-key arrays (`GROUND_FR`, `BOSS_FR`, `BOSS_NF`) instead of `SPR[GROUNDS[k].spr]`; `oldest(pool)` split in `oldestPop`/`oldestBoom`; `loadBossBand` reads `A.art.lens` (new, from the build) instead of `.length`; the menu cover blits `A.sprites` directly; `loadBank` reads `BANKS[BANK_KEY[n]]` with string keys, and `build-paper-storm.js` now writes `PAPER_STORM_BANKS` as `{}` rather than `[]` so jsc can treat it as a dictionary on the card. `capacity` gives `COVER_SRC` 32. Held by `node tools/host-replay-paper-storm-jsc.js` (add `check=1` for the int32 overflow stop): the C must match `games/paper-storm/golden.json`, `tools/replays/evaders-stage.*` and four boss quarters (each quarter started 900 px before its end boss in god mode with a fixed wandering tape, hashes taken from the JavaScript at run time) on state and pixels every sampled tick. Nothing jsc lacked; no change to `tools/jsc`.
 - The cost of a frame is held on the web by `tools/cost-paper-storm.js`
   (tested pixels through `blit` and `shade`, capped at 16,000 in the worst
   frame and 6,000 on average). The cap is inferred from the board's 2.4 to
@@ -321,6 +335,8 @@ list grows as it lands:
 Open items).
 
 ## 03 Mileage Allowance
+
+**Play rounds, 2026-12-06.** Round 1 added the drift turbo, the good start and the slipstream, round 2 the pass banners and the rivals' tuck into a wake, all in `games/mileage/game.js` and so in the C by `npm run jsc -- mileage`. No new assets and no new RAM beyond a few ints per car and in the state. `tools/test-mileage.js` holds the drift and the wake with scripted tapes as well as the goldens and `tools/host-replay-mileage.js`. Round 3 paid skill in miles (`SK_START`, `SK_DRIFT`, `SK_CLEAN`; counters `S.skStart`, `S.skDrift`, `S.skClean` reset in `startRace`), tightened the result card's rows to 11 pixels to fit them, gave the Compliance Officer a hit-back after a pass (`aheadPrev` in its AI state) and the Information Notice a bend drift (`AI_DRIFT_BEND`, its cap 256 to 250), and put each habit as a `tag` on the event card. The tape test asserts the good start and drift miles.
 
 **Generated since 2026-11-28.** `firmware/cartridges/mileage/` is written by
 `tools/jsc` from `games/mileage/game.js` and its assets (`npm run jsc -- mileage`;
@@ -395,6 +411,15 @@ with the same seed, and compares four things on every tick:
 - the saved best against the blob the C commits: matches.
 
 The menu card matches at every shell tick from 0 to 7,199.
+
+Play round 1 added `steer`, `surcharge` and `addScore` to the C (tm_move.c,
+tm_state.c). They read existing state only, so the digest is unchanged. A
+popup whose text is -1 draws "1UP"; `tools/sim-shoebox.js` digests that popup
+as -1.
+Play round 2 added `S.lost` (a digest slot after `paused`), popup text -2 for
+"ALL 4", `farFrom` and the patrol table in tm_move.c, and `tm_maze_b`. The
+runner calls `buildGrid` after it sets `?dev&level=N`, as the C builds its
+grid after setting the level.
 
     npm run host-replay-shoebox                      the battery, two to three minutes, not in npm test
     node tools/host-replay-shoebox.js --tape walker:1 --seed 7 --ticks 9000 [--level N] [--out DIR]
@@ -780,3 +805,6 @@ Advice, so the JavaScript stays the source and the C is never edited. Measured t
   and Down, a new selection, B or Start puts the row back. Checked on the
   board with Red Tape (seven lines) and Paper Storm (five).
 - **Shoebox's circling eyes** (06, above).
+- Play round 4 (6 December 2026): the jsc output is regenerated for the boss intro card, the filing payoff and two Q3 pickups (`S.introT`, `S.tallyT`, `S.tallyTo`, `SFX.fanfare`, no new jsc constructs). `tools/replay-paper-storm.js` now runs two scenarios, `evaders-stage` and the new `evaders-boss` (`tools/replays/evaders-boss.*`: the last 900 px of quarter 1 in god mode, 2400 ticks, through the zeppelin's arrival and its filing). `host-replay-paper-storm-jsc.js` holds the C to it as well, so a boss intro and a filing are covered by a committed golden on both sides. `games/paper-storm/golden.json` did not move (it never reaches a boss).
+- Play round 5 (6 December 2026): jsc output regenerated again. New in `game.js`: `TAUNTS` (one string per boss, BOSSES order) and `RANKS` as string arrays, `S.introBig`, `S.tallyRank`, a 32 tick midboss card. `games/paper-storm/golden.json` moved on purpose (its 4500 ticks reach the Gift Aid Glider, which now holds the world for its card), and so did `evaders-stage` and `evaders-boss`; all re-blessed after the browser, the hand-C host replay and the jsc host replay agreed.
+- Play round 6 (6 December 2026): jsc output regenerated. `game.js` gains `S.gift` (the rank carried into the next quarter, paid in `startStage`), `S.tabbed`, `S.tabPos` and save bytes 12 to 26 for the three-slot table (`SV_TAB`, `TAB_N`, helpers `tabScore`, `tabPut`, `tabRun`); the mark-mismatch reset now zeroes 32 bytes instead of 16. No new jsc constructs. `evaders-boss` re-blessed because the tally now shows the reward line and the next quarter starts with a shield; the other goldens did not move.

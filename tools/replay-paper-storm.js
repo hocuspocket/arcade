@@ -24,8 +24,13 @@ const M = require("./replay-mileage.js");
 
 const ROOT = M.ROOT;
 const REPLAYS = M.REPLAYS;
-const GOLDEN = path.join(REPLAYS, "evaders-stage.golden.json");
-const TAPE = path.join(REPLAYS, "evaders-stage.tape.json");
+/* two scenarios: the opening of stage 1, and the last 900 px of stage 1 under god mode, which walks
+   into the Film Scheme Zeppelin (the intro card), fights it and files it (the tally and the fanfare) */
+const SCENARIOS = [
+  { name: "evaders-stage", search: "?dev&start=stage&stage=1&replay=1", ticks: 5400, seed: 20260131 },
+  { name: "evaders-boss", search: "?dev&start=stage&stage=1&from=3900&god=1&replay=1", ticks: 2400, seed: 20261206 }
+];
+let GOLDEN = "", TAPE = "";
 const SLOT = 1;                                  // slot 02 is the second card
 const KEY = M.KEY;
 
@@ -101,9 +106,9 @@ function comparePair(a, b, label) {
 function cfgFor(tape, over) {
   return Object.assign({ on: true, seed: 20260131, ticks: tape, batch: 64, sample: 1, drawEvery: 1, limit: tape.length }, over || {});
 }
-function loadTape() {
+function loadTape(sc) {
   if (fs.existsSync(TAPE)) return JSON.parse(fs.readFileSync(TAPE, "utf8"));
-  return { seed: 20260131, ticks: makeTape(20260131, 5400) };
+  return { seed: sc.seed, ticks: makeTape(sc.seed, sc.ticks) };
 }
 function stalledOut(runs, label) {
   const out = [];
@@ -118,15 +123,23 @@ function stalledOut(runs, label) {
 async function main() {
   const write = process.argv.indexOf("--write") >= 0;
   if (!fs.existsSync(REPLAYS)) fs.mkdirSync(REPLAYS, { recursive: true });
-  const tape = loadTape();
-  const search = "?dev&start=stage&stage=1&replay=1";
   const browser = await chromium.launch({ args: ["--autoplay-policy=no-user-gesture-required"] });
+  for (const sc of SCENARIOS) await scenario(browser, sc, write);
+  await browser.close();
+  console.log("replay-paper-storm ok");
+}
+
+async function scenario(browser, sc, write) {
+  GOLDEN = path.join(REPLAYS, sc.name + ".golden.json");
+  TAPE = path.join(REPLAYS, sc.name + ".tape.json");
+  const tape = loadTape(sc);
+  const search = sc.search;
+  console.log("== " + sc.name);
   const problems = [];
 
   const twice = await session(browser, cfgFor(tape.ticks), search, 2);
   problems.push(...twice.errs);
   if (twice.runs[0].missing) {
-    await browser.close();
     console.error("The cartridge did not enter replay mode: games/paper-storm/game.js must end create() with HOCUS.run(game, digest, stats).");
     process.exit(2);
   }
@@ -141,7 +154,6 @@ async function main() {
   const nodraw = await session(browser, cfgFor(tape.ticks, { drawEvery: 0 }), search, 1);
   problems.push(...nodraw.errs);
   problems.push(...stalledOut(nodraw.runs, "the run with drawing skipped"));
-  await browser.close();
 
   if (problems.length) {
     problems.forEach((x) => console.error(x));
@@ -174,10 +186,9 @@ async function main() {
     console.error("replay-paper-storm FAILED: " + problems.length + " problem" + (problems.length === 1 ? "" : "s"));
     process.exit(1);
   }
-  console.log("replay-paper-storm ok");
 }
 
 if (require.main === module) {
   main().catch((e) => { console.error(e && e.stack ? e.stack : String(e)); process.exit(1); });
 }
-module.exports = { makeTape, SLOT, GOLDEN, TAPE };
+module.exports = { makeTape, SLOT, SCENARIOS };

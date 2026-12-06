@@ -126,7 +126,7 @@ static void resetLevel(void)
     S.days = LV()->days; S.dayAcc = 0; S.returns = 0;
     S.zone = 0; S.camX = 0; S.camLocked = 1; S.waveSpawned = 0; S.waveN = 0;
     S.enemyN = 0; S.projN = 0; S.pickupN = 0; S.popupN = 0;
-    S.freeze = 0; S.shake = 0; S.combo = 0; S.comboT = 0;
+    S.freeze = 0; S.shake = 0; S.combo = 0; S.comboT = 0; S.streakNext = 8; S.chain = 0; S.chainT = 0; S.lull = 0;
     S.lightT = LV()->dark ? 420 : 0; S.lightOff = 0;
     S.windT = LV()->wind ? 360 : 0; S.gust = 0; S.edgeT = 0; snowN = 0;
     S.paperN = 0; S.fleckN = 0; S.signOut = 0; S.signT = 0; S.season.on = 0;
@@ -149,7 +149,7 @@ static void queueWave(int i)
         tor_queued_t q = { w->type, w->side, w->t };
         S.waveQueue[S.waveN++] = q;
     }
-    S.waveSpawned = 1; S.waveT = 0;
+    S.waveSpawned = 1; S.waveT = 0; S.lull = 0;
     if (LV()->bossTrack && i == ZONES - 1 && S.mode == MODE_PLAY) Bgm_play(track_of(LV()->bossTrack));
 }
 static void newGame(void)
