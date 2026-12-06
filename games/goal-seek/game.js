@@ -449,7 +449,7 @@
         home: 0, away: 1, kickFirst: 0, kick: 0, restart: R_NONE, rteam: 0, rx: 0, ry: 0, taker: -1,
         banner: "", bannerT: 0, bannerCol: 0, sub: "", subT: 0,
         wx: 0, wy: 0, windStr: 0, windAng: 0, gustT: 0, gustOn: 0, boltT: 0, flashT: 0, warn: 0, pud: 0,
-        camX: 0, camY: 0, freeze: 0, shake: 0, lastTouch: 0, penAim: 0, penKeeper: 0, penLive: 0, friendly: true, final: false, seed: 0, done: false,
+        camX: 0, camY: 0, freeze: 0, shake: 0, goalFlash: 0, easy: false, intro: false, lastTouch: 0, penAim: 0, penKeeper: 0, penLive: 0, friendly: true, final: false, seed: 0, done: false,
         kind: K_FRIENDLY, aiCap: false, fixture: -1, cupStage: 0,
         so: { on: false, turn: 0, first: 0, goals: new Int8Array(2), kicks: new Int8Array(2), marks: new Int8Array(64), winner: -1, kicker: -1, keeper: -1, scored: false }
       };
@@ -1365,6 +1365,32 @@
         V.y = bs;
         return best;
       }
+      /* B with a direction held: the mate best lined up with the stick (a cone by dot product), or -1 */
+      function stickPass(p, sx, sy) {
+        const t = TM[p.team];
+        const diag = sx !== 0 && sy !== 0;
+        let best = -1, bs = -100000;
+        for (let i = p.team * 6; i < p.team * 6 + 6; i++) {
+          const q = PL[i];
+          if (q === p || q.off || isDown(q)) continue;
+          const dx = q.x - p.x, dy = q.y - p.y, d = fx.dist(dx, dy) >> 8;
+          if (d < 28 || d > 330) continue;
+          const qx = q.x >> 8, qy = q.y >> 8;
+          if (qx < LEFT_X + 6 || qx > RIGHT_X - 6 || qy < TOP_Y + 4 || qy > BOT_Y - 4) continue;
+          const dot = (dx >> 8) * sx + (dy >> 8) * sy;
+          if (dot <= 0) continue;
+          const cosv = diag ? ((fx.div(dot, d) * 181) >> 8) : fx.div(dot, d);
+          if (cosv < 150) continue;
+          nearestOpp(q, 64 * ONE);
+          const open = V.x >> 8;
+          let score = cosv * 2 + open * 2 - (d >> 2);
+          if (q.pos === POS_GK) score -= 160;
+          if (laneBlocked(p, q)) score -= 120;
+          if (q.captain && t.human) score += 24;
+          if (score > bs) { bs = score; best = i; }
+        }
+        return best;
+      }
       function passTo(p, q, forceLob) {
         const d = fx.dist(q.x - p.x, q.y - p.y);
         const lob = forceLob || (d > 190 * ONE) || laneBlocked(p, q);
@@ -1790,8 +1816,8 @@
         M.phase = PH_GOAL; M.t = GOAL_T; M.kick = scoring ^ 1;
         B.owner = -1; B.passTo = -1;
         play(SFX.goal);
-        banner(own ? "OWN GOAL" : "GOAL!", PAL.gold, by ? by.tag : "");
-        M.bannerT = 150;
+        banner(own ? "OWN GOAL" : "GOAL!", PAL.gold, by ? by.tag + "  " + SEASON.months[M.month + M.half * 6] : "");
+        M.bannerT = 150; M.goalFlash = 30;
         impact(wasSuper ? 14 : 10, wasSuper ? 32 : 24);
         if (by && !own && !by.off) { by.state = ST_CELEB; by.st = CELEB_T; }
         for (let i = scoring * 6; i < scoring * 6 + 6; i++) if (PL[i] !== by && canAct(PL[i]) && rng.range(2) === 0) { PL[i].state = ST_CELEB; PL[i].st = 80 + rng.range(60); }
@@ -1853,6 +1879,10 @@
         t.ti = ti; t.kitSide = kitSide; t.gk = keeperKit; t.human = human;
         t.score = 0; t.points = 0; t.cleanT = 0; t.allow = SEASON.allowance; t.tactic = 1;
         t.pace = T0.pace; t.passRate = T0.passRate; t.shootDist = T0.shootDist; t.dirty = T0.dirty; t.press = T0.press; t.line = T0.line; t.rush = T0.rush; t.superUse = T0.superUse;
+        if (side === 1 && M.easy) {
+          /* the opening fixture: a slower, shyer, cleaner side, so the first goal comes inside a minute */
+          t.pace -= 2; t.passRate >>= 1; t.shootDist = (t.shootDist * 3) >> 2; t.dirty = 0; t.press >>= 1; t.rush >>= 1; t.superUse = 0;
+        }
         t.shots = 0; t.onTarget = 0; t.fouls = 0; t.poss = 0; t.supers = 0; t.pens = 0;
         const squad = SQUADS[ti];
         for (let s = 0; s < 6; s++) {
@@ -1860,6 +1890,7 @@
           /* the slot decides the role, the man brings his stats: a keeper can play up front */
           p.pid = squadPick[s]; p.pos = SLOT_POS[s]; p.tag = d.tag; p.head = d.head;
           p.spd = d.spd; p.pow = d.pow; p.ctl = d.ctl; p.tkl = d.tkl; p.kpr = d.kpr; p.shot = d.shot;
+          if (side === 1 && M.easy && p.pos === POS_GK) p.kpr = p.kpr > 3 ? p.kpr - 3 : 0;
           p.captain = !!d.captain && human; p.human = p.captain && !M.aiCap;
           p.top = ((TOP_BASE + (d.spd + t.pace) * TOP_STAT) * M.surf.top) >> 8;
           p.staMax = STA_BASE + d.sta * STA_STAT; p.sta = p.staMax; p.off = false;
@@ -1871,6 +1902,8 @@
         M.venue = venue; M.surfKind = VENUES[venue].surface; M.surf = SURFACES[M.surfKind]; M.wea = WEATHERS[weather];
         M.seed = seed >>> 0; M.kind = kind; M.friendly = kind === K_FRIENDLY; M.final = awayTi === SEASON.finalist || homeTi === SEASON.finalist;
         M.aiCap = S.auto || kind === K_DEMO;
+        M.easy = kind === K_LEAGUE && SEA.on && SEA.round === 0 && !M.aiCap;
+        M.intro = M.easy || M.friendly;
         M.so.on = false; M.so.winner = -1;
         rng.seed(M.seed ^ 0xA5A5F00D);
         const n = TEAMS.length, cl = (homeTi * n + awayTi) * 3;
@@ -1888,7 +1921,7 @@
         M.halfTicks = SEASON.halves[S.halfLen]; M.monthTicks = fx.div(M.halfTicks, 6) >> 8;
         M.half = 0; M.clock = 0; M.month = 0; M.kickFirst = rng.range(2); M.kick = M.kickFirst;
         M.windStr = rng.between(M.wea.windMin, M.wea.windMax + 1); M.windAng = rng.range(256); M.gustT = 200; M.gustOn = 0; M.wx = 0; M.wy = 0;
-        M.boltT = M.wea.boltMax > 0 ? rng.between(M.wea.boltMin, M.wea.boltMax + 1) : 0; M.flashT = 0; M.warn = 0; M.freeze = 0; M.shake = 0;
+        M.boltT = M.wea.boltMax > 0 ? rng.between(M.wea.boltMin, M.wea.boltMax + 1) : 0; M.flashT = 0; M.warn = 0; M.freeze = 0; M.shake = 0; M.goalFlash = 0;
         nScorers = 0;
         for (let i = 0; i < POPS.length; i++) POPS[i].alive = false;
         for (let i = 0; i < DUST.length; i++) DUST[i].alive = false;
@@ -2129,7 +2162,8 @@
             return;
           }
           if (b && p.state === ST_NORMAL) {
-            let q = bestPass(p, p.face);
+            let q = dx !== 0 || dy !== 0 ? stickPass(p, dx, dy) : -1;
+            if (q < 0) q = bestPass(p, p.face);
             if (q < 0) q = bestPass(p, 0);
             if (q >= 0) passTo(p, PL[q], false);
             else kickToward(p, p.x + p.face * 140 * ONE, p.y, rollSpeed(fx, 140 * ONE, M.surf.roll, PASS_END, PASS_MIN, PASS_MAX), 0);
@@ -2195,6 +2229,7 @@
       }
       function updateMatch() {
         if (M.shake > 0) M.shake--;
+        if (M.goalFlash > 0) M.goalFlash--;
         if (M.freeze > 0) { M.freeze--; return; }
         switch (M.phase) {
           case PH_WALKON:
@@ -2820,10 +2855,10 @@
         const bx = x0 + 1 + (((B.x >> 8) - LEFT_X) >> 4), by = y0 + 1 + (((B.y >> 8) - TOP_Y) >> 4);
         gfx.pixel(clamp(bx, x0, x0 + w - 1), clamp(by, y0, y0 + h - 1), PAL.white);
       }
-      function prompt(txt) {
-        const w = gfx.textW(txt, 1);
-        gfx.rect(160 - (w >> 1) - 4, H - 37, w + 8, 12, PAL.panel);
-        gfx.text(txt, 160 - (w >> 1), H - 34, PAL.amber, 1);
+      function prompt(txt, up) {
+        const w = gfx.textW(txt, 1), y = H - 37 - (up | 0);
+        gfx.rect(160 - (w >> 1) - 4, y, w + 8, 12, PAL.panel);
+        gfx.text(txt, 160 - (w >> 1), y + 3, PAL.amber, 1);
       }
       function drawMatch() {
         const cx = M.camX, cy = M.camY;
@@ -2846,7 +2881,17 @@
           if (TM[k.team].human) prompt("UP OR DOWN TO AIM, A TO SHOOT");
           else if (TM[k.team ^ 1].human) prompt("HOLD UP OR DOWN TO DIVE THAT WAY");
         }
-        if (M.phase === PH_KICKOFF && PL[M.taker].human) prompt("B TO KICK OFF");
+        if (M.phase === PH_KICKOFF && PL[M.taker].human) {
+          prompt("B TO KICK OFF");
+          if (M.intro && M.half === 0 && M.clock === 0 && TM[0].score + TM[1].score === 0) {
+            prompt("A SHOOT   B PASS   C JUMP", 14);
+            prompt("HOLD A DIRECTION WITH B TO PASS THAT WAY", 28);
+          }
+        }
+        if (M.goalFlash > 0) {
+          const g = M.goalFlash, col = (g & 4) ? PAL.white : PAL.gold;
+          for (let k = 0; k < (g >> 3) + 1; k++) gfx.frame(k, HUD_H + k, W - 2 * k, H - HUD_H - 2 * k, col);
+        }
         if (M.phase === PH_SET && PL[M.taker].human && M.restart !== R_GOALKICK) prompt(M.restart === R_THROW ? "B TO THROW IT IN" : "B TO TAKE THE CORNER");
         gfx.clipOff();
         drawBanner();

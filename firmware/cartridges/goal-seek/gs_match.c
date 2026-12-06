@@ -17,6 +17,10 @@ static void setupTeam(int side, int ti, int kitSide, int keeperKit, int human, c
     t->score = 0; t->points = 0; t->cleanT = 0; t->allow = SEASON.allowance; t->tactic = 1;
     t->pace = T0->pace; t->passRate = T0->passRate; t->shootDist = T0->shootDist; t->dirty = T0->dirty; t->press = T0->press; t->line = T0->line;
     t->rush = T0->rush; t->superUse = T0->superUse;
+    if (side == 1 && M.easy) {
+        /* the opening fixture: a slower, shyer, cleaner side, so the first goal comes inside a minute */
+        t->pace -= 2; t->passRate >>= 1; t->shootDist = (t->shootDist * 3) >> 2; t->dirty = 0; t->press >>= 1; t->rush >>= 1; t->superUse = 0;
+    }
     t->shots = 0; t->onTarget = 0; t->fouls = 0; t->poss = 0; t->supers = 0; t->pens = 0;
     const gs_pdef_t *squad = SQUADS[ti];
     for (int s = 0; s < 6; s++) {
@@ -25,6 +29,7 @@ static void setupTeam(int side, int ti, int kitSide, int keeperKit, int human, c
         /* the slot decides the role, the man brings his stats: a keeper can play up front */
         p->pid = squadPick[s]; p->pos = SLOT_POS[s]; p->tag = d->tag; p->head = d->head;
         p->spd = d->spd; p->pow = d->pow; p->ctl = d->ctl; p->tkl = d->tkl; p->kpr = d->kpr; p->shot = d->shot;
+        if (side == 1 && M.easy && p->pos == POS_GK) p->kpr = p->kpr > 3 ? p->kpr - 3 : 0;
         p->captain = !!d->captain && human; p->human = p->captain && !M.aiCap;
         p->top = ((TOP_BASE + (d->spd + t->pace) * TOP_STAT) * M.surf->top) >> 8;
         p->staMax = STA_BASE + d->sta * STA_STAT; p->sta = p->staMax; p->off = 0;
@@ -37,6 +42,8 @@ static void startMatch(int homeTi, int awayTi, int venue, int weather, uint32_t 
     M.venue = venue; M.surfKind = VENUES[venue].surface; M.surf = &SURFACES[M.surfKind]; M.wea = &WEATHERS[weather];
     M.seed = seed; M.kind = kind; M.friendly = kind == K_FRIENDLY; M.final_ = awayTi == SEASON.finalist || homeTi == SEASON.finalist;
     M.aiCap = S.auto_ || kind == K_DEMO;
+    M.easy = kind == K_LEAGUE && SEA.on && SEA.round == 0 && !M.aiCap;
+    M.intro = M.easy || M.friendly;
     M.so.on = 0; M.so.winner = -1;
     con_seed(con, M.seed ^ 0xA5A5F00Du);
     const int n = GS_TEAM_COUNT, cl = (homeTi * n + awayTi) * 3;
@@ -54,7 +61,7 @@ static void startMatch(int homeTi, int awayTi, int venue, int weather, uint32_t 
     M.halfTicks = SEASON.halves[S.halfLen]; M.monthTicks = fx_div(M.halfTicks, 6) >> 8;
     M.half = 0; M.clock = 0; M.month = 0; M.kickFirst = con_range(con, 2); M.kick = M.kickFirst;
     M.windStr = con_between(con, M.wea->windMin, M.wea->windMax + 1); M.windAng = con_range(con, 256); M.gustT = 200; M.gustOn = 0; M.wx = 0; M.wy = 0;
-    M.boltT = M.wea->boltMax > 0 ? con_between(con, M.wea->boltMin, M.wea->boltMax + 1) : 0; M.flashT = 0; M.warn = 0; M.freeze = 0; M.shake = 0;
+    M.boltT = M.wea->boltMax > 0 ? con_between(con, M.wea->boltMin, M.wea->boltMax + 1) : 0; M.flashT = 0; M.warn = 0; M.freeze = 0; M.shake = 0; M.goalFlash = 0;
     nScorers = 0;
     for (int i = 0; i < 12; i++) POPS[i].alive = 0;
     for (int i = 0; i < 16; i++) DUST[i].alive = 0;

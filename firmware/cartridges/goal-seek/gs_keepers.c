@@ -224,8 +224,10 @@ static void goalScored(int side)
     M.phase = PH_GOAL; M.t = GOAL_T; M.kick = scoring ^ 1;
     B.owner = -1; B.passTo = -1;
     play(SFX.goal);
-    banner(own ? "OWN GOAL" : "GOAL!", PAL.gold, by ? by->tag : "", 0);
-    M.bannerT = 150;
+    char sub[TEXT_N];
+    if (by) snprintf(sub, sizeof sub, "%s  %s", by->tag, SEASON.months[M.month + M.half * 6]); else sub[0] = 0;
+    banner(own ? "OWN GOAL" : "GOAL!", PAL.gold, sub, 0);
+    M.bannerT = 150; M.goalFlash = 30;
     impact(wasSuper ? 14 : 10, wasSuper ? 32 : 24);
     if (by && !own && !by->off) { by->state = ST_CELEB; by->st = CELEB_T; }
     for (int i = scoring * 6; i < scoring * 6 + 6; i++) if (&PL[i] != by && canAct(&PL[i]) && con_range(con, 2) == 0) { PL[i].state = ST_CELEB; PL[i].st = 80 + con_range(con, 60); }

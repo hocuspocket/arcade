@@ -132,7 +132,8 @@ static void humanCaptain(gs_player_s *p)
             return;
         }
         if (b && p->state == ST_NORMAL) {
-            int q = bestPass(p, p->face);
+            int q = (dx != 0 || dy != 0) ? stickPass(p, dx, dy) : -1;
+            if (q < 0) q = bestPass(p, p->face);
             if (q < 0) q = bestPass(p, 0);
             if (q >= 0) passTo(p, &PL[q], 0);
             else kickToward(p, p->x + p->face * 140 * ONE, p->y, rollSpeed(140 * ONE, M.surf->roll, PASS_END, PASS_MIN, PASS_MAX), 0);
@@ -201,6 +202,7 @@ static void updateDead(int moveAI, int still)
 static void updateMatch(void)
 {
     if (M.shake > 0) M.shake--;
+    if (M.goalFlash > 0) M.goalFlash--;
     if (M.freeze > 0) { M.freeze--; return; }
     switch (M.phase) {
     case PH_WALKON:

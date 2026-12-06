@@ -146,7 +146,7 @@ typedef struct {
     char sub[TEXT_N];
     int32_t subT, strip;
     int32_t wx, wy, windStr, windAng, gustT, gustOn, boltT, flashT, warn, pud;
-    int32_t camX, camY, freeze, shake, lastTouch, penAim, penKeeper, penLive, friendly, final_;
+    int32_t camX, camY, freeze, shake, goalFlash, easy, intro, lastTouch, penAim, penKeeper, penLive, friendly, final_;
     uint32_t seed;
     int32_t done;
     int32_t kind, aiCap, fixture, cupStage;
@@ -339,6 +339,7 @@ static int nearestOpp(const gs_player_s *p, int32_t maxD);
 static int nearestTo(int32_t x, int32_t y, int team, int32_t maxD);
 static int laneBlocked(const gs_player_s *p, const gs_player_s *q);
 static int bestPass(const gs_player_s *p, int32_t face);
+static int stickPass(const gs_player_s *p, int32_t sx, int32_t sy);
 static void passTo(gs_player_s *p, gs_player_s *q, int forceLob);
 static void shoot(gs_player_s *p, int32_t aimV, int dashBonus);
 static int wantSuper(const gs_player_s *p);
